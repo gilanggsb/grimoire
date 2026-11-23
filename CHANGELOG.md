@@ -10,3 +10,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 - `install.sh`: per-skill symlinks into `~/.agents/skills` and `~/.claude/skills`, with `--dry-run` and `--uninstall`.
 - `scripts/check-skills.sh`: checks the authoring rules in `AGENTS.md`.
 - `AGENTS.md`: rules for adding a skill.
+- `AGENTS.md`: "Be token-aware" rules for skill authors.
+- `scripts/check-skills.sh`: check that each reference file is at most 8,000 bytes.
+- `progress-keeper` 0.1.0: task progress tracking, cross-session resume, auto-prune, per-repo PROGRESS.md.
