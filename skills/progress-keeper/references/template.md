@@ -9,7 +9,7 @@ Put at the very top of PROGRESS.md. Create it on first use.
 ```markdown
 <!-- progress-keeper
 git: true
-max-completed: 20
+max-completed: 5
 prune-to: summary
 -->
 ```
@@ -45,7 +45,7 @@ One per file. Place it directly below the config header.
 
 ## Done entry
 
-Place completed entries below the active entry, newest first.
+Place completed entries below the active entry, newest first. Max 3 lines per entry.
 
 ```markdown
 ## Done: <task-title>
@@ -53,7 +53,7 @@ Place completed entries below the active entry, newest first.
 **Completed:** <YYYY-MM-DD HH:MM TZ> | **Started:** <YYYY-MM-DD>
 **Summary:** <one-line summary of what was accomplished>
 
-<optional: key decisions or findings, one line each>
+<optional: one key decision or finding>
 ```
 
 ## Archived entries
@@ -71,7 +71,8 @@ One section at the bottom of the file. One line per pruned task.
 - Copy the active template when you start a tracked task.
 - Tick step checkboxes as work progresses. Mark the current step.
 - Add a Decision for each non-obvious choice, with the reason.
-- Add a Log line for each key command or notable result.
+- Update the file only at step boundaries: step done, decision made, blocker hit, or session end. Not after every command.
+- Add a Log line only for a key command or notable result. Log max 10 lines. When exceeded, condense the oldest lines into one summary line.
 - Do not list changed files. The diff shows them.
 - On completion, convert the entry to the Done template and move it below the active section.
 - Keep entries short. Agents read this file, and it costs tokens.

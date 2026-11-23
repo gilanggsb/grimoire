@@ -18,3 +18,4 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 ### Changed
 
 - `progress-keeper` 0.1.1: rules renumbered 1-11 in order (no more 1a, rule 10 before 9).
+- `progress-keeper` 0.2.0: token trim. Active Log max 10 lines (oldest condensed). Default `max-completed` 20 to 5. Done entries max 3 lines. Write only at step boundaries. Shorter description. Roles, rule 3 field list, and Configuration trimmed in SKILL.md; field docs moved to maintenance.md; header example only in the template.

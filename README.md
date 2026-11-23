@@ -7,7 +7,7 @@ Shared agent skills for **OpenCode**, **Claude Code**, and **Codex**. One source
 | Skill | What it gives | Version |
 |---|---|---|
 | [`engineering-standards`](skills/engineering-standards/SKILL.md) | MUST/SHOULD coding rules, a reviewer checklist, and an edge-case planning checklist. | 0.1.0 |
-| [`progress-keeper`](skills/progress-keeper/SKILL.md) | Task progress tracking and cross-session resume via per-repo PROGRESS.md, with auto-prune and configurable persistence. | 0.1.1 |
+| [`progress-keeper`](skills/progress-keeper/SKILL.md) | Task progress tracking and cross-session resume via per-repo PROGRESS.md, with auto-prune and configurable persistence. | 0.2.0 |
 
 ## Install
 
