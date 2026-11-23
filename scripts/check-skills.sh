@@ -10,6 +10,8 @@ skills_dir="$repo_root/skills"
 # SKILL.md is loaded in full when a skill is invoked, so it must stay small.
 # Detail belongs in references/.
 max_skill_bytes=10000
+# Each reference file is read whole, so keep it small too.
+max_reference_bytes=8000
 # The Agent Skills spec caps description at 1024 characters.
 max_description_chars=1024
 
@@ -84,6 +86,10 @@ for skill_path in "$skills_dir"/*/; do
       ref_name="references/$(basename "$ref")"
       if ! grep -qF "$ref_name" "$skill_file"; then
         fail "$skill" "$ref_name is not mentioned in SKILL.md"
+      fi
+      ref_size="$(wc -c < "$ref" | tr -d ' ')"
+      if [ "$ref_size" -gt "$max_reference_bytes" ]; then
+        fail "$skill" "$ref_name is $ref_size bytes (max $max_reference_bytes); split it by topic"
       fi
     done
   fi

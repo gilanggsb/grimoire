@@ -21,6 +21,11 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 - **`description` on one line, at most 1024 chars, with three parts:** what the skill gives, "Use when …", and "Not for …". It is the only text an agent sees before it loads the skill, so put every trigger term in it. **(checked: length, single line)**
 - **Keep `SKILL.md` short** (max 10,000 bytes). Move detail to `references/`. **(checked)**
 - **Route every reference file from `SKILL.md`** with a line that says when to read it, for example "Read `references/x.md` when you review a diff." A file that `SKILL.md` never names is never read. **(checked)**
+- **Be token-aware.** Every byte an agent loads costs tokens on every use.
+  - **Write lean content:** short sentences, no repeated examples, no emoji or decoration, no filler intros.
+  - **Load lazily:** keep `SKILL.md` to rules and routing; put detail in `references/` and route each file to the one step that needs it.
+  - **Keep each reference file under 8,000 bytes.** Split a larger file by topic. **(checked)**
+  - **Bound generated files:** if a skill tells agents to write a file (logs, progress, notes), it must keep entries short and define how the file stays small (limit, prune, or archive).
 - **Respect higher priority.** State near the top that project and user instructions override the skill.
 - **Bump `metadata.version`** and add a `CHANGELOG.md` entry for every change to a skill.
 - **Run `scripts/check-skills.sh`** before you commit, then `./install.sh` to link a new skill.
