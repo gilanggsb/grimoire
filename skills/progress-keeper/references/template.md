@@ -45,7 +45,7 @@ One per file. Place it directly below the config header.
 
 ## Done entry
 
-Place completed entries below the active entry, newest first. Max 3 lines per entry.
+Place completed entries below the active entry, newest first. Max 3 lines per entry below the heading (Completed, Summary, one optional note).
 
 ```markdown
 ## Done: <task-title>
