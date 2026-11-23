@@ -1,0 +1,96 @@
+#!/usr/bin/env bash
+# Checks every skill in skills/ against the authoring rules in AGENTS.md.
+# Run it before committing a skill and before installing. Exit code 1 means
+# at least one rule failed; each failure is printed with the skill name.
+set -euo pipefail
+
+repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+skills_dir="$repo_root/skills"
+
+# SKILL.md is loaded in full when a skill is invoked, so it must stay small.
+# Detail belongs in references/.
+max_skill_bytes=10000
+# The Agent Skills spec caps description at 1024 characters.
+max_description_chars=1024
+
+failures=0
+
+fail() {
+  echo "FAIL [$1] $2"
+  failures=$((failures + 1))
+}
+
+# Prints one frontmatter field (single-line value) from a SKILL.md file.
+# Frontmatter is the block between the first two "---" lines.
+frontmatter_field() {
+  local file="$1" field="$2"
+  awk -v field="$field" '
+    NR == 1 && $0 != "---" { exit }
+    NR > 1 && $0 == "---" { exit }
+    NR > 1 && index($0, field ":") == 1 {
+      sub("^" field ":[ ]*", "")
+      print
+      exit
+    }
+  ' "$file"
+}
+
+for skill_path in "$skills_dir"/*/; do
+  [ -d "$skill_path" ] || continue
+  skill="$(basename "$skill_path")"
+  skill_file="$skill_path/SKILL.md"
+
+  if [ ! -f "$skill_file" ]; then
+    fail "$skill" "missing SKILL.md"
+    continue
+  fi
+
+  if [ "$(head -n 1 "$skill_file")" != "---" ]; then
+    fail "$skill" "SKILL.md must start with a --- frontmatter line"
+  fi
+
+  name="$(frontmatter_field "$skill_file" name)"
+  description="$(frontmatter_field "$skill_file" description)"
+
+  if [ "$name" != "$skill" ]; then
+    fail "$skill" "frontmatter name '$name' must match folder name '$skill'"
+  fi
+
+  # Same rule as the Agent Skills spec: lowercase letters, digits, single hyphens.
+  if ! [[ "$skill" =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || [ "${#skill}" -gt 64 ]; then
+    fail "$skill" "name must be 1-64 chars of a-z, 0-9, and single hyphens"
+  fi
+
+  if [ -z "$description" ]; then
+    fail "$skill" "description is missing or not on a single line"
+  elif [ "${#description}" -gt "$max_description_chars" ]; then
+    fail "$skill" "description is ${#description} chars (max $max_description_chars)"
+  fi
+
+  size="$(wc -c < "$skill_file" | tr -d ' ')"
+  if [ "$size" -gt "$max_skill_bytes" ]; then
+    fail "$skill" "SKILL.md is $size bytes (max $max_skill_bytes); move detail to references/"
+  fi
+
+  # Symlinks inside a skill can create cycles that hang some tools.
+  if [ -n "$(find "$skill_path" -type l)" ]; then
+    fail "$skill" "skill folder must not contain symlinks"
+  fi
+
+  # SKILL.md is the router: an extra file it never names will never be read.
+  if [ -d "$skill_path/references" ]; then
+    for ref in "$skill_path"/references/*; do
+      [ -f "$ref" ] || continue
+      ref_name="references/$(basename "$ref")"
+      if ! grep -qF "$ref_name" "$skill_file"; then
+        fail "$skill" "$ref_name is not mentioned in SKILL.md"
+      fi
+    done
+  fi
+done
+
+if [ "$failures" -gt 0 ]; then
+  echo "$failures check(s) failed."
+  exit 1
+fi
+echo "All skills passed."
