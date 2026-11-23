@@ -1,10 +1,18 @@
 # Progress Keeper: Maintenance
 
-Read this file to prune, archive, resolve a conflict, toggle git tracking, or find PROGRESS.md. Project and user instructions override it.
+Read this file to prune, archive, resolve a conflict, change config, or find PROGRESS.md. Project and user instructions override it.
+
+## Config fields
+
+Header format is in `references/template.md`. If no header exists, defaults apply. Create it on first use.
+
+- `git`: `true` (default) means the file is committed. `false` means add PROGRESS.md to `.gitignore`.
+- `max-completed`: default 5. Done entries kept before auto-prune.
+- `prune-to`: `summary` (default) turns old entries into one-line summaries. `delete` removes them.
 
 ## Prune and summarize
 
-Run when the count of `## Done: <task-title>` entries exceeds `max-completed` (default 20).
+Run when the count of `## Done: <task-title>` entries exceeds `max-completed` (default 5).
 
 1. Count the `## Done:` entries.
 2. If the count is at most `max-completed`, stop.
@@ -20,6 +28,10 @@ Archived line format:
 ```
 
 Use the completion date and the Summary line of the Done entry. Never prune the active task.
+
+## Condense the active Log
+
+Run when the active task Log has more than 10 lines. Replace the oldest lines with one summary line, so the Log keeps at most 10 lines. Keep decisions and blockers in their own sections.
 
 ## Conflict resolution
 
