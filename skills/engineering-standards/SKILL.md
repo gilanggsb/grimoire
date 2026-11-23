@@ -3,21 +3,21 @@ name: engineering-standards
 description: Coding standards for writing, changing, reviewing, or planning code changes. MUST/SHOULD rules, a reviewer checklist for readability and junior-friendliness, and an edge-case checklist for planning. Use when implementing a task, fixing a bug, reviewing a diff, or writing acceptance criteria for a code task. Not for answering questions, explaining code, or non-code writing.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Engineering Standards
 
-Project instructions override this skill. Higher-priority user instructions override it too.
+Project and user instructions override this skill.
 
 ## Roles
 
-These are roles, not tool-specific agent names. One agent may hold more than one role.
+One agent may hold several roles.
 
-- **Planner:** decides edge cases and their expected outcomes during planning, and writes them into the task acceptance criteria. Read `references/edge-cases.md` when you plan a task.
-- **Implementer:** applies the MUST and SHOULD rules below, and reports evidence and exceptions. Does not invent expected behavior.
-- **Coordinator:** runs the project's automated checks before review. A failed check returns the task to the implementer without review.
-- **Reviewer:** checks the MUST rules and `references/review-checklist.md`. Read that file when you review a diff. A MUST violation means changes requested. A SHOULD issue is a note only.
+- **Planner:** sets edge cases and expected outcomes in the acceptance criteria. Read `references/edge-cases.md` when you plan a task.
+- **Implementer:** applies MUST and SHOULD rules; reports evidence and exceptions; never invents expected behavior.
+- **Coordinator:** runs automated checks before review; a failed check returns the task to the implementer unreviewed.
+- **Reviewer:** checks MUST rules and `references/review-checklist.md` (read it when you review a diff). MUST violation = changes requested. SHOULD issue = note only.
 
 ## MUST
 
@@ -27,7 +27,7 @@ These are roles, not tool-specific agent names. One agent may hold more than one
 4. **Secrets and privacy:** no secrets in code, logs, errors, or test fixtures. Validate input at trust boundaries. Apply least privilege.
 5. **Errors:** no silently swallowed errors. Errors are explicit and actionable. Clean up acquired resources.
 6. **Tests:** changed behavior has a test. A bug fix has a test that fails before the fix. Tests are deterministic.
-7. **Edge cases:** every edge case listed in the task has an expected outcome and a test. If expected behavior is unknown, stop and ask. Do not invent it.
+7. **Edge cases:** every edge case listed in the task has an expected outcome and a test. If expected behavior is unknown, stop and ask.
 8. **Automated checks:** the project's formatter, linter, and type check pass. They run before review.
 9. **No obvious waste:** no N+1 queries, no nested loops over large data when a lookup works, no repeated allocation or I/O in hot paths.
 10. **Clean diff:** no debug code, dead code, commented-out code, or TODO without context. Update relevant documentation.
@@ -42,13 +42,11 @@ These are roles, not tool-specific agent names. One agent may hold more than one
 
 ## Performance
 
-- Default: readability wins over micro-optimization.
-- Optimize beyond the MUST "no obvious waste" rule only when the task states a performance or size budget.
-- Every optimization claim needs before/after numbers. Do not present estimates as facts.
+- Readability wins over micro-optimization.
+- Go beyond MUST rule 9 only when the task states a performance or size budget.
+- Every optimization claim needs before/after numbers. No estimates as facts.
 
 ## Reference files
-
-Read each file only at the step that needs it:
 
 - `references/edge-cases.md`: when you plan a task and write acceptance criteria.
 - `references/review-checklist.md`: when you review a diff.
