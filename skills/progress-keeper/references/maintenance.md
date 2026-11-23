@@ -23,7 +23,7 @@ Use the completion date and the Summary line of the Done entry. Never prune the 
 
 ## Conflict resolution
 
-Run when PROGRESS.md has an active task (`## Active: <task-title>`) that does not match the current work. This is SKILL.md rule 8. Rule 1a applies: only one active task may exist.
+Run when PROGRESS.md has an active task (`## Active: <task-title>`) that does not match the current work. This is SKILL.md rule 9. Rule 2 applies: only one active task may exist.
 
 1. Show the user the active task: title, started date, and current step.
 2. Ask the user to choose one option:

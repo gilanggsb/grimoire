@@ -93,6 +93,13 @@ for skill_path in "$skills_dir"/*/; do
       fi
     done
   fi
+
+  # The reverse: every reference SKILL.md names must exist, or the route is dead.
+  for ref_name in $(grep -oE 'references/[A-Za-z0-9._-]+\.md' "$skill_file" | sort -u); do
+    if [ ! -f "$skill_path/$ref_name" ]; then
+      fail "$skill" "SKILL.md names $ref_name, but the file does not exist"
+    fi
+  done
 done
 
 if [ "$failures" -gt 0 ]; then
