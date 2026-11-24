@@ -163,9 +163,9 @@ for cmd_file in "$repo_root"/opencode/commands/*.md; do
   names_skill=0
   for skill_path in "$skills_dir"/*/; do
     [ -d "$skill_path" ] || continue
-    # Count only a backticked name or a whole word, never a substring.
+    # Count only a backticked name, never a substring or bare word.
     sk="$(basename "$skill_path")"
-    if grep -qF "\`$sk\`" "$cmd_file" || grep -qw -- "$sk" "$cmd_file"; then
+    if grep -qF "\`$sk\`" "$cmd_file"; then
       names_skill=1
       break
     fi
@@ -179,7 +179,10 @@ done
 # Commands table in SKILL.md.
 gr_dir="$skills_dir/grimoire"
 if [ -f "$gr_dir/SKILL.md" ]; then
-  subcmds="$(grep -E '^\| *`' "$gr_dir/SKILL.md" | sed -E 's/^\| *`([^`]*)`.*/\1/')"
+  subcmds="$(grep -E '^\| *`' "$gr_dir/SKILL.md" | sed -E 's/^\| *`([^`]*)`.*/\1/' || true)"
+  if [ -z "$subcmds" ]; then
+    fail "grimoire" "no sub-commands found in SKILL.md"
+  fi
   for sub in $subcmds; do
     ref="references/$sub.md"
     [ "$sub" = "init" ] && ref="references/settings.md"
