@@ -4,7 +4,7 @@ Read this file to prune, archive, resolve a conflict, change config, or find PRO
 
 ## Config fields
 
-Priority: user instructions > PROGRESS.md header > `.grimoire/grimoire-settings.json` (`skills.task-log`) > defaults. Header format is in `references/template.md`.
+Priority: user instructions > PROGRESS.md header > `.grimoire/grimoire-settings.json` (`skills.task-log`) > defaults. Header format is in `references/task-log-template.md`.
 
 - `git`: `true` (default) means the file is committed. `false` means add PROGRESS.md to `.gitignore`.
 - `max-completed`: default 5. Done entries kept before auto-prune.
@@ -51,7 +51,7 @@ Run when PROGRESS.md has an active task (`## Active: <task-title>`) that does no
 
    Do not use `## Done:` for it. Done means completed.
 5. If (b): follow the resume protocol in rule 1.
-6. If (c): remove the old active section. Write the new active entry from `references/template.md`.
+6. If (c): remove the old active section. Write the new active entry from `references/task-log-template.md`.
 
 ## Gitignore toggle
 
@@ -71,5 +71,5 @@ When `git` changes from `false` to `true`:
 
 - Default location is the project root: `./PROGRESS.md`.
 - Look in the root of the working directory.
-- If the file is missing, create it on the first tracked task. Start with the config header from `references/template.md`.
+- If the file is missing, create it on the first tracked task. Start with the config header from `references/task-log-template.md`.
 - In a monorepo, each sub-project may have its own `PROGRESS.md`. Use the one in the sub-project you work in.

@@ -1,23 +1,15 @@
----
-name: code-rules
-description: Coding standards for writing, changing, reviewing, or planning code changes. MUST/SHOULD rules, a reviewer checklist for readability and junior-friendliness, and an edge-case checklist for planning. Use when implementing a task, fixing a bug, reviewing a diff, or writing acceptance criteria for a code task. Not for answering questions, explaining code, or non-code writing.
-license: MIT
-metadata:
-  version: "0.2.0"
----
-
 # Code Rules
 
-Project and user instructions override this skill.
+Project and user instructions override these rules.
 
 ## Roles
 
 One agent may hold several roles.
 
-- **Planner:** sets edge cases and expected outcomes in the acceptance criteria. Read `references/edge-cases.md` when you plan a task.
+- **Planner:** sets edge cases and expected outcomes in the acceptance criteria. Read `references/code-rules-edge-cases.md` when you plan a task.
 - **Implementer:** applies MUST and SHOULD rules; reports evidence and exceptions; never invents expected behavior.
 - **Coordinator:** runs automated checks before review; a failed check returns the task to the implementer unreviewed.
-- **Reviewer:** checks MUST rules and `references/review-checklist.md` (read it when you review a diff). MUST violation = changes requested. SHOULD issue = note only.
+- **Reviewer:** checks MUST rules and `references/code-rules-review-checklist.md` (read it when you review a diff). MUST violation = changes requested. SHOULD issue = note only.
 
 ## MUST
 
@@ -48,5 +40,5 @@ One agent may hold several roles.
 
 ## Reference files
 
-- `references/edge-cases.md`: when you plan a task and write acceptance criteria.
-- `references/review-checklist.md`: when you review a diff.
+- `references/code-rules-edge-cases.md`: when you plan a task and write acceptance criteria.
+- `references/code-rules-review-checklist.md`: when you review a diff.

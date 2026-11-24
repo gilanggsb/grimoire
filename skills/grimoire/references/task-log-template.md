@@ -76,4 +76,4 @@ One section at the bottom of the file. One line per pruned task.
 - Do not list changed files. The diff shows them.
 - On completion, convert the entry to the Done template and move it below the active section.
 - Keep entries short. Agents read this file, and it costs tokens.
-- Prune and conflict handling: see `references/maintenance.md`.
+- Prune and conflict handling: see `references/task-log-maintenance.md`.
