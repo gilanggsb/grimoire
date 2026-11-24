@@ -1,10 +1,10 @@
-# PROGRESS.md Templates
+# Progress Templates
 
 Copy the block you need. Replace every `<placeholder>`.
 
 ## Config header
 
-Put at the very top of PROGRESS.md. Create it on first use.
+Put at the very top of .grimoire/progress.md. Create it on first use.
 
 ```markdown
 <!-- task-log

@@ -6,7 +6,7 @@ Shared agent skills for **OpenCode**, **Claude Code**, and **Codex**. One source
 
 | Skill | What it gives | Version |
 |---|---|---|
-| [`grimoire`](skills/grimoire/SKILL.md) | One umbrella skill with sub-commands `code-rules` (coding rules, reviewer and edge-case checklists), `task-log` (progress tracking and cross-session resume via per-repo PROGRESS.md), and `init` (per-project settings). | 0.2.0 |
+| [`grimoire`](skills/grimoire/SKILL.md) | One umbrella skill with sub-commands `code-rules` (coding rules, reviewer and edge-case checklists), `task-log` (progress tracking and cross-session resume via .grimoire/progress.md), and `init` (per-project settings). | 0.2.1 |
 
 ## Install
 

@@ -1,12 +1,12 @@
 # Task Log: Maintenance
 
-Read this file to prune, archive, resolve a conflict, change config, or find PROGRESS.md. Project and user instructions override it.
+Read this file to prune, archive, resolve a conflict, change config, or find .grimoire/progress.md. Project and user instructions override it.
 
 ## Config fields
 
-Priority: user instructions > PROGRESS.md header > `.grimoire/grimoire-settings.json` (`skills.task-log`) > defaults. Header format is in `references/task-log-template.md`.
+Priority: user instructions > .grimoire/progress.md header > `.grimoire/grimoire-settings.json` (`skills.task-log`) > defaults. Header format is in `references/task-log-template.md`.
 
-- `git`: `true` (default) means the file is committed. `false` means add PROGRESS.md to `.gitignore`.
+- `git`: `true` (default) means the file is committed. `false` means add `.grimoire/progress.md` to `.gitignore`.
 - `max-completed`: default 5. Done entries kept before auto-prune.
 - `prune-to`: `summary` (default) turns old entries into one-line summaries. `delete` removes them.
 
@@ -35,7 +35,7 @@ Run when the active task Log has more than 10 lines. Replace the oldest lines wi
 
 ## Conflict resolution
 
-Run when PROGRESS.md has an active task (`## Active: <task-title>`) that does not match the current work. This is SKILL.md rule 9. Rule 2 applies: only one active task may exist.
+Run when .grimoire/progress.md has an active task (`## Active: <task-title>`) that does not match the current work. This is SKILL.md rule 9. Rule 2 applies: only one active task may exist.
 
 1. Show the user the active task: title, started date, and current step.
 2. Ask the user to choose one option:
@@ -59,17 +59,18 @@ Read `git` in the config header. Default is `true`.
 
 When `git: false`:
 
-1. Check whether `.gitignore` has a `PROGRESS.md` line.
-2. If not, append `PROGRESS.md`. Create `.gitignore` if it is missing.
+1. Check whether `.gitignore` has a `.grimoire/progress.md` line.
+2. If not, append `.grimoire/progress.md`. Create `.gitignore` if it is missing.
 
 When `git` changes from `false` to `true`:
 
-1. Remove the `PROGRESS.md` line from `.gitignore`.
+1. Remove the `.grimoire/progress.md` line from `.gitignore`.
 2. Leave all other lines unchanged.
 
 ## Discovery
 
-- Default location is the project root: `./PROGRESS.md`.
-- Look in the root of the working directory.
-- If the file is missing, create it on the first tracked task. Start with the config header from `references/task-log-template.md`.
-- In a monorepo, each sub-project may have its own `PROGRESS.md`. Use the one in the sub-project you work in.
+- Default location is `.grimoire/progress.md` in the project root.
+- If `.grimoire/` is missing, create it (`mkdir -p .grimoire`).
+- Legacy migration: if `./PROGRESS.md` exists in the project root from an earlier setup, move it to `.grimoire/progress.md`.
+- If `.grimoire/progress.md` is missing, create it on the first tracked task. Start with the config header from `references/task-log-template.md`.
+- In a monorepo, each sub-project may have its own `.grimoire/progress.md`. Use the one in the sub-project you work in.
