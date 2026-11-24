@@ -6,8 +6,13 @@
 #   ~/.agents/skills  read by Codex and OpenCode
 #   ~/.claude/skills  read by Claude Code (and OpenCode)
 #
+# Each file in opencode/commands/*.md is also linked into
+# ~/.config/opencode/commands/ (OpenCode slash commands), with the same rules:
+# existing non-matching files are skipped, stale links are cleaned, and
+# --uninstall removes only links that point into this repo.
+#
 # Usage:
-#   ./install.sh               link all skills
+#   ./install.sh               link all skills and OpenCode commands
 #   ./install.sh --dry-run     print what would change, change nothing
 #   ./install.sh --uninstall   remove only links that point into this repo
 #   ./install.sh --init [path] initialize .grimoire/ in target project (default: .)
@@ -16,6 +21,8 @@ set -euo pipefail
 repo_root="$(cd "$(dirname "$0")" && pwd)"
 skills_dir="$repo_root/skills"
 targets=("$HOME/.agents/skills" "$HOME/.claude/skills")
+commands_src="$repo_root/opencode/commands"
+commands_target="$HOME/.config/opencode/commands"
 
 mode="install"
 case "${1:-}" in
@@ -75,6 +82,16 @@ if [ "$mode" = "uninstall" ]; then
       fi
     done
   done
+  if [ -d "$commands_target" ]; then
+    for link in "$commands_target"/*; do
+      [ -L "$link" ] || continue
+      target="$(readlink "$link")"
+      if [[ "$target" == "$commands_src"/* ]]; then
+        rm "$link"
+        echo "removed  $link"
+      fi
+    done
+  fi
   exit 0
 fi
 
@@ -123,6 +140,45 @@ for skill_path in "$skills_dir"/*/; do
       echo "linked   $link -> $skill_path"
     fi
   done
+done
+
+# OpenCode slash commands: clean stale links, then link each command file
+if [ -d "$commands_target" ]; then
+  for link in "$commands_target"/*; do
+    [ -L "$link" ] || continue
+    target="$(readlink "$link")"
+    if [[ "$target" == "$commands_src"/* ]] && [ ! -e "$target" ]; then
+      if [ "$mode" = "dry-run" ]; then
+        echo "would remove stale $link -> $target"
+      else
+        rm "$link"
+        echo "cleaned  $link (stale)"
+      fi
+    fi
+  done
+fi
+
+for cmd_path in "$commands_src"/*.md; do
+  [ -f "$cmd_path" ] || continue
+  link="$commands_target/$(basename "$cmd_path")"
+
+  if [ -L "$link" ] && [ "$(readlink "$link")" = "$cmd_path" ]; then
+    echo "ok       $link"
+    continue
+  fi
+
+  if [ -e "$link" ] || [ -L "$link" ]; then
+    echo "SKIP     $link exists and is not a link to this repo" >&2
+    continue
+  fi
+
+  if [ "$mode" = "dry-run" ]; then
+    echo "would link $link -> $cmd_path"
+  else
+    mkdir -p "$commands_target"
+    ln -s "$cmd_path" "$link"
+    echo "linked   $link -> $cmd_path"
+  fi
 done
 
 if [ "$mode" = "install" ]; then
