@@ -7,7 +7,7 @@ Copy the block you need. Replace every `<placeholder>`.
 Put at the very top of PROGRESS.md. Create it on first use.
 
 ```markdown
-<!-- progress-keeper
+<!-- task-log
 git: true
 max-completed: 5
 prune-to: summary

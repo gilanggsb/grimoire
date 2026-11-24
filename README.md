@@ -6,8 +6,9 @@ Shared agent skills for **OpenCode**, **Claude Code**, and **Codex**. One source
 
 | Skill | What it gives | Version |
 |---|---|---|
-| [`engineering-standards`](skills/engineering-standards/SKILL.md) | MUST/SHOULD coding rules, a reviewer checklist, and an edge-case planning checklist. | 0.1.1 |
-| [`progress-keeper`](skills/progress-keeper/SKILL.md) | Task progress tracking and cross-session resume via per-repo PROGRESS.md, with auto-prune and configurable persistence. | 0.2.0 |
+| [`grimoire`](skills/grimoire/SKILL.md) | Skill dispatcher for `/grimoire <skill-name>` invocation. | 0.1.0 |
+| [`code-rules`](skills/code-rules/SKILL.md) | MUST/SHOULD coding rules, a reviewer checklist, and an edge-case planning checklist. | 0.2.0 |
+| [`task-log`](skills/task-log/SKILL.md) | Task progress tracking and cross-session resume via per-repo PROGRESS.md, with auto-prune and configurable persistence. | 0.3.0 |
 
 ## Install
 
@@ -28,13 +29,28 @@ It never overwrites an existing file or folder with the same name; it prints `SK
 
 OpenCode reads both folders but lists a skill once (checked on macOS with opencode 2.3.2).
 
+## Project setup
+
+Initialize per-project settings for skills in your project root:
+
+```sh
+./install.sh --init           # init in current directory
+./install.sh --init /path     # init in specified project root
+```
+
+Or from inside an agent session: `/grimoire init`. This works in any project; the skill creates the file from `skills/grimoire/references/settings.md`, without `install.sh`.
+
+This creates `.grimoire/grimoire-settings.json` with skill defaults. If the file already exists, it prints the current settings without changing them.
+
 ## Use a skill explicitly
 
-| Tool | How |
-|---|---|
-| Claude Code | `/<skill-name>` |
-| Codex | `$<skill-name>` or `/skills` |
-| OpenCode | `@<skill-name>`, or the agent calls the `skill` tool |
+Skills can be invoked via the `grimoire` dispatcher or directly:
+
+| Tool | Via Grimoire | Direct |
+|---|---|---|
+| Claude Code | `/grimoire <skill>` | `/<skill>` |
+| Codex | `$grimoire <skill>` | `$<skill>` or `/skills` |
+| OpenCode | `@grimoire <skill>` | `@<skill>`, or call `skill` tool |
 
 Agents also load a skill on their own when the task matches its description.
 

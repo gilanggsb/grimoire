@@ -102,6 +102,76 @@ for skill_path in "$skills_dir"/*/; do
   done
 done
 
+# Verify that install.sh init defaults match task-log defaults
+install_script="$repo_root/install.sh"
+pk_skill="$skills_dir/task-log/SKILL.md"
+pk_maint="$skills_dir/task-log/references/maintenance.md"
+
+if [ -f "$install_script" ] && [ -f "$pk_skill" ] && [ -f "$pk_maint" ]; then
+  init_git="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"git":' | awk '{print $2}' | tr -d ',')"
+  init_max="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"max-completed":' | awk '{print $2}' | tr -d ',')"
+  init_prune="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"prune-to":' | awk '{print $2}' | tr -d '",')"
+
+  if [ "$init_git" != "true" ] || ! grep -qF '`git`: `true` (default)' "$pk_maint"; then
+    fail "task-log" "install.sh init default git='$init_git' does not match maintenance.md"
+  fi
+
+  if [ -z "$init_max" ] || ! grep -qF "Default \`max-completed\` is $init_max" "$pk_skill" || ! grep -qF "\`max-completed\`: default $init_max" "$pk_maint"; then
+    fail "task-log" "install.sh init default max-completed='$init_max' does not match SKILL.md/maintenance.md"
+  fi
+
+  if [ -z "$init_prune" ] || ! grep -qF "\`prune-to\`: \`$init_prune\` (default)" "$pk_maint"; then
+    fail "task-log" "install.sh init default prune-to='$init_prune' does not match maintenance.md"
+  fi
+fi
+
+# The grimoire init reference must carry the same task-log defaults as install.sh.
+gr_settings="$skills_dir/grimoire/references/settings.md"
+if [ -f "$install_script" ] && [ -f "$gr_settings" ]; then
+  ref_block="$(sed -n '/"task-log"/,/}/p' "$gr_settings")"
+  ref_git="$(echo "$ref_block" | grep '"git":' | awk '{print $2}' | tr -d ',')"
+  ref_max="$(echo "$ref_block" | grep '"max-completed":' | awk '{print $2}' | tr -d ',')"
+  ref_prune="$(echo "$ref_block" | grep '"prune-to":' | awk '{print $2}' | tr -d '",')"
+  init_git="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"git":' | awk '{print $2}' | tr -d ',')"
+  init_max="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"max-completed":' | awk '{print $2}' | tr -d ',')"
+  init_prune="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"prune-to":' | awk '{print $2}' | tr -d '",')"
+
+  if [ -z "$ref_git" ] || [ "$ref_git" != "$init_git" ]; then
+    fail "grimoire" "settings.md git='$ref_git' does not match install.sh '$init_git'"
+  fi
+  if [ -z "$ref_max" ] || [ "$ref_max" != "$init_max" ]; then
+    fail "grimoire" "settings.md max-completed='$ref_max' does not match install.sh '$init_max'"
+  fi
+  if [ -z "$ref_prune" ] || [ "$ref_prune" != "$init_prune" ]; then
+    fail "grimoire" "settings.md prune-to='$ref_prune' does not match install.sh '$init_prune'"
+  fi
+fi
+
+# Print size and estimated token table per skill
+printf "\n%-24s %10s %10s %10s %12s\n" "Skill" "SKILL.md" "References" "Total" "Est. Tokens"
+printf "%-24s %10s %10s %10s %12s\n" "------------------------" "----------" "----------" "----------" "------------"
+
+for skill_path in "$skills_dir"/*/; do
+  [ -d "$skill_path" ] || continue
+  skill="$(basename "$skill_path")"
+  skill_file="$skill_path/SKILL.md"
+  [ -f "$skill_file" ] || continue
+
+  skill_bytes="$(wc -c < "$skill_file" | tr -d ' ')"
+  ref_total_bytes=0
+  if [ -d "$skill_path/references" ]; then
+    for ref in "$skill_path"/references/*; do
+      [ -f "$ref" ] || continue
+      ref_size="$(wc -c < "$ref" | tr -d ' ')"
+      ref_total_bytes=$((ref_total_bytes + ref_size))
+    done
+  fi
+  total_bytes=$((skill_bytes + ref_total_bytes))
+  est_tokens=$((total_bytes / 4))
+  printf "%-24s %8d B %8d B %8d B %12d\n" "$skill" "$skill_bytes" "$ref_total_bytes" "$total_bytes" "$est_tokens"
+done
+printf "\n"
+
 if [ "$failures" -gt 0 ]; then
   echo "$failures check(s) failed."
   exit 1

@@ -1,12 +1,12 @@
 ---
-name: engineering-standards
+name: code-rules
 description: Coding standards for writing, changing, reviewing, or planning code changes. MUST/SHOULD rules, a reviewer checklist for readability and junior-friendliness, and an edge-case checklist for planning. Use when implementing a task, fixing a bug, reviewing a diff, or writing acceptance criteria for a code task. Not for answering questions, explaining code, or non-code writing.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.2.0"
 ---
 
-# Engineering Standards
+# Code Rules
 
 Project and user instructions override this skill.
 

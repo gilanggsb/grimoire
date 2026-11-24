@@ -1,10 +1,10 @@
-# Progress Keeper: Maintenance
+# Task Log: Maintenance
 
 Read this file to prune, archive, resolve a conflict, change config, or find PROGRESS.md. Project and user instructions override it.
 
 ## Config fields
 
-Header format is in `references/template.md`. If no header exists, defaults apply. Create it on first use.
+Priority: user instructions > PROGRESS.md header > `.grimoire/grimoire-settings.json` (`skills.task-log`) > defaults. Header format is in `references/template.md`.
 
 - `git`: `true` (default) means the file is committed. `false` means add PROGRESS.md to `.gitignore`.
 - `max-completed`: default 5. Done entries kept before auto-prune.

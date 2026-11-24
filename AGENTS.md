@@ -26,6 +26,7 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
   - **Load lazily:** keep `SKILL.md` to rules and routing; put detail in `references/` and route each file to the one step that needs it.
   - **Keep each reference file under 8,000 bytes.** Split a larger file by topic. **(checked)**
   - **Bound generated files:** if a skill tells agents to write a file (logs, progress, notes), it must keep entries short and define how the file stays small (limit, prune, or archive).
+- **Measure token cost before you add content.** Before you add or change text in a skill, measure the bytes of `SKILL.md` and its `references/` before and after (`scripts/check-skills.sh` prints them). State the delta in bytes, est. tokens (bytes / 4), and % in the `CHANGELOG.md` entry. If the delta is large, cut or move text to `references/` first.
 - **Respect higher priority.** State near the top that project and user instructions override the skill.
 - **Bump `metadata.version`** and add a `CHANGELOG.md` entry for every change to a skill.
 - **Run `scripts/check-skills.sh`** before you commit, then `./install.sh` to link a new skill.
@@ -38,7 +39,7 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 - **Don't put symlinks inside a skill folder.** Cycles can hang some tools. **(checked)**
 - **Don't add interactive first-run steps** that ask the user questions before the skill can work.
 - **Don't add scripts, binaries, or dependencies** unless the skill cannot work without them. If you must, document them in the skill and the README.
-- **Don't copy content between skills.** Reference the other skill by name instead (for example, "apply the `engineering-standards` skill").
+- **Don't copy content between skills.** Reference the other skill by name instead (for example, "apply the `code-rules` skill").
 - **Don't put secrets, personal data, or project-specific facts** in a skill.
 - **Don't link the whole repo** into a tool folder. Link one folder per skill (`install.sh` does this).
 
