@@ -1,0 +1,45 @@
+# Plan Template
+
+Copy into `.grimoire/plans/<YYYY-MM-DD>-<slug>.md`. Replace every `<placeholder>`. Drop optional lines that do not apply.
+
+```markdown
+<!-- plan
+status: draft
+phase: <n of m, or 1 of 1>
+-->
+# Plan: <title>
+
+**Goal:** <one sentence: outcome and why it matters>
+**Approach:** <chosen option> - <reason>. Rejected: <option> (<reason>)
+**Assumptions:** <default you filled in>; <another>
+**Out of scope:** <what this plan will not do>
+
+## Tasks
+
+### 1. <deliverable>
+
+- Files: <path> (new | edit)
+- Interface: <signature, endpoint, or contract>
+- Test: <test name>: <assertion>
+- Edge cases: <case>: <expected outcome> (optional)
+- Verify: <command> -> <expected result>
+
+### 2. <deliverable>
+
+...
+
+## Review focus
+
+- <risk most likely to bite>: covered by task <n>
+
+## Later phases (optional)
+
+- Phase <n>: <title> - plan it after phase <n-1> ships
+```
+
+## Status values
+
+- `draft`: written, not yet approved.
+- `approved`: the user approved it; implementation may start.
+- `done`: every task verified. Count it toward the 5-plan limit.
+- `replaced`: a revised plan superseded it. Delete it once the new plan is approved.

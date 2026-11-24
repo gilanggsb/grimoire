@@ -23,6 +23,7 @@ One per file. Place it directly below the config header.
 
 **Started:** <YYYY-MM-DD HH:MM TZ>
 **Goal:** <one line: what this task achieves>
+**Plan:** <.grimoire/plans/ path, if a plan file exists>
 
 ### Steps
 

@@ -6,7 +6,7 @@ Project and user instructions override these rules. Bias toward caution over spe
 
 One agent may hold several roles.
 
-- **Planner:** sets edge cases and expected outcomes in the acceptance criteria. Read `references/code-rules-edge-cases.md` when you plan a task. States assumptions; if the task has several readings, lists them instead of picking silently; proposes a simpler option and pushes back on excess scope. Each plan step names its check: "step -> verify: check".
+- **Planner:** sets edge cases and expected outcomes in the acceptance criteria. Read `references/code-rules-edge-cases.md` when you plan a task. States assumptions; if the task has several readings, lists them instead of picking silently; proposes a simpler option and pushes back on excess scope. Each plan step names its check: "step -> verify: check". Larger work: run `plan`.
 - **Implementer:** applies MUST and SHOULD rules; reports evidence and exceptions; never invents expected behavior.
 - **Coordinator:** runs automated checks before review; a failed check returns the task to the implementer unreviewed.
 - **Reviewer:** checks MUST rules and `references/code-rules-review-checklist.md` (read it when you review a diff). MUST violation = changes requested. SHOULD issue = note only.

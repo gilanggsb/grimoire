@@ -25,13 +25,14 @@ When AI agents work on production codebases, they frequently stumble into well-k
 
 ## Skills & Capabilities
 
-Grimoire is structured as one unified umbrella skill (`grimoire`) offering three focused sub-commands:
+Grimoire is structured as one unified umbrella skill (`grimoire`) offering four focused sub-commands:
 
 | Sub-command | Purpose | Primary Target | Loaded Reference |
 |---|---|---|---|
 | [`code-rules`](#1-code-rules-engineering-discipline--karpathy-safeguards) | Surgical coding standards, verification loops, edge-case coverage, and review checklists. | Runtime code & diffs | [`references/code-rules.md`](skills/grimoire/references/code-rules.md) |
 | [`task-log`](#2-task-log-stateful-progress--cross-session-resume) | Bounded, stateful progress tracking for multi-step tasks without root clutter. | `.grimoire/progress.md` | [`references/task-log.md`](skills/grimoire/references/task-log.md) |
 | [`init`](#3-init-per-project-configuration) | Scaffolds per-project settings and git policies. | `.grimoire/grimoire-settings.json` | [`references/settings.md`](skills/grimoire/references/settings.md) |
+| [`plan`](#4-plan-proportional-verifiable-plans) | Sizes the work, compares approaches, and writes verifiable tasks; executes saved plans. | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
 
 ---
 
@@ -96,6 +97,20 @@ Initializes per-project settings in `.grimoire/grimoire-settings.json`.
 
 Can be run via CLI (`./install.sh --init`) or invoked conversationally inside any agent session (`/grimoire init`).
 
+### 4. `plan`: Proportional, Verifiable Plans
+
+`plan` turns a request into tasks an implementer can verify one by one, without the ceremony of full spec frameworks.
+
+- **Proportional sizing:** Trivial (no plan), Small (inline plan, no file), Large (plan file), Split (one plan per phase; only the current phase is detailed, later phases stay one line each).
+- **Look before you ask:** reads the repo and `.grimoire/progress.md` first, asks only questions that change the plan, and states every assumed default.
+- **Approaches first:** 2-3 options with one-line trade-offs and a recommendation, picked before the plan is written.
+- **Decisions, not code:** each task names files, interface, test, and a `verify: command -> expected result` check. No function bodies.
+- **Self-review:** coverage, one decision per task, consistent names, risks tested, and a proportion check against plan bloat.
+- **Execution:** continuous task loop with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, and `task-log` integration by plan path instead of copied text.
+- **Bounded files:** plans live in `.grimoire/plans/`, stay under ~150 lines, and at most 5 `done` plans are kept.
+
+Loaded cost: `plan.md` ~3.2 KB (~810 tokens); `plan-template.md` (~0.3K tokens) only when writing a plan file; `plan-execute.md` (~430 tokens) only when executing one.
+
 ---
 
 ## Proof & Verification
@@ -107,7 +122,7 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌─────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                  │
-│ ~1,980 bytes (~495 tokens) - Loaded on invocation only       │
+│ ~2,570 bytes (~640 tokens) - Loaded on invocation only       │
 └──────────────────────────────┬──────────────────────────────┘
                                │ (Routes on demand)
             ┌──────────────────┴──────────────────┐
@@ -125,7 +140,7 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
  (Plan step only)  (Review only)     (Write only)     (Prune only)
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (~1.9 KB / ~495 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (~2.6 KB / ~640 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `edge-cases.md`.
 
 #### Enforced Byte & Token Metrics
@@ -134,12 +149,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     1981 B    14415 B    16396 B         4099
+grimoire                     2569 B    20581 B    23150 B         5787
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **1,981 B**).
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **2,569 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently under **3,000 B**).
-- An agent session executing a coding task typically consumes **< 1,200 tokens** total for full rule coverage.
+- A coding task loads `SKILL.md` + `code-rules.md`: about **1,480 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,730 tokens**.
 
 ### Tested Compatibility Matrix
 
@@ -207,6 +222,7 @@ You can invoke specific sub-commands explicitly at any point:
 
 ```text
 Claude Code:   /grimoire code-rules
+               /grimoire plan
                /grimoire task-log
                /grimoire init
 
@@ -232,6 +248,7 @@ If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.m
 ## References & Sources
 
 Grimoire synthesizes battle-tested patterns from the AI engineering community:
+- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at about a quarter of the tokens per phase (planning ~1.5K vs ~6.4K, execution ~1.1K vs ~4.6K), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
 - **`code-rules`** adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): addressing silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
 
 ---
