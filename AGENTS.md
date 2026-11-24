@@ -14,7 +14,7 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 
 ## Do
 
-- **One skill, one job.** If the description needs "and also", split the skill.
+- **One skill, one job.** One umbrella skill may hold sub-commands, each with one job and its own reference files. If the description needs "and also" for unrelated jobs, split the skill.
 - **Tool-neutral content.** Write roles ("planner", "implementer", "reviewer"), not agent names from one tool. No tool-specific paths or commands.
 - **Frontmatter: only `name`, `description`, `license`, `metadata.version`.** These are the fields all three tools accept.
 - **`name` matches the folder name**, 1-64 chars, `a-z`, `0-9`, single hyphens. **(checked)**
@@ -39,7 +39,7 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 - **Don't put symlinks inside a skill folder.** Cycles can hang some tools. **(checked)**
 - **Don't add interactive first-run steps** that ask the user questions before the skill can work.
 - **Don't add scripts, binaries, or dependencies** unless the skill cannot work without them. If you must, document them in the skill and the README.
-- **Don't copy content between skills.** Reference the other skill by name instead (for example, "apply the `code-rules` skill").
+- **Don't copy content between skills.** Reference the other skill by name instead (for example, "apply the `code-rules` sub-command of the `grimoire` skill").
 - **Don't put secrets, personal data, or project-specific facts** in a skill.
 - **Don't link the whole repo** into a tool folder. Link one folder per skill (`install.sh` does this).
 
