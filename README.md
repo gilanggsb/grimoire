@@ -6,9 +6,7 @@ Shared agent skills for **OpenCode**, **Claude Code**, and **Codex**. One source
 
 | Skill | What it gives | Version |
 |---|---|---|
-| [`grimoire`](skills/grimoire/SKILL.md) | Skill dispatcher for `/grimoire <skill-name>` invocation. | 0.1.0 |
-| [`code-rules`](skills/code-rules/SKILL.md) | MUST/SHOULD coding rules, a reviewer checklist, and an edge-case planning checklist. | 0.2.0 |
-| [`task-log`](skills/task-log/SKILL.md) | Task progress tracking and cross-session resume via per-repo PROGRESS.md, with auto-prune and configurable persistence. | 0.3.0 |
+| [`grimoire`](skills/grimoire/SKILL.md) | One umbrella skill with sub-commands `code-rules` (coding rules, reviewer and edge-case checklists), `task-log` (progress tracking and cross-session resume via per-repo PROGRESS.md), and `init` (per-project settings). | 0.1.0 |
 
 ## Install
 
@@ -24,6 +22,8 @@ Shared agent skills for **OpenCode**, **Claude Code**, and **Codex**. One source
 |---|---|
 | `~/.agents/skills/` | Codex, OpenCode |
 | `~/.claude/skills/` | Claude Code, OpenCode |
+
+It also links the OpenCode `/grimoire` command (`opencode/commands/grimoire.md`) into `~/.config/opencode/commands/`.
 
 It never overwrites an existing file or folder with the same name; it prints `SKIP` instead.
 
@@ -44,15 +44,15 @@ This creates `.grimoire/grimoire-settings.json` with skill defaults. If the file
 
 ## Use a skill explicitly
 
-Skills can be invoked via the `grimoire` dispatcher or directly:
+Pick a sub-command: `code-rules`, `task-log`, or `init`.
 
-| Tool | Via Grimoire | Direct |
-|---|---|---|
-| Claude Code | `/grimoire <skill>` | `/<skill>` |
-| Codex | `$grimoire <skill>` | `$<skill>` or `/skills` |
-| OpenCode | `@grimoire <skill>` | `@<skill>`, or call `skill` tool |
+| Tool | Command |
+|---|---|
+| Claude Code | `/grimoire <sub-command>` |
+| Codex | `$grimoire <sub-command>` or `/skills` |
+| OpenCode | `/grimoire <sub-command>` (custom command that `install.sh` installs into `~/.config/opencode/commands/`) or `@grimoire <sub-command>` |
 
-Agents also load a skill on their own when the task matches its description.
+Auto-trigger still works: agents load `grimoire` on their own when the task matches its description.
 
 ## Tested
 

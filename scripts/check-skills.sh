@@ -102,10 +102,10 @@ for skill_path in "$skills_dir"/*/; do
   done
 done
 
-# Verify that install.sh init defaults match task-log defaults
+# Verify that install.sh init defaults match the documented task-log defaults
 install_script="$repo_root/install.sh"
-pk_skill="$skills_dir/task-log/SKILL.md"
-pk_maint="$skills_dir/task-log/references/maintenance.md"
+pk_skill="$skills_dir/grimoire/references/task-log.md"
+pk_maint="$skills_dir/grimoire/references/task-log-maintenance.md"
 
 if [ -f "$install_script" ] && [ -f "$pk_skill" ] && [ -f "$pk_maint" ]; then
   init_git="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"git":' | awk '{print $2}' | tr -d ',')"
@@ -113,15 +113,15 @@ if [ -f "$install_script" ] && [ -f "$pk_skill" ] && [ -f "$pk_maint" ]; then
   init_prune="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"prune-to":' | awk '{print $2}' | tr -d '",')"
 
   if [ "$init_git" != "true" ] || ! grep -qF '`git`: `true` (default)' "$pk_maint"; then
-    fail "task-log" "install.sh init default git='$init_git' does not match maintenance.md"
+    fail "task-log" "install.sh init default git='$init_git' does not match task-log-maintenance.md"
   fi
 
   if [ -z "$init_max" ] || ! grep -qF "Default \`max-completed\` is $init_max" "$pk_skill" || ! grep -qF "\`max-completed\`: default $init_max" "$pk_maint"; then
-    fail "task-log" "install.sh init default max-completed='$init_max' does not match SKILL.md/maintenance.md"
+    fail "task-log" "install.sh init default max-completed='$init_max' does not match task-log.md/task-log-maintenance.md"
   fi
 
   if [ -z "$init_prune" ] || ! grep -qF "\`prune-to\`: \`$init_prune\` (default)" "$pk_maint"; then
-    fail "task-log" "install.sh init default prune-to='$init_prune' does not match maintenance.md"
+    fail "task-log" "install.sh init default prune-to='$init_prune' does not match task-log-maintenance.md"
   fi
 fi
 
