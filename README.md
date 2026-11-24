@@ -6,7 +6,7 @@ Shared agent skills for **OpenCode**, **Claude Code**, and **Codex**. One source
 
 | Skill | What it gives | Version |
 |---|---|---|
-| [`grimoire`](skills/grimoire/SKILL.md) | One umbrella skill with sub-commands `code-rules` (coding rules, reviewer and edge-case checklists), `task-log` (progress tracking and cross-session resume via per-repo PROGRESS.md), and `init` (per-project settings). | 0.1.0 |
+| [`grimoire`](skills/grimoire/SKILL.md) | One umbrella skill with sub-commands `code-rules` (coding rules, reviewer and edge-case checklists), `task-log` (progress tracking and cross-session resume via per-repo PROGRESS.md), and `init` (per-project settings). | 0.2.0 |
 
 ## Install
 
@@ -61,6 +61,10 @@ Symlinked skills were discovered and loaded in all three tools on macOS (2026-11
 ## Add a skill
 
 Read [`AGENTS.md`](AGENTS.md) first. It has the layout, the do's and don'ts, and the steps.
+
+## References & Sources
+
+- **`code-rules`** adapts [Andrej Karpathy's notes on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): hidden assumptions, overcomplication, unrequested edits, unverified completion.
 
 ## License
 

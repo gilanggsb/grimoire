@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.2.0: integrate Andrej Karpathy's LLM coding guidelines into `code-rules` (caution over speed, explicit assumptions/push back in Planner, surgical scope & dead-code reporting in MUST 1, verifiable goals in MUST 6, loop until verified in MUST 11, anti-speculative abstraction & impossible-case handling in SHOULD, senior test in review checklist; MUST 10 limited to added dead code). Add `## References & Sources` to `README.md`. Size: 15204 -> 16058 B, delta +854 B, est. 3801 -> 4014 tokens (+213, bytes/4), +5.6%.
 - `grimoire` 0.1.0: one umbrella skill with sub-commands `code-rules`, `task-log`, and `init`. The former `engineering-standards` and `progress-keeper` are merged in as `references/`. Size: 13496 -> 15204 B, delta +1708 B, est. 3374 -> 3801 tokens (+427, bytes/4), +12.7%.
 - OpenCode `/grimoire` command (`opencode/commands/grimoire.md`), linked by `install.sh`.
 - `install.sh --init [path]`: creates `.grimoire/grimoire-settings.json`. It rejects a path that does not exist.

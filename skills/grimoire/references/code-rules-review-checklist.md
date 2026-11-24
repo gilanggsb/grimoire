@@ -10,10 +10,11 @@ Use this when you review a diff. Check concrete signals, not "is it readable?".
 - [ ] No "clever" code (dense one-liners, tricks) when a plain version is equally fast.
 - [ ] Non-obvious code has a comment that explains why.
 - [ ] **Junior test:** a junior developer could change this code safely without asking. Name every part that fails this test.
+- [ ] **Senior test:** a senior engineer would not call it overcomplicated (200 lines that could be 50 fail).
 
-## MUST rules (from SKILL.md)
+## MUST rules (from code-rules.md)
 
-- [ ] Only the acceptance criteria are implemented. No unrelated changes.
+- [ ] Every changed line traces to the acceptance criteria. No adjacent refactor, reformat, or pre-existing dead code removed.
 - [ ] Existing behavior is preserved, or the change is in the task.
 - [ ] No unapproved dependency, public API change, or migration.
 - [ ] No secrets in code, logs, errors, or fixtures.
@@ -22,7 +23,7 @@ Use this when you review a diff. Check concrete signals, not "is it readable?".
 - [ ] Every listed edge case has an expected outcome and a test.
 - [ ] Automated checks passed, with output.
 - [ ] No obvious waste (N+1, nested loops over large data, repeated I/O in hot paths).
-- [ ] No debug code, dead code, commented-out code, or TODO without context.
+- [ ] No added debug code, dead code, commented-out code, or TODO without context.
 - [ ] The report lists commands run, results, and checks not run.
 
 ## Verdict

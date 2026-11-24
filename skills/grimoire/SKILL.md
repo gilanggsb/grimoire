@@ -3,7 +3,7 @@ name: grimoire
 description: Shared coding rules, task tracking, and project setup, run as /grimoire <sub-command>. Use when writing, changing, reviewing, or planning code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when a multi-step task needs PROGRESS.md, a resume in a new session, or a hand-off to another agent (task-log); or when the user says /grimoire, /grimoire <sub-command>, or /grimoire init. Not for answering questions, explaining code, one-off questions, or non-code writing.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.2.0"
 ---
 
 # Grimoire
