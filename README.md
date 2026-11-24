@@ -157,9 +157,19 @@ Symlink discovery and command routing have been verified on macOS:
 
 ## Installation & Setup
 
-### Recommended: Local Symlink Install
+### 1-Liner Quick Install (Recommended)
 
-Clone the repository and run the installer. This sets up symlinks so any future `git pull` updates your agent skills immediately without re-installation:
+Install or update all Grimoire skills directly with a single command without manual cloning:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash
+```
+
+> **How it works:** This clones Grimoire into `~/.local/share/grimoire` (or updates it if already present via `git pull` or GitHub archive fallback) and symlinks the skills into your agent directories. Running the command again in the future automatically updates all skills.
+
+### Developer / Local Symlink Install
+
+If you prefer to clone the repository manually or contribute to Grimoire:
 
 ```sh
 # 1. Clone the repository
@@ -178,9 +188,9 @@ To clean up links later:
 ./install.sh --uninstall
 ```
 
-### Manual Install (No Git Symlink)
+### Manual Direct Copy (No Symlink)
 
-If you prefer to install Grimoire directly without keeping a local git repository:
+If you prefer to install Grimoire directly without symlinks or keeping a local git repository:
 Simply copy the [`skills/grimoire`](skills/grimoire) directory into your agent's skill path:
 - For Claude Code: `cp -r skills/grimoire ~/.claude/skills/`
 - For Codex / OpenCode: `cp -r skills/grimoire ~/.agents/skills/`

@@ -18,7 +18,7 @@
 #   ./install.sh --init [path] initialize .grimoire/ in target project (default: .)
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "$0")" && pwd)"
+repo_root="$(cd "$(dirname "$0")" 2>/dev/null && pwd || pwd)"
 skills_dir="$repo_root/skills"
 targets=("$HOME/.agents/skills" "$HOME/.claude/skills")
 commands_src="$repo_root/opencode/commands"
@@ -32,6 +32,34 @@ case "${1:-}" in
   --init) mode="init" ;;
   *) echo "Unknown option: $1" >&2; exit 2 ;;
 esac
+
+# Support remote execution (e.g. curl -fsSL ... | bash)
+if [ ! -d "$repo_root/skills" ] && [ "$mode" != "init" ]; then
+  repo_url="https://github.com/gilanggsb/grimoire.git"
+  archive_url="https://github.com/gilanggsb/grimoire/archive/refs/heads/development.tar.gz"
+  remote_target="${XDG_DATA_HOME:-$HOME/.local/share}/grimoire"
+
+  if command -v git >/dev/null 2>&1; then
+    if [ -d "$remote_target/.git" ]; then
+      echo "Updating grimoire in $remote_target..."
+      git -C "$remote_target" pull --ff-only 2>/dev/null || true
+    else
+      echo "Cloning grimoire to $remote_target..."
+      mkdir -p "$(dirname "$remote_target")"
+      git clone "$repo_url" "$remote_target"
+    fi
+  elif command -v curl >/dev/null 2>&1 && command -v tar >/dev/null 2>&1; then
+    echo "Downloading grimoire archive to $remote_target..."
+    mkdir -p "$remote_target"
+    curl -fsSL "$archive_url" | tar -xz --strip-components=1 -C "$remote_target"
+  else
+    echo "Error: git or curl+tar is required to install grimoire remotely." >&2
+    exit 1
+  fi
+  repo_root="$remote_target"
+  skills_dir="$repo_root/skills"
+  commands_src="$repo_root/opencode/commands"
+fi
 
 if [ "$mode" = "init" ]; then
   target_dir="${2:-.}"
