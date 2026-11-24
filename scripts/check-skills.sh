@@ -163,7 +163,9 @@ for cmd_file in "$repo_root"/opencode/commands/*.md; do
   names_skill=0
   for skill_path in "$skills_dir"/*/; do
     [ -d "$skill_path" ] || continue
-    if grep -qF "$(basename "$skill_path")" "$cmd_file"; then
+    # Count only a backticked name or a whole word, never a substring.
+    sk="$(basename "$skill_path")"
+    if grep -qF "\`$sk\`" "$cmd_file" || grep -qw -- "$sk" "$cmd_file"; then
       names_skill=1
       break
     fi
@@ -172,6 +174,31 @@ for cmd_file in "$repo_root"/opencode/commands/*.md; do
     fail "$cmd_label" "names no existing skill under skills/"
   fi
 done
+
+# Validate grimoire sub-commands: names come from the first column of the
+# Commands table in SKILL.md.
+gr_dir="$skills_dir/grimoire"
+if [ -f "$gr_dir/SKILL.md" ]; then
+  subcmds="$(grep -E '^\| *`' "$gr_dir/SKILL.md" | sed -E 's/^\| *`([^`]*)`.*/\1/')"
+  for sub in $subcmds; do
+    ref="references/$sub.md"
+    [ "$sub" = "init" ] && ref="references/settings.md"
+    if [ ! -f "$gr_dir/$ref" ]; then
+      fail "grimoire" "sub-command $sub has no $ref"
+    fi
+  done
+
+  # Every sub-command-like name in the opencode command must be a real one.
+  cmd_file="$repo_root/opencode/commands/grimoire.md"
+  if [ -f "$cmd_file" ]; then
+    for name in $(grep -oE '`[a-z][a-z0-9-]*`' "$cmd_file" | tr -d '`' | sort -u); do
+      [ "$name" = "grimoire" ] && continue
+      if ! echo "$subcmds" | grep -qxF "$name"; then
+        fail "opencode/grimoire.md" "\`$name\` is not a grimoire sub-command"
+      fi
+    done
+  fi
+fi
 
 # Print size and estimated token table per skill
 printf "\n%-24s %10s %10s %10s %12s\n" "Skill" "SKILL.md" "References" "Total" "Est. Tokens"
