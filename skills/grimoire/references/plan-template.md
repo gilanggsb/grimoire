@@ -16,21 +16,22 @@ phase: <n of m, or 1 of 1>
 
 ## Tasks
 
-### 1. <deliverable>
+### T1. <deliverable>
 
+- Waits on: <task IDs, or none>
 - Files: <path> (new | edit)
 - Interface: <signature, endpoint, or contract>
 - Test: <test name>: <assertion>
 - Edge cases: <case>: <expected outcome> (optional)
 - Verify: <command> -> <expected result>
 
-### 2. <deliverable>
+### T2. <deliverable>
 
 ...
 
 ## Review focus
 
-- <risk most likely to bite>: covered by task <n>
+- <risk most likely to bite>: covered by T<n>
 
 ## Later phases (optional)
 

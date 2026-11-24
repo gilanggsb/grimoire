@@ -4,19 +4,19 @@ Project and user instructions override these rules. Apply `code-rules` to every 
 
 ## Start or resume
 
-1. Read the plan file and `.grimoire/progress.md`. Resume at the first unchecked Step. Never redo a checked one.
+1. Read the plan file, then resume per `task-log` rule 1.
 2. If the plan is `draft`, show it and wait for approval.
 
 ## Task loop
 
-1. Take the next task. Implement only what it names.
-2. Run its Verify check. Show the output. A task is done only when the check passes.
-3. Tick its Step in `.grimoire/progress.md`. Update the log only at task boundaries.
-4. Go to the next task. Do not stop to check in between tasks unless a rule below says so.
+1. Take the next task whose `Waits on` tasks are done. Implement only what it names.
+2. A task is done only when its Verify check passes, with evidence per `code-rules`.
+3. Tick its Step per `task-log`.
+4. Go on. Do not check in between tasks unless a rule below says so.
 
 ## Rulings
 
-A plan gap, conflict, or ambiguity is yours to decide when the choice is reversible and stays inside the plan's scope. Record it under Decisions in `.grimoire/progress.md`:
+Decide a plan gap, conflict, or ambiguity yourself when the choice is reversible and inside the plan's scope. Record it under Decisions in `.grimoire/progress.md`:
 
 ```markdown
 - Ruling: <what you decided> - <why> - <cost if wrong> (<YYYY-MM-DD>)
@@ -34,10 +34,11 @@ Stop and revise the plan when any of these happens:
 - A discovered fact breaks an assumption in the plan.
 - The work grows a size (see `references/plan.md`).
 
-Edit only the affected tasks, mark them `(revised)`, and show the user the change. Large changes: wait for approval again.
+Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new task takes the next unused ID. Show the user the change. Large changes: wait for approval again.
 
 ## Finish
 
-1. Run the project's full checks and the review in `code-rules`. Show the output.
-2. Set the plan to `status: done` and prune plans beyond the limit in `references/plan.md`.
-3. Move the `task-log` entry to Done.
+1. Run the project's full checks and the review in `code-rules`.
+2. Learn: if the work taught something non-obvious, durable, and costly to forget, add a test that fails on that mistake. If no test can hold it, propose one line for the project's agent instructions file and wait for approval. Otherwise write nothing.
+3. Set the plan to `status: done` and prune plans beyond the limit in `references/plan.md`.
+4. Move the `task-log` entry to Done.

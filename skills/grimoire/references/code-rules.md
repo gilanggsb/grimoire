@@ -29,6 +29,7 @@ One agent may hold several roles.
 
 - Match the surrounding code: naming, structure, comment density, and idiom.
 - Prefer the simplest solution. No speculative abstraction, unasked configurability, single-use abstraction, or handling for impossible cases. Reuse existing patterns when justified.
+- Add an unrequested guard, retry, mode, or abstraction only if a contract needs it, its absence causes unnoticed harm, or adding it later is costly (data, public API, money, security). Else list it as "considered, not built" with the reason.
 - Comments explain why, not what.
 - Retries only when safe and bounded.
 

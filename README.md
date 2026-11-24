@@ -104,12 +104,12 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally inside an
 - **Proportional sizing:** Trivial (no plan), Small (inline plan, no file), Large (plan file), Split (one plan per phase; only the current phase is detailed, later phases stay one line each).
 - **Look before you ask:** reads the repo and `.grimoire/progress.md` first, asks only questions that change the plan, and states every assumed default.
 - **Approaches first:** 2-3 options with one-line trade-offs and a recommendation, picked before the plan is written.
-- **Decisions, not code:** each task names files, interface, test, and a `verify: command -> expected result` check. No function bodies.
+- **Decisions, not code:** each task has a stable ID (T1, never renumbered), `Waits on` dependencies, files, interface, test, and a `verify: command -> expected result` check. No function bodies.
 - **Self-review:** coverage, one decision per task, consistent names, risks tested, and a proportion check against plan bloat.
-- **Execution:** continuous task loop with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, and `task-log` integration by plan path instead of copied text.
+- **Execution:** continuous task loop with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text.
 - **Bounded files:** plans live in `.grimoire/plans/`, stay under ~150 lines, and at most 5 `done` plans are kept.
 
-Loaded cost: `plan.md` ~3.2 KB (~810 tokens); `plan-template.md` (~0.3K tokens) only when writing a plan file; `plan-execute.md` (~430 tokens) only when executing one.
+Loaded cost: `plan.md` ~3.3 KB (~815 tokens); `plan-template.md` (~0.3K tokens) only when writing a plan file; `plan-execute.md` (~475 tokens) only when executing one.
 
 ---
 
@@ -149,12 +149,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     2569 B    20581 B    23150 B         5787
+grimoire                     2569 B    21068 B    23637 B         5909
 ```
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **2,569 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently under **3,000 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: about **1,480 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,730 tokens**.
+- A coding task loads `SKILL.md` + `code-rules.md`: about **1,540 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,750 tokens**.
 
 ### Tested Compatibility Matrix
 
@@ -248,7 +248,7 @@ If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.m
 ## References & Sources
 
 Grimoire synthesizes battle-tested patterns from the AI engineering community:
-- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at about a quarter of the tokens per phase (planning ~1.5K vs ~6.4K, execution ~1.1K vs ~4.6K), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
+- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at about a quarter of the tokens per phase (planning ~1.5K vs ~6.4K, execution ~1.1K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
 - **`code-rules`** adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): addressing silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
 
 ---

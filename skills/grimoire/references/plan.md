@@ -4,7 +4,7 @@ Project and user instructions override these rules. This extends the Planner rol
 
 ## 1. Size the work
 
-Pick the smallest size that fits. Say the size in one line; the user can override it.
+Pick the smallest size that fits and say it; the user can override.
 
 | Size | When | Output |
 |---|---|---|
@@ -18,7 +18,7 @@ If the work grows mid-task, stop, say so, and step up a size.
 ## 2. Look before you ask
 
 - Read the code, docs, and `.grimoire/progress.md` first. Never ask what the repo can answer.
-- If the goal or the reason behind it is unclear, ask about it first. The reason decides the many small choices the user never mentions.
+- If the goal or its reason is unclear, ask that first. The reason settles the small choices the user never mentions.
 - Ask only questions whose answer changes the plan. One question per message, specific to this project.
 - Say every default you fill in. A default the user never saw is one they could not reject.
 
@@ -30,8 +30,9 @@ List 2 or 3 ways to build it, one line of trade-off each, and recommend one with
 
 - A task is the smallest unit with its own test and a deliverable a reviewer could reject on its own. Fold setup, config, and docs into the task that needs them.
 - Each task names its files, its interface (signature or contract), the test that proves it, and its check: "task -> verify: command -> expected result".
-- Write decisions, not code: signatures, test names, and assertions. No function bodies the signature and test already determine.
-- Order tasks so each one leaves the project working and testable.
+- Write decisions, not code: signatures, test names, assertions. No function bodies.
+- Give each task a stable ID (T1, T2, ...). Never renumber; a new task takes the next unused ID.
+- Order tasks so each one leaves the project working and testable. Name dependencies with `Waits on`; tasks with none may run in parallel or ship separately.
 - Set edge cases per `code-rules` (read `references/code-rules-edge-cases.md`).
 
 ## 5. Self-review before you show it
@@ -47,8 +48,7 @@ Fix issues inline. Do not re-review.
 ## 6. Approve and hand off
 
 - Approval covers only what the user saw. Wait for approval before you implement, then set `status: approved`.
-- Start a `task-log` entry with one Step per task title and a `**Plan:**` line with the plan path. Do not copy plan text into `.grimoire/progress.md`.
-- Read `references/plan-execute.md` when you implement a plan file or resume one.
+- Start a `task-log` entry with one Step per task (ID and title) and a `**Plan:**` line with the plan path. Do not copy plan text into `.grimoire/progress.md`.
 
 ## Plan files
 
