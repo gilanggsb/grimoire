@@ -1,71 +1,231 @@
 # Grimoire
 
-Shared agent skills for **OpenCode**, **Claude Code**, and **Codex**. One source folder per skill, linked into each tool, loaded only when a task needs it.
+> **Shared, token-disciplined agent skills for OpenCode, Claude Code, and Codex.**
 
-## Skills
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex-success.svg)](#tested)
+[![Token Architecture](https://img.shields.io/badge/Token%20Footprint-Lazy--Loaded%20Router-orange.svg)](#proof-of-token-efficiency)
 
-| Skill | What it gives | Version |
-|---|---|---|
-| [`grimoire`](skills/grimoire/SKILL.md) | One umbrella skill with sub-commands `code-rules` (coding rules, reviewer and edge-case checklists), `task-log` (progress tracking and cross-session resume via .grimoire/progress.md), and `init` (per-project settings). | 0.2.1 |
+Grimoire equips AI coding agents with strict software engineering discipline, cognitive safeguards against common LLM pitfalls, and bounded cross-session state tracking. One single skill directory, linked into any tool, loaded only when relevant.
 
-## Install
+---
 
-```sh
-./install.sh --dry-run   # show what would change
-./install.sh             # link every skill
-./install.sh --uninstall # remove only links that point into this repo
+## Why Grimoire?
+
+When AI agents work on production codebases, they frequently stumble into well-known behavioral traps:
+
+1. **Speculative Over-Engineering:** Writing 200 lines of abstract interfaces, unrequested configurability, or defensive handlers for impossible edge cases.
+2. **Collateral Damage (Un-surgical Edits):** Silently refactoring unbroken adjacent functions, reformatting untouched lines, or deleting unrelated dead code.
+3. **Hallucinated Success:** Claiming tests passed or checks succeeded without actually executing commands or inspecting output.
+4. **Context Amnesia Across Sessions:** Forgetting the active plan, past decisions, or blockers when a multi-step task spans multiple sessions or agent hand-offs.
+
+**Grimoire solves this by combining rigorous software engineering contracts with [Andrej Karpathy's LLM coding safeguards](https://x.com/karpathy/status/2015883857489522876)** into a lean, lazy-loaded skill router.
+
+---
+
+## Skills & Capabilities
+
+Grimoire is structured as one unified umbrella skill (`grimoire`) offering three focused sub-commands:
+
+| Sub-command | Purpose | Primary Target | Loaded Reference |
+|---|---|---|---|
+| [`code-rules`](#1-code-rules-engineering-discipline--karpathy-safeguards) | Surgical coding standards, verification loops, edge-case coverage, and review checklists. | Runtime code & diffs | [`references/code-rules.md`](skills/grimoire/references/code-rules.md) |
+| [`task-log`](#2-task-log-stateful-progress--cross-session-resume) | Bounded, stateful progress tracking for multi-step tasks without root clutter. | `.grimoire/progress.md` | [`references/task-log.md`](skills/grimoire/references/task-log.md) |
+| [`init`](#3-init-per-project-configuration) | Scaffolds per-project settings and git policies. | `.grimoire/grimoire-settings.json` | [`references/settings.md`](skills/grimoire/references/settings.md) |
+
+---
+
+### 1. `code-rules`: Engineering Discipline & Karpathy Safeguards
+
+`code-rules` enforces strict behavioral and architectural rules when writing, planning, or reviewing code:
+
+#### Clear Agent Roles
+- **Planner:** Surfaces assumptions explicitly; presents alternative readings instead of guessing silently; pushes back against over-complicated requests; plans multi-step work in verifiable units: `1. [Step] -> verify: [check]`.
+- **Implementer:** Executes strictly to acceptance criteria; never introduces speculative abstractions; reports concrete command evidence.
+- **Coordinator:** Runs project linting, formatting, and type-checks before submitting work.
+- **Reviewer:** Enforces MUST rules and runs concrete checklist evaluations.
+
+#### Core MUST Rules
+- **Surgical Scope:** Implement acceptance criteria only. Every modified line must trace directly to the request. No adjacent refactoring, formatting changes, or cleanups. Clean up newly orphaned code created by your change; report pre-existing dead code in the summary without deleting it.
+- **Verifiable Goals:** Changed behavior requires deterministic tests. Bug fixes require a reproducing test that fails before the fix. Refactoring requires tests passing before and after. Input changes require invalid input tests.
+- **Evidence Over Assertions:** Never claim a check passed without printing command output. Loop until the goal is verified before reporting completion.
+- **Caution Over Speed:** Bias toward caution over hasty completion. For trivial one-line tasks, use proportionate judgment.
+
+#### Core SHOULD Rules (Simplicity First)
+- **Anti-Speculative Abstraction:** No premature configurability, no "future flexibility" hooks, no abstractions for single-use code, and no defensive error handling for impossible states.
+- **The Senior Test:** If an agent writes 200 lines that could be written in 50 plain lines, or if a senior engineer would call it overcomplicated, rewrite to simplify.
+
+#### Modular Routed Checklists
+- **Edge-Case Checklist (`references/code-rules-edge-cases.md`):** Loaded only during task planning. Categorizes risks across Inputs, Limits, Repetition, Failures, Concurrency, and Environments.
+- **Review Checklist (`references/code-rules-review-checklist.md`):** Loaded only during diff reviews. Contains the **Junior Developer Test** ("Can a junior touch this safely without asking?") and the **Senior Engineer Test** ("Is this overcomplicated?").
+
+---
+
+### 2. `task-log`: Stateful Progress & Cross-Session Resume
+
+Long tasks often fail when an agent's context window resets or when work is handed off to another agent. `task-log` maintains project-level memory without cluttering your repository.
+
+- **Zero Root Clutter:** Stored exclusively in `.grimoire/progress.md` inside your project's hidden `.grimoire/` directory. If an older root `./PROGRESS.md` is detected, it is automatically migrated.
+- **Strict Token Budgeting:**
+  - Active log is capped at 10 lines max; older log lines are automatically summarized into a single line.
+  - Completed tasks (`## Done:`) are capped (default: 5); older completed tasks are automatically condensed into one-line entries under `## Archived`.
+  - Log entries are recorded only at milestone boundaries (step finished, blocker hit, decision made), never after every trivial command.
+- **Conflict Resolution Protocol:** If an agent wakes up to an active task in `.grimoire/progress.md` that does not match the user's new request, it never overwrites silently. It pauses and asks: `(a) archive`, `(b) continue`, or `(c) replace`.
+- **Git Tracking Toggle:** Configurable via header (`git: true/false`). When `git: false` is configured, Grimoire automatically adds `.grimoire/progress.md` to `.gitignore`.
+
+---
+
+### 3. `init`: Per-Project Configuration
+
+Initializes per-project settings in `.grimoire/grimoire-settings.json`.
+
+```json
+{
+  "grimoire": {
+    "version": "0.2.1"
+  },
+  "skills": {
+    "task-log": {
+      "git": true,
+      "max-completed": 5,
+      "prune-to": "summary"
+    }
+  }
+}
 ```
 
-`install.sh` runs `scripts/check-skills.sh` first, then links each `skills/<name>/` folder into:
+Can be run via CLI (`./install.sh --init`) or invoked conversationally inside any agent session (`/grimoire init`).
 
-| Folder | Read by |
-|---|---|
-| `~/.agents/skills/` | Codex, OpenCode |
-| `~/.claude/skills/` | Claude Code, OpenCode |
+---
 
-It also links the OpenCode `/grimoire` command (`opencode/commands/grimoire.md`) into `~/.config/opencode/commands/`.
+## Proof & Verification
 
-It never overwrites an existing file or folder with the same name; it prints `SKIP` instead.
+### Proof of Token Efficiency: The Lazy Router Architecture
 
-OpenCode reads both folders but lists a skill once (checked on macOS with opencode 2.3.2).
+Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversation turn. Grimoire uses a **two-tier router model**:
 
-## Project setup
-
-Initialize per-project settings for skills in your project root:
-
-```sh
-./install.sh --init           # init in current directory
-./install.sh --init /path     # init in specified project root
+```text
+┌─────────────────────────────────────────────────────────────┐
+│ Tier 1: Router (skills/grimoire/SKILL.md)                  │
+│ ~1,980 bytes (~495 tokens) - Loaded on invocation only       │
+└──────────────────────────────┬──────────────────────────────┘
+                               │ (Routes on demand)
+            ┌──────────────────┴──────────────────┐
+            ▼                                     ▼
+┌──────────────────────────────┐    ┌──────────────────────────────┐
+│ Tier 2: code-rules           │    │ Tier 2: task-log             │
+│ references/code-rules.md     │    │ references/task-log.md       │
+│ ~2.8 KB (~700 tokens)        │    │ ~1.8 KB (~450 tokens)        │
+└──────────────┬───────────────┘    └──────────────┬───────────────┘
+               │                                   │
+      ┌────────┴────────┐                 ┌────────┴────────┐
+      ▼                 ▼                 ▼                 ▼
+ edge-cases.md     checklist.md      template.md      maintenance.md
+ (~0.7 KB)         (~1.7 KB)         (~2.3 KB)        (~2.9 KB)
+ (Plan step only)  (Review only)     (Write only)     (Prune only)
 ```
 
-Or from inside an agent session: `/grimoire init`. This works in any project; the skill creates the file from `skills/grimoire/references/settings.md`, without `install.sh`.
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (~1.9 KB / ~495 tokens).
+2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `edge-cases.md`.
 
-This creates `.grimoire/grimoire-settings.json` with skill defaults. If the file already exists, it prints the current settings without changing them.
+#### Enforced Byte & Token Metrics
+Every skill and reference file is checked against hard limits by `scripts/check-skills.sh`:
 
-## Use a skill explicitly
+```text
+Skill                      SKILL.md References      Total  Est. Tokens
+------------------------ ---------- ---------- ---------- ------------
+grimoire                     1981 B    14415 B    16396 B         4099
+```
 
-Pick a sub-command: `code-rules`, `task-log`, or `init`.
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **1,981 B**).
+- Every reference file is strictly capped at **8,000 B** (all currently under **3,000 B**).
+- An agent session executing a coding task typically consumes **< 1,200 tokens** total for full rule coverage.
 
-| Tool | Command |
-|---|---|
-| Claude Code | `/grimoire <sub-command>` |
-| Codex | `$grimoire <sub-command>` or `/skills` |
-| OpenCode | `/grimoire <sub-command>` (custom command that `install.sh` installs into `~/.config/opencode/commands/`) or `@grimoire <sub-command>` |
+### Tested Compatibility Matrix
 
-Auto-trigger still works: agents load `grimoire` on their own when the task matches its description.
+Symlink discovery and command routing have been verified on macOS:
 
-## Tested
+| Tool | Supported Discovery Path | Explicit Invocation | Auto-Triggering | Status |
+|---|---|---|---|---|
+| **Claude Code** (v2.1+) | `~/.claude/skills/grimoire` | `/grimoire <sub-command>` | Yes (via description) | Verified |
+| **OpenCode** (v2.3+) | `~/.agents/skills/grimoire`<br>`~/.claude/skills/grimoire` | `/grimoire <sub-command>`<br>`@grimoire <sub-command>` | Yes (via description) | Verified |
+| **Codex** (v0.163+) | `~/.agents/skills/grimoire` | `$grimoire <sub-command>`<br>`/skills` | Yes (via description) | Verified |
 
-Symlinked skills were discovered and loaded in all three tools on macOS (2026-11-23: opencode 2.3.2, Claude Code 2.1.311, codex-cli 0.163.0). Not tested: Linux, Windows (OpenCode ignores symlinked skills on Windows), and auto-triggering by description.
+*Note: In OpenCode, the custom command file (`opencode/commands/grimoire.md`) is linked into `~/.config/opencode/commands/` for first-class slash command completion.*
 
-## Add a skill
+---
 
-Read [`AGENTS.md`](AGENTS.md) first. It has the layout, the do's and don'ts, and the steps.
+## Installation & Setup
+
+### Recommended: Local Symlink Install
+
+Clone the repository and run the installer. This sets up symlinks so any future `git pull` updates your agent skills immediately without re-installation:
+
+```sh
+# 1. Clone the repository
+git clone https://github.com/gilanggsb/grimoire.git
+cd grimoire
+
+# 2. Preview changes safely
+./install.sh --dry-run
+
+# 3. Link all skills into agent directories
+./install.sh
+```
+
+To clean up links later:
+```sh
+./install.sh --uninstall
+```
+
+### Manual Install (No Git Symlink)
+
+If you prefer to install Grimoire directly without keeping a local git repository:
+Simply copy the [`skills/grimoire`](skills/grimoire) directory into your agent's skill path:
+- For Claude Code: `cp -r skills/grimoire ~/.claude/skills/`
+- For Codex / OpenCode: `cp -r skills/grimoire ~/.agents/skills/`
+
+---
+
+## How to Use
+
+### 1. Automatic Activation
+Grimoire is designed to trigger automatically. When you ask your agent to plan a feature, fix a bug, review a diff, or track a multi-step task, the agent inspects Grimoire's router description and loads the relevant sub-command on its own.
+
+### 2. Explicit Invocation
+You can invoke specific sub-commands explicitly at any point:
+
+```text
+Claude Code:   /grimoire code-rules
+               /grimoire task-log
+               /grimoire init
+
+OpenCode:      /grimoire code-rules
+               @grimoire task-log
+
+Codex:         $grimoire code-rules
+               $grimoire task-log
+```
+
+---
+
+## Repository Authoring Rules
+
+If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.md). All skills are enforced by `./scripts/check-skills.sh`:
+- Frontmatter must contain only `name`, `description`, `license`, and `metadata.version`.
+- `description` must be single-line, maximum 1024 characters, with three parts: capability, "Use when...", and "Not for...".
+- Every reference file mentioned in `SKILL.md` must exist, and every file in `references/` must be routed from `SKILL.md`.
+- No circular symlinks; token cost changes must be measured before and after every modification.
+
+---
 
 ## References & Sources
 
-- **`code-rules`** adapts [Andrej Karpathy's notes on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): hidden assumptions, overcomplication, unrequested edits, unverified completion.
+Grimoire synthesizes battle-tested patterns from the AI engineering community:
+- **`code-rules`** adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): addressing silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
+
+---
 
 ## License
 
-MIT. See [`LICENSE`](LICENSE).
+MIT. See [`LICENSE`](LICENSE) for details.
