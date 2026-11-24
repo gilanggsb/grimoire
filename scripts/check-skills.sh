@@ -107,21 +107,24 @@ install_script="$repo_root/install.sh"
 pk_skill="$skills_dir/grimoire/references/task-log.md"
 pk_maint="$skills_dir/grimoire/references/task-log-maintenance.md"
 
-if [ -f "$install_script" ] && [ -f "$pk_skill" ] && [ -f "$pk_maint" ]; then
+init_git="" init_max="" init_prune=""
+if [ -f "$install_script" ]; then
   init_git="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"git":' | awk '{print $2}' | tr -d ',')"
   init_max="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"max-completed":' | awk '{print $2}' | tr -d ',')"
   init_prune="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"prune-to":' | awk '{print $2}' | tr -d '",')"
+fi
 
+if [ -f "$install_script" ] && [ -f "$pk_skill" ] && [ -f "$pk_maint" ]; then
   if [ "$init_git" != "true" ] || ! grep -qF '`git`: `true` (default)' "$pk_maint"; then
-    fail "task-log" "install.sh init default git='$init_git' does not match task-log-maintenance.md"
+    fail "grimoire" "install.sh init default git='$init_git' does not match task-log-maintenance.md"
   fi
 
   if [ -z "$init_max" ] || ! grep -qF "Default \`max-completed\` is $init_max" "$pk_skill" || ! grep -qF "\`max-completed\`: default $init_max" "$pk_maint"; then
-    fail "task-log" "install.sh init default max-completed='$init_max' does not match task-log.md/task-log-maintenance.md"
+    fail "grimoire" "install.sh init default max-completed='$init_max' does not match task-log.md/task-log-maintenance.md"
   fi
 
   if [ -z "$init_prune" ] || ! grep -qF "\`prune-to\`: \`$init_prune\` (default)" "$pk_maint"; then
-    fail "task-log" "install.sh init default prune-to='$init_prune' does not match task-log-maintenance.md"
+    fail "grimoire" "install.sh init default prune-to='$init_prune' does not match task-log-maintenance.md"
   fi
 fi
 
@@ -132,9 +135,6 @@ if [ -f "$install_script" ] && [ -f "$gr_settings" ]; then
   ref_git="$(echo "$ref_block" | grep '"git":' | awk '{print $2}' | tr -d ',')"
   ref_max="$(echo "$ref_block" | grep '"max-completed":' | awk '{print $2}' | tr -d ',')"
   ref_prune="$(echo "$ref_block" | grep '"prune-to":' | awk '{print $2}' | tr -d '",')"
-  init_git="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"git":' | awk '{print $2}' | tr -d ',')"
-  init_max="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"max-completed":' | awk '{print $2}' | tr -d ',')"
-  init_prune="$(sed -n '/"task-log"/,/}/p' "$install_script" | grep '"prune-to":' | awk '{print $2}' | tr -d '",')"
 
   if [ -z "$ref_git" ] || [ "$ref_git" != "$init_git" ]; then
     fail "grimoire" "settings.md git='$ref_git' does not match install.sh '$init_git'"
@@ -146,6 +146,32 @@ if [ -f "$install_script" ] && [ -f "$gr_settings" ]; then
     fail "grimoire" "settings.md prune-to='$ref_prune' does not match install.sh '$init_prune'"
   fi
 fi
+
+# Each opencode command needs frontmatter, a description, and a real skill name.
+for cmd_file in "$repo_root"/opencode/commands/*.md; do
+  [ -f "$cmd_file" ] || continue
+  cmd_label="opencode/$(basename "$cmd_file")"
+
+  if [ "$(head -n 1 "$cmd_file")" != "---" ]; then
+    fail "$cmd_label" "must start with a --- frontmatter line"
+  fi
+
+  if [ -z "$(frontmatter_field "$cmd_file" description)" ]; then
+    fail "$cmd_label" "description is missing or empty"
+  fi
+
+  names_skill=0
+  for skill_path in "$skills_dir"/*/; do
+    [ -d "$skill_path" ] || continue
+    if grep -qF "$(basename "$skill_path")" "$cmd_file"; then
+      names_skill=1
+      break
+    fi
+  done
+  if [ "$names_skill" -eq 0 ]; then
+    fail "$cmd_label" "names no existing skill under skills/"
+  fi
+done
 
 # Print size and estimated token table per skill
 printf "\n%-24s %10s %10s %10s %12s\n" "Skill" "SKILL.md" "References" "Total" "Est. Tokens"
