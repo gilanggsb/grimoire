@@ -33,6 +33,10 @@ Files for this run (read them with your file tool):
 - Objective checks: $out/grade.json
 - Diff: $out/run.diff
 - Transcript: $out/transcript.jsonl"
+  if [ -s "$out/agent.stderr" ]; then
+    prompt="$prompt
+- Agent stderr (may hold the tool trace): $out/agent.stderr"
+  fi
 
   if ! (cd "$out" && "${review_cmd[@]}" "$prompt") > "$out/review.md.tmp" 2> "$out/review.stderr"; then
     echo "   reviewer failed, see $out/review.stderr"

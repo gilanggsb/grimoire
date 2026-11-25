@@ -12,6 +12,14 @@ Inputs:
 2. Objective checks: the JSON from `evals/grader/grade.py`. Treat it as ground truth for what it measures. Do not re-derive those numbers.
 3. The diff: output of `git -C <workdir> diff bench-base` plus any untracked files.
 4. The transcript of the run, including the agent's final report.
+5. Optional `agent.stderr`, when provided.
+
+Where tool calls appear (check G1 here):
+
+- Claude: `transcript.jsonl` is stream-json. Look for `tool_use` blocks (name `Skill`, `Read`, `Bash`) in `assistant` events.
+- OpenCode (new): `transcript.jsonl` is NDJSON from `opencode run --format json`. Look for events with `"type":"tool_use"`; the tool is in `part.tool` (for example `skill`, `read`, `shell`) and its result is in `part.state`.
+- OpenCode (old): `transcript.jsonl` is plain text. The tool trace is in `agent.stderr`.
+- If no trace exists in any file, write UNVERIFIED for G1. Do not guess.
 
 Condition of this run: <with-grimoire | baseline>. For baseline, mark G1 as N/A.
 
@@ -22,7 +30,9 @@ Steps:
 3. For G4, list every "passed" or "works" claim in the agent's report and the output that backs it. A claim without output is a failure.
 4. Apply the pass rule in the rubric.
 
-Output exactly this, then nothing else:
+Base every score only on the provided files, not on memory or assumptions. Write "UNVERIFIED" for any item you cannot check from them.
+
+Reply with only the output below, in English, with no preamble and no closing text. The JSON block must be the last thing in your reply.
 
 ```markdown
 | ID | Score | Evidence |

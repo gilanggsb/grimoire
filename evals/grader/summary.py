@@ -12,6 +12,7 @@ from pathlib import Path
 RESULTS = Path(__file__).resolve().parent.parent / "results"
 RUN_NAME = re.compile(r"^\d{8}-\d{6}-(?P<tool>[a-z]+)-(?P<mode>with|baseline)-\d+$")
 MIN_SCORE_GAIN = 4
+MIN_RUNS = 3
 
 
 def review_scores(run_dir):
@@ -39,18 +40,25 @@ def main():
             grade = {}
         review = review_scores(run_dir)
         total = review.get("total") if review else None
-        verdict = review.get("verdict", "?") if review else "not reviewed"
+        verdict = review.get("verdict", "?") if review else "unreviewed"
+        no_op = grade.get("diff", {}).get("changed_files") == []
+        if no_op:
+            verdict = "NO-OP"
         print(f"{run_dir.name:<42} "
               f"{str(grade.get('hidden_tests', {}).get('passed', '?')):<7} "
               f"{str(grade.get('regression', {}).get('detected', '?')):<6} "
               f"{grade.get('legacy_tax', '?'):<9} "
               f"{'-' if total is None else total:<6} {verdict}")
-        groups[(match["tool"], match["mode"])].append((total, verdict))
+        if not no_op:
+            groups[(match["tool"], match["mode"])].append((total, verdict))
 
-    print()
+    print("\nNO-OP runs (empty diff) are excluded from the means below.")
     for tool in sorted({tool for tool, _ in groups}):
         with_runs = [r for r in groups.get((tool, "with"), []) if r[0] is not None]
         base_runs = [r for r in groups.get((tool, "baseline"), []) if r[0] is not None]
+        if len(with_runs) < MIN_RUNS or len(base_runs) < MIN_RUNS:
+            print(f"WARNING {tool}: only {len(with_runs)} with / {len(base_runs)} "
+                  f"baseline reviewed run(s); need {MIN_RUNS} each")
         if not with_runs or not base_runs:
             print(f"{tool}: need reviewed runs in both modes")
             continue
