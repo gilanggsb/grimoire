@@ -10,7 +10,8 @@ repo="$(cd "$(dirname "$0")/.." && pwd)"
 if [ -n "${REVIEW_CMD:-}" ]; then
   read -r -a review_cmd <<< "$REVIEW_CMD"
 else
-  review_cmd=(claude -p --allowedTools "Read" --disallowedTools "Skill")
+  # `=` form: these flags are variadic, so a space-separated value would eat the prompt.
+  review_cmd=(claude -p --allowedTools=Read --disallowedTools=Skill)
 fi
 command -v "${review_cmd[0]}" >/dev/null || { echo "Not found: ${review_cmd[0]}" >&2; exit 1; }
 
