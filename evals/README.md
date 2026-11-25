@@ -29,7 +29,7 @@ make bench-clean                   # delete evals/results/
 
 - Results go to `evals/results/<stamp>-<tool>-<mode>-<n>/` (git-ignored): transcript, grade.json, diff, review.md.
 - `bench-with` links this clone's skill. `bench-baseline` unlinks it and links it back afterwards. If Grimoire is also installed from somewhere else (for example the curl install in `~/.local/share/grimoire`), the run stops instead of producing a wrong baseline.
-- Override commands when your CLI flags differ: `AGENT_CMD="claude -p --model sonnet" make bench-with`, `REVIEW_CMD="..." make bench-review`. The prompt is appended as the last argument.
+- Override commands when your CLI flags differ: `AGENT_CMD="claude -p --model sonnet" make bench-with`, `REVIEW_CMD="..." make bench-review`. The prompt is appended as the last argument. Claude runs use `BENCH_MODEL` (default `sonnet`), e.g. `BENCH_MODEL=opus make bench-with`.
 - The default reviewer is `claude -p` with only file reading and with skills blocked, so Grimoire cannot bias its own score.
 
 ## Run once by hand
