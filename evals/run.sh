@@ -12,6 +12,11 @@
 # Claude runs ignore user config (--setting-sources project, auto memory off)
 # and use BENCH_MODEL (default: sonnet). In mode "with", the skill is copied
 # into the workdir (.claude/skills/grimoire) and git-excluded from the diff.
+# OpenCode runs ignore user config: XDG_CONFIG_HOME points to an empty temp dir
+# (auth stays in XDG_DATA_HOME), OPENCODE_DISABLE_CLAUDE_CODE=1, and --standalone
+# (the background service would keep the real config). Model: OPENCODE_MODEL
+# (default: opencode's default). In mode "with", the skill is copied into
+# .opencode/skills/grimoire and git-excluded from the diff.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -21,13 +26,16 @@ runs="${3:-1}"
 skill_links=("$HOME/.claude/skills/grimoire" "$HOME/.agents/skills/grimoire")
 
 bench_model="${BENCH_MODEL:-sonnet}"
+opencode_model="${OPENCODE_MODEL:-}"
+oc_model_args=()
+[ -z "$opencode_model" ] || oc_model_args=(--model "$opencode_model")
 
 case "$tool" in
   claude) default_cmd=(claude -p --setting-sources project --model "$bench_model"
                        --allowedTools "Read,Edit,Write,Bash,Glob,Grep,Skill"
                        --output-format stream-json --verbose) ;;
   codex) default_cmd=(codex exec --full-auto) ;;
-  opencode) default_cmd=(opencode run) ;;
+  opencode) default_cmd=(opencode run --standalone --format json ${oc_model_args[@]+"${oc_model_args[@]}"}) ;;
   *) echo "Unknown tool: $tool (claude, codex, opencode)" >&2; exit 2 ;;
 esac
 if [ -n "${AGENT_CMD:-}" ]; then
@@ -84,9 +92,10 @@ for n in $(seq 1 "$runs"); do
   wd="$("$repo/evals/setup.sh")"
   echo "$wd" > "$out/workdir"
   if [ "$mode" = with ] && [ "$tool" = claude ]; then copy_skill .claude/skills; fi
+  if [ "$mode" = with ] && [ "$tool" = opencode ]; then copy_skill .opencode/skills; fi
   echo "== run $n/$runs: $tool $mode (workdir $wd)"
 
-  if ! (cd "$wd" && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && "${agent_cmd[@]}" "$prompt") > "$out/transcript.jsonl" 2> "$out/agent.stderr"; then
+  if ! (cd "$wd" && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; }; } && "${agent_cmd[@]}" "$prompt") > "$out/transcript.jsonl" 2> "$out/agent.stderr"; then
     echo "   agent exited non-zero, see $out/agent.stderr"
   fi
 
