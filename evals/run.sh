@@ -12,9 +12,12 @@
 # Claude runs ignore user config (--setting-sources project, auto memory off)
 # and use BENCH_MODEL (default: sonnet). In mode "with", the skill is copied
 # into the workdir (.claude/skills/grimoire) and git-excluded from the diff.
-# OpenCode runs ignore user config: XDG_CONFIG_HOME points to an empty temp dir
+# OpenCode runs ignore user config: XDG_CONFIG_HOME points to a temp dir
 # (auth stays in XDG_DATA_HOME), OPENCODE_DISABLE_CLAUDE_CODE=1, and --standalone
-# (the background service would keep the real config). Model: OPENCODE_MODEL
+# (the background service would keep the real config). The temp config keeps
+# only the "provider"/"providers" block of ~/.config/opencode/opencode.json[c] (override:
+# OPENCODE_BENCH_PROVIDERS_FROM=<path>), so custom providers work. Provider env
+# vars such as API keys ("{env:NAME}") must be set in the environment. Model: OPENCODE_MODEL
 # (default: opencode's default). In mode "with", the skill is copied into
 # .opencode/skills/grimoire and git-excluded from the diff.
 set -euo pipefail
@@ -86,6 +89,74 @@ esac
 prompt="$(sed '1,/^---$/d' "$repo/evals/prompt.md" | sed '/./,$!d')"
 stamp="$(date +%Y%m%d-%H%M%S)"
 
+# Write only the provider block of the user's opencode config to $1/opencode/opencode.json.
+# Skips silently when there is no source or no provider key. Never prints contents.
+write_oc_providers() {
+  local src="${OPENCODE_BENCH_PROVIDERS_FROM:-}" f
+  if [ -z "$src" ]; then
+    for f in "$HOME/.config/opencode/opencode.jsonc" "$HOME/.config/opencode/opencode.json"; do
+      if [ -f "$f" ]; then src="$f"; break; fi
+    done
+  fi
+  [ -n "$src" ] && [ -f "$src" ] || return 0
+  mkdir -p "$1/opencode"
+  python3 - "$src" "$1/opencode/opencode.json" 2>/dev/null <<'PY' || rm -f "$1/opencode/opencode.json"
+import json, os, re, sys
+src, dest = sys.argv[1], sys.argv[2]
+text = open(src, encoding="utf-8").read()
+# strip // and /* */ comments outside strings
+out, i, n, instr = [], 0, len(text), False
+while i < n:
+    c = text[i]
+    if instr:
+        out.append(c)
+        if c == "\\" and i + 1 < n:
+            out.append(text[i + 1]); i += 1
+        elif c == '"':
+            instr = False
+    elif c == '"':
+        instr = True; out.append(c)
+    elif text.startswith("//", i):
+        while i < n and text[i] != "\n": i += 1
+        continue
+    elif text.startswith("/*", i):
+        j = text.find("*/", i + 2)
+        i = n if j < 0 else j + 2
+        continue
+    else:
+        out.append(c)
+    i += 1
+text = "".join(out)
+# strip trailing commas before } or ] (outside strings)
+res, instr, i = [], False, 0
+while i < len(text):
+    c = text[i]
+    if instr:
+        res.append(c)
+        if c == "\\" and i + 1 < len(text):
+            res.append(text[i + 1]); i += 1
+        elif c == '"':
+            instr = False
+    elif c == '"':
+        instr = True; res.append(c)
+    elif c == ",":
+        m = re.compile(r"\s*[}\]]").match(text, i + 1)
+        if not m: res.append(c)
+    else:
+        res.append(c)
+    i += 1
+data = json.loads("".join(res))
+# "provider" (opencode v1) or "providers" (opencode v2); nothing else is kept
+keys = ("$schema", "provider", "providers")
+if not isinstance(data, dict) or not any(k in data for k in keys[1:]):
+    sys.exit(1)
+keep = {k: data[k] for k in keys if k in data}
+fd = os.open(dest, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+with os.fdopen(fd, "w") as fh:
+    json.dump(keep, fh)
+PY
+}
+
 for n in $(seq 1 "$runs"); do
   out="$repo/evals/results/$stamp-$tool-$mode-$n"
   mkdir -p "$out"
@@ -95,7 +166,7 @@ for n in $(seq 1 "$runs"); do
   if [ "$mode" = with ] && [ "$tool" = opencode ]; then copy_skill .opencode/skills; fi
   echo "== run $n/$runs: $tool $mode (workdir $wd)"
 
-  if ! (cd "$wd" && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; }; } && "${agent_cmd[@]}" "$prompt") > "$out/transcript.jsonl" 2> "$out/agent.stderr"; then
+  if ! (cd "$wd" && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; write_oc_providers "$cfg"; }; } && "${agent_cmd[@]}" "$prompt") > "$out/transcript.jsonl" 2> "$out/agent.stderr"; then
     echo "   agent exited non-zero, see $out/agent.stderr"
   fi
 
