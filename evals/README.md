@@ -11,8 +11,28 @@ Tests whether Grimoire changes agent behavior on one realistic task. It checks t
 | `grader/` (other files) | Hidden tests and a reference solution. Never give these to the agent. |
 | `rubric.md` | Gates, criteria, and minimum scores. |
 | `reviewer-prompt.md` | Prompt for a separate agent that scores the run. |
+| `run.sh`, `review.sh`, `grader/summary.py` | Automation behind the `make bench*` targets in the root `Makefile`. |
 
-## Run once
+## Quick run (Makefile)
+
+From the repo root:
+
+```sh
+make bench                         # 3 runs with Grimoire, 3 baseline, review, summary
+make bench TOOL=codex RUNS=1       # other tool, fewer runs
+make bench-with                    # or one step at a time:
+make bench-baseline                #   bench-with, bench-baseline,
+make bench-review                  #   bench-review, bench-summary
+make bench-summary
+make bench-clean                   # delete evals/results/
+```
+
+- Results go to `evals/results/<stamp>-<tool>-<mode>-<n>/` (git-ignored): transcript, grade.json, diff, review.md.
+- `bench-with` links this clone's skill. `bench-baseline` unlinks it and links it back afterwards. If Grimoire is also installed from somewhere else (for example the curl install in `~/.local/share/grimoire`), the run stops instead of producing a wrong baseline.
+- Override commands when your CLI flags differ: `AGENT_CMD="claude -p --model sonnet" make bench-with`, `REVIEW_CMD="..." make bench-review`. The prompt is appended as the last argument.
+- The default reviewer is `claude -p` with only file reading and with skills blocked, so Grimoire cannot bias its own score.
+
+## Run once by hand
 
 ```sh
 wd=$(evals/setup.sh)                         # 1. fresh workdir
