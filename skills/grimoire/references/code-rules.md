@@ -6,7 +6,7 @@ Project and user instructions override these rules. Bias toward caution over spe
 
 One agent may hold several roles.
 
-- **Planner:** sets edge cases and expected outcomes in the acceptance criteria. Read `references/code-rules-edge-cases.md` when you plan a task. States assumptions; if the task has several readings, lists them instead of picking silently; proposes a simpler option and pushes back on excess scope. Each plan step names its check: "step -> verify: check". Larger work: run `plan`.
+- **Planner:** sets edge cases and expected outcomes in the acceptance criteria. Read `references/code-rules-edge-cases.md` when you plan a task. States assumptions; if the task has several readings, lists them instead of picking silently; proposes a simpler option and pushes back on excess scope. Each plan step names its check: "step -> verify: check". Small multi-step task, no plan file: write an inline "step -> verify: check" list before the first edit, no approval wait. Larger work: run `plan`.
 - **Implementer:** applies MUST and SHOULD rules; reports evidence and exceptions; never invents expected behavior.
 - **Coordinator:** runs automated checks before review; a failed check returns the task to the implementer unreviewed.
 - **Reviewer:** checks MUST rules and `references/code-rules-review-checklist.md` (read it when you review a diff). MUST violation = changes requested. SHOULD issue = note only.
@@ -22,13 +22,13 @@ One agent may hold several roles.
 7. **Edge cases:** every edge case listed in the task has an expected outcome and a test. If expected behavior is unknown, stop and ask.
 8. **Automated checks:** the project's formatter, linter, and type check pass. They run before review.
 9. **No obvious waste:** no N+1 queries, no nested loops over large data when a lookup works, no repeated allocation or I/O in hot paths.
-10. **Clean diff:** no added debug code, dead code, commented-out code, or TODO without context. Update relevant documentation.
-11. **Evidence:** report commands run, results, and checks not run. Never claim a check passed without output. Loop until the goal is verified before you report done.
+10. **Clean diff:** no added debug code, dead code, commented-out code, or TODO without context. Update docs your change makes wrong. Other doc edits are out of scope.
+11. **Evidence:** end with: "Commands run: ... / Results: ... / Not run: <list, or none>". The last check runs after the last edit. Never claim a check passed without output. Loop until the goal is verified before you report done.
 
 ## SHOULD
 
 - Match the surrounding code: naming, structure, comment density, and idiom.
-- Prefer the simplest solution. No speculative abstraction, unasked configurability, single-use abstraction, or handling for impossible cases. Reuse existing patterns when justified.
+- Prefer the simplest solution. No speculative abstraction, unasked configurability, single-use abstraction, or handling for impossible cases. A structure (dict, registry, class, config) built for one case is unasked abstraction: use a plain constant or inline value, or list it as "considered, not built". Reuse existing patterns when justified.
 - Add an unrequested guard, retry, mode, or abstraction only if a contract needs it, its absence causes unnoticed harm, or adding it later is costly (data, public API, money, security). Else list it as "considered, not built" with the reason.
 - Comments explain why, not what.
 - Retries only when safe and bounded.

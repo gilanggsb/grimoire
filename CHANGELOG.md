@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+### Changed
+
+- `grimoire` 0.3.2: tighter `code-rules` wording. MUST 11 requires a final block "Commands run / Results / Not run" and the last check after the last edit. MUST 10 limits doc edits to docs the change makes wrong. Planner writes an inline "step -> verify: check" list for a small multi-step task with no plan file. SHOULD names a single-case dict, registry, class, or config as unasked abstraction. Size: 23732 -> 24123 B, delta +391 B (`SKILL.md` unchanged 2664 B; references 21068 -> 21459 B), est. 5933 -> 6030 tokens (+97, bytes/4), +1.6% total.
+
 ### Added
 
 - `grimoire` 0.3.1: routing fix. A task that changes code now also runs `code-rules` in every mode, even when the user calls another command such as `/grimoire task-log`. New last Routing bullet in `SKILL.md`. Size: 23637 -> 23732 B, delta +95 B (`SKILL.md` 2569 -> 2664 B, references unchanged), est. 5909 -> 5933 tokens (+24, bytes/4), +0.4% total (+3.7% of `SKILL.md`).
