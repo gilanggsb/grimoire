@@ -43,6 +43,13 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 - **Don't put secrets, personal data, or project-specific facts** in a skill.
 - **Don't link the whole repo** into a tool folder. Link one folder per skill (`install.sh` does this).
 
+## Releases
+
+- The repo version lives in the top `CHANGELOG.md` heading (`## [X.Y.Z] - YYYY-MM-DD`). `## [Unreleased]` means no release.
+- Never create tags by hand. The release workflow tags `vX.Y.Z` after CI passes on `main`.
+- Skill `metadata.version` is independent of the repo version.
+- Don't add link-reference lines (`[1.0.0]: ...`) to `CHANGELOG.md`. They leak into release notes.
+
 ## New skill steps
 
 1. Create `skills/<name>/SKILL.md` with the frontmatter above.
