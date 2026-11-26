@@ -64,6 +64,23 @@ expect_fail_with() {
   fi
 }
 
+expect_output() {
+  name="$1"
+  expected="$2"
+  shift 2
+  output="$TMP_ROOT/output.$((PASSES + FAILS + 1))"
+  "$@" >"$output" 2>&1
+  status=$?
+  if [ "$status" -eq 0 ] && [ "$(cat "$output")" = "$expected" ]; then
+    printf 'PASS %s\n' "$name"
+    PASSES=$((PASSES + 1))
+  else
+    printf 'FAIL %s\n' "$name"
+    indent_output "$output"
+    FAILS=$((FAILS + 1))
+  fi
+}
+
 make_repo() {
   REPO="$(mktemp -d "$TMP_ROOT/repo.XXXXXX")"
   git -C "$SRC" archive HEAD | tar -x -C "$REPO" || return 1
@@ -310,6 +327,21 @@ expect_fail_with "T5 version bumped without changelog fails" "no CHANGELOG" prep
 
 make_repo || exit 1
 expect_pass "T5 delete ref line passes" prepush_delete
+
+printf 'T6 release version\n'
+REPO="$SRC"
+rv_unreleased="$(mktemp "$TMP_ROOT/changelog.XXXXXX")"
+printf '# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-11-26\n' > "$rv_unreleased"
+expect_output "T6 Unreleased prints nothing" "" "$SRC/scripts/release-version.sh" "$rv_unreleased"
+
+rv_released="$(mktemp "$TMP_ROOT/changelog.XXXXXX")"
+printf '# Changelog\n\n## [1.0.0] - 2026-11-26\n\n## [0.9.0] - 2026-01-01\n' > "$rv_released"
+expect_output "T6 released heading prints version" "1.0.0" "$SRC/scripts/release-version.sh" "$rv_released"
+
+rv_bad="$(mktemp "$TMP_ROOT/changelog.XXXXXX")"
+printf '# Changelog\n\n## [1.0]\n' > "$rv_bad"
+expect_fail_with "T6 bad version format fails" "bad heading" "$SRC/scripts/release-version.sh" "$rv_bad"
+expect_fail_with "T6 missing file fails" "not found" "$SRC/scripts/release-version.sh" "$TMP_ROOT/missing.md"
 
 printf '%d passed, %d failed\n' "$PASSES" "$FAILS"
 if [ "$FAILS" -gt 0 ]; then
