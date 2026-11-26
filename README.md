@@ -109,7 +109,7 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally inside an
 - **Execution:** continuous task loop with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text.
 - **Bounded files:** plans live in `.grimoire/plans/`, stay under ~150 lines, and at most 5 `done` plans are kept.
 
-Loaded cost: `plan.md` ~3.3 KB (~815 tokens); `plan-template.md` (~0.3K tokens) only when writing a plan file; `plan-execute.md` (~475 tokens) only when executing one.
+Loaded cost: `plan.md` ~3.8 KB (~945 tokens); `plan-template.md` (~315 tokens) only when writing a plan file; `plan-execute.md` (~635 tokens) only when executing one.
 
 ---
 
@@ -149,12 +149,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     2569 B    21068 B    23637 B         5909
+grimoire                     2664 B    22711 B    25375 B         6343
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **2,569 B**).
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **2,664 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently under **3,000 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: about **1,540 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,750 tokens**.
+- A coding task loads `SKILL.md` + `code-rules.md`: about **1,540 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,925 tokens**.
 
 ### Tested Compatibility Matrix
 

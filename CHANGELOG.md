@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `grimoire` 0.4.0: `plan` revised. Plan files carry a `Branch` and execution switches to it by default. Plan files use 3-digit sequence names `<NNN>-<slug>.md`. Edge cases are required (`none: <reason>` allowed). When the user is unreachable, decide alone with critical weighing and record it in Assumptions. Execution runs a test-first loop. Final report lists commands run, checks not run, and decisions. Size: 24123 -> 25375 B, delta +1252 B (`plan.md` +525, `plan-template.md` +87, `plan-execute.md` +640; `SKILL.md` unchanged 2664 B), est. 6030 -> 6343 tokens (+313, bytes/4), +5.2% total.
+
 - `grimoire` 0.3.2: tighter `code-rules` wording. MUST 11 requires a final block "Commands run / Results / Not run" and the last check after the last edit. MUST 10 limits doc edits to docs the change makes wrong. Planner writes an inline "step -> verify: check" list for a small multi-step task with no plan file. SHOULD names a single-case dict, registry, class, or config as unasked abstraction. Size: 23732 -> 24123 B, delta +391 B (`SKILL.md` unchanged 2664 B; references 21068 -> 21459 B), est. 5933 -> 6030 tokens (+97, bytes/4), +1.6% total.
 
 ### Added
