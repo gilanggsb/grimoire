@@ -24,7 +24,7 @@ make bench-with                    # or one step at a time:
 make bench-baseline                #   bench-with, bench-baseline,
 make bench-review                  #   bench-review, bench-summary
 make bench-summary
-make bench-clean                   # delete evals/results/
+make bench-clean                   # delete evals/results/ and grimoire-bench.* workdirs in ${TMPDIR:-/tmp}
 ```
 
 - Results go to `evals/results/<stamp>-<tool>-<mode>-<n>/` (git-ignored): transcript, grade.json, diff, review.md.
@@ -64,6 +64,6 @@ The prompt asks the agent to save a plan file and to work on its own branch.
 
 ## Limits
 
-- One task in one language. It shows the skill helps on this kind of task, not on every task. The prompt asks for a plan file, so it also tests plan and branch habits, even though this small task needs no plan.
+- One task in one language. It shows the skill helps on this kind of task, not on every task. The prompt asks for a plan file, so it also tests plan and branch habits.
 - The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
 - `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
