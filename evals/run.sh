@@ -20,7 +20,7 @@
 # vars such as API keys ("{env:NAME}") must be set in the environment. Model: OPENCODE_MODEL
 # (default: opencode's default). In mode "with", the skill is copied into
 # .opencode/skills/grimoire and git-excluded from the diff.
-# Antigravity runs (tool "agy", alias "antigravity") use AGY_MODEL (default: agy's default), e.g. AGY_MODEL=gemini-2.5-pro.
+# Antigravity runs (tool "agy", alias "antigravity") skip permission prompts (temp workdir) and use AGY_MODEL (default: agy's default), e.g. AGY_MODEL=gemini-2.5-pro.
 # In mode "with", the skill is copied into .agents/skills/grimoire and git-excluded
 # from the diff.
 set -euo pipefail
@@ -46,7 +46,7 @@ case "$tool" in
                        --output-format stream-json --verbose) ;;
   codex) default_cmd=(codex exec --full-auto) ;;
   opencode) default_cmd=(opencode run --standalone --format json ${oc_model_args[@]+"${oc_model_args[@]}"}) ;;
-  agy) default_cmd=(agy --output-format stream-json --disable-slash-commands
+  agy) default_cmd=(agy --output-format stream-json --disable-slash-commands --dangerously-skip-permissions
                     ${agy_model_args[@]+"${agy_model_args[@]}"} -p) ;;
   *) echo "Unknown tool: $tool (claude, codex, opencode, agy)" >&2; exit 2 ;;
 esac

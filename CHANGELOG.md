@@ -7,7 +7,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 ### Added
 
 - Antigravity (agy) support. `install.sh` links skills into `~/.gemini/config/skills` alongside existing `~/.agents/skills` and `~/.claude/skills`. New `GEMINI.md` rule file (redirects to `AGENTS.md`). README badge, compatibility matrix, manual copy instructions, and opening line updated. `AGENTS.md` updated.
-- evals: `run.sh` accepts `agy` (or `antigravity`) as a tool (`agy --output-format stream-json --disable-slash-commands -p`). Skill copied into `.agents/skills/grimoire` for workspace discovery. `AGY_MODEL` env var for model override. `reviewer-prompt.md` has a preliminary note on the Antigravity transcript format. `evals/README.md` updated.
+- evals: `run.sh` accepts `agy` (or `antigravity`) as a tool (`agy --output-format stream-json --disable-slash-commands --dangerously-skip-permissions -p`; the workdir is a temp dir). Skill copied into `.agents/skills/grimoire` for workspace discovery. `AGY_MODEL` env var for model override. `reviewer-prompt.md` has a preliminary note on the Antigravity transcript format. `evals/README.md` updated.
 - `Makefile`: added `install`, `uninstall`, `dry-run`, `init`, and `check` targets wrapping `install.sh` and `scripts/check-skills.sh`. `PROJECT=<path>` sets the init target (default: `.`).
 
 ### Changed

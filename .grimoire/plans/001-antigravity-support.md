@@ -7,10 +7,10 @@ phase: 1 of 1
 **Goal:** Make Grimoire fully installable, discoverable, benchmarkable, and documented for Antigravity (agy), fix the incomplete token-efficiency diagram, and add an `antigravity` case to the eval harness.
 **Branch:** feat/antigravity-support
 **Approach:** Minimal additions — Add Antigravity paths to the existing `install.sh` and `run.sh` scripts, add a `GEMINI.md` rule file, update the existing diagram and docs inline, and add a preliminary transcript note for `agy` in `reviewer-prompt.md`. Rejected: packaging as an Antigravity plugin via `plugin.json` (Grimoire is a cross-tool skill, not an Antigravity-only plugin; a plugin would add a dependency and lose Claude Code / OpenCode / Codex compatibility).
-**Assumptions:** Antigravity discovers skills at `~/.gemini/config/skills/<name>/SKILL.md` (global) and `.agents/skills/<name>/SKILL.md` (workspace); `~/.gemini/config/skills` exists on this machine. `agy --help` confirms `-p` (boolean alias for `--print`), `--output-format stream-json`, `--model`, `--settings`, and `--disable-slash-commands`. No `settings.json` key to turn off user rules (`~/.gemini/GEMINI.md`) is known. The `~/.agents/skills` path is already in `install.sh` targets, so Antigravity can also discover from there; we add `~/.gemini/config/skills` as a third target for explicit global support.
+**Assumptions:** Antigravity discovers skills at `~/.gemini/config/skills/<name>/SKILL.md` (global) and `.agents/skills/<name>/SKILL.md` (workspace); `~/.gemini/config/skills` exists on this machine. `agy --help` confirms `-p` (boolean alias for `--print`), `--dangerously-skip-permissions`, `--output-format stream-json`, `--model`, `--settings`, and `--disable-slash-commands`. No `settings.json` key to turn off user rules (`~/.gemini/GEMINI.md`) is known. The `~/.agents/skills` path is already in `install.sh` targets, so Antigravity can also discover from there; we add `~/.gemini/config/skills` as a third target for explicit global support.
 **Out of scope:** Creating a full Antigravity plugin (`plugin.json` bundle); running actual bench passes; a confirmed agy transcript format (T7 adds only a PRELIMINARY note until a real run gives samples).
 **Created:** 2026-11-26 10:01 (UTC+7)
-**Updated:** 2026-11-26 11:30 (UTC+7)
+**Updated:** 2026-11-26 11:45 (UTC+7)
 
 ## Tasks
 
@@ -65,7 +65,7 @@ phase: 1 of 1
 - Files: `evals/run.sh` (edit)
 - Interface:
   1. Add `"$HOME/.gemini/config/skills/grimoire"` to `skill_links` array (line 29).
-  2. Add `agy)` case in the tool switch: `default_cmd=(agy --output-format stream-json --disable-slash-commands [--model "$agy_model"] -p)`; the prompt is the last argument. `antigravity` is an alias, normalized to `agy` right after argument parsing. Model override via `AGY_MODEL`.
+  2. Add `agy)` case in the tool switch: `default_cmd=(agy --output-format stream-json --disable-slash-commands --dangerously-skip-permissions [--model "$agy_model"] -p)`; the prompt is the last argument. `antigravity` is an alias, normalized to `agy` right after argument parsing. Model override via `AGY_MODEL`.
   3. Add skill copy path for `agy` mode `with`: copy into `.agents/skills/grimoire` (workspace discovery).
   4. Config isolation: `--disable-slash-commands` only. No `--settings` key is known to drop user rules, so `~/.gemini/GEMINI.md` may still load. Known gap, noted in Review focus.
 - Test: `evals/run.sh antigravity with 1` completes (requires agy CLI installed).
