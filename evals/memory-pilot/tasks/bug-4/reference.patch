@@ -1,0 +1,15 @@
+diff --git a/shop/catalog/search.py b/shop/catalog/search.py
+index 99fd9ce..ae47e90 100644
+--- a/shop/catalog/search.py
++++ b/shop/catalog/search.py
+@@ -1,5 +1,9 @@
++from shop.core.text import identifier
++
++
+ def find_product(products, sku):
++    wanted = identifier(sku)
+     for product in products:
+-        if product.sku == sku:
++        if identifier(product.sku) == wanted:
+             return product
+     return None
