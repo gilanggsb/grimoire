@@ -13,6 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- Fix gawk regex escape warning (`\"` in a regex literal) in `.githooks/pre-push` and `scripts/hooks/check-staged-skills.sh`. Quote stripping is unchanged. No skill content changed.
 - Hygiene hook shellcheck now uses `-S error`, same as CI (only errors fail the pre-commit check). No skill content changed.
 - `grimoire` 0.5.0: version bump for Antigravity support. `SKILL.md` version only, no content change. Skill size unchanged: 2664 B SKILL.md, 23476 B references, 26140 B total, est. 6535 tokens, delta 0 B (0%).
 - README Proof of Token Efficiency: diagram now shows all 4 Tier 2 branches (`code-rules`, `task-log`, `plan`, `init`) with their sub-references. Previously only showed `code-rules` and `task-log`. Added plan execution loaded-cost example. No skill content changed.

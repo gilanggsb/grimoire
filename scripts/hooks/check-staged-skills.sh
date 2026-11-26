@@ -42,7 +42,7 @@ for skill in $skills; do
       NR > 1 && $0 == "---" { exit }
       /^[[:space:]]+version:[[:space:]]*/ {
         sub(/^[[:space:]]+version:[[:space:]]*/, "")
-        gsub(/^['\''\"]|['\''\"]$/, "")
+        gsub(/^['\''"]|['\''"]$/, "")
         print
         exit
       }
@@ -52,7 +52,7 @@ for skill in $skills; do
       NR > 1 && $0 == "---" { exit }
       /^[[:space:]]+version:[[:space:]]*/ {
         sub(/^[[:space:]]+version:[[:space:]]*/, "")
-        gsub(/^['\''\"]|['\''\"]$/, "")
+        gsub(/^['\''"]|['\''"]$/, "")
         print
         exit
       }
