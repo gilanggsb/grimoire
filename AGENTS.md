@@ -1,6 +1,6 @@
 # Grimoire — Rules for Agents and Skill Authors
 
-This repo holds shared agent skills for OpenCode, Claude Code, Codex, and Antigravity. Follow these rules when you add or change a skill. `scripts/check-skills.sh` enforces the rules marked **(checked)**.
+This repo holds shared agent skills for OpenCode, Claude Code, Codex, and Antigravity. Follow these rules when you add or change a skill. `scripts/check-skills.sh` enforces the rules marked **(checked)**. After `make hooks`, git hooks also enforce those rules, the version bump, the `CHANGELOG.md` entry, and the token delta.
 
 ## Layout
 
@@ -42,6 +42,13 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 - **Don't copy content between skills.** Reference the other skill by name instead (for example, "apply the `code-rules` sub-command of the `grimoire` skill").
 - **Don't put secrets, personal data, or project-specific facts** in a skill.
 - **Don't link the whole repo** into a tool folder. Link one folder per skill (`install.sh` does this).
+
+## Releases
+
+- The repo version lives in the top `CHANGELOG.md` heading (`## [X.Y.Z] - YYYY-MM-DD`). `## [Unreleased]` means no release.
+- Never create tags by hand. The release workflow tags `vX.Y.Z` after CI passes on `main`.
+- Skill `metadata.version` is independent of the repo version.
+- Don't add link-reference lines (`[1.0.0]: ...`) to `CHANGELOG.md`. They leak into release notes.
 
 ## New skill steps
 

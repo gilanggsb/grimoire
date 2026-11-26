@@ -1,0 +1,53 @@
+#!/usr/bin/env bash
+set -u
+
+# Validate commit subjects and body separation.
+message_file="$1"
+subject=""
+line_two=""
+found_subject=0
+has_body=0
+line_number=0
+
+while IFS= read -r line || [ -n "$line" ]; do
+  line_number=$((line_number + 1))
+  if [ "$line_number" -eq 2 ]; then
+    line_two="$line"
+  fi
+
+  case "$line" in
+    \#*) continue ;;
+  esac
+
+  if [ "$found_subject" -eq 0 ]; then
+    subject="$line"
+    found_subject=1
+  elif [ -n "$line" ]; then
+    has_body=1
+  fi
+done < "$message_file"
+
+fail() {
+  printf 'FAIL [commit-msg] %s\n' "$1" >&2
+  printf 'Allowed: TASK123: subject, feat(scope): subject, feat!: subject (also fix/docs/style/refactor/perf/test/build/ci/chore/revert).\n' >&2
+  exit 1
+}
+
+case "$subject" in
+  'Merge '*|'Revert "'*|'fixup! '*|'squash! '*|'amend! '*) exit 0 ;;
+esac
+
+if [ "${#subject}" -gt 72 ]; then
+  fail "subject exceeds 72 characters"
+fi
+
+if [[ ! "$subject" =~ ^[A-Z][A-Za-z0-9]*[0-9]+[a-z]?:\ .+ ]] &&
+   [[ ! "$subject" =~ ^(feat|fix|docs|style|refactor|perf|test|build|ci|chore|revert)(\([a-z0-9._-]+\))?!?:\ .+ ]]; then
+  fail "subject does not match an allowed format"
+fi
+
+if [ "$has_body" -eq 1 ] && [ -n "$line_two" ]; then
+  fail "line 2 must be blank before the body"
+fi
+
+exit 0

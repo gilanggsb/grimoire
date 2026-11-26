@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+set -u
+
+zero_sha="0000000000000000000000000000000000000000"
+
+# A deletion push needs no skill validation.
+while read -r local_ref local_sha remote_ref remote_sha; do
+  if [ "$local_sha" = "$zero_sha" ]; then
+    exit 0
+  fi
+done
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root" || exit 1
+
+if ! "$repo_root/scripts/check-skills.sh"; then
+  printf 'FAIL [pre-push] check-skills.sh failed\n'
+  exit 1
+fi
+
+failures=0
+changelog="$(git show HEAD:CHANGELOG.md)"
+skill_paths="$(git ls-tree -d --name-only HEAD skills/)"
+
+for skill_path in $skill_paths; do
+  skill="${skill_path#skills/}"
+  version="$(git show "HEAD:$skill_path/SKILL.md" | awk '
+    NR == 1 && $0 != "---" { exit }
+    NR > 1 && $0 == "---" { exit }
+    /^metadata:[[:space:]]*$/ { in_metadata = 1; next }
+    /^[^[:space:]]/ { in_metadata = 0 }
+    in_metadata && /^[[:space:]]+version:[[:space:]]*/ {
+      sub(/^[[:space:]]+version:[[:space:]]*/, "")
+      gsub(/^[\047"]|[\047"]$/, "")
+      print
+      exit
+    }
+  ')"
+
+  if ! printf '%s\n' "$changelog" | awk -v skill="$skill" -v version="$version" '
+    {
+      marker = "`" skill "` " version
+      start = index($0, marker)
+      if (start) {
+        following = substr($0, start + length(marker), 1)
+        if (following !~ /[[:digit:].]/) {
+          found = 1
+          exit
+        }
+      }
+    }
+    END { exit !found }
+  '; then
+    printf 'FAIL [pre-push] %s %s has no CHANGELOG.md entry\n' "$skill" "$version"
+    failures=1
+  fi
+done
+
+[ "$failures" -eq 0 ] || exit 1
+
+if [ -n "$(git status --porcelain -- skills/)" ]; then
+  printf 'WARN [pre-push] working tree has uncommitted changes under skills/; check-skills.sh read the working tree, not HEAD\n'
+fi
+
+printf 'OK [pre-push] skill checks passed\n'
+exit 0

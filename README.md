@@ -248,6 +248,41 @@ If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.m
 
 ---
 
+## Git Hooks
+
+Enable hooks in a clone with `make hooks`; `install.sh` also enables them when run inside a clone.
+
+- **pre-commit:** checks staged skill structure, version and changelog updates, token deltas, secrets, personal data, whitespace, conflict markers, and shell scripts when ShellCheck is available.
+- **commit-msg:** requires a task or Conventional Commit subject, limits it to 72 characters, and requires a blank line before the body.
+- **pre-push:** runs all skill checks and verifies each skill version has a `CHANGELOG.md` entry.
+
+Token growth is limited by `GRIMOIRE_MAX_DELTA_PCT` (default: `10`). To allow an intentional hygiene match, put `hygiene:allow` on the same added line. Bypass local checks only when necessary with `git commit --no-verify` or `git push --no-verify`.
+
+Run hook tests with `make test-hooks`.
+
+---
+
+## CI and releases
+
+CI (`.github/workflows/ci.yml`) runs on every PR and push to `development` and `main`:
+- `make check` and `make test-hooks`.
+- ShellCheck with `-S error`.
+- On PRs: the version bump and `CHANGELOG.md` check against the base branch.
+- PRs to `main` must come from `development`.
+
+The release (`.github/workflows/release.yml`) uses one version for the whole repo. `scripts/release-version.sh` reads it from the top `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md`. While the top heading is `## [Unreleased]`, no tag is made.
+
+To release:
+1. Rename the `## [Unreleased]` heading to the new version and date.
+2. Merge to `main`.
+3. When CI passes, the workflow creates the tag `vX.Y.Z` and a GitHub Release. That section of `CHANGELOG.md` is the release notes.
+
+The first release will be `v1.0.0`. The per-skill `metadata.version` is separate from the repo version. Never create tags by hand.
+
+Set branch protection on `main` and require the CI `check` job.
+
+---
+
 ## References & Sources
 
 Grimoire synthesizes battle-tested patterns from the AI engineering community:
