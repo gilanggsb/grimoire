@@ -11,7 +11,7 @@ PROJECT ?= .
 
 .PHONY: install uninstall dry-run init check hooks test-hooks \
         bench bench-with bench-baseline bench-review bench-summary bench-clean \
-        pilot-memory pilot-memory-test
+        pilot-memory pilot-memory-test pilot-memory-stats
 
 # --- Install / manage ---
 
@@ -43,6 +43,10 @@ pilot-memory:
 
 pilot-memory-test:
 	python3 evals/memory-pilot/test_schedule.py
+	python3 evals/memory-pilot/test_stats.py
+
+pilot-memory-stats:
+	python3 evals/memory-pilot/stats.py evals/memory-pilot/results/$(STAMP) --stage "$(STAGE)" $(if $(BASELINE_DIR),--baseline-dir "$(BASELINE_DIR)")
 
 bench: bench-with bench-baseline bench-review bench-summary
 
