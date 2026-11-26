@@ -109,7 +109,7 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally inside an
 - **Execution:** branches by default (`git switch -c <Branch>`), runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
 - **Bounded files:** plans live in `.grimoire/plans/` as `<NNN>-<slug>.md` (NNN = highest existing number + 1, or 001 if none), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept.
 
-Loaded cost: `plan.md` ~3.8 KB (~946 tokens); `plan-template.md` (~313 tokens) only when writing a plan file; `plan-execute.md` (~726 tokens) only when executing one.
+Loaded cost: `plan.md` ~3.8 KB (~958 tokens); `plan-template.md` (~334 tokens) only when writing a plan file; `plan-execute.md` (~727 tokens) only when executing one.
 
 ---
 
@@ -149,12 +149,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     2664 B    23343 B    26007 B         6501
+grimoire                     2664 B    23476 B    26140 B         6535
 ```
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **2,664 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently under **4,200 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: about **1,696 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,925 tokens**.
+- A coding task loads `SKILL.md` + `code-rules.md`: about **1,696 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,958 tokens**.
 
 ### Tested Compatibility Matrix
 
