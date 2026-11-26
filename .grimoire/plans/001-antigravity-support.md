@@ -45,7 +45,7 @@ phase: 1 of 1
 
 - Waits on: T1 (need to know the final install path)
 - Files: `README.md` (edit, lines ~159-168)
-- Interface: Add Antigravity row: discovery path `~/.gemini/config/skills/grimoire` and `~/.agents/skills/grimoire`, explicit invocation pattern, auto-triggering via description. Status: "Linked" (not "Verified" until bench passes). Update badge to include Antigravity. Update the opening sentence of README line 3.
+- Interface: Add Antigravity row: discovery path `~/.gemini/config/skills/grimoire` and `~/.agents/skills/grimoire`, explicit invocation pattern, auto-triggering via description. Status: "Verified" after the 3-run bench passed (with 19.3/20, baseline 9.3/20). Update badge to include Antigravity. Update the opening sentence of README line 3.
 - Test: Visual inspection of table rendering.
 - Edge cases: none: documentation-only change
 - Verify: `grep -i antigravity README.md` -> shows the new row and badge

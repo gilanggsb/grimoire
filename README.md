@@ -166,7 +166,7 @@ Symlink discovery and command routing have been verified on macOS:
 | **Claude Code** (v2.1+) | `~/.claude/skills/grimoire` | `/grimoire <sub-command>` | Yes (via description) | Verified |
 | **OpenCode** (v2.3+) | `~/.agents/skills/grimoire`<br>`~/.claude/skills/grimoire` | `/grimoire <sub-command>`<br>`@grimoire <sub-command>` | Yes (via description) | Verified |
 | **Codex** (v0.163+) | `~/.agents/skills/grimoire` | `$grimoire <sub-command>`<br>`/skills` | Yes (via description) | Verified |
-| **Antigravity** | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | Auto-triggered via description | Yes (via description) | Linked |
+| **Antigravity** (v1.5.17+) | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | Auto-triggered via description | Yes (via description) | Verified |
 
 *Note: In OpenCode, the custom command file (`opencode/commands/grimoire.md`) is linked into `~/.config/opencode/commands/` for first-class slash command completion.*
 
