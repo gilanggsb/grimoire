@@ -5,6 +5,7 @@ repo_root="$(git rev-parse --show-toplevel)"
 failures=0
 
 checks=(
+  "check-hygiene.sh"
   "check-staged-skills.sh"
   "check-token-delta.sh"
 )
