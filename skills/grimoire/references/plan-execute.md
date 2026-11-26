@@ -2,11 +2,13 @@
 
 Project and user instructions override these rules. Apply `code-rules` to every task.
 
+Approval waits: if the user cannot be reached, decide and record per `references/plan.md`.
+
 ## Start or resume
 
 1. Read the plan file, then resume per `task-log` rule 1.
-2. If the plan is `draft`, show it and wait for approval. If the user cannot be reached, decide and record per `references/plan.md`.
-3. Branch, always: before the first task, run `git switch -c <Branch from plan>` from the current branch. If the working tree is not clean, stop and ask the user. Never push or merge. Skip branching only if the user says so. On resume, stay on the existing branch.
+2. If the plan is `draft`, show it and wait for approval.
+3. Branch, always: before the first task, run `git switch -c <Branch from plan>` from the current branch. If the working tree is not clean, stop and ask the user. If the user cannot be reached, do not proceed; record it and report it as blocked. Never push or merge. Skip branching only if the user says so. On resume, stay on the existing branch.
 
 ## Task loop
 
@@ -36,12 +38,12 @@ Stop and revise the plan when any of these happens:
 - A discovered fact breaks an assumption in the plan.
 - The work grows a size (see `references/plan.md`).
 
-Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new task takes the next unused ID. Show the user the change. Large changes: wait for approval again. If the user cannot be reached, decide and record per `references/plan.md`.
+Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new task takes the next unused ID. Show the user the change. Large changes: wait for approval again.
 
 ## Finish
 
 1. Run the project's full checks and the review in `code-rules`.
-2. Learn: if the work taught something non-obvious, durable, and costly to forget, add a test that fails on that mistake. If no test can hold it, propose one line for the project's agent instructions file and wait for approval. If the user cannot be reached, decide and record per `references/plan.md`. Otherwise write nothing.
+2. Learn: if the work taught something non-obvious, durable, and costly to forget, add a test that fails on that mistake. If no test can hold it, propose one line for the project's agent instructions file and wait for approval. Otherwise write nothing.
 3. Set the plan to `status: done` and prune plans beyond the limit in `references/plan.md`.
 4. Move the `task-log` entry to Done.
 5. Final report lists: commands run with results, Not run: <list with reason, or none>, and decisions made alone with reasons (the Rulings).
