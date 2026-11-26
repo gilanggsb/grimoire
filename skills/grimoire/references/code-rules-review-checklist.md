@@ -24,7 +24,7 @@ Use this when you review a diff. Check concrete signals, not "is it readable?".
 - [ ] Automated checks passed, with output.
 - [ ] No obvious waste (N+1, nested loops over large data, repeated I/O in hot paths).
 - [ ] No added debug code, dead code, commented-out code, or TODO without context.
-- [ ] The report lists commands run, results, and checks not run.
+- [ ] The report lists commands run, results, and Not run: <list with reason, or none>.
 
 ## Verdict
 

@@ -19,11 +19,11 @@ One agent may hold several roles.
 4. **Secrets and privacy:** no secrets in code, logs, errors, or test fixtures. Validate input at trust boundaries. Apply least privilege.
 5. **Errors:** no silently swallowed errors. Errors are explicit and actionable. Clean up acquired resources.
 6. **Tests:** changed behavior has a test. A bug fix has a test that fails before the fix. Tests are deterministic. Turn the task into a verifiable goal: refactor = tests pass before and after; new validation = tests for invalid input.
-7. **Edge cases:** every edge case listed in the task has an expected outcome and a test. If expected behavior is unknown, stop and ask.
+7. **Edge cases:** every edge case listed in the task has an expected outcome and a test. If expected behavior is unknown, ask when the user is reachable. If not, decide per the `plan` reference and record it in the plan's Assumptions and the final report.
 8. **Automated checks:** the project's formatter, linter, and type check pass. They run before review.
 9. **No obvious waste:** no N+1 queries, no nested loops over large data when a lookup works, no repeated allocation or I/O in hot paths.
 10. **Clean diff:** no added debug code, dead code, commented-out code, or TODO without context. Update docs your change makes wrong. Other doc edits are out of scope.
-11. **Evidence:** end with: "Commands run: ... / Results: ... / Not run: <list, or none>". The last check runs after the last edit. Never claim a check passed without output. Loop until the goal is verified before you report done.
+11. **Evidence:** end with: "Commands run: ... / Results: ... / Not run: <list with reason, or none>". The last check runs after the last edit. Never claim a check passed without output. Loop until the goal is verified before you report done.
 
 ## SHOULD
 
