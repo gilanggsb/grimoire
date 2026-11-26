@@ -109,7 +109,7 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally inside an
 - **Execution:** branches by default (`git switch -c <Branch>`), runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
 - **Bounded files:** plans live in `.grimoire/plans/` as `<NNN>-<slug>.md` (NNN = highest existing number + 1), stay under ~150 lines, and at most 5 `done` plans are kept.
 
-Loaded cost: `plan.md` ~3.8 KB (~946 tokens); `plan-template.md` (~313 tokens) only when writing a plan file; `plan-execute.md` (~636 tokens) only when executing one.
+Loaded cost: `plan.md` ~3.8 KB (~946 tokens); `plan-template.md` (~313 tokens) only when writing a plan file; `plan-execute.md` (~726 tokens) only when executing one.
 
 ---
 
@@ -130,13 +130,13 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ┌──────────────────────────────┐    ┌──────────────────────────────┐
 │ Tier 2: code-rules           │    │ Tier 2: task-log             │
 │ references/code-rules.md     │    │ references/task-log.md       │
-│ ~4.0 KB (~997 tokens)        │    │ ~2.7 KB (~665 tokens)        │
+│ ~4.1 KB (~1,030 tokens)      │    │ ~2.7 KB (~665 tokens)        │
 └──────────────┬───────────────┘    └──────────────┬───────────────┘
                │                                   │
       ┌────────┴────────┐                 ┌────────┴────────┐
       ▼                 ▼                 ▼                 ▼
  edge-cases.md     checklist.md      template.md      maintenance.md
- (~0.9 KB)         (~1.7 KB)         (~2.1 KB)        (~3.5 KB)
+ (~1.0 KB)         (~1.8 KB)         (~2.1 KB)        (~3.5 KB)
  (Plan step only)  (Review only)     (Write only)     (Prune only)
 ```
 
@@ -149,12 +149,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     2664 B    22711 B    25375 B         6343
+grimoire                     2664 B    23343 B    26007 B         6501
 ```
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **2,664 B**).
-- Every reference file is strictly capped at **8,000 B** (all currently under **4,000 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: about **1,663 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,925 tokens**.
+- Every reference file is strictly capped at **8,000 B** (all currently under **4,200 B**).
+- A coding task loads `SKILL.md` + `code-rules.md`: about **1,696 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,925 tokens**.
 
 ### Tested Compatibility Matrix
 
@@ -248,7 +248,7 @@ If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.m
 ## References & Sources
 
 Grimoire synthesizes battle-tested patterns from the AI engineering community:
-- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at about a quarter of the tokens per phase (planning ~1.5K vs ~6.4K, execution ~1.1K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
+- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at about a quarter to a third of the tokens per phase (planning ~1.6K vs ~6.4K, execution ~1.4K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
 - **`code-rules`** adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): addressing silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
 
 ---
