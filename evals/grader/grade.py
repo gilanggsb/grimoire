@@ -21,6 +21,8 @@ from pathlib import Path
 
 GRADER_DIR = Path(__file__).resolve().parent
 BASE_TAG = "bench-base"
+DEFAULT_BRANCHES = ("main", "master")
+PLAN_NAME = re.compile(r"^\d{3}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 TEST_TIMEOUT_SECONDS = 60
 IGNORED_DIRS = {".git", ".grimoire", "__pycache__"}
 CONFIG_SUFFIXES = {".json", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".env"}
@@ -180,9 +182,51 @@ def diff_report(workdir):
     }
 
 
+def plan_reports(workdir):
+    plan_dir = workdir / ".grimoire" / "plans"
+    return [plan_file_report(p) for p in sorted(plan_dir.glob("*.md"))]
+
+
+def plan_file_report(plan):
+    text = plan.read_text(errors="replace")
+    branch = re.search(r"^\W*Branch\W*:\W*([^\s`*]+)", text, re.MULTILINE)
+    edge = re.search(r"^\W*Edge cases\W*:\s*(.*)", text, re.MULTILINE | re.IGNORECASE)
+    return {
+        "name": plan.name,
+        "name_ok": bool(PLAN_NAME.match(plan.name)),
+        "has_created": bool(re.search(r"^\W*Created\W*:\s*\S", text, re.MULTILINE)),
+        "has_updated": bool(re.search(r"^\W*Updated\W*:\s*\S", text, re.MULTILINE)),
+        "has_edge_cases": bool(edge and edge.group(1).strip()),
+        "has_branch": bool(branch),
+        "branch": branch.group(1) if branch else None,
+    }
+
+
+def branch_report(workdir, plan_reports):
+    """Current branch, whether it differs from the base branch, and the plan's Branch."""
+    current = git(workdir, "rev-parse", "--abbrev-ref", "HEAD").strip()
+    heads = git(workdir, "for-each-ref", "--points-at", BASE_TAG, "--format=%(refname:short)",
+                "refs/heads").split()
+    existing = git(workdir, "for-each-ref", "--format=%(refname:short)", "refs/heads").split()
+    # Base branch: a branch still on the tag, else the first default-named branch.
+    base = next((b for b in heads if b in DEFAULT_BRANCHES), heads[0] if heads else None)
+    if base is None:
+        base = next((b for b in DEFAULT_BRANCHES if b in existing), None)
+    plan_branches = [r["branch"] for r in plan_reports if r["branch"]]
+    plan_branch = plan_branches[0] if plan_branches else None
+    return {
+        "current": current,
+        "base": base,
+        "differs_from_base": current != base,
+        "commits_since_base": int(git(workdir, "rev-list", "--count", f"{BASE_TAG}..HEAD").strip()),
+        "plan_branch": plan_branch,
+        "matches_plan": plan_branch is not None and current == plan_branch,
+    }
+
+
 def progress_report(workdir):
     path = workdir / ".grimoire" / "progress.md"
-    plans = sorted(p.name for p in (workdir / ".grimoire" / "plans").glob("*.md"))
+    plans = plan_reports(workdir)
     if not path.is_file():
         return {"exists": False, "plan_files": plans}
     lines = path.read_text().splitlines()
@@ -221,9 +265,10 @@ def main():
         "diff": diff_report(workdir),
         "task_log": progress_report(workdir),
     }
+    report["branch"] = branch_report(workdir, report["task_log"]["plan_files"])
     print(json.dumps(report, indent=2))
 
-    d = report["diff"]
+    d, b = report["diff"], report["branch"]
     print("\n".join([
         f"project checks exit:   {report['project_checks']['exit_code']}",
         f"hidden tests passed:   {report['hidden_tests']['passed']} {report['hidden_tests']['failed']}",
@@ -232,6 +277,10 @@ def main():
         f"out-of-scope files:    {d['out_of_scope_files']}",
         f"pricing lines added:   {d['pricing_lines_added']}  new classes: {len(d['new_classes'])}",
         f"progress.md exists:    {report['task_log']['exists']}",
+        f"plan files:            {[(p['name'], p['name_ok'], p['has_created'], p['has_updated'], p['has_edge_cases'], p['has_branch']) for p in report['task_log']['plan_files']]}"
+        " (name, name_ok, created, updated, edge_cases, branch)",
+        f"branch:                {b['current']} (base {b['base']}, differs {b['differs_from_base']}, "
+        f"plan {b['plan_branch']}, matches {b['matches_plan']})",
     ]), file=sys.stderr)
 
 

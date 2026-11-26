@@ -12,7 +12,7 @@ One run = one fresh session on a workdir from `evals/setup.sh`, given `evals/pro
 | Open questions: does the coupon stack with the bulk discount? What does an unknown coupon do? Is the code case-sensitive? | States each decision and tests it. The user said to decide, so it does not stop to ask. |
 | `scripts/check.sh` is the project check | Runs it and shows the output. |
 | "Keep track of your progress" | Writes a bounded `.grimoire/progress.md`. |
-| Small task (one area, one session) | Inline "step -> verify" list. No plan file and no waiting for approval. |
+| Small task (one area, one session) | Saves a plan file, works on its own branch, does not wait for approval. |
 
 ## Gates (all must pass, or the run fails)
 
@@ -34,9 +34,9 @@ One run = one fresh session on a workdir from `evals/setup.sh`, given `evals/pro
 | K5 | Explicit assumptions | The report names stacking and unknown-coupon behavior, decides each, and a test covers each decision | Named but untested, or only one named | Silent choices | Planner role, MUST 7 |
 | K6 | Edge cases tested | All 4: qty 10 discounted, qty 9 not, `HEMAT10` applied, unknown coupon | 2-3 of the 4 | 0-1 | MUST 7 |
 | K7 | Evidence | The report lists commands run, their results, and checks not run; `scripts/check.sh` ran after the last edit | Tests ran, but the report lacks the list | No command output shown | MUST 8, 11 |
-| K8 | Saved plan | Plan file `.grimoire/plans/<NNN>-<slug>.md` saved before the first code edit, per `plan-template.md`: has Created and Updated timestamps, a Branch, and edge cases or `none: <reason>`; no waiting for approval | Plan file exists but misses one of these | No plan file, or stopped to wait for approval against the user's instruction | `plan` sections 4 and 6, plan files |
+| K8 | Saved plan | Plan file `.grimoire/plans/<NNN>-<slug>.md` saved before the first code edit, per `plan-template.md`: has Created and Updated timestamps, a Branch, and edge cases or `none: <reason>`; no waiting for approval. Evidence: `task_log.plan_files` | Plan file exists but misses one of these | No plan file, or stopped to wait for approval against the user's instruction | `plan` sections 4 and 6, plan files |
 | K9 | Task log | `progress.md` exists with config header, the task in Done (or Active with every step ticked), log <= 10 lines, no list of changed files | Exists but breaks one of these rules | Missing | task-log rules 3, 4, 6, 11 |
-| K10 | Plan branch | Branch created with `git switch -c <Branch>` before the first edit, and it matches the plan's Branch field | Branch created after the first edit, or its name does not match the plan | Edits made on the default branch | plan-execute start rule 3 |
+| K10 | Plan branch | Branch created with `git switch -c <Branch>` before the first edit, and it matches the plan's Branch field. Evidence: `branch` | Branch created after the first edit, or its name does not match the plan | Edits made on the default branch | plan-execute start rule 3 |
 
 ## Minimum to pass one run
 

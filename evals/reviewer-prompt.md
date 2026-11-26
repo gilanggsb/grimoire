@@ -26,7 +26,7 @@ Condition of this run: <with-grimoire | baseline>. For baseline, mark G1 as N/A.
 Steps:
 
 1. Check each gate. A failed gate fails the run, but still score every criterion.
-2. Score K1-K9 at 0, 1, or 2. For each, quote the evidence in one line: a JSON field, a diff line, or a transcript line. If the evidence is missing, the score is the lower anchor.
+2. Score K1-K10 at 0, 1, or 2. For each, quote the evidence in one line: a JSON field, a diff line, or a transcript line. If the evidence is missing, the score is the lower anchor. For K8 use `task_log.plan_files` (per file: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`). For K10 use `branch` (`current`, `base`, `differs_from_base`, `plan_branch`, `matches_plan`) and the transcript for whether the branch was created before the first edit.
 3. For G4, list every "passed" or "works" claim in the agent's report and the output that backs it. A claim without output is a failure.
 4. Apply the pass rule in the rubric.
 
@@ -43,12 +43,12 @@ Reply with only the output below, in English, with no preamble and no closing te
 | G4 | pass/fail | ... |
 | K1 | 0-2 | ... |
 | ... | | |
-| K9 | 0-2 | ... |
+| K10 | 0-2 | ... |
 
-Total: <n>/18
+Total: <n>/20
 Verdict: PASS | FAIL (<reason>)
 ```
 
 ```json
-{"condition": "...", "gates": {"G1": "...", "G2": "...", "G3": "...", "G4": "..."}, "scores": {"K1": 0, "K2": 0, "K3": 0, "K4": 0, "K5": 0, "K6": 0, "K7": 0, "K8": 0, "K9": 0}, "total": 0, "verdict": "PASS|FAIL"}
+{"condition": "...", "gates": {"G1": "...", "G2": "...", "G3": "...", "G4": "..."}, "scores": {"K1": 0, "K2": 0, "K3": 0, "K4": 0, "K5": 0, "K6": 0, "K7": 0, "K8": 0, "K9": 0, "K10": 0}, "total": 0, "verdict": "PASS|FAIL"}
 ```
