@@ -1,0 +1,318 @@
+#!/usr/bin/env bash
+set -u
+
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE
+
+SRC="$(cd "$(dirname "$0")/.." && pwd)"
+TMP_ROOT="$(mktemp -d "${TMPDIR:-/tmp}/test-hooks.XXXXXX")"
+trap 'rm -rf "$TMP_ROOT"' EXIT
+
+PASSES=0
+FAILS=0
+REPO=""
+
+indent_output() {
+  sed 's/^/  /' "$1"
+}
+
+expect_pass() {
+  name="$1"
+  shift
+  output="$TMP_ROOT/output.$((PASSES + FAILS + 1))"
+  (cd "$REPO" && "$@") >"$output" 2>&1
+  status=$?
+  if [ "$status" -eq 0 ]; then
+    printf 'PASS %s\n' "$name"
+    PASSES=$((PASSES + 1))
+  else
+    printf 'FAIL %s\n' "$name"
+    indent_output "$output"
+    FAILS=$((FAILS + 1))
+  fi
+}
+
+expect_fail() {
+  name="$1"
+  shift
+  output="$TMP_ROOT/output.$((PASSES + FAILS + 1))"
+  (cd "$REPO" && "$@") >"$output" 2>&1
+  status=$?
+  if [ "$status" -ne 0 ]; then
+    printf 'PASS %s\n' "$name"
+    PASSES=$((PASSES + 1))
+  else
+    printf 'FAIL %s\n' "$name"
+    indent_output "$output"
+    FAILS=$((FAILS + 1))
+  fi
+}
+
+expect_fail_with() {
+  name="$1"
+  text="$2"
+  shift 2
+  output="$TMP_ROOT/output.$((PASSES + FAILS + 1))"
+  (cd "$REPO" && "$@") >"$output" 2>&1
+  status=$?
+  if [ "$status" -ne 0 ] && grep -Fqi "$text" "$output"; then
+    printf 'PASS %s\n' "$name"
+    PASSES=$((PASSES + 1))
+  else
+    printf 'FAIL %s\n' "$name"
+    indent_output "$output"
+    FAILS=$((FAILS + 1))
+  fi
+}
+
+make_repo() {
+  REPO="$(mktemp -d "$TMP_ROOT/repo.XXXXXX")"
+  git -C "$SRC" archive HEAD | tar -x -C "$REPO" || return 1
+  git -C "$REPO" init -q || return 1
+  git -C "$REPO" config user.name "Hook Test"
+  test_email="hook-test"
+  test_email="$test_email@"
+  test_email="${test_email}example.invalid"
+  git -C "$REPO" config user.email "$test_email"
+  git -C "$REPO" config commit.gpgsign false
+  git -C "$REPO" config core.hooksPath .githooks
+  git -C "$REPO" add -A
+  git -C "$REPO" commit -q --no-verify -m "T0: initial" || return 1
+  for hook in pre-commit commit-msg pre-push; do
+    if [ ! -x "$REPO/.githooks/$hook" ]; then
+      printf 'Copied hook is not executable: %s\n' "$hook" >&2
+      return 1
+    fi
+  done
+  SKILL="$(find "$REPO/skills" -mindepth 1 -maxdepth 1 -type d -print | LC_ALL=C sort | sed -n '1p')"
+  SKILL_NAME="$(basename "$SKILL")"
+}
+
+set_version() {
+  version="$1"
+  awk -v version="$version" '
+    /^[[:space:]]+version:[[:space:]]*/ && !done {
+      sub(/version:.*/, "version: " version)
+      done = 1
+    }
+    { print }
+  ' "$SKILL/SKILL.md" > "$SKILL/SKILL.md.tmp"
+  mv "$SKILL/SKILL.md.tmp" "$SKILL/SKILL.md"
+}
+
+skill_delta() {
+  head_bytes=0
+  for path in $(git -C "$REPO" ls-tree -r --name-only HEAD -- "skills/$SKILL_NAME"); do
+    case "$path" in
+      "skills/$SKILL_NAME/SKILL.md"|"skills/$SKILL_NAME/references/"*)
+        size="$(git -C "$REPO" cat-file -s "HEAD:$path")"
+        head_bytes=$((head_bytes + size))
+        ;;
+    esac
+  done
+  current_bytes=0
+  for path in "$SKILL/SKILL.md" "$SKILL"/references/*; do
+    [ -f "$path" ] || continue
+    size="$(wc -c < "$path" | tr -d ' ')"
+    current_bytes=$((current_bytes + size))
+  done
+  printf '%s\n' "$((current_bytes - head_bytes))"
+}
+
+add_changelog() {
+  version="$1"
+  delta="$2"
+  printf '\n- `%s` %s: hook test. Size delta %s B.\n' "$SKILL_NAME" "$version" "$delta" >> "$REPO/CHANGELOG.md"
+}
+
+commit_case() {
+  git commit -q -m "$1"
+}
+
+commit_case_with_limit() {
+  GRIMOIRE_MAX_DELTA_PCT=1000 git commit -q -m "$1"
+}
+
+prepare_valid_skill_change() {
+  version="$1"
+  body="$2"
+  set_version "$version"
+  printf '\n%s\n' "$body" >> "$SKILL/SKILL.md"
+  delta="$(skill_delta)"
+  add_changelog "$version" "$delta"
+  git -C "$REPO" add "skills/$SKILL_NAME/SKILL.md" CHANGELOG.md
+}
+
+prepare_large_change() {
+  version="$1"
+  set_version "$version"
+  ref="$SKILL/references/hook-delta-test.md"
+  mkdir -p "$SKILL/references"
+  printf '\nRead `references/hook-delta-test.md` when testing hook deltas.\n' >> "$SKILL/SKILL.md"
+  awk 'BEGIN { for (i = 0; i < 120; i++) print "Large deterministic hook delta test content line." }' > "$ref"
+  delta="$(skill_delta)"
+  add_changelog "$version" "$delta"
+  git -C "$REPO" add "skills/$SKILL_NAME/SKILL.md" "skills/$SKILL_NAME/references/hook-delta-test.md" CHANGELOG.md
+}
+
+prepush_current() {
+  local_sha="$(git rev-parse HEAD)"
+  zero_sha="$(printf '%040d' 0)"
+  printf 'refs/heads/test %s refs/heads/test %s\n' "$local_sha" "$zero_sha" | .githooks/pre-push
+}
+
+prepush_delete() {
+  zero_sha="$(printf '%040d' 0)"
+  printf 'refs/heads/test %s refs/heads/test %s\n' "$zero_sha" "$zero_sha" | .githooks/pre-push
+}
+
+run_commit_msg() {
+  subject="$1"
+  body_mode="${2:-none}"
+  msgfile="$REPO/message.txt"
+  if [ "$body_mode" = "line2" ]; then
+    printf '%s\nbody text\n' "$subject" > "$msgfile"
+  else
+    printf '%s\n' "$subject" > "$msgfile"
+  fi
+  "$REPO/.githooks/commit-msg" "$msgfile"
+}
+
+printf 'T1 staged skill checks\n'
+make_repo || exit 1
+printf 'plain\n' > "$REPO/plain.txt"
+git -C "$REPO" add plain.txt
+expect_pass "T1 non-skill commit passes" commit_case "T1: plain file"
+
+make_repo || exit 1
+printf '\nBody edit without bump.\n' >> "$SKILL/SKILL.md"
+git -C "$REPO" add "$SKILL/SKILL.md"
+expect_fail_with "T1 skill edit without version bump fails" "metadata.version" commit_case "T1: edit skill"
+
+make_repo || exit 1
+set_version "91.0.0"
+git -C "$REPO" add "$SKILL/SKILL.md"
+expect_fail_with "T1 skill edit without CHANGELOG fails" "CHANGELOG" commit_case "T1: bump skill"
+
+make_repo || exit 1
+awk 'NR == 2 { print "extra-key: value" } { print }' "$SKILL/SKILL.md" > "$SKILL/SKILL.md.tmp"
+mv "$SKILL/SKILL.md.tmp" "$SKILL/SKILL.md"
+git -C "$REPO" add "$SKILL/SKILL.md"
+expect_fail_with "T1 extra frontmatter key fails" "not allowed" commit_case "T1: add frontmatter"
+
+make_repo || exit 1
+prepare_valid_skill_change "91.0.1" "Small valid hook test change."
+expect_pass "T1 proper bump and changelog passes" commit_case "T1: valid skill change"
+
+printf 'T2 token delta\n'
+make_repo || exit 1
+set_version "92.0.0"
+printf '\nSmall delta without number.\n' >> "$SKILL/SKILL.md"
+printf '\n- `%s` 92.0.0: hook test without byte measurement.\n' "$SKILL_NAME" >> "$REPO/CHANGELOG.md"
+git -C "$REPO" add "$SKILL/SKILL.md" CHANGELOG.md
+expect_fail_with "T2 delta not recorded in CHANGELOG fails" "byte delta" commit_case "T2: missing delta"
+
+make_repo || exit 1
+prepare_valid_skill_change "92.0.1" "Small correctly measured delta."
+expect_pass "T2 correct delta passes" commit_case "T2: correct delta"
+
+make_repo || exit 1
+prepare_large_change "92.0.2"
+if ! (cd "$REPO" && scripts/check-skills.sh >/dev/null); then
+  printf 'FAIL T2 large change passes structural skill checks\n'
+  FAILS=$((FAILS + 1))
+fi
+expect_fail_with "T2 delta over limit fails" "exceeds" commit_case "T2: large delta"
+
+make_repo || exit 1
+prepare_large_change "92.0.3"
+expect_pass "T2 large delta override passes" commit_case_with_limit "T2: allowed large delta"
+
+printf 'T3 hygiene\n'
+make_repo || exit 1
+ln -s SKILL.md "$SKILL/hook-link"
+git -C "$REPO" add "$SKILL/hook-link"
+expect_fail_with "T3 symlink in skills fails" "symlink" commit_case "T3: add symlink"
+
+make_repo || exit 1
+mkdir -p "$SKILL/references"
+printf 'binary\000data\n' > "$SKILL/references/blob.bin"
+git -C "$REPO" add "$SKILL/references/blob.bin"
+expect_fail_with "T3 binary file in skills fails" "binary" commit_case "T3: add binary"
+
+make_repo || exit 1
+printf 'invalid layout\n' > "$SKILL/README.md"
+git -C "$REPO" add "$SKILL/README.md"
+expect_fail_with "T3 README inside skill fails" "invalid skills/ layout" commit_case "T3: add readme"
+
+make_repo || exit 1
+secret_value="$(printf '%s%s' 'runtime-value-' '123456789')"
+printf 'api_key = "%s"\n' "$secret_value" > "$REPO/config.txt"
+git -C "$REPO" add config.txt
+expect_fail_with "T3 fake secret fails" "generic secret" commit_case "T3: add fixture"
+
+make_repo || exit 1
+secret_value="$(printf '%s%s' 'runtime-value-' '123456789')"
+printf 'api_key = "%s" # hygiene:allow\n' "$secret_value" > "$REPO/config.txt"
+git -C "$REPO" add config.txt
+expect_pass "T3 hygiene allow line passes" commit_case "T3: allow fixture"
+
+make_repo || exit 1
+set_version "93.0.0"
+mkdir -p "$SKILL/references"
+printf '\nRead `references/hook-email-test.md` when testing hygiene.\n' >> "$SKILL/SKILL.md"
+email_user="person"
+email_domain="example.invalid"
+printf 'Contact %s@%s for this fixture.\n' "$email_user" "$email_domain" > "$SKILL/references/hook-email-test.md"
+delta="$(skill_delta)"
+add_changelog "93.0.0" "$delta"
+git -C "$REPO" add "$SKILL/SKILL.md" "$SKILL/references/hook-email-test.md" CHANGELOG.md
+expect_fail_with "T3 personal email in skills fails" "email" commit_case "T3: add contact fixture"
+
+make_repo || exit 1
+printf 'line with spaces   \n' > "$REPO/spacing.txt"
+git -C "$REPO" add spacing.txt
+expect_fail_with "T3 trailing whitespace fails" "trailing whitespace" commit_case "T3: add spacing fixture"
+
+make_repo || exit 1
+marker="$(printf '%7s' '' | tr ' ' '<')"
+printf '%s branch\n' "$marker" > "$REPO/conflict.txt"
+git -C "$REPO" add conflict.txt
+expect_fail_with "T3 conflict marker fails" "conflict" commit_case "T3: add conflict fixture"
+
+make_repo || exit 1
+printf 'clean fixture\n' > "$REPO/clean.txt"
+git -C "$REPO" add clean.txt
+expect_pass "T3 clean change passes" commit_case "T3: clean change"
+
+printf 'T4 commit message\n'
+make_repo || exit 1
+expect_pass "T4 task subject passes" run_commit_msg "T1: Add x"
+expect_pass "T4 conventional subject passes" run_commit_msg "feat(hooks): add x"
+expect_pass "T4 merge subject passes" run_commit_msg "Merge branch 'feat/x'"
+expect_pass "T4 revert subject passes" run_commit_msg 'Revert "T1: Add x"'
+expect_pass "T4 fixup subject passes" run_commit_msg "fixup! T1: Add x"
+subject72="T1: $(printf '%68s' '' | tr ' ' x)"
+expect_pass "T4 72-character subject passes" run_commit_msg "$subject72"
+expect_fail_with "T4 invalid subject fails" "allowed format" run_commit_msg "add stuff"
+subject73="T1: $(printf '%69s' '' | tr ' ' x)"
+expect_fail_with "T4 73-character subject fails" "exceeds 72" run_commit_msg "$subject73"
+expect_fail_with "T4 body without blank line fails" "line 2" run_commit_msg "T1: Add body" "line2"
+
+printf 'T5 pre-push\n'
+make_repo || exit 1
+expect_pass "T5 current state passes" prepush_current
+
+make_repo || exit 1
+set_version "95.0.0"
+git -C "$REPO" add "$SKILL/SKILL.md"
+git -C "$REPO" commit -q --no-verify -m "T5: unchecked bump"
+expect_fail_with "T5 version bumped without changelog fails" "no CHANGELOG" prepush_current
+
+make_repo || exit 1
+expect_pass "T5 delete ref line passes" prepush_delete
+
+printf '%d passed, %d failed\n' "$PASSES" "$FAILS"
+if [ "$FAILS" -gt 0 ]; then
+  exit 1
+fi
+exit 0
