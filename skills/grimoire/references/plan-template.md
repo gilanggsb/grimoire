@@ -12,7 +12,7 @@ phase: <n of m, or 1 of 1>
 **Goal:** <one sentence: outcome and why it matters>
 **Branch:** feat/<slug>
 **Approach:** <chosen option> - <reason>. Rejected: <option> (<reason>)
-**Assumptions:** <default you filled in>; <another>
+**Assumptions:** <default you filled in>; <decision made alone, with reason>
 **Out of scope:** <what this plan will not do>
 
 ## Tasks

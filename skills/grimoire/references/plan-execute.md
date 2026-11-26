@@ -6,13 +6,15 @@ Project and user instructions override these rules. Apply `code-rules` to every 
 
 1. Read the plan file, then resume per `task-log` rule 1.
 2. If the plan is `draft`, show it and wait for approval.
+3. Branch, always: before the first task, run `git switch -c <Branch from plan>` from the current branch. If the working tree is not clean, stop and ask the user. Never push or merge. Skip branching only if the user says so. On resume, stay on the existing branch.
 
 ## Task loop
 
 1. Take the next task whose `Waits on` tasks are done. Implement only what it names.
-2. A task is done only when its Verify check passes, with evidence per `code-rules`.
-3. Tick its Step per `task-log`.
-4. Go on. Do not check in between tasks unless a rule below says so.
+2. Test first: write the test, run it, and see it fail. Then implement, run it, and see it pass. Record the failing and passing runs as evidence. For a doc-only task with no fitting unit test, the Verify check command serves as the test.
+3. A task is done only when its Verify check passes, with evidence per `code-rules`.
+4. Tick its Step per `task-log`.
+5. Go on. Do not check in between tasks unless a rule below says so.
 
 ## Rulings
 
@@ -42,3 +44,4 @@ Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new tas
 2. Learn: if the work taught something non-obvious, durable, and costly to forget, add a test that fails on that mistake. If no test can hold it, propose one line for the project's agent instructions file and wait for approval. Otherwise write nothing.
 3. Set the plan to `status: done` and prune plans beyond the limit in `references/plan.md`.
 4. Move the `task-log` entry to Done.
+5. Final report lists: commands run with results, checks not run (with the reason), and decisions made alone with reasons (the Rulings).
