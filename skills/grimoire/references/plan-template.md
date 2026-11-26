@@ -1,6 +1,6 @@
 # Plan Template
 
-Copy into `.grimoire/plans/<YYYY-MM-DD>-<slug>.md`. Replace every `<placeholder>`. Drop optional lines that do not apply.
+Copy into `.grimoire/plans/<NNN>-<slug>.md`. NNN is a 3-digit sequence number. Replace every `<placeholder>`. Drop optional lines that do not apply.
 
 ```markdown
 <!-- plan
@@ -10,6 +10,7 @@ phase: <n of m, or 1 of 1>
 # Plan: <title>
 
 **Goal:** <one sentence: outcome and why it matters>
+**Branch:** feat/<slug>
 **Approach:** <chosen option> - <reason>. Rejected: <option> (<reason>)
 **Assumptions:** <default you filled in>; <another>
 **Out of scope:** <what this plan will not do>
@@ -22,7 +23,7 @@ phase: <n of m, or 1 of 1>
 - Files: <path> (new | edit)
 - Interface: <signature, endpoint, or contract>
 - Test: <test name>: <assertion>
-- Edge cases: <case>: <expected outcome> (optional)
+- Edge cases: <case>: <expected outcome> (or `none: <reason>`)
 - Verify: <command> -> <expected result>
 
 ### T2. <deliverable>

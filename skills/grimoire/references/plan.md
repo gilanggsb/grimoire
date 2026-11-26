@@ -20,11 +20,12 @@ If the work grows mid-task, stop, say so, and step up a size.
 - Read the code, docs, and `.grimoire/progress.md` first. Never ask what the repo can answer.
 - If the goal or its reason is unclear, ask that first. The reason settles the small choices the user never mentions.
 - Ask only questions whose answer changes the plan. One question per message, specific to this project.
+- Ask only when the user is reachable and the answer changes the plan. If the user cannot be reached or says to decide alone, do not stop: list the options, weigh risks and trade-offs, pick one, and record each decision with its reason in the plan's `Assumptions` line and in the final report.
 - Say every default you fill in. A default the user never saw is one they could not reject.
 
 ## 3. Approaches
 
-List 2 or 3 ways to build it, one line of trade-off each, and recommend one with the reason. The user picks before you write the plan. If only one reasonable way exists, say so and skip this step.
+List 2 or 3 ways to build it, one line of trade-off each, and recommend one with the reason. The user picks before you write the plan. If the user is unreachable or says to decide alone, pick the approach yourself and record the reason. If only one reasonable way exists, say so and skip this step.
 
 ## 4. Write tasks
 
@@ -52,6 +53,6 @@ Fix issues inline. Do not re-review.
 
 ## Plan files
 
-- Path: `.grimoire/plans/<YYYY-MM-DD>-<slug>.md`. Create the folder if missing.
+- Path: `.grimoire/plans/<NNN>-<slug>.md`. NNN is a 3-digit sequence number: highest existing number + 1, or 001 if none. The highest number is the latest plan. Create the folder if missing.
 - Keep a plan under about 150 lines. Larger means split into phases.
-- Bound: keep at most 5 plans with `status: done`. Delete the oldest beyond that.
+- Bound: keep at most 5 plans with `status: done`. Delete the oldest (lowest-numbered) beyond that.
