@@ -20,7 +20,7 @@ set -euo pipefail
 
 repo_root="$(cd "$(dirname "$0")" 2>/dev/null && pwd || pwd)"
 skills_dir="$repo_root/skills"
-targets=("$HOME/.agents/skills" "$HOME/.claude/skills")
+targets=("$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/config/skills")
 commands_src="$repo_root/opencode/commands"
 commands_target="$HOME/.config/opencode/commands"
 
