@@ -83,7 +83,7 @@ Initializes per-project settings in `.grimoire/grimoire-settings.json`.
 ```json
 {
   "grimoire": {
-    "version": "0.2.1"
+    "version": "0.1.0"
   },
   "skills": {
     "task-log": {
@@ -107,7 +107,7 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally inside an
 - **Decisions, not code:** each task has a stable ID (T1, never renumbered), `Waits on` dependencies, files, interface, test, edge cases (or `none: <reason>`), and a `verify: command -> expected result` check. No function bodies.
 - **Self-review:** coverage, one decision per task, consistent names, risks tested, and a proportion check against plan bloat.
 - **Execution:** branches by default (`git switch -c <Branch>`), runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
-- **Bounded files:** plans live in `.grimoire/plans/` as `<NNN>-<slug>.md` (NNN = highest existing number + 1), stay under ~150 lines, and at most 5 `done` plans are kept.
+- **Bounded files:** plans live in `.grimoire/plans/` as `<NNN>-<slug>.md` (NNN = highest existing number + 1, or 001 if none), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept.
 
 Loaded cost: `plan.md` ~3.8 KB (~946 tokens); `plan-template.md` (~313 tokens) only when writing a plan file; `plan-execute.md` (~726 tokens) only when executing one.
 
