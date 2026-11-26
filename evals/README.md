@@ -24,7 +24,7 @@ make bench-with                    # or one step at a time:
 make bench-baseline                #   bench-with, bench-baseline,
 make bench-review                  #   bench-review, bench-summary
 make bench-summary
-make bench-clean                   # delete evals/results/ and grimoire-bench.* workdirs in ${TMPDIR:-/tmp}
+make bench-clean                   # delete evals/results/ and the workdirs recorded in results
 ```
 
 - Results go to `evals/results/<stamp>-<tool>-<mode>-<n>/` (git-ignored): transcript, grade.json, diff, review.md.

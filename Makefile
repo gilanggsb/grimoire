@@ -21,7 +21,10 @@ bench-review:
 bench-summary:
 	python3 evals/grader/summary.py
 
-# Remove evals/results and grimoire-bench.* workdirs from TMPDIR.
+# Remove evals/results and the workdirs recorded in it (only grimoire-bench.* dirs).
 bench-clean:
+	@if [ -d evals/results ]; then \
+	  find evals/results -name workdir -type f -exec sh -c \
+	    'd=$$(cat "$$1"); case "$${d##*/}" in grimoire-bench.*) if [ -d "$$d" ]; then rm -rf "$$d"; fi;; *) echo "skip: $$d";; esac' _ {} \; ; \
+	fi
 	rm -rf evals/results
-	rm -rf "$${TMPDIR:-/tmp}"/grimoire-bench.*
