@@ -109,7 +109,7 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally inside an
 - **Execution:** continuous task loop with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text.
 - **Bounded files:** plans live in `.grimoire/plans/`, stay under ~150 lines, and at most 5 `done` plans are kept.
 
-Loaded cost: `plan.md` ~3.8 KB (~945 tokens); `plan-template.md` (~315 tokens) only when writing a plan file; `plan-execute.md` (~635 tokens) only when executing one.
+Loaded cost: `plan.md` ~3.8 KB (~946 tokens); `plan-template.md` (~313 tokens) only when writing a plan file; `plan-execute.md` (~636 tokens) only when executing one.
 
 ---
 
@@ -122,7 +122,7 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌─────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                  │
-│ ~2,570 bytes (~640 tokens) - Loaded on invocation only       │
+│ ~2,664 bytes (~666 tokens) - Loaded on invocation only       │
 └──────────────────────────────┬──────────────────────────────┘
                                │ (Routes on demand)
             ┌──────────────────┴──────────────────┐
@@ -130,17 +130,17 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ┌──────────────────────────────┐    ┌──────────────────────────────┐
 │ Tier 2: code-rules           │    │ Tier 2: task-log             │
 │ references/code-rules.md     │    │ references/task-log.md       │
-│ ~2.8 KB (~700 tokens)        │    │ ~1.8 KB (~450 tokens)        │
+│ ~4.0 KB (~997 tokens)        │    │ ~2.7 KB (~665 tokens)        │
 └──────────────┬───────────────┘    └──────────────┬───────────────┘
                │                                   │
       ┌────────┴────────┐                 ┌────────┴────────┐
       ▼                 ▼                 ▼                 ▼
  edge-cases.md     checklist.md      template.md      maintenance.md
- (~0.7 KB)         (~1.7 KB)         (~2.3 KB)        (~2.9 KB)
+ (~0.9 KB)         (~1.7 KB)         (~2.1 KB)        (~3.5 KB)
  (Plan step only)  (Review only)     (Write only)     (Prune only)
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (~2.6 KB / ~640 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (~2.7 KB / ~666 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `edge-cases.md`.
 
 #### Enforced Byte & Token Metrics
