@@ -33,6 +33,7 @@ List 2 or 3 ways to build it, one line of trade-off each, and recommend one with
 - Each task names its files, its interface (signature or contract), the test that proves it, and its check: "task -> verify: command -> expected result".
 - Write decisions, not code: signatures, test names, assertions. No function bodies.
 - Give each task a stable ID (T1, T2, ...). Never renumber; a new task takes the next unused ID.
+- Set Created and Updated to the current time.
 - Order tasks so each one leaves the project working and testable. Name dependencies with `Waits on`; tasks with none may run in parallel or ship separately.
 - Set edge cases per `code-rules` (read `references/code-rules-edge-cases.md`).
 

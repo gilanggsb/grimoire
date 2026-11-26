@@ -38,7 +38,7 @@ Stop and revise the plan when any of these happens:
 - A discovered fact breaks an assumption in the plan.
 - The work grows a size (see `references/plan.md`).
 
-Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new task takes the next unused ID. Show the user the change. Large changes: wait for approval again.
+Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new task takes the next unused ID. Show the user the change. Large changes: wait for approval again. Set Updated to the current time on every plan change.
 
 ## Finish
 
