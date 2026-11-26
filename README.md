@@ -248,6 +248,20 @@ If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.m
 
 ---
 
+## Git Hooks
+
+Enable hooks in a clone with `make hooks`; `install.sh` also enables them when run inside a clone.
+
+- **pre-commit:** checks staged skill structure, version and changelog updates, token deltas, secrets, personal data, whitespace, conflict markers, and shell scripts when ShellCheck is available.
+- **commit-msg:** requires a task or Conventional Commit subject, limits it to 72 characters, and requires a blank line before the body.
+- **pre-push:** runs all skill checks and verifies each skill version has a `CHANGELOG.md` entry.
+
+Token growth is limited by `GRIMOIRE_MAX_DELTA_PCT` (default: `10`). To allow an intentional hygiene match, put `hygiene:allow` on the same added line. Bypass local checks only when necessary with `git commit --no-verify` or `git push --no-verify`.
+
+Run hook tests with `make test-hooks`.
+
+---
+
 ## References & Sources
 
 Grimoire synthesizes battle-tested patterns from the AI engineering community:

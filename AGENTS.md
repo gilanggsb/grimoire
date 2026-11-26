@@ -1,6 +1,6 @@
 # Grimoire — Rules for Agents and Skill Authors
 
-This repo holds shared agent skills for OpenCode, Claude Code, Codex, and Antigravity. Follow these rules when you add or change a skill. `scripts/check-skills.sh` enforces the rules marked **(checked)**.
+This repo holds shared agent skills for OpenCode, Claude Code, Codex, and Antigravity. Follow these rules when you add or change a skill. `scripts/check-skills.sh` enforces the rules marked **(checked)**. After `make hooks`, git hooks also enforce those rules, the version bump, the `CHANGELOG.md` entry, and the token delta.
 
 ## Layout
 

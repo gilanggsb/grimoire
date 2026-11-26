@@ -209,6 +209,17 @@ for cmd_path in "$commands_src"/*.md; do
   fi
 done
 
+if [ "$mode" = "install" ] && [ -d "$repo_root/.githooks" ]; then
+  if git_top_level="$(git -C "$repo_root" rev-parse --show-toplevel 2>/dev/null)" && [ "$git_top_level" = "$repo_root" ]; then
+    if hooks_path="$(git -C "$repo_root" config --get core.hooksPath 2>/dev/null)" && [ "$hooks_path" = ".githooks" ]; then
+      echo "ok       core.hooksPath already .githooks"
+    else
+      git -C "$repo_root" config core.hooksPath .githooks
+      echo "set      core.hooksPath=.githooks"
+    fi
+  fi
+fi
+
 if [ "$mode" = "install" ]; then
   echo "Run ./install.sh --init in your project root to set up per-project settings."
 fi

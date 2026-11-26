@@ -1,5 +1,7 @@
 # Grimoire shortcuts. See evals/README.md for bench targets.
 #   make install                   link skills into agent directories
+#   make hooks                     enable git hooks in this clone
+#   make test-hooks                run git hook tests
 #   make bench                     full run: with, baseline, review, summary
 #   make bench TOOL=codex RUNS=1
 
@@ -7,7 +9,7 @@ TOOL ?= claude
 RUNS ?= 3
 PROJECT ?= .
 
-.PHONY: install uninstall dry-run init check \
+.PHONY: install uninstall dry-run init check hooks test-hooks \
         bench bench-with bench-baseline bench-review bench-summary bench-clean
 
 # --- Install / manage ---
@@ -26,6 +28,12 @@ init:
 
 check:
 	./scripts/check-skills.sh
+
+hooks:
+	git config core.hooksPath .githooks
+
+test-hooks:
+	./scripts/test-hooks.sh
 
 # --- Benchmark ---
 
