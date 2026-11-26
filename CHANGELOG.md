@@ -4,8 +4,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+### Added
+
+- Antigravity (agy) support. `install.sh` links skills into `~/.gemini/config/skills` alongside existing `~/.agents/skills` and `~/.claude/skills`. New `GEMINI.md` rule file (redirects to `AGENTS.md`). README badge, compatibility matrix, manual copy instructions, and opening line updated. `AGENTS.md` updated.
+- evals: `run.sh` accepts `agy` (or `antigravity`) as a tool (`agy --output-format stream-json --disable-slash-commands -p`). Skill copied into `.agents/skills/grimoire` for workspace discovery. `AGY_MODEL` env var for model override. `reviewer-prompt.md` has a preliminary note on the Antigravity transcript format. `evals/README.md` updated.
+- `Makefile`: added `install`, `uninstall`, `dry-run`, `init`, and `check` targets wrapping `install.sh` and `scripts/check-skills.sh`. `PROJECT=<path>` sets the init target (default: `.`).
+
 ### Changed
 
+- `grimoire` 0.5.0: version bump for Antigravity support. `SKILL.md` version only, no content change. Skill size unchanged: 2664 B SKILL.md, 23476 B references, 26140 B total, est. 6535 tokens, delta 0 B (0%).
+- README Proof of Token Efficiency: diagram now shows all 4 Tier 2 branches (`code-rules`, `task-log`, `plan`, `init`) with their sub-references. Previously only showed `code-rules` and `task-log`. Added plan execution loaded-cost example. No skill content changed.
 - `grimoire` 0.4.2: `plan-execute` approval-wait rule merged into one line; a dirty tree blocks when the user is unreachable. Plan files carry Created and Updated time fields (Updated changes on every plan change). Eval rubric adds K10, a plan branch criterion (max 20, pass 17/20). README plan section shows NNN naming (001 start), timestamps, and init version 0.1.0. Size: 26007 -> 26140 B, delta +133 B (`plan-execute.md` 2905 -> 2909, `plan-template.md` 1253 -> 1335, `plan.md` 3784 -> 3831; `SKILL.md` 2664 B, version bump only), est. 6501 -> 6535 tokens (+34, bytes/4), +0.5% total.
   - evals: bench prompt asks for a saved plan and a work branch. K8 scores the plan file, K10 the branch. `grade.json` adds `branch` and `task_log.plan_files` flags. `summary.py` uses a 20-point max. Old /18 results are not comparable. Evals only, skill size unchanged. `make bench-clean` also deletes the workdirs recorded in `evals/results`.
 
