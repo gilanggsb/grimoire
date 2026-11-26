@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+set -u
+
+repo_root="$(git rev-parse --show-toplevel)"
+failures=0
+
+checks=(
+  "check-staged-skills.sh"
+)
+
+for check in "${checks[@]}"; do
+  check_path="$repo_root/scripts/hooks/$check"
+  [ -f "$check_path" ] || continue
+
+  if ! "$check_path"; then
+    failures=1
+  fi
+done
+
+exit "$failures"
