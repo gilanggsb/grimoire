@@ -1,9 +1,9 @@
 # Grimoire
 
-> **Shared, token-disciplined agent skills for OpenCode, Claude Code, and Codex.**
+> **Shared, token-disciplined agent skills for OpenCode, Claude Code, Codex, and Antigravity.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex-success.svg)](#tested)
+[![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex%20%7C%20Antigravity-success.svg)](#tested)
 [![Token Architecture](https://img.shields.io/badge/Token%20Footprint-Lazy--Loaded%20Router-orange.svg)](#proof-of-token-efficiency)
 
 Grimoire equips AI coding agents with strict software engineering discipline, cognitive safeguards against common LLM pitfalls, and bounded cross-session state tracking. One single skill directory, linked into any tool, loaded only when relevant.
@@ -120,28 +120,29 @@ Loaded cost: `plan.md` ~3.8 KB (~958 tokens); `plan-template.md` (~334 tokens) o
 Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversation turn. Grimoire uses a **two-tier router model**:
 
 ```text
-┌─────────────────────────────────────────────────────────────┐
-│ Tier 1: Router (skills/grimoire/SKILL.md)                  │
-│ ~2,664 bytes (~666 tokens) - Loaded on invocation only       │
-└──────────────────────────────┬──────────────────────────────┘
-                               │ (Routes on demand)
-            ┌──────────────────┴──────────────────┐
-            ▼                                     ▼
-┌──────────────────────────────┐    ┌──────────────────────────────┐
-│ Tier 2: code-rules           │    │ Tier 2: task-log             │
-│ references/code-rules.md     │    │ references/task-log.md       │
-│ ~4.1 KB (~1,030 tokens)      │    │ ~2.7 KB (~665 tokens)        │
-└──────────────┬───────────────┘    └──────────────┬───────────────┘
-               │                                   │
-      ┌────────┴────────┐                 ┌────────┴────────┐
-      ▼                 ▼                 ▼                 ▼
- edge-cases.md     checklist.md      template.md      maintenance.md
- (~1.0 KB)         (~1.8 KB)         (~2.1 KB)        (~3.5 KB)
- (Plan step only)  (Review only)     (Write only)     (Prune only)
+┌──────────────────────────────────────────────────────────────┐
+│ Tier 1: Router (skills/grimoire/SKILL.md)                    │
+│ ~2,664 bytes (~666 tokens) - loaded on invocation only       │
+└──────┬───────────────┬───────────────┬───────────────┬───────┘
+       │               │               │               │   (routes on demand)
+       ▼               ▼               ▼               ▼
+┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+│ code-rules  │ │ task-log    │ │ plan        │ │ init        │
+│ 4.1 KB      │ │ 2.7 KB      │ │ 3.8 KB      │ │ 0.3 KB      │
+└─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘
+
+Sub-references, each read only at its step:
+  code-rules ─┬─ code-rules-edge-cases.md        1.0 KB  plan step only
+              └─ code-rules-review-checklist.md  1.8 KB  review only
+  task-log   ─┬─ task-log-template.md            2.1 KB  write only
+              └─ task-log-maintenance.md         3.5 KB  prune only
+  plan       ─┬─ plan-template.md                1.3 KB  write plan
+              └─ plan-execute.md                 2.9 KB  execute plan
+  init       ─── settings.md (the 0.3 KB above)
 ```
 
 1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (~2.7 KB / ~666 tokens).
-2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `edge-cases.md`.
+2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
 
 #### Enforced Byte & Token Metrics
 Every skill and reference file is checked against hard limits by `scripts/check-skills.sh`:
@@ -154,7 +155,7 @@ grimoire                     2664 B    23476 B    26140 B         6535
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **2,664 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently under **4,200 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: about **1,696 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,958 tokens**.
+- A coding task loads `SKILL.md` + `code-rules.md`: about **1,696 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,958 tokens**. Plan execution loads `SKILL.md` + `plan-execute.md`: about **1,393 tokens**.
 
 ### Tested Compatibility Matrix
 
@@ -165,6 +166,7 @@ Symlink discovery and command routing have been verified on macOS:
 | **Claude Code** (v2.1+) | `~/.claude/skills/grimoire` | `/grimoire <sub-command>` | Yes (via description) | Verified |
 | **OpenCode** (v2.3+) | `~/.agents/skills/grimoire`<br>`~/.claude/skills/grimoire` | `/grimoire <sub-command>`<br>`@grimoire <sub-command>` | Yes (via description) | Verified |
 | **Codex** (v0.163+) | `~/.agents/skills/grimoire` | `$grimoire <sub-command>`<br>`/skills` | Yes (via description) | Verified |
+| **Antigravity** | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | Auto-triggered via description | Yes (via description) | Linked |
 
 *Note: In OpenCode, the custom command file (`opencode/commands/grimoire.md`) is linked into `~/.config/opencode/commands/` for first-class slash command completion.*
 
@@ -209,6 +211,7 @@ If you prefer to install Grimoire directly without symlinks or keeping a local g
 Simply copy the [`skills/grimoire`](skills/grimoire) directory into your agent's skill path:
 - For Claude Code: `cp -r skills/grimoire ~/.claude/skills/`
 - For Codex / OpenCode: `cp -r skills/grimoire ~/.agents/skills/`
+- For Antigravity: `cp -r skills/grimoire ~/.gemini/config/skills/`
 
 ---
 
