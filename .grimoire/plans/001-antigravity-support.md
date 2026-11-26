@@ -8,7 +8,7 @@ phase: 1 of 1
 **Branch:** feat/antigravity-support
 **Approach:** Minimal additions — Add Antigravity paths to the existing `install.sh` and `run.sh` scripts, add a `GEMINI.md` rule file, update the existing diagram and docs inline, and add a preliminary transcript note for `agy` in `reviewer-prompt.md`. Rejected: packaging as an Antigravity plugin via `plugin.json` (Grimoire is a cross-tool skill, not an Antigravity-only plugin; a plugin would add a dependency and lose Claude Code / OpenCode / Codex compatibility).
 **Assumptions:** Antigravity discovers skills at `~/.gemini/config/skills/<name>/SKILL.md` (global) and `.agents/skills/<name>/SKILL.md` (workspace); `~/.gemini/config/skills` exists on this machine. `agy --help` confirms `-p` (boolean alias for `--print`), `--dangerously-skip-permissions`, `--output-format stream-json`, `--model`, `--settings`, and `--disable-slash-commands`. No `settings.json` key to turn off user rules (`~/.gemini/GEMINI.md`) is known. The `~/.agents/skills` path is already in `install.sh` targets, so Antigravity can also discover from there; we add `~/.gemini/config/skills` as a third target for explicit global support.
-**Out of scope:** Creating a full Antigravity plugin (`plugin.json` bundle); running actual bench passes; fixing bench isolation for agy plugins (see Review focus).
+**Out of scope:** Creating a full Antigravity plugin (`plugin.json` bundle); running actual bench passes; isolating agy from user rules in `~/.gemini/GEMINI.md` (see Review focus).
 **Created:** 2026-11-26 10:01 (UTC+7)
 **Updated:** 2026-11-26 11:45 (UTC+7)
 
@@ -111,5 +111,5 @@ phase: 1 of 1
 ## Review focus
 
 - T1 install path: must not break existing Claude Code / OpenCode / Codex links -> covered by existing SKIP logic, verified by T1
-- T6 bench isolation: agy must not load user skills/rules during bench -> `--disable-slash-commands` only. Bench run 20261126-105342 shows the baseline still reads user plugins (`~/.gemini/config/plugins/superpowers`). Known gap, open.
+- T6 bench isolation: agy must not load user skills/rules during bench -> `--disable-slash-commands` only. Bench run 20261126-105342 showed the baseline reading user plugins (`~/.gemini/config/plugins/superpowers`), so `run.sh` now stops when `agy plugin list --json` is not empty. User rules in `~/.gemini/GEMINI.md` may still load (open).
 - T3 diagram accuracy: byte counts must match `check-skills.sh` -> verified by T3

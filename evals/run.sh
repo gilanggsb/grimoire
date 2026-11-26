@@ -56,6 +56,14 @@ else
   agent_cmd=("${default_cmd[@]}")
 fi
 command -v "${agent_cmd[0]}" >/dev/null || { echo "Not found: ${agent_cmd[0]}" >&2; exit 1; }
+# agy loads installed plugins (their skills) even with --disable-slash-commands.
+if [ "$tool" = agy ] && [ -z "${AGENT_CMD:-}" ]; then
+  plugins="$(agy plugin list --json 2>/dev/null | tr -d '[:space:]')"
+  if [ "$plugins" != "[]" ]; then
+    echo "agy plugins are installed; they would bias the run. Disable them first (agy plugin list)." >&2
+    exit 1
+  fi
+fi
 
 # copy_skill <dest-subdir>: real copy of the skill into the workdir, git-excluded.
 copy_skill() {
