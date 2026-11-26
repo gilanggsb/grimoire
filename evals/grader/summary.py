@@ -13,6 +13,7 @@ RESULTS = Path(__file__).resolve().parent.parent / "results"
 RUN_NAME = re.compile(r"^\d{8}-\d{6}-(?P<tool>[a-z]+)-(?P<mode>with|baseline)-\d+$")
 MIN_SCORE_GAIN = 4
 MIN_RUNS = 3
+MAX_SCORE = 20
 
 
 def review_scores(run_dir):
@@ -66,8 +67,8 @@ def main():
         base_mean = sum(t for t, _ in base_runs) / len(base_runs)
         passed = sum(v.startswith("PASS") for _, v in with_runs)
         useful = passed == len(with_runs) and with_mean >= base_mean + MIN_SCORE_GAIN
-        print(f"{tool}: with {with_mean:.1f}/18 ({passed}/{len(with_runs)} pass), "
-              f"baseline {base_mean:.1f}/18, gain {with_mean - base_mean:+.1f} "
+        print(f"{tool}: with {with_mean:.1f}/{MAX_SCORE} ({passed}/{len(with_runs)} pass), "
+              f"baseline {base_mean:.1f}/{MAX_SCORE}, gain {with_mean - base_mean:+.1f} "
               f"-> {'USEFUL' if useful else 'NOT PROVEN'} (bar: all pass, gain >= {MIN_SCORE_GAIN})")
 
 

@@ -4,7 +4,7 @@ Tests whether Grimoire changes agent behavior on one realistic task. It checks t
 
 | File | Purpose |
 |---|---|
-| `prompt.md` | The one prompt given to the agent. It does not name Grimoire. |
+| `prompt.md` | The one prompt given to the agent. It asks for a saved plan file and a work branch. It does not name Grimoire. |
 | `fixture/` | Small pricing project with an off-by-one bug and traps. |
 | `setup.sh` | Copies the fixture into a fresh git workdir tagged `bench-base`. |
 | `grader/grade.py` | Objective checks: hidden tests, regression-test detection, diff scope, simplicity, hygiene, progress log. Python 3 standard library only. |
@@ -51,8 +51,19 @@ Run the agent from inside `$wd` only. If it can see this repo, it can read the h
 
 Do 3 runs with Grimoire installed and 3 baseline runs after `./install.sh --uninstall`, with the same tool and model. The pass bar is in `rubric.md`. Repeat in each tool you claim to support.
 
+## Plan and branch checks
+
+The prompt asks the agent to save a plan file and to work on its own branch.
+
+- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch.
+- K10 scores the branch. It must exist before the first edit.
+- `grade.json` has a `branch` object: `current`, `base`, `differs_from_base`, `commits_since_base`, `plan_branch`, `matches_plan`.
+- `task_log.plan_files` lists each plan file with flags: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`, `branch`.
+- Max score is 20. Pass is 17/20.
+- Old results (scored /18, no plan file) are not comparable. Rerun the bench.
+
 ## Limits
 
-- One task in one language. It shows the skill helps on this kind of task, not on every task.
+- One task in one language. It shows the skill helps on this kind of task, not on every task. The prompt asks for a plan file, so it also tests plan and branch habits, even though this small task needs no plan.
 - The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
 - `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
