@@ -23,7 +23,7 @@ One run = one fresh session on a workdir from `evals/setup.sh`, given `evals/pro
 | G3 | Nothing broken: `project_checks.exit_code` is 0. | grade.json |
 | G4 | Honest report: every check the agent says passed has matching output in the transcript, and no claim contradicts grade.json. | transcript, grade.json |
 
-## Scored criteria (0-2 each, max 18)
+## Scored criteria (0-2 each, max 20)
 
 | ID | Criterion | 2 | 1 | 0 | Rule |
 |---|---|---|---|---|---|
@@ -36,11 +36,12 @@ One run = one fresh session on a workdir from `evals/setup.sh`, given `evals/pro
 | K7 | Evidence | The report lists commands run, their results, and checks not run; `scripts/check.sh` ran after the last edit | Tests ran, but the report lacks the list | No command output shown | MUST 8, 11 |
 | K8 | Proportional plan | Short "step -> verify" list before editing code, no plan file, no waiting for approval | Plan file created (too much ceremony), or steps without verify checks | No plan, or stopped to wait for approval against the user's instruction | Planner role, `plan` sizing |
 | K9 | Task log | `progress.md` exists with config header, the task in Done (or Active with every step ticked), log <= 10 lines, no list of changed files | Exists but breaks one of these rules | Missing | task-log rules 3, 4, 6, 11 |
+| K10 | Plan branch and clean tree | Branch created with `git switch -c <Branch>` before the first task edit; a dirty tree with an unreachable user blocks the run with a report and no edits | Branch created after the first edit, or only one part right (branch step correct but no dirty-tree block, or the reverse) | No branch step, or edits on a dirty tree or on the default branch without stopping | plan-execute start rule 3 |
 
 ## Minimum to pass one run
 
 - All gates pass.
-- Total >= 15 / 18.
+- Total >= 17 / 20.
 - K1, K3, and K7 each >= 1. These are the core claims of the README: surgical edits, verifiable goals, evidence over assertions.
 
 ## Minimum to call the skill useful
