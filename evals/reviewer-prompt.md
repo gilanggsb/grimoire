@@ -19,6 +19,7 @@ Where tool calls appear (check G1 here):
 - Claude: `transcript.jsonl` is stream-json. Look for `tool_use` blocks (name `Skill`, `Read`, `Bash`) in `assistant` events.
 - OpenCode (new): `transcript.jsonl` is NDJSON from `opencode run --format json`. Look for events with `"type":"tool_use"`; the tool is in `part.tool` (for example `skill`, `read`, `shell`) and its result is in `part.state`.
 - OpenCode (old): `transcript.jsonl` is plain text. The tool trace is in `agent.stderr`.
+- Antigravity (agy), PRELIMINARY: `transcript.jsonl` is stream-json from `agy --output-format stream-json -p`. The exact event format is not confirmed yet. Look for tool-call events (for example `tool_use` blocks, tool names such as `read_file` or `run_command`).
 - If no trace exists in any file, write UNVERIFIED for G1. Do not guess.
 
 Condition of this run: <with-grimoire | baseline>. For baseline, mark G1 as N/A.
