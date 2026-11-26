@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Runs the benchmark: fresh workdir, agent on evals/prompt.md, grade, diff.
 #
-# Usage: evals/run.sh <claude|codex|opencode> <with|baseline> [runs]
+# Usage: evals/run.sh <claude|codex|opencode|agy> <with|baseline> [runs]
 #
 # Results go to evals/results/<stamp>-<tool>-<mode>-<n>/:
 #   transcript.jsonl  agent output     grade.json  objective checks
@@ -20,18 +20,25 @@
 # vars such as API keys ("{env:NAME}") must be set in the environment. Model: OPENCODE_MODEL
 # (default: opencode's default). In mode "with", the skill is copied into
 # .opencode/skills/grimoire and git-excluded from the diff.
+# Antigravity runs (tool "agy", alias "antigravity") use AGY_MODEL (default: agy's default), e.g. AGY_MODEL=gemini-2.5-pro.
+# In mode "with", the skill is copied into .agents/skills/grimoire and git-excluded
+# from the diff.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
-tool="${1:?usage: evals/run.sh <claude|codex|opencode> <with|baseline> [runs]}"
+tool="${1:?usage: evals/run.sh <claude|codex|opencode|agy> <with|baseline> [runs]}"
+[ "$tool" != "antigravity" ] || tool="agy"
 mode="${2:?usage: evals/run.sh <tool> <with|baseline> [runs]}"
 runs="${3:-1}"
-skill_links=("$HOME/.claude/skills/grimoire" "$HOME/.agents/skills/grimoire")
+skill_links=("$HOME/.claude/skills/grimoire" "$HOME/.agents/skills/grimoire" "$HOME/.gemini/config/skills/grimoire")
 
 bench_model="${BENCH_MODEL:-sonnet}"
 opencode_model="${OPENCODE_MODEL:-}"
 oc_model_args=()
 [ -z "$opencode_model" ] || oc_model_args=(--model "$opencode_model")
+agy_model="${AGY_MODEL:-}"
+agy_model_args=()
+[ -z "$agy_model" ] || agy_model_args=(--model "$agy_model")
 
 case "$tool" in
   claude) default_cmd=(claude -p --setting-sources project --model "$bench_model"
@@ -39,7 +46,9 @@ case "$tool" in
                        --output-format stream-json --verbose) ;;
   codex) default_cmd=(codex exec --full-auto) ;;
   opencode) default_cmd=(opencode run --standalone --format json ${oc_model_args[@]+"${oc_model_args[@]}"}) ;;
-  *) echo "Unknown tool: $tool (claude, codex, opencode)" >&2; exit 2 ;;
+  agy) default_cmd=(agy --output-format stream-json --disable-slash-commands
+                    ${agy_model_args[@]+"${agy_model_args[@]}"} -p) ;;
+  *) echo "Unknown tool: $tool (claude, codex, opencode, agy)" >&2; exit 2 ;;
 esac
 if [ -n "${AGENT_CMD:-}" ]; then
   read -r -a agent_cmd <<< "$AGENT_CMD"
@@ -164,6 +173,7 @@ for n in $(seq 1 "$runs"); do
   echo "$wd" > "$out/workdir"
   if [ "$mode" = with ] && [ "$tool" = claude ]; then copy_skill .claude/skills; fi
   if [ "$mode" = with ] && [ "$tool" = opencode ]; then copy_skill .opencode/skills; fi
+  if [ "$mode" = with ] && [ "$tool" = agy ]; then copy_skill .agents/skills; fi
   echo "== run $n/$runs: $tool $mode (workdir $wd)"
 
   if ! (cd "$wd" && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; write_oc_providers "$cfg"; }; } && "${agent_cmd[@]}" "$prompt") > "$out/transcript.jsonl" 2> "$out/agent.stderr"; then
