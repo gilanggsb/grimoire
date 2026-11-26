@@ -13,6 +13,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- Hygiene hook shellcheck now uses `-S error`, same as CI (only errors fail the pre-commit check). No skill content changed.
 - `grimoire` 0.5.0: version bump for Antigravity support. `SKILL.md` version only, no content change. Skill size unchanged: 2664 B SKILL.md, 23476 B references, 26140 B total, est. 6535 tokens, delta 0 B (0%).
 - README Proof of Token Efficiency: diagram now shows all 4 Tier 2 branches (`code-rules`, `task-log`, `plan`, `init`) with their sub-references. Previously only showed `code-rules` and `task-log`. Added plan execution loaded-cost example. No skill content changed.
 - `grimoire` 0.4.2: `plan-execute` approval-wait rule merged into one line; a dirty tree blocks when the user is unreachable. Plan files carry Created and Updated time fields (Updated changes on every plan change). Eval rubric adds K10, a plan branch criterion (max 20, pass 17/20). README plan section shows NNN naming (001 start), timestamps, and init version 0.1.0. Size: 26007 -> 26140 B, delta +133 B (`plan-execute.md` 2905 -> 2909, `plan-template.md` 1253 -> 1335, `plan.md` 3784 -> 3831; `SKILL.md` 2664 B, version bump only), est. 6501 -> 6535 tokens (+34, bytes/4), +0.5% total.

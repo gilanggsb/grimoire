@@ -131,7 +131,7 @@ if [ "$has_shell_scripts" -eq 1 ]; then
           temp_file="$temp_dir/$(basename "$path")"
           git show ":$path" > "$temp_file"
           shellcheck_output="$temp_dir/shellcheck.out"
-          if ! shellcheck -f gcc "$temp_file" > "$shellcheck_output" 2>&1; then
+          if ! shellcheck -S error -f gcc "$temp_file" > "$shellcheck_output" 2>&1; then
             while IFS= read -r finding; do
               line_number="$(printf '%s\n' "$finding" | sed -n 's/^[^:]*:\([0-9][0-9]*\):[0-9][0-9]*: .*/\1/p')"
               code="$(printf '%s\n' "$finding" | sed -n 's/.*\[\(SC[0-9][0-9]*\)\]$/\1/p')"
