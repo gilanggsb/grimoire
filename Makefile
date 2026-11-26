@@ -10,7 +10,8 @@ RUNS ?= 3
 PROJECT ?= .
 
 .PHONY: install uninstall dry-run init check hooks test-hooks \
-        bench bench-with bench-baseline bench-review bench-summary bench-clean
+        bench bench-with bench-baseline bench-review bench-summary bench-clean \
+        pilot-memory pilot-memory-test
 
 # --- Install / manage ---
 
@@ -36,6 +37,12 @@ test-hooks:
 	./scripts/test-hooks.sh
 
 # --- Benchmark ---
+
+pilot-memory:
+	STAGE="$(STAGE)" SEEDS="$(SEEDS)" DRY_RUN="$(DRY_RUN)" CALIBRATE="$(CALIBRATE)" STAMP="$(STAMP)" evals/memory-pilot/run.sh
+
+pilot-memory-test:
+	python3 evals/memory-pilot/test_schedule.py
 
 bench: bench-with bench-baseline bench-review bench-summary
 
