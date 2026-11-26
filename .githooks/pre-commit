@@ -6,6 +6,7 @@ failures=0
 
 checks=(
   "check-staged-skills.sh"
+  "check-token-delta.sh"
 )
 
 for check in "${checks[@]}"; do
