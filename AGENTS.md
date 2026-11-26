@@ -1,6 +1,6 @@
 # Grimoire — Rules for Agents and Skill Authors
 
-This repo holds shared agent skills for OpenCode, Claude Code, and Codex. Follow these rules when you add or change a skill. `scripts/check-skills.sh` enforces the rules marked **(checked)**.
+This repo holds shared agent skills for OpenCode, Claude Code, Codex, and Antigravity. Follow these rules when you add or change a skill. `scripts/check-skills.sh` enforces the rules marked **(checked)**.
 
 ## Layout
 
@@ -50,4 +50,4 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 3. Keep rules in `SKILL.md`; move detail to `references/` and route each file.
 4. Run `scripts/check-skills.sh`.
 5. Add the skill to the table in `README.md` and an entry in `CHANGELOG.md`.
-6. Run `./install.sh`, then invoke the skill once in each tool.
+6. Run `./install.sh`, then invoke the skill once in each tool (Claude Code, OpenCode, Codex, Antigravity).
