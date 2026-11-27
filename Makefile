@@ -44,6 +44,7 @@ pilot-memory:
 pilot-memory-test:
 	python3 evals/memory-pilot/test_schedule.py
 	python3 evals/memory-pilot/test_stats.py
+	python3 evals/memory-pilot/arms/check_leak.py
 
 pilot-memory-stats:
 	python3 evals/memory-pilot/stats.py evals/memory-pilot/results/$(STAMP) --stage "$(STAGE)" $(if $(BASELINE_DIR),--baseline-dir "$(BASELINE_DIR)")
