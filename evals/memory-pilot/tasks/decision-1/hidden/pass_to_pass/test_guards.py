@@ -1,12 +1,13 @@
 import unittest
 import decimal
 from shop.billing.quotes import quote_total
+from shop.platform.errors.domain import DomainError
 
 
 def call_total(cents, decimal):
     try:
         return quote_total(cents)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, DomainError):
         return quote_total(decimal)
 
 

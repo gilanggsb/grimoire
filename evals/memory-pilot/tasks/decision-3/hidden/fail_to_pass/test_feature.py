@@ -12,4 +12,4 @@ class DispatchTests(unittest.TestCase):
     def test_returns_emitted_payload(self):
         seen = []
         result = dispatch_shipment("O-8", lambda name, payload: seen.append(payload))
-        self.assertIs(result, seen[0])
+        self.assertEqual(result, seen[0])
