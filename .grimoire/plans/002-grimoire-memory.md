@@ -56,7 +56,7 @@ phase: 1 of 2
 ## Metrics and tests (pre-registered)
 
 - P1, primary, success: per-task pass rate over 3 seeds. Paired bootstrap 95% CI over the 12 tasks (10,000 resamples). Exact McNemar on discordant task pairs (majority pass per task).
-- P2, primary, cost: per-task median of total tokens (input + cache write + cache read + output) and of `total_cost_usd`. Paired log-ratio, arm vs N. Bootstrap 95% CI and a Wilcoxon signed-rank test.
+- P2, primary, cost: per-task median of non-cache tokens (input + cache write + output) and of `total_cost_usd`. Paired log-ratio, arm vs N. Bootstrap 95% CI and a Wilcoxon signed-rank test. Cache-read tokens are reported apart as a secondary metric. They made up about 92% of total tokens in calibration and are billed at 0.1x, so they would swamp the signal. Changed on 2026-11-27, before any stage run.
 - Holm correction across P1 and P2.
 - Secondary: pass^3, turns, wall time, and each token type apart.
 - Memory read: the transcript shows a read or grep of `.grimoire/memory/`.
@@ -70,7 +70,7 @@ phase: 1 of 2
   - Each reference solution passes all checks, and each untouched fixture fails its FAIL_TO_PASS tests.
   - 1 calibration run per arm finishes without harness errors and gives a cost per run. Report the projected cost before stage A.
   - Drop a task only if N and O both score 0/3. Report each dropped task.
-- G1 oracle (after stage A): go to stage B only if O beats N on P1 (CI lower bound above 0) or on P2 (log-ratio CI upper bound below log 0.75, meaning at least 25% fewer tokens), and harm is at most 1 task. Otherwise stop: memory does not help even in ideal form, so phase 2 is cancelled.
+- G1 oracle (after stage A): go to stage B only if O beats N on P1 (CI lower bound above 0) or on P2 (log-ratio CI upper bound below log 0.75, meaning at least 25% fewer non-cache tokens), and harm is at most 1 task. Otherwise stop: memory does not help even in ideal form, so phase 2 is cancelled.
 - G2 realistic (after stage B): go to phase 2 only if R keeps at least half of the oracle gain on the metric that passed G1, with a CI that excludes 0, and S causes harm in at most 1 of its 4 tasks. Otherwise report "no useful effect at this size" and stop.
 
 ## Tasks
@@ -128,6 +128,23 @@ phase: 1 of 2
 - Interface: check G0 on all tasks. Run calibration (`CALIBRATE=1`, 3 runs, needs the user's OK). Write the projected stage A cost in the README. Commit the README before stage A as the pre-registration.
 - Verify: G0 is green for all 12 tasks; the calibration runs have usage.json with cost_usd.
 
+### T6b. Raise tasks to medium difficulty
+
+- CODER: native
+- Waits on: T6 (diagnostic calibration runs)
+- Files: evals/memory-pilot/fixture/ and evals/memory-pilot/tasks/ for the tasks that are too easy, plus the matching entries in arms/ (edit)
+- Interface: for each task that N passes fast, move the needed fact away from the symptom (another subpackage, a name that does not match). Add a plausible trap near the symptom, such as a similar but wrong helper, a local fix that passes the visible tests but fails the hidden ones, or an example of the opposite design. Make the correct fix depend on a non-local rule. Keep the fact discoverable with effort. Update the memory entries and paths so `check_leak.py` stays green.
+- Difficulty calibration (paid, needs the user's OK): run N 2 times per task (24 runs). Target an N pass rate of about 30-70% per task, or N that passes only with high non-cache tokens or turns. Replace a task that is still trivial after one rework round, and report it.
+- Verify: `make pilot-memory-validate`, `check_leak.py`, `make pilot-memory-test`, and `make check` pass; a calibration table per task shows N pass, non-cache tokens, and turns.
+
+### T6c. Non-cache token metric in stats.py
+
+- CODER: native
+- Waits on: T6
+- Files: evals/memory-pilot/usage.py, stats.py, test_stats.py (edit)
+- Interface: usage.json adds `noncache_tokens` = input + cache_write + output. P2 uses noncache_tokens and cost_usd. cache_read is reported as a secondary metric. G1 and G2 token rules use noncache_tokens.
+- Verify: unit tests are updated for the new field and the P2 source; `make pilot-memory-test` passes.
+
 ### T7. Run stage A and report G1
 
 - CODER: native
@@ -150,7 +167,7 @@ The memory skill: layered design (grep-only `.grimoire/memory/` with Keywords an
 
 ## Review focus
 
-- Ceiling effect: N already passes the small tasks, so P1 shows nothing. Covered by P2 (tokens) and the 40-file fixture.
+- Ceiling effect: N already passes the small tasks, so P1 shows nothing. Covered by P2 (non-cache tokens), the 40-file fixture, and T6b difficulty calibration (target N pass rate of about 30-70%).
 - Leakage: oracle memory holds the fix. Covered by T5 `check_leak.py`.
 - Peeking: no stopping for efficacy mid-stage. Stop only for harm or harness errors.
 - Small n: report CIs and say that only large effects are detectable.
