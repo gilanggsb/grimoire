@@ -32,4 +32,23 @@ if not result["pass"]:
     raise SystemExit("reference patch did not pass: " + json.dumps(result, sort_keys=True))
 PY
 
-printf '%s: untouched=%s patched=%s\n' "$task_id" "$before" "$after"
+negative_patch="$task_dir/negative.patch"
+if [ -f "$negative_patch" ]; then
+  git -C "$workdir" restore --source="task-$task_id" --staged --worktree .
+  git -C "$workdir" apply "$negative_patch"
+  negative="$(python3 "$pilot/grade.py" "$workdir" "$task_dir")"
+  python3 - "$negative" <<'PY'
+import json
+import sys
+result = json.loads(sys.argv[1])
+tests_pass = all(
+    result[group]["total"] > 0 and result[group]["passed"] == result[group]["total"]
+    for group in ("fail_to_pass", "pass_to_pass")
+)
+if not tests_pass or result["check"]:
+    raise SystemExit("negative patch did not pass tests and fail check.py: " + json.dumps(result, sort_keys=True))
+PY
+  printf '%s: untouched=%s patched=%s negative=%s\n' "$task_id" "$before" "$after" "$negative"
+else
+  printf '%s: untouched=%s patched=%s\n' "$task_id" "$before" "$after"
+fi

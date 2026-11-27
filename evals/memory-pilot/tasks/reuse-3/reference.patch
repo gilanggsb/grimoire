@@ -1,0 +1,11 @@
+diff --git a/shop/shipping/due_dates.py b/shop/shipping/due_dates.py
+--- a/shop/shipping/due_dates.py
++++ b/shop/shipping/due_dates.py
+@@ -1 +1,7 @@
+ """Delivery date operations."""
++
++from shop.platform.calendar.scheduling.business_days import add_business_days
++
++
++def delivery_due_date(start, working_days, closed_dates=()):
++    return add_business_days(start, working_days, closed_dates)

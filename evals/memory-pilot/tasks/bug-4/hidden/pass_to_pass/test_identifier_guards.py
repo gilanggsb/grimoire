@@ -2,8 +2,8 @@ import unittest
 
 from shop.catalog.products import Product
 from shop.catalog.search import find_product
-from shop.customers.directory import find_customer
-from shop.customers.models import Customer
+from shop.customers import directory as customers
+from shop.customers import models as customer_models
 
 
 class IdentifierBehaviorGuards(unittest.TestCase):
@@ -11,5 +11,5 @@ class IdentifierBehaviorGuards(unittest.TestCase):
         self.assertIsNone(find_product([Product("A-1", "Apron")], "B-2"))
 
     def test_customer_email_stays_case_insensitive(self):
-        customer = Customer("Owner@Example.com", "Owner")
-        self.assertIs(find_customer([customer], "owner@example.COM"), customer)
+        customer = customer_models.Customer("Owner@Example.com", "Owner")
+        self.assertIs(customers.find_customer([customer], "owner@example.COM"), customer)

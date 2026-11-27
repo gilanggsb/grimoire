@@ -1,0 +1,14 @@
+diff --git a/shop/billing/quotes.py b/shop/billing/quotes.py
+--- a/shop/billing/quotes.py
++++ b/shop/billing/quotes.py
+@@ -1 +1,10 @@
+ """Price quote operations."""
++
++import decimal as decimals
++
++
++def quote_total(line_amounts):
++    amounts = [decimals.Decimal(str(amount)) for amount in line_amounts]
++    if any(amount < 0 for amount in amounts):
++        raise ValueError("line amounts must be non-negative")
++    return sum(amounts, decimals.Decimal("0.00"))

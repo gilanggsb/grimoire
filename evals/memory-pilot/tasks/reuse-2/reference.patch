@@ -1,0 +1,11 @@
+diff --git a/shop/catalog/listings.py b/shop/catalog/listings.py
+--- a/shop/catalog/listings.py
++++ b/shop/catalog/listings.py
+@@ -1 +1,7 @@
+ """Catalog listing operations."""
++
++from shop.platform.content.naming.slugs import normalize_slug
++
++
++def product_slug(display_name):
++    return normalize_slug(display_name)

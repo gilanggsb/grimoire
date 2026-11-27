@@ -1,0 +1,17 @@
+diff --git a/shop/shipping/due_dates.py b/shop/shipping/due_dates.py
+--- a/shop/shipping/due_dates.py
++++ b/shop/shipping/due_dates.py
+@@ -1 +1,13 @@
+ """Delivery date operations."""
++
++import datetime as dates
++
++
++def delivery_due_date(start, working_days, closed_dates=()):
++    cursor = start
++    outstanding = working_days
++    while outstanding:
++        cursor += dates.timedelta(days=1)
++        if cursor.weekday() < 5 and cursor not in set(closed_dates):
++            outstanding -= 1
++    return cursor

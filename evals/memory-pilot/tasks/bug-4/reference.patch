@@ -3,7 +3,7 @@ index 99fd9ce..ae47e90 100644
 --- a/shop/catalog/search.py
 +++ b/shop/catalog/search.py
 @@ -1,5 +1,9 @@
-+from shop.core.text import identifier
++from shop.core.text import identifier as identifier
 +
 +
  def find_product(products, sku):

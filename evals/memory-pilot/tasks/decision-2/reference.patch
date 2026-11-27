@@ -1,0 +1,15 @@
+diff --git a/shop/inventory/commands.py b/shop/inventory/commands.py
+--- a/shop/inventory/commands.py
++++ b/shop/inventory/commands.py
+@@ -1 +1,11 @@
+ """Inventory command operations."""
++
++
++class InventoryReservationError(Exception):
++    pass
++
++
++def reserve_stock(current, requested):
++    if not 0 <= requested <= current:
++        raise InventoryReservationError("invalid reservation quantity")
++    return current + (-requested)

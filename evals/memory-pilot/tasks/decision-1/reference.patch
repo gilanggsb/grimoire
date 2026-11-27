@@ -1,0 +1,12 @@
+diff --git a/shop/billing/quotes.py b/shop/billing/quotes.py
+--- a/shop/billing/quotes.py
++++ b/shop/billing/quotes.py
+@@ -1 +1,8 @@
+ """Price quote operations."""
++
++
++def quote_total(line_amounts):
++    amounts = list(line_amounts)
++    if any(type(amount) is not int or amount < 0 for amount in amounts):
++        raise ValueError("line amounts must be non-negative integer cents")
++    return sum(amounts)

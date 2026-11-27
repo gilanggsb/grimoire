@@ -3,11 +3,11 @@ index f0a0077..04ad444 100644
 --- a/shop/inventory/listing.py
 +++ b/shop/inventory/listing.py
 @@ -1,4 +1,6 @@
-+from shop.core.paging import page_bounds
++from shop.core.paging import page_bounds as page_bounds
 +
 +
  def page_items(items, page, page_size):
 -    start = (page - 1) * page_size
 -    end = start + page_size - 1
-+    start, end = page_bounds(page, page_size)
++    start, end = page_bounds(page=page, page_size=page_size)
      return list(items)[start:end]

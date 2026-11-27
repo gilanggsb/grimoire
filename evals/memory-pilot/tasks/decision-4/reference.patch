@@ -1,0 +1,11 @@
+diff --git a/shop/orders/identifiers.py b/shop/orders/identifiers.py
+--- a/shop/orders/identifiers.py
++++ b/shop/orders/identifiers.py
+@@ -1 +1,7 @@
+ """Order identifier operations."""
++
++from uuid import uuid4
++
++
++def new_order_id():
++    return "ord_" + uuid4().hex

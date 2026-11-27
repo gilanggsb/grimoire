@@ -16,7 +16,7 @@ git -C "$dest" config user.email "fixture@example.invalid"
 commit_number=0
 commit() {
   commit_number=$((commit_number + 1))
-  stamp="2024-02-$(printf '%02d' "$commit_number")T12:00:00+0000"
+  stamp="2024-03-$(printf '%02d' "$commit_number")T12:00:00+0000"
   git -C "$dest" add -A
   GIT_AUTHOR_NAME="Shop Fixture Builder" GIT_AUTHOR_EMAIL="fixture@example.invalid" \
   GIT_COMMITTER_NAME="Shop Fixture Builder" GIT_COMMITTER_EMAIL="fixture@example.invalid" \
@@ -103,3 +103,39 @@ commit "Format order notification subjects"
 for task in bug-1 bug-2 bug-3 bug-4; do
   git -C "$dest" tag "task-$task"
 done
+
+copy_files \
+  shop/platform/__init__.py shop/platform/commerce/__init__.py \
+  shop/platform/commerce/math/__init__.py shop/platform/commerce/math/allocation.py \
+  tests/test_allocation_helper.py
+commit "Add exact tender allocation utility"
+copy_files \
+  shop/platform/content/__init__.py shop/platform/content/naming/__init__.py \
+  shop/platform/content/naming/slugs.py tests/test_slug_helper.py
+commit "Add catalog naming utility"
+copy_files \
+  shop/platform/calendar/__init__.py shop/platform/calendar/scheduling/__init__.py \
+  shop/platform/calendar/scheduling/business_days.py tests/test_business_days_helper.py
+commit "Add working-day scheduling utility"
+copy_files \
+  shop/platform/integrations/__init__.py shop/platform/integrations/resilience/__init__.py \
+  shop/platform/integrations/resilience/retry.py tests/test_retry_helper.py
+commit "Add supplier retry utility"
+copy_files shop/billing/tenders.py shop/catalog/listings.py shop/shipping/due_dates.py shop/inventory/suppliers.py
+commit "Add feature entry points"
+for task in reuse-1 reuse-2 reuse-3 reuse-4; do
+  git -C "$dest" tag "task-$task"
+done
+
+copy_files docs/architecture/decisions/0001-money-boundaries.md shop/billing/quotes.py
+commit "Choose cents at money boundaries"
+git -C "$dest" tag task-decision-1
+copy_files docs/architecture/decisions/0002-domain-errors.md shop/inventory/commands.py
+commit "Choose exceptions for domain failures"
+git -C "$dest" tag task-decision-2
+copy_files docs/architecture/decisions/0003-event-names.md shop/shipping/dispatch.py
+commit "Choose factual event names"
+git -C "$dest" tag task-decision-3
+copy_files docs/architecture/decisions/0004-identifiers.md shop/orders/identifiers.py
+commit "Choose typed public identifiers"
+git -C "$dest" tag task-decision-4

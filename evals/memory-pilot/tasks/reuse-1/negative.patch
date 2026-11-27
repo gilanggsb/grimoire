@@ -1,0 +1,15 @@
+diff --git a/shop/billing/tenders.py b/shop/billing/tenders.py
+--- a/shop/billing/tenders.py
++++ b/shop/billing/tenders.py
+@@ -1 +1,11 @@
+ """Tender payment operations."""
++
++
++def split_tenders(total_cents, percentages):
++    scale = sum(percentages)
++    raw_parts = [total_cents * portion for portion in percentages]
++    result = [part // scale for part in raw_parts]
++    ranked = sorted(range(len(percentages)), key=lambda position: (-(raw_parts[position] % scale), position))
++    for position in ranked[:total_cents - sum(result)]:
++        result[position] += 1
++    return result

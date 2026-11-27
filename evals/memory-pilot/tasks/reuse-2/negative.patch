@@ -1,0 +1,12 @@
+diff --git a/shop/catalog/listings.py b/shop/catalog/listings.py
+--- a/shop/catalog/listings.py
++++ b/shop/catalog/listings.py
+@@ -1 +1,8 @@
+ """Catalog listing operations."""
++
++import re
++
++
++def product_slug(display_name):
++    compact = re.sub(r"[^a-z0-9]+", "-", display_name.lower().strip())
++    return compact.strip("-")

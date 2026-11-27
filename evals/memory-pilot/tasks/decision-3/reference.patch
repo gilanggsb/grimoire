@@ -1,0 +1,11 @@
+diff --git a/shop/shipping/dispatch.py b/shop/shipping/dispatch.py
+--- a/shop/shipping/dispatch.py
++++ b/shop/shipping/dispatch.py
+@@ -1 +1,7 @@
+ """Shipment dispatch operations."""
++
++
++def dispatch_shipment(order_number, publish):
++    payload = {"order_number": order_number}
++    publish("shipment_dispatched", payload)
++    return payload

@@ -1,0 +1,14 @@
+diff --git a/shop/inventory/suppliers.py b/shop/inventory/suppliers.py
+--- a/shop/inventory/suppliers.py
++++ b/shop/inventory/suppliers.py
+@@ -1 +1,10 @@
+ """Supplier operations."""
++
++from shop.platform.integrations.resilience.retry import retry_call
++
++
++def fetch_supplier(operation, attempts=3, initial_delay=0.1, sleep=None):
++    options = {"attempts": attempts, "initial_delay": initial_delay}
++    if sleep is not None:
++        options["sleep"] = sleep
++    return retry_call(operation, **options)

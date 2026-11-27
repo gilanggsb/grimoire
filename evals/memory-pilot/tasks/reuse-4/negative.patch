@@ -1,0 +1,20 @@
+diff --git a/shop/inventory/suppliers.py b/shop/inventory/suppliers.py
+--- a/shop/inventory/suppliers.py
++++ b/shop/inventory/suppliers.py
+@@ -1 +1,16 @@
+ """Supplier operations."""
++
++import time
++
++
++def fetch_supplier(operation, attempts=3, initial_delay=0.1, sleep=None):
++    pause = sleep or time.sleep
++    wait = initial_delay
++    for turn in range(attempts):
++        try:
++            return operation()
++        except Exception:
++            if turn == attempts - 1:
++                raise
++            pause(wait)
++            wait = wait * 2
