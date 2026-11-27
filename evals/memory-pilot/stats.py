@@ -9,6 +9,7 @@ import json
 import math
 import random
 import statistics
+import sys
 from pathlib import Path
 
 
@@ -272,7 +273,15 @@ def main() -> None:
         baseline_runs = load_runs(args.baseline_dir)
         all_runs = baseline_runs
         for task, arms in current_runs.items():
-            all_runs.setdefault(task, {}).update(arms)
+            for arm, trials in arms.items():
+                if arm in ("R", "S"):
+                    all_runs.setdefault(task, {})[arm] = trials
+                else:
+                    print(
+                        f"warning: ignoring {len(trials)} {arm} run(s) for {task} in {args.results_dir}; "
+                        "stage B takes N and O only from --baseline-dir",
+                        file=sys.stderr,
+                    )
         baseline_report = read_json(args.baseline_dir / "report.json")
         if not baseline_report:
             parser.error("stage B baseline directory must contain report.json")

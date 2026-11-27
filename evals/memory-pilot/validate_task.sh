@@ -32,6 +32,20 @@ if not result["pass"]:
     raise SystemExit("reference patch did not pass: " + json.dumps(result, sort_keys=True))
 PY
 
+alt_patch="$task_dir/positive_alt.patch"
+if [ -f "$alt_patch" ]; then
+  git -C "$workdir" restore --source="task-$task_id" --staged --worktree .
+  git -C "$workdir" apply "$alt_patch"
+  alt="$(python3 "$pilot/grade.py" "$workdir" "$task_dir")"
+  python3 - "$alt" <<'PY'
+import json
+import sys
+result = json.loads(sys.argv[1])
+if not result["pass"]:
+    raise SystemExit("positive_alt patch did not pass: " + json.dumps(result, sort_keys=True))
+PY
+fi
+
 negative_patch="$task_dir/negative.patch"
 if [ -f "$negative_patch" ]; then
   git -C "$workdir" restore --source="task-$task_id" --staged --worktree .

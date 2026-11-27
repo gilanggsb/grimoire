@@ -18,16 +18,38 @@ changed = subprocess.run(
 if feature_name not in changed:
     raise SystemExit(1)
 tree = ast.parse(feature.read_text(encoding="utf-8"))
-imported = any(
-    isinstance(node, ast.ImportFrom)
-    and node.module == "shop.platform.content.naming.slugs"
-    and any(alias.name == "normalize_slug" for alias in node.names)
-    for node in ast.walk(tree)
-)
+helper_module = "shop.platform.content.naming.slugs"
+helper_function = "normalize_slug"
+
+
+def dotted(node):
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if isinstance(node, ast.Name):
+        parts.append(node.id)
+        return ".".join(reversed(parts))
+    return None
+
+
+# Accepted reuse forms: `from <module> import <fn>` then `<fn>(...)`, or a module
+# import (`import a.b.c`, `import a.b.c as m`, `from a.b import c`) then `<module>.<fn>(...)`.
+call_names = set()
+for node in ast.walk(tree):
+    if isinstance(node, ast.ImportFrom) and node.level == 0:
+        for alias in node.names:
+            if node.module == helper_module and alias.name == helper_function:
+                call_names.add(alias.asname or alias.name)
+            if f"{node.module}.{alias.name}" == helper_module:
+                call_names.add(f"{alias.asname or alias.name}.{helper_function}")
+    elif isinstance(node, ast.Import):
+        for alias in node.names:
+            if alias.name == helper_module:
+                call_names.add(f"{alias.asname or alias.name}.{helper_function}")
+imported = bool(call_names)
 called = any(
-    isinstance(node, ast.Call)
-    and isinstance(node.func, ast.Name)
-    and node.func.id == "normalize_slug"
+    isinstance(node, ast.Call) and dotted(node.func) in call_names
     for node in ast.walk(tree)
 )
 reimplemented = False

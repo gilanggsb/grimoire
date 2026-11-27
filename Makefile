@@ -39,7 +39,7 @@ test-hooks:
 # --- Benchmark ---
 
 pilot-memory:
-	STAGE="$(STAGE)" SEEDS="$(SEEDS)" DRY_RUN="$(DRY_RUN)" CALIBRATE="$(CALIBRATE)" STAMP="$(STAMP)" evals/memory-pilot/run.sh
+	STAGE="$(STAGE)" SEEDS="$(SEEDS)" DRY_RUN="$(DRY_RUN)" CALIBRATE="$(CALIBRATE)" ONLY="$(ONLY)" STAMP="$(STAMP)" evals/memory-pilot/run.sh
 
 pilot-memory-test:
 	python3 evals/memory-pilot/test_schedule.py

@@ -134,5 +134,63 @@ class EndToEndTests(unittest.TestCase):
         self.assertIn(report["gates"]["G1"]["verdict"], ("PASS", "FAIL"))
 
 
+def write_run(root: Path, task: str, arm: str, seed: int, passed: bool, tokens: int) -> None:
+    run = root / f"{task}-{arm}-{seed}"
+    run.mkdir()
+    (run / "grade.json").write_text(
+        json.dumps({"pass": passed, "agent_error": False}), encoding="utf-8"
+    )
+    (run / "usage.json").write_text(
+        json.dumps({"total_tokens": tokens, "cost_usd": tokens / 10000, "memory_read": arm != "N"}),
+        encoding="utf-8",
+    )
+
+
+def run_stats(results: Path, stage: str, *extra: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        [sys.executable, str(PILOT / "stats.py"), str(results), "--stage", stage, "--n-boot", "200", *extra],
+        check=True, capture_output=True, text=True,
+    )
+
+
+class StageBTests(unittest.TestCase):
+    def make_dirs(self, temp: Path, stray_n: bool):
+        baseline = temp / "stage-a"
+        current = temp / "stage-b"
+        baseline.mkdir()
+        current.mkdir()
+        for index in range(4):
+            task = f"task-{index + 1}"
+            for seed in range(1, 4):
+                write_run(baseline, task, "N", seed, index < 1, 120)
+                write_run(baseline, task, "O", seed, True, 80)
+                write_run(current, task, "R", seed, True, 90)
+                write_run(current, task, "S", seed, True, 100)
+                if stray_n:
+                    write_run(current, task, "N", seed, True, 1)
+        run_stats(baseline, "A")
+        return baseline, current
+
+    def test_stage_b_g2_verdict(self):
+        with tempfile.TemporaryDirectory() as temp:
+            baseline, current = self.make_dirs(Path(temp), stray_n=False)
+            run_stats(current, "B", "--baseline-dir", str(baseline))
+            report = json.loads((current / "report.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["stage"], "B")
+        self.assertEqual(set(report["comparisons"]), {"R_vs_N", "S_vs_N"})
+        self.assertIn(report["gates"]["G2"]["verdict"], ("PASS", "FAIL"))
+        self.assertEqual(report["comparisons"]["R_vs_N"]["n_tasks"], 4)
+
+    def test_stage_b_ignores_current_n_runs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            baseline, current = self.make_dirs(Path(temp), stray_n=True)
+            result = run_stats(current, "B", "--baseline-dir", str(baseline))
+            report = json.loads((current / "report.json").read_text(encoding="utf-8"))
+        self.assertIn("warning: ignoring", result.stderr)
+        for task in report["tasks"].values():
+            self.assertEqual(task["N"]["median_total_tokens"], 120)
+        self.assertEqual(report["tasks"]["task-2"]["N"]["passes"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

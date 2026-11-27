@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 import importlib.util
 import json
+import os
 import subprocess
 import sys
 import tempfile
@@ -112,6 +113,38 @@ class GradeTests(unittest.TestCase):
         self.assertEqual({"passed": 1, "total": 1}, result["pass_to_pass"])
         self.assertTrue(result["check"])
         self.assertTrue(result["pass"])
+
+
+class PromptTests(unittest.TestCase):
+    def test_dry_run_prompts_match_prompt_files(self):
+        tasks = sorted(path.name for path in (HERE / "tasks").iterdir() if path.is_dir())
+        self.assertEqual(len(tasks), 12)
+        with tempfile.TemporaryDirectory() as temp:
+            env = {
+                **os.environ,
+                "STAGE": "A",
+                "DRY_RUN": "1",
+                "PROMPT_DIR": temp,
+                "ONLY": ";".join(f"{task} N 1" for task in tasks),
+            }
+            subprocess.run(
+                ["bash", str(HERE / "run.sh")],
+                check=True, env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True,
+            )
+            for task in tasks:
+                source = (HERE / "tasks" / task / "prompt.md").read_text(encoding="utf-8").splitlines()
+                if source and source[0] == "---":
+                    source = source[1:]
+                while source and not source[0].strip():
+                    source = source[1:]
+                expected = "\n".join(source).rstrip("\n")
+                actual = (Path(temp) / f"{task}.txt").read_text(encoding="utf-8")
+                self.assertTrue(actual.strip(), task)
+                self.assertNotIn("---", actual.splitlines(), task)
+                self.assertEqual(actual.rstrip("\n"), expected, task)
+                if task.startswith("bug-"):
+                    full = (HERE / "tasks" / task / "prompt.md").read_text(encoding="utf-8").split("\n", 1)[1]
+                    self.assertEqual(actual.rstrip("\n"), full.strip("\n"), task)
 
 
 if __name__ == "__main__":

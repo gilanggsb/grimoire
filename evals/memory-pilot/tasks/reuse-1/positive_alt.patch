@@ -1,0 +1,11 @@
+diff --git a/shop/billing/tenders.py b/shop/billing/tenders.py
+--- a/shop/billing/tenders.py
++++ b/shop/billing/tenders.py
+@@ -1 +1,7 @@
+ """Tender payment operations."""
++
++import shop.platform.commerce.math.allocation as allocation
++
++
++def split_tenders(total_cents, percentages):
++    return allocation.allocate_cents(total_cents, percentages)
