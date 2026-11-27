@@ -140,15 +140,20 @@ with open(sys.argv[1], encoding="utf-8") as transcript:
 print(model)
 PY
 
+  python3 "$pilot/usage.py" "$out"
+  infra_error="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1])).get("infra_error") or "")' "$out/usage.json")"
+  if [ "$infra_error" = rate_limit ]; then
+    printf '%s\n' '{"infra_error":"rate_limit"}' > "$out/grade.json"
+    echo "Error: rate limit detected for $task $arm $seed; stopping schedule" >&2
+    exit 1
+  fi
+
   # setup.sh lists /.grimoire/ in .git/info/exclude, so git leaves the memory files out.
   git -C "$workdir" add -A -N -- .
   git -C "$workdir" diff pilot-base > "$out/run.diff"
   python3 "$pilot/grade.py" "$workdir" "$pilot/tasks/$task" |
     python3 -c 'import json,sys; d=json.load(sys.stdin); d["agent_error"] = sys.argv[1] == "true"; json.dump(d,sys.stdout,sort_keys=True); print()' "$agent_error" \
     > "$out/grade.json"
-  if [ -f "$pilot/usage.py" ]; then
-    python3 "$pilot/usage.py" "$out"
-  fi
 done < "$schedule_file"
 
 echo "Results in $results"

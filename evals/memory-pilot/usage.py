@@ -4,10 +4,19 @@
 from __future__ import annotations
 
 import json
+import re
 import sys
 from pathlib import Path
 
 MEMORY_PATH = ".grimoire/memory"
+RATE_LIMIT_PATTERNS = tuple(
+    re.compile(pattern, re.IGNORECASE)
+    for pattern in (
+        r"^\s*you['’]?ve hit your .{0,120}\blimit\b",
+        r"^\s*(?:rate|usage|5-hour|weekly|session)[ -]?limit\b",
+        r"^\s*.{0,160}\bresets \d",
+    )
+)
 TOKEN_FIELDS = {
     "input": "input_tokens",
     "cache_write": "cache_creation_input_tokens",
@@ -104,11 +113,14 @@ def parse(transcript: Path) -> dict[str, object]:
     total = sum(tokens) if all(value is not None for value in tokens) else None
     noncache_parts = [values["input"], values["cache_write"], values["output"]]
     noncache = sum(noncache_parts) if all(value is not None for value in noncache_parts) else None
+    result_text = str(result.get("result", "")) if result is not None else ""
+    rate_limited = total == 0 or any(pattern.search(result_text) for pattern in RATE_LIMIT_PATTERNS)
     return {
         **values,
         "noncache_tokens": noncache,
         "total_tokens": total,
         "cost_usd": cost,
+        "infra_error": "rate_limit" if rate_limited else None,
         "turns": turns,
         "duration_ms": duration,
         "memory_read": memory_read,

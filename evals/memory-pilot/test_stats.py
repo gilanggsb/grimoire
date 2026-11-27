@@ -69,8 +69,38 @@ class UsageTests(unittest.TestCase):
                 "turns": 2,
                 "duration_ms": 4567,
                 "memory_read": True,
+                "infra_error": None,
             },
         )
+
+    def test_rate_limit_fixture(self):
+        with tempfile.TemporaryDirectory() as temp:
+            run_dir = Path(temp)
+            (run_dir / "transcript.jsonl").write_text(
+                (PILOT / "testdata" / "rate-limit.jsonl").read_text(encoding="utf-8"),
+                encoding="utf-8",
+            )
+            subprocess.run([sys.executable, str(PILOT / "usage.py"), str(run_dir)], check=True)
+            usage = json.loads((run_dir / "usage.json").read_text(encoding="utf-8"))
+        self.assertEqual(usage["infra_error"], "rate_limit")
+        self.assertEqual(usage["total_tokens"], 0)
+
+    def test_normal_summary_containing_limit_is_not_rate_limited(self):
+        event = {
+            "type": "result",
+            "result": "Done. I added a check so the file stays within the 80 character limit.",
+            "usage": {
+                "input_tokens": 10,
+                "cache_creation_input_tokens": 0,
+                "cache_read_input_tokens": 0,
+                "output_tokens": 5,
+            },
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            transcript = Path(temp) / "transcript.jsonl"
+            transcript.write_text(json.dumps(event) + "\n", encoding="utf-8")
+            usage = load_module("memory_pilot_usage_normal", PILOT / "usage.py").parse(transcript)
+        self.assertIsNone(usage["infra_error"])
 
 
 class NoncacheTests(unittest.TestCase):
@@ -103,6 +133,22 @@ class NoncacheTests(unittest.TestCase):
 
 
 class EndToEndTests(unittest.TestCase):
+    def test_infra_failure_is_missing_and_fails_g0(self):
+        with tempfile.TemporaryDirectory() as temp:
+            results = Path(temp)
+            for arm in ("N", "O"):
+                for seed in range(1, 4):
+                    write_run(results, "task-1", arm, seed, True, 100)
+            failed = results / "task-1-O-2"
+            usage = json.loads((failed / "usage.json").read_text(encoding="utf-8"))
+            usage["infra_error"] = "rate_limit"
+            (failed / "usage.json").write_text(json.dumps(usage), encoding="utf-8")
+            run_stats(results, "A")
+            report = json.loads((results / "report.json").read_text(encoding="utf-8"))
+        self.assertEqual(report["missing_runs"], ["task-1-O-2"])
+        self.assertEqual(report["gates"]["G0"]["verdict"], "FAIL")
+        self.assertEqual(report["tasks"]["task-1"]["O"]["seeds"], 2)
+
     def test_stage_a_report(self):
         with tempfile.TemporaryDirectory() as temp:
             results = Path(temp)

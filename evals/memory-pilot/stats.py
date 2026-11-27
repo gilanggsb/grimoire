@@ -121,10 +121,11 @@ def noncache_tokens(usage: dict):
     return None
 
 
-def load_runs(directory: Path) -> dict[str, dict[str, list[dict]]]:
+def load_runs(directory: Path) -> tuple[dict[str, dict[str, list[dict]]], list[str]]:
     runs = {}
+    missing = []
     if not directory.is_dir():
-        return runs
+        return runs, missing
     for run_dir in directory.iterdir():
         if not run_dir.is_dir():
             continue
@@ -136,10 +137,14 @@ def load_runs(directory: Path) -> dict[str, dict[str, list[dict]]]:
         grade = read_json(run_dir / "grade.json")
         if not grade:
             continue
+        usage = read_json(run_dir / "usage.json")
+        if grade.get("infra_error") or usage.get("infra_error"):
+            missing.append(run_dir.name)
+            continue
         runs.setdefault(task, {}).setdefault(arm, []).append(
-            {"grade": grade, "usage": read_json(run_dir / "usage.json"), "seed": int(seed)}
+            {"grade": grade, "usage": usage, "seed": int(seed)}
         )
-    return runs
+    return runs, sorted(missing)
 
 
 def aggregate(runs: dict[str, dict[str, list[dict]]]) -> dict[str, dict[str, dict]]:
@@ -278,12 +283,13 @@ def main() -> None:
     if args.stage == "B" and args.baseline_dir is None:
         parser.error("--baseline-dir is required for stage B")
 
-    current_runs = load_runs(args.results_dir)
+    current_runs, missing_runs = load_runs(args.results_dir)
     if args.stage == "A":
         all_runs = current_runs
         baseline_report = None
     else:
-        baseline_runs = load_runs(args.baseline_dir)
+        baseline_runs, baseline_missing = load_runs(args.baseline_dir)
+        missing_runs = sorted(baseline_missing + missing_runs)
         all_runs = baseline_runs
         for task, arms in current_runs.items():
             for arm, trials in arms.items():
@@ -310,12 +316,17 @@ def main() -> None:
         f"{arm}_vs_N": compare(analysed, arm, args.n_boot, args.seed)
         for arm in arm_names
     }
+    g0 = {
+        "verdict": "FAIL" if missing_runs else "PASS",
+        "reason": f"infra-failed runs reported as missing: {', '.join(missing_runs) if missing_runs else 'none'}",
+    }
     if args.stage == "A":
-        gates = {"G1": stage_a_gate(comparisons["O_vs_N"])}
+        gates = {"G0": g0, "G1": stage_a_gate(comparisons["O_vs_N"])}
     else:
-        gates = {"G2": stage_b_gate(comparisons, baseline_report, comparisons["S_vs_N"]["harm"])}
+        gates = {"G0": g0, "G2": stage_b_gate(comparisons, baseline_report, comparisons["S_vs_N"]["harm"])}
     report = {
         "stage": args.stage,
+        "missing_runs": missing_runs,
         "bootstrap": {"resamples": args.n_boot, "seed": args.seed},
         "dropped_tasks": dropped,
         "tasks": analysed,
