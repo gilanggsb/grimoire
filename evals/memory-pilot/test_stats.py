@@ -63,6 +63,7 @@ class UsageTests(unittest.TestCase):
                 "cache_write": 5,
                 "cache_read": 7,
                 "output": 9,
+                "noncache_tokens": 34,
                 "total_tokens": 41,
                 "cost_usd": 0.123,
                 "turns": 2,
@@ -70,6 +71,35 @@ class UsageTests(unittest.TestCase):
                 "memory_read": True,
             },
         )
+
+
+class NoncacheTests(unittest.TestCase):
+    def test_fallback_and_nulls(self):
+        self.assertEqual(stats.noncache_tokens({"input": 1, "cache_write": 2, "output": 3}), 6)
+        self.assertEqual(stats.noncache_tokens({"noncache_tokens": 9, "input": 1, "cache_write": 2, "output": 3}), 9)
+        self.assertIsNone(stats.noncache_tokens({"input": 1, "cache_write": None, "output": 3}))
+        self.assertIsNone(stats.noncache_tokens({"input": 1, "output": 3}))
+
+    def test_p2_and_gate_use_noncache_not_total(self):
+        with tempfile.TemporaryDirectory() as temp:
+            results = Path(temp)
+            for index in range(4):
+                for arm, noncache, total in (("N", 100, 100), ("O", 50, 1000)):
+                    run = results / f"task-{index}-{arm}-1"
+                    run.mkdir()
+                    (run / "grade.json").write_text(json.dumps({"pass": True}), encoding="utf-8")
+                    usage = {"input": noncache - 10, "cache_write": 4, "output": 6,
+                             "cache_read": total, "total_tokens": total, "cost_usd": 1.0}
+                    if index % 2:
+                        usage["noncache_tokens"] = noncache  # new-style; others use the fallback
+                    (run / "usage.json").write_text(json.dumps(usage), encoding="utf-8")
+            run_stats(results, "A")
+            report = json.loads((results / "report.json").read_text(encoding="utf-8"))
+        cost = report["comparisons"]["O_vs_N"]["cost"]
+        self.assertAlmostEqual(cost["noncache_tokens"]["mean_log_ratio"], -0.6931, places=3)
+        self.assertGreater(cost["total_tokens"]["mean_log_ratio"], 2)
+        self.assertIn("tokens", report["gates"]["G1"]["passed_metrics"])
+        self.assertEqual(report["tasks"]["task-0"]["N"]["median_noncache_tokens"], 100)
 
 
 class EndToEndTests(unittest.TestCase):
@@ -141,7 +171,7 @@ def write_run(root: Path, task: str, arm: str, seed: int, passed: bool, tokens: 
         json.dumps({"pass": passed, "agent_error": False}), encoding="utf-8"
     )
     (run / "usage.json").write_text(
-        json.dumps({"total_tokens": tokens, "cost_usd": tokens / 10000, "memory_read": arm != "N"}),
+        json.dumps({"noncache_tokens": tokens, "total_tokens": tokens * 5, "cost_usd": tokens / 10000, "memory_read": arm != "N"}),
         encoding="utf-8",
     )
 
@@ -188,7 +218,7 @@ class StageBTests(unittest.TestCase):
             report = json.loads((current / "report.json").read_text(encoding="utf-8"))
         self.assertIn("warning: ignoring", result.stderr)
         for task in report["tasks"].values():
-            self.assertEqual(task["N"]["median_total_tokens"], 120)
+            self.assertEqual(task["N"]["median_noncache_tokens"], 120)
         self.assertEqual(report["tasks"]["task-2"]["N"]["passes"], 0)
 
 

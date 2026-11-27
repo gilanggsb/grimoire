@@ -110,6 +110,17 @@ def read_json(path: Path):
         return {}
 
 
+def noncache_tokens(usage: dict):
+    """Non-cache tokens (input + cache write + output); null if any part is null."""
+    value = usage.get("noncache_tokens")
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return value
+    parts = [usage.get(field) for field in ("input", "cache_write", "output")]
+    if all(isinstance(part, (int, float)) and not isinstance(part, bool) for part in parts):
+        return sum(parts)
+    return None
+
+
 def load_runs(directory: Path) -> dict[str, dict[str, list[dict]]]:
     runs = {}
     if not directory.is_dir():
@@ -148,6 +159,7 @@ def aggregate(runs: dict[str, dict[str, list[dict]]]) -> dict[str, dict[str, dic
                 "memory_read_rate": sum(bool(trial["usage"].get("memory_read")) for trial in trials) / count,
                 "agent_error_count": sum(bool(trial["grade"].get("agent_error")) for trial in trials),
             }
+            item["median_noncache_tokens"] = safe_median([noncache_tokens(trial["usage"]) for trial in trials])
             for field in ("input", "cache_write", "cache_read", "output", "total_tokens", "cost_usd", "turns", "duration_ms"):
                 item[f"median_{field}"] = safe_median([trial["usage"].get(field) for trial in trials])
             output[task][arm] = item
@@ -161,7 +173,8 @@ def compare(tasks: dict[str, dict[str, dict]], arm: str, n_boot: int, seed: int)
     c = sum(not baseline["majority_pass"] and other["majority_pass"] for _, baseline, other in pairs)
     mcnemar = mcnemar_exact(b, c)
     cost_results = {}
-    for field in ("total_tokens", "cost_usd"):
+    # noncache_tokens and cost_usd are primary (P2); cache_read and total_tokens are secondary.
+    for field in ("noncache_tokens", "cost_usd", "cache_read", "total_tokens"):
         differences = []
         for _, baseline, other in pairs:
             base_value = baseline[f"median_{field}"]
@@ -177,7 +190,7 @@ def compare(tasks: dict[str, dict[str, dict]], arm: str, n_boot: int, seed: int)
             "percent_change": math.exp(mean) - 1 if mean is not None else None,
             "wilcoxon_p": wilcoxon_signed_rank(differences),
         }
-    adjusted = holm([mcnemar, cost_results["total_tokens"]["wilcoxon_p"]])
+    adjusted = holm([mcnemar, cost_results["noncache_tokens"]["wilcoxon_p"]])
     success_mean = statistics.fmean(pass_differences) if pass_differences else None
     return {
         "arm": arm,
@@ -197,7 +210,7 @@ def compare(tasks: dict[str, dict[str, dict]], arm: str, n_boot: int, seed: int)
 
 def stage_a_gate(comparison: dict) -> dict:
     success = comparison["success"]["ci95"][0] is not None and comparison["success"]["ci95"][0] > 0
-    token_ci = comparison["cost"]["total_tokens"]["ci95"]
+    token_ci = comparison["cost"]["noncache_tokens"]["ci95"]
     tokens = token_ci[1] is not None and token_ci[1] < math.log(0.75)
     passed = (success or tokens) and comparison["harm"] <= 1
     metrics = [name for name, value in (("success", success), ("tokens", tokens)) if value]
@@ -218,9 +231,9 @@ def stage_b_gate(comparisons: dict, baseline_report: dict, s_harm: int) -> dict:
             ci = r_comparison["success"]["ci95"]
             ok = oracle_gain is not None and gain is not None and gain >= oracle_gain / 2 and ci[0] is not None and ci[0] > 0
         else:
-            oracle_gain = oracle.get("cost", {}).get("total_tokens", {}).get("mean_log_ratio")
-            gain = r_comparison["cost"]["total_tokens"]["mean_log_ratio"]
-            ci = r_comparison["cost"]["total_tokens"]["ci95"]
+            oracle_gain = oracle.get("cost", {}).get("noncache_tokens", {}).get("mean_log_ratio")
+            gain = r_comparison["cost"]["noncache_tokens"]["mean_log_ratio"]
+            ci = r_comparison["cost"]["noncache_tokens"]["ci95"]
             ok = oracle_gain is not None and gain is not None and gain <= oracle_gain / 2 and ci[1] is not None and ci[1] < 0
         details[metric] = {"oracle_gain": oracle_gain, "realistic_gain": gain, "retains_half_with_ci": ok}
         if ok:
@@ -237,14 +250,14 @@ def fmt(value, percent=False):
 
 
 def markdown(report: dict) -> str:
-    lines = [f"# Memory pilot stage {report['stage']} statistics", "", "| Comparison | Success diff (95% CI) | Token change (95% log CI) | Harm |", "|---|---:|---:|---:|"]
+    lines = [f"# Memory pilot stage {report['stage']} statistics", "", "| Comparison | Success diff (95% CI) | Non-cache token change (95% log CI) | Harm |", "|---|---:|---:|---:|"]
     for name, comparison in report["comparisons"].items():
         success = comparison["success"]
-        token = comparison["cost"]["total_tokens"]
+        token = comparison["cost"]["noncache_tokens"]
         lines.append(
             f"| {name.replace('_', ' ')} | {fmt(success['mean_pass_rate_difference'], True)} ({fmt(success['ci95'][0], True)}, {fmt(success['ci95'][1], True)}) | {fmt(token['percent_change'], True)} ({fmt(token['ci95'][0])}, {fmt(token['ci95'][1])}) | {comparison['harm']} |"
         )
-    lines.extend(["", "## Gates", ""])
+    lines.extend(["", "Token metric: non-cache tokens (input + cache write + output), per-task median, paired log-ratio vs N. Cache-read and total tokens are secondary (see report.json).", "", "## Gates", ""])
     for name, gate in report["gates"].items():
         lines.append(f"- **{name}: {gate['verdict']}** — {gate['reason']}")
     if report["dropped_tasks"]:

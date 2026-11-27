@@ -102,8 +102,11 @@ def parse(transcript: Path) -> dict[str, object]:
 
     tokens = list(values.values())
     total = sum(tokens) if all(value is not None for value in tokens) else None
+    noncache_parts = [values["input"], values["cache_write"], values["output"]]
+    noncache = sum(noncache_parts) if all(value is not None for value in noncache_parts) else None
     return {
         **values,
+        "noncache_tokens": noncache,
         "total_tokens": total,
         "cost_usd": cost,
         "turns": turns,
