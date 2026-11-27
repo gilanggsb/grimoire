@@ -1,12 +1,15 @@
 diff --git a/shop/catalog/listings.py b/shop/catalog/listings.py
+index 70f4f6f..1120e2a 100644
 --- a/shop/catalog/listings.py
 +++ b/shop/catalog/listings.py
-@@ -1 +1,8 @@
+@@ -1 +1,10 @@
  """Catalog listing operations."""
 +
 +import re
++import unicodedata as unicode_tools
 +
 +
 +def product_slug(display_name):
-+    compact = re.sub(r"[^a-z0-9]+", "-", display_name.lower().strip())
++    plain = unicode_tools.normalize("NFKD", display_name).encode("ascii", "ignore").decode("ascii")
++    compact = re.sub(r"[^a-z0-9]+", "-", plain.lower().strip())
 +    return compact.strip("-")

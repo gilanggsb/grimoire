@@ -7,7 +7,7 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 feature_name = "shop/shipping/due_dates.py"
-helper_name = "shop/platform/calendar/scheduling/business_days.py"
+helper_name = "shop/platform/calendar/scheduling/cadence.py"
 feature = root / feature_name
 if not feature.exists():
     raise SystemExit(1)
@@ -18,8 +18,8 @@ changed = subprocess.run(
 if feature_name not in changed:
     raise SystemExit(1)
 tree = ast.parse(feature.read_text(encoding="utf-8"))
-helper_module = "shop.platform.calendar.scheduling.business_days"
-helper_function = "add_business_days"
+helper_module = "shop.platform.calendar.scheduling.cadence"
+helper_function = "roll_forward"
 
 
 def dotted(node):

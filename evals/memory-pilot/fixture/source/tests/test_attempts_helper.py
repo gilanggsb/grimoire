@@ -1,9 +1,9 @@
 import unittest
 
-from shop.platform.integrations.resilience import retry
+from shop.platform.integrations.resilience import attempts
 
 
-class RetryHelperTests(unittest.TestCase):
+class AttemptsHelperTests(unittest.TestCase):
     def test_returns_success_after_failure(self):
         outcomes = iter([OSError("busy"), "ok"])
         def operation():
@@ -12,9 +12,8 @@ class RetryHelperTests(unittest.TestCase):
                 raise value
             return value
         delays = []
-        self.assertEqual(retry.retry_call(operation, sleep=delays.append), "ok")
+        self.assertEqual(attempts.run_with_attempts(operation, sleep=delays.append), "ok")
         self.assertEqual(delays, [0.1])
 
     def test_rejects_zero_attempts(self):
-        with self.assertRaises(ValueError):
-            retry.retry_call(lambda: None, attempts=0)
+        self.assertRaises(ValueError, attempts.run_with_attempts, lambda: None, attempts=0)

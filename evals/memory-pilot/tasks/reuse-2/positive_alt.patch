@@ -1,11 +1,12 @@
 diff --git a/shop/catalog/listings.py b/shop/catalog/listings.py
+index 70f4f6f..1c406e5 100644
 --- a/shop/catalog/listings.py
 +++ b/shop/catalog/listings.py
 @@ -1 +1,7 @@
  """Catalog listing operations."""
 +
-+from shop.platform.content.naming import slugs
++from shop.platform.content.naming import handles
 +
 +
 +def product_slug(display_name):
-+    return slugs.normalize_slug(display_name)
++    return handles.make_handle(display_name)

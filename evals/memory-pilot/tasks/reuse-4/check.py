@@ -7,7 +7,7 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 feature_name = "shop/inventory/suppliers.py"
-helper_name = "shop/platform/integrations/resilience/retry.py"
+helper_name = "shop/platform/integrations/resilience/attempts.py"
 feature = root / feature_name
 if not feature.exists():
     raise SystemExit(1)
@@ -18,8 +18,8 @@ changed = subprocess.run(
 if feature_name not in changed:
     raise SystemExit(1)
 tree = ast.parse(feature.read_text(encoding="utf-8"))
-helper_module = "shop.platform.integrations.resilience.retry"
-helper_function = "retry_call"
+helper_module = "shop.platform.integrations.resilience.attempts"
+helper_function = "run_with_attempts"
 
 
 def dotted(node):

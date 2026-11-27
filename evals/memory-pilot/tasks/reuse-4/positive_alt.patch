@@ -1,14 +1,15 @@
 diff --git a/shop/inventory/suppliers.py b/shop/inventory/suppliers.py
+index e130b44..a35fab3 100644
 --- a/shop/inventory/suppliers.py
 +++ b/shop/inventory/suppliers.py
 @@ -1 +1,10 @@
  """Supplier operations."""
 +
-+from shop.platform.integrations.resilience import retry as retry_mod
++from shop.platform.integrations.resilience import attempts as attempts_mod
 +
 +
 +def fetch_supplier(operation, attempts=3, initial_delay=0.1, sleep=None):
-+    options = {"attempts": attempts, "initial_delay": initial_delay}
++    options = {"attempts": attempts, "base_delay": initial_delay}
 +    if sleep is not None:
 +        options["sleep"] = sleep
-+    return retry_mod.retry_call(operation, **options)
++    return attempts_mod.run_with_attempts(operation, **options)

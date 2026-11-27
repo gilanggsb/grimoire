@@ -1,11 +1,12 @@
 diff --git a/shop/shipping/due_dates.py b/shop/shipping/due_dates.py
+index 71453a0..e9a0264 100644
 --- a/shop/shipping/due_dates.py
 +++ b/shop/shipping/due_dates.py
 @@ -1 +1,7 @@
  """Delivery date operations."""
 +
-+from shop.platform.calendar.scheduling.business_days import add_business_days
++from shop.platform.calendar.scheduling.cadence import roll_forward
 +
 +
 +def delivery_due_date(start, working_days, closed_dates=()):
-+    return add_business_days(start, working_days, closed_dates)
++    return roll_forward(start, working_days, closed_dates)

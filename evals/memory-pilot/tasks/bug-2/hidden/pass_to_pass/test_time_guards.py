@@ -12,3 +12,8 @@ class TimeBehaviorGuards(unittest.TestCase):
     def test_window_end_is_exclusive(self):
         end = datetime(2024, 1, 2, tzinfo=timezone.utc)
         self.assertEqual(active_windows([(datetime(2024, 1, 1, tzinfo=timezone.utc), end)], end), [])
+
+    def test_window_start_is_inclusive(self):
+        start = datetime(2024, 1, 1, tzinfo=timezone.utc)
+        window = (start, datetime(2024, 1, 2, tzinfo=timezone.utc))
+        self.assertEqual(active_windows([window], start), [window])

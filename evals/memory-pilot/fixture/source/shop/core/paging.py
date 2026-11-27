@@ -1,5 +1,8 @@
-def page_bounds(page, page_size):
-    if page < 1 or page_size < 1:
-        raise ValueError("page and page_size must be positive")
-    start = (page - 1) * page_size
-    return start, start + page_size
+def window(items, page_index, per_page):
+    """Return one page of items for the export screens.
+
+    Pages start at zero. Values that make no sense fall back to the first page.
+    """
+    index = max(page_index, 0)
+    size = max(per_page, 1)
+    return list(items)[index * size:(index + 1) * size]

@@ -2,7 +2,7 @@ import unittest
 from decimal import Decimal as D
 
 from shop.billing.refunds import refund_amount
-from shop.core.money import money as cash
+from shop.platform.ledger.precision import settle as cash
 
 
 class MoneyBehaviorGuards(unittest.TestCase):

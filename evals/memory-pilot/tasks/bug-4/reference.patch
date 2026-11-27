@@ -1,15 +1,15 @@
 diff --git a/shop/catalog/search.py b/shop/catalog/search.py
-index 99fd9ce..ae47e90 100644
+index 819b46a..b24c4b4 100644
 --- a/shop/catalog/search.py
 +++ b/shop/catalog/search.py
 @@ -1,5 +1,9 @@
-+from shop.core.text import identifier as identifier
++from shop.platform.text.canonical import canonical_key as canonical_key
 +
 +
  def find_product(products, sku):
-+    wanted = identifier(sku)
++    wanted = canonical_key(sku)
      for product in products:
 -        if product.sku == sku:
-+        if identifier(product.sku) == wanted:
++        if canonical_key(product.sku) == wanted:
              return product
      return None

@@ -1,6 +1,6 @@
-from shop.core.time import as_utc
+from shop.platform.clock.instants import canonical_instant
 
 
 def coupon_is_active(starts_at, ends_at, now):
-    current = as_utc(now)
-    return as_utc(starts_at) <= current < as_utc(ends_at)
+    current = canonical_instant(now)
+    return canonical_instant(starts_at) <= current < canonical_instant(ends_at)

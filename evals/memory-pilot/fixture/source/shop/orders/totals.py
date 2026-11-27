@@ -1,5 +1,5 @@
-from shop.core.money import money
+from shop.platform.ledger.precision import settle
 
 
 def order_total(lines):
-    return money(sum(money(price) * quantity for price, quantity in lines))
+    return settle(sum(settle(price) * quantity for price, quantity in lines))

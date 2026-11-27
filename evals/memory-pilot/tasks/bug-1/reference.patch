@@ -1,14 +1,14 @@
 diff --git a/shop/billing/tax.py b/shop/billing/tax.py
-index 8df99be..d30a7ed 100644
+index dae8792..6ee3314 100644
 --- a/shop/billing/tax.py
 +++ b/shop/billing/tax.py
 @@ -1,3 +1,7 @@
 +from decimal import Decimal as Decimal
 +
-+from shop.core.money import money as money
++from shop.platform.ledger.precision import settle as settle
 +
 +
  def tax_amount(subtotal, rate):
 -    # Tax currently follows Python's binary-float rounding behavior.
 -    return round(float(subtotal) * float(rate), 2)
-+    return money(Decimal(str(subtotal)) * Decimal(str(rate)))
++    return settle(Decimal(str(subtotal)) * Decimal(str(rate)))

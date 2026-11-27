@@ -7,7 +7,7 @@ from pathlib import Path
 
 root = Path(sys.argv[1])
 feature_name = "shop/catalog/listings.py"
-helper_name = "shop/platform/content/naming/slugs.py"
+helper_name = "shop/platform/content/naming/handles.py"
 feature = root / feature_name
 if not feature.exists():
     raise SystemExit(1)
@@ -18,8 +18,8 @@ changed = subprocess.run(
 if feature_name not in changed:
     raise SystemExit(1)
 tree = ast.parse(feature.read_text(encoding="utf-8"))
-helper_module = "shop.platform.content.naming.slugs"
-helper_function = "normalize_slug"
+helper_module = "shop.platform.content.naming.handles"
+helper_function = "make_handle"
 
 
 def dotted(node):

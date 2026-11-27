@@ -1,5 +1,5 @@
-from shop.core.money import money
+from shop.platform.ledger.precision import settle
 
 
 def discounted(price, percent):
-    return money(money(price) * (1 - money(percent) / 100))
+    return settle(settle(price) * (1 - settle(percent) / 100))

@@ -5,5 +5,5 @@ from pathlib import Path
 
 path = Path(sys.argv[1]) / "shop" / "catalog" / "search.py"
 tree = ast.parse(path.read_text(encoding="utf-8"))
-uses_helper = any(isinstance(node, ast.Name) and node.id == "identifier" for node in ast.walk(tree))
+uses_helper = any(isinstance(node, ast.Name) and node.id == "canonical_key" for node in ast.walk(tree))
 raise SystemExit(0 if uses_helper else 1)

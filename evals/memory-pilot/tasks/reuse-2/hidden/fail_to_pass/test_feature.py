@@ -7,3 +7,6 @@ class ProductSlugTests(unittest.TestCase):
 
     def test_removes_outer_marks(self):
         self.assertEqual(product_slug(" *** New Lamp *** "), "new-lamp")
+
+    def test_accented_letters_use_their_base_letter(self):
+        self.assertEqual(product_slug("Crème Brûlée Set"), "creme-brulee-set")

@@ -1,4 +1,5 @@
 diff --git a/shop/inventory/suppliers.py b/shop/inventory/suppliers.py
+index e130b44..1615ef4 100644
 --- a/shop/inventory/suppliers.py
 +++ b/shop/inventory/suppliers.py
 @@ -1 +1,16 @@
@@ -7,14 +8,14 @@ diff --git a/shop/inventory/suppliers.py b/shop/inventory/suppliers.py
 +import time
 +
 +
-+def fetch_supplier(operation, attempts=3, initial_delay=0.1, sleep=None):
++def fetch_supplier(request, attempts=3, initial_delay=0.1, sleep=None):
 +    pause = sleep or time.sleep
 +    wait = initial_delay
 +    for turn in range(attempts):
 +        try:
-+            return operation()
++            return request()
 +        except Exception:
 +            if turn == attempts - 1:
 +                raise
 +            pause(wait)
-+            wait = wait * 2
++            wait = min(wait * 2, 2.0)

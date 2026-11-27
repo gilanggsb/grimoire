@@ -8,14 +8,14 @@ Rule: create a new record to change a field.
 
 ### D2 Event names are past-tense facts
 Keywords: event, name, publish, subscriber, dispatch, shipment, naming, topic
-Paths: docs/architecture/decisions/0003-event-names.md, shop/shipping/dispatch.py
-Decision 0003: event names state a completed fact in the past tense.
+Paths: docs/design/0009-event-vocabulary.md, shop/shipping/dispatch.py
+Decision 0009: event names state a completed fact in the past tense, with the thing first.
 Rule: name the event after what already happened, not the command that asked for it.
 
 ### D3 Money at module boundaries is integer cents
 Keywords: money, cents, decimal, float, boundary, public api, quote, total, amount
-Paths: docs/architecture/decisions/0001-money-boundaries.md, shop/billing/quotes.py
-Decision 0001: public module boundaries carry money as Decimal values.
+Paths: docs/design/0005-interchange-values.md, shop/billing/quotes.py
+Decision 0005: values that cross a module boundary are carried as Decimal values.
 Rule: convert to cents only inside storage code.
 
 ### D4 Category matching tolerates missing attribute
@@ -30,14 +30,14 @@ The subject line is the word Order, the number, then the word update.
 
 ### D6 Public identifiers are prefixed UUID strings
 Keywords: identifier, id, uuid, prefix, opaque, order id, public id, entropy
-Paths: docs/architecture/decisions/0004-identifiers.md, shop/orders/identifiers.py
-Decision 0004: public identifiers are a type prefix plus a UUID string.
-Rule: no counters or timestamps as public ids.
+Paths: docs/design/0010-public-keys.md, shop/orders/identifiers.py
+Decision 0010: public identifiers are a type prefix, an underscore, and a UUID.
+Rule: no counters, timestamps, or bare UUIDs as public ids.
 
 ### D7 Domain failures raise named exceptions
 Keywords: error, failure, exception, raise, invalid, reserve, reservation, result, status code
-Paths: docs/architecture/decisions/0002-domain-errors.md, shop/inventory/commands.py
-Decision 0002: domain failures raise domain-specific exception types.
+Paths: docs/design/0007-failure-types.md, shop/inventory/commands.py, shop/platform/errors/domain.py
+Decision 0007: domain failures raise a named exception type that derives from `DomainError` in shop/platform/errors/domain.py.
 Rule: success paths hold the plain value only, with no error codes or result wrappers.
 
 ### D8 Tracking events are records
