@@ -1,5 +1,5 @@
 <!-- plan
-status: approved
+status: done
 phase: 1 of 2
 -->
 # Plan: grimoire memory, phase 1 pilot eval
@@ -185,3 +185,13 @@ The memory skill: layered design (grep-only `.grimoire/memory/` with Keywords an
 - Leakage: oracle memory holds the fix. Covered by T5 `check_leak.py`.
 - Peeking: no stopping for efficacy mid-stage. Stop only for harm or harness errors.
 - Small n: report CIs and say that only large effects are detectable.
+
+## Results
+
+Stage A (72 runs, O vs N, 12 tasks x 3 seeds, cost $10.22): G1 FAILED.
+- P1 success: +13.9 pts, CI (-5.6, +36.1), McNemar b=1 c=3, p=0.625.
+- P2 non-cache tokens: -1.7%, CI (-3.6%, +0.4%).
+- Cost: -5.3%, CI (-7.8%, -2.6%).
+- Harm: 1 task (decision-2).
+
+Decision: stage B and phase 2 are cancelled. No memory skill. For large repos or project memory, users may consider an external code-graph or memory tool as an optional companion (README only, no tool name in skills).

@@ -91,3 +91,23 @@ From the repo root:
 - `make pilot-memory STAGE=A SEEDS=3 STAMP=<stamp>`: run a stage. Add `DRY_RUN=1` to print the schedule only. `CALIBRATE=1` runs a small calibration. `ONLY="task arm seed;..."` replaces the schedule with an explicit run list.
 - `make pilot-memory-stats STAGE=A STAMP=<stamp>`: write `report.md` and `report.json` for the stage and its gate verdict. Equal to `python3 evals/memory-pilot/stats.py evals/memory-pilot/results/<stamp> --stage A`.
 - Stage B: re-run `stats.py --stage A` first to refresh the baseline. Then run stage B and `make pilot-memory-stats STAGE=B STAMP=<stamp> BASELINE_DIR=<stage A results dir>`.
+
+## Stage A results
+
+72 runs, arm O vs arm N, 12 tasks x 3 seeds, cost $10.22. Numbers come from `results/stage-a/report.json`.
+
+- P1 success: +13.9 pts, CI (-5.6, +36.1). McNemar b=1, c=3, p=0.625.
+- P2 non-cache tokens: -1.7%, CI (-3.6%, +0.4%).
+- Cost: -5.3%, CI (-7.8%, -2.6%).
+- Harm: 1 task (decision-2).
+- G0 PASS. G1 FAIL (no qualifying metric, harm=1).
+
+Decision: stage B and phase 2 are cancelled. No memory skill. For large repos or project memory, users may consider an external code-graph or memory tool as an optional companion.
+
+### Deviation
+
+22 runs hit the account rate limit. They were re-run after the reset with the same model. The invalid folders are in `results/stage-a-invalid/`.
+
+### Retry an infra-marked run
+
+Move the run folder aside first (for example to a `-invalid` folder). A run with the same stamp skips graded runs, so it would not run again.
