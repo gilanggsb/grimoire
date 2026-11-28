@@ -161,6 +161,20 @@ phase: 1 of 2
 - Interface: ask the user before the run (48 paid runs). Run stage B, then `stats.py --stage B`. Report the G2 verdict and recommend for or against phase 2.
 - Verify: report.md shows the G2 verdict with its CIs.
 
+### T9. Close the study (G1 failed)
+
+- CODER: native
+- Waits on: T7 with G1 failed
+- Files:
+  - This plan: status `done`, plus a results section.
+  - CHANGELOG.md: an entry under [Unreleased] with the stage A results and the decision.
+  - evals/.gitignore: add `__pycache__/`.
+  - evals/memory-pilot/README.md: a stage A results summary, the deviation note (22 runs re-run after a rate limit), and how to retry an infra-marked run (move its folder aside first).
+- Content:
+  - Results: O vs N, P1 +13.9 pts, CI (-5.6, +36.1), McNemar p=0.625. P2 non-cache -1.7%, CI (-3.6%, +0.4%). Cost -5.3%, CI (-7.8%, -2.6%). Harm 1. Stage A cost $10.22.
+  - Decision: stage B and phase 2 are cancelled; no memory skill. For large repos or project memory, point users to an external tool as an optional companion (README only, not in a skill).
+- Verify: make check and make pilot-memory-test pass.
+
 ## Phase 2 (planned only if G2 passes)
 
 The memory skill: layered design (grep-only `.grimoire/memory/` with Keywords and Paths, commit trailers, `WHY:` comments). Its write-compliance eval and the trailer-layer arm come in phase 2. The pilot results set which layers are worth building.
