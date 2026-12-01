@@ -29,4 +29,4 @@ Config priority (MUST): If `.grimoire/grimoire-settings.json` has a `skills.task
 Read each file only at the step that needs it:
 
 - `references/task-log-template.md`: when you create or update a progress entry.
-- `references/task-log-maintenance.md`: when Done entries exceed max-completed, the Log exceeds 10 lines, or you need to prune, archive, handle a conflict, or change config.
+- `references/task-log-maintenance.md`: when you create or locate .grimoire/progress.md, Done entries exceed max-completed, the Log exceeds 10 lines, or you need to prune, archive, handle a conflict, or change config.

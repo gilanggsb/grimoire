@@ -19,7 +19,7 @@ Run when the count of `## Done: <task-title>` entries exceeds `max-completed` (d
 3. Take the oldest entries beyond the limit. Done entries are newest first, so these are the last ones.
 4. If `prune-to: summary` (default): replace each entry with one line under `## Archived`.
 5. If `prune-to: delete`: remove each entry. Add nothing to Archived.
-6. Keep `## Archived` at the bottom of the file. Create it if missing.
+6. Keep `## Archived` at the bottom of the file. Create it if missing. `## Archived` holds at most 25 lines; drop the oldest when adding a new one.
 
 Archived line format:
 

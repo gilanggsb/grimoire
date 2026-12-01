@@ -3,8 +3,8 @@
 > **Shared, token-disciplined agent skills for OpenCode, Claude Code, Codex, and Antigravity.**
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex%20%7C%20Antigravity-success.svg)](#tested)
-[![Token Architecture](https://img.shields.io/badge/Token%20Footprint-Lazy--Loaded%20Router-orange.svg)](#proof-of-token-efficiency)
+[![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex%20%7C%20Antigravity-success.svg)](#tested-compatibility-matrix)
+[![Token Architecture](https://img.shields.io/badge/Token%20Footprint-Lazy--Loaded%20Router-orange.svg)](#proof-of-token-efficiency-the-lazy-router-architecture)
 
 Grimoire equips AI coding agents with strict software engineering discipline, cognitive safeguards against common LLM pitfalls, and bounded cross-session state tracking. One single skill directory, linked into any tool, loaded only when relevant.
 
@@ -25,7 +25,7 @@ When AI agents work on production codebases, they frequently stumble into well-k
 
 ## Skills & Capabilities
 
-Grimoire is structured as one unified umbrella skill (`grimoire`) offering four focused sub-commands:
+Grimoire is structured as one unified umbrella skill (`grimoire`) offering five focused sub-commands:
 
 | Sub-command | Purpose | Primary Target | Loaded Reference |
 |---|---|---|---|
@@ -33,6 +33,7 @@ Grimoire is structured as one unified umbrella skill (`grimoire`) offering four 
 | [`task-log`](#2-task-log-stateful-progress--cross-session-resume) | Bounded, stateful progress tracking for multi-step tasks without root clutter. | `.grimoire/progress.md` | [`references/task-log.md`](skills/grimoire/references/task-log.md) |
 | [`init`](#3-init-per-project-configuration) | Scaffolds per-project settings and git policies. | `.grimoire/grimoire-settings.json` | [`references/settings.md`](skills/grimoire/references/settings.md) |
 | [`plan`](#4-plan-proportional-verifiable-plans) | Sizes the work, compares approaches, and writes verifiable tasks; executes saved plans. | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
+| `clean` | Lists `draft`, `replaced`, and `abandoned` plans; deletes only after confirmation (explicit-only). | `.grimoire/plans/` | [`references/clean.md`](skills/grimoire/references/clean.md) |
 
 ---
 
@@ -102,7 +103,7 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally inside an
 `plan` turns a request into tasks an implementer can verify one by one, without the ceremony of full spec frameworks.
 
 - **Proportional sizing:** Trivial (no plan), Small (inline plan, no file), Large (plan file), Split (one plan per phase; only the current phase is detailed, later phases stay one line each).
-- **Look before you ask:** reads the repo and `.grimoire/progress.md` first, asks only questions that change the plan, and states every assumed default. If the user cannot be reached, it decides and records each decision with its reason in Assumptions and in the final report.
+- **Look before you ask:** reads the repo and `.grimoire/progress.md` first, asks only questions that change the plan, and states every assumed default. If the user cannot be reached, critical or hard-to-reverse decisions (a dirty working tree included) wait for approval; otherwise it decides after weighing all aspects and records the reason.
 - **Approaches first:** 2-3 options with one-line trade-offs and a recommendation, picked before the plan is written. If the user is unreachable, the agent picks one and records why.
 - **Decisions, not code:** each task has a stable ID (T1, never renumbered), `Waits on` dependencies, files, interface, test, edge cases (or `none: <reason>`), and a `verify: command -> expected result` check. No function bodies.
 - **Self-review:** coverage, one decision per task, consistent names, risks tested, and a proportion check against plan bloat.
@@ -122,7 +123,7 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                    │
-│ ~2,664 bytes (~666 tokens) - loaded on invocation only       │
+│ ~2,879 bytes (~720 tokens) - loaded on invocation only       │
 └──────┬───────────────┬───────────────┬───────────────┬───────┘
        │               │               │               │   (routes on demand)
        ▼               ▼               ▼               ▼
@@ -139,9 +140,10 @@ Sub-references, each read only at its step:
   plan       ─┬─ plan-template.md                1.3 KB  write plan
               └─ plan-execute.md                 2.9 KB  execute plan
   init       ─── settings.md (the 0.3 KB above)
+  clean      ─── clean.md                        0.5 KB  explicit call only
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (~2.7 KB / ~666 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (~2.9 KB / ~720 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
 
 #### Enforced Byte & Token Metrics
@@ -150,10 +152,10 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     2664 B    23476 B    26140 B         6535
+grimoire                     2879 B    23898 B    26777 B         6694
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **2,664 B**).
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **2,879 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently under **4,200 B**).
 - A coding task loads `SKILL.md` + `code-rules.md`: about **1,696 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,958 tokens**. Plan execution loads `SKILL.md` + `plan-execute.md`: about **1,393 tokens**.
 
@@ -240,11 +242,11 @@ Codex:         $grimoire code-rules
 
 ## Repository Authoring Rules
 
-If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.md). All skills are enforced by `./scripts/check-skills.sh`:
-- Frontmatter must contain only `name`, `description`, `license`, and `metadata.version`.
-- `description` must be single-line, maximum 1024 characters, with three parts: capability, "Use when...", and "Not for...".
+If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.md). `./scripts/check-skills.sh` enforces:
+- `SKILL.md` frontmatter `name` matches the folder name (1-64 chars of `a-z`, `0-9`, single hyphens) and `description` is single-line, max 1024 characters.
+- Size caps: `SKILL.md` <= 10,000 B and each file in `references/` <= 8,000 B.
 - Every reference file mentioned in `SKILL.md` must exist, and every file in `references/` must be routed from `SKILL.md`.
-- No circular symlinks; token cost changes must be measured before and after every modification.
+- No symlinks inside a skill folder, `install.sh` init defaults match the docs, and OpenCode commands match valid sub-commands.
 
 ---
 

@@ -46,4 +46,5 @@ phase: <n of m, or 1 of 1>
 - `draft`: written, not yet approved.
 - `approved`: the user approved it; implementation may start.
 - `done`: every task verified. Count it toward the 5-plan limit.
-- `replaced`: a revised plan superseded it. Delete it once the new plan is approved.
+- `replaced`: a revised plan superseded it. Never auto-delete it; delete only through the `clean` sub-command after the user confirms.
+- `abandoned`: stopped and will not be finished.

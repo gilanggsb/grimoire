@@ -20,12 +20,12 @@ If the work grows mid-task, stop, say so, and step up a size.
 - Read the code, docs, and `.grimoire/progress.md` first. Never ask what the repo can answer.
 - If the goal or its reason is unclear, ask that first. The reason settles the small choices the user never mentions.
 - Ask only questions whose answer changes the plan. One question per message, specific to this project.
-- Ask only when the user is reachable and the answer changes the plan. If the user cannot be reached or says to decide alone, do not stop: list the options, weigh risks and trade-offs, pick one, and record each decision with its reason in the plan's `Assumptions` line and in the final report.
+- Ask only when the answer changes the plan. If the user cannot be reached or says to decide alone: wait for approval (do not implement, record it, report blocked) only when the decision is critical, hard to reverse, or a `draft` plan, or when the working tree is not clean (a dirty tree is critical: stop and report blocked); otherwise decide alone after weighing all aspects and record the reason in `Assumptions`, or in the final report when no plan file exists.
 - Say every default you fill in. A default the user never saw is one they could not reject.
 
 ## 3. Approaches
 
-List 2 or 3 ways to build it, one line of trade-off each, and recommend one with the reason. The user picks before you write the plan. If the user is unreachable or says to decide alone, pick the approach yourself and record the reason. If only one reasonable way exists, say so and skip this step.
+List 2 or 3 ways to build it, one line of trade-off each, and recommend one with the reason. The user picks before you write the plan (if unreachable, follow the rule above). If only one reasonable way exists, say so and skip this step.
 
 ## 4. Write tasks
 

@@ -2,13 +2,13 @@
 
 Project and user instructions override these rules. Apply `code-rules` to every task.
 
-Approval waits: if the user cannot be reached, decide and record per `references/plan.md`.
+When the user cannot be reached, follow `references/plan.md`.
 
 ## Start or resume
 
 1. Read the plan file, then resume per `task-log` rule 1.
 2. If the plan is `draft`, show it and wait for approval.
-3. Branch, always: before the first task, run `git switch -c <Branch from plan>` from the current branch. If the working tree is not clean, stop and ask the user. If the user cannot be reached, do not proceed; record it and report it as blocked. Never push or merge. Skip branching only if the user says so. On resume, stay on the existing branch.
+3. Branch, always: before the first task, run `git switch -c <Branch from plan>` from the current branch. If the working tree is not clean, stop and ask the user. Never push or merge. Skip branching only if the user says so. On resume, stay on the existing branch.
 
 ## Task loop
 
@@ -28,7 +28,7 @@ Decide a plan gap, conflict, or ambiguity yourself when the choice is reversible
 
 A deviation without a recorded ruling is a decision made in secret.
 
-Stop and ask instead when the choice changes the goal or scope, needs an approval-gated change from `code-rules` (dependency, public API, migration), or cannot be undone. If the user cannot be reached, do not do it. Record it and report it as blocked.
+Stop and ask instead when the choice changes the goal or scope, needs an approval-gated change from `code-rules` (dependency, public API, migration), or cannot be undone.
 
 ## Re-plan
 

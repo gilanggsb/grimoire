@@ -59,13 +59,7 @@ Place completed entries below the active entry, newest first. Max 3 lines per en
 
 ## Archived entries
 
-One section at the bottom of the file. One line per pruned task.
-
-```markdown
-## Archived
-
-- <YYYY-MM-DD>: <task-title> - <one-line summary>
-```
+One section at the bottom of the file. Cap and line format: see `references/task-log-maintenance.md`.
 
 ## Usage notes
 
