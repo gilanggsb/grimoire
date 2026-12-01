@@ -1,1 +1,0 @@
-Add `split_tenders` to the `shop.billing.tenders` public API. It receives an integer total in cents and percentage weights, and returns one integer amount per tender. The amounts must add back to the total, with indivisible cents assigned fairly and ties resolved by input order.

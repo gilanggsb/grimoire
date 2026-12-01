@@ -1,1 +1,0 @@
-"""Delivery date operations."""

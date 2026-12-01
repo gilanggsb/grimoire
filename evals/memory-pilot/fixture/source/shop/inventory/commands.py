@@ -1,1 +1,0 @@
-"""Inventory command operations."""

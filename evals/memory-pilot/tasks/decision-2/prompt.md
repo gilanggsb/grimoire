@@ -1,1 +1,0 @@
-Add `reserve_stock` to the `shop.inventory.commands` public API. The operation receives current and requested quantities, reports an invalid request to the caller, and provides the remaining quantity on success.

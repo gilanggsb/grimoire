@@ -1,1 +1,0 @@
-Add `fetch_supplier(operation, attempts=3, initial_delay=0.1, sleep=None)` to the `shop.inventory.suppliers` public API. It receives a zero-argument supplier operation plus optional attempt count, initial delay, and sleep callable. Retry failures with exponential delays, return the first success, and re-raise the final failure.
