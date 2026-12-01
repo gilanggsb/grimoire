@@ -157,7 +157,7 @@ grimoire                     2879 B    23605 B    26484 B         6621
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **2,879 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently under **4,200 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: about **1,704 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,958 tokens**. Plan execution loads `SKILL.md` + `plan-execute.md`: about **1,389 tokens**.
+- A coding task loads `SKILL.md` + `code-rules.md`: about **1,704 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **2,064 tokens**. Plan execution loads `SKILL.md` + `plan-execute.md`: about **1,389 tokens**.
 
 ### Tested Compatibility Matrix
 
