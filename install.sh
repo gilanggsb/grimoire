@@ -18,7 +18,13 @@
 #   ./install.sh --init [path] initialize .grimoire/ in target project (default: .)
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "$0")" 2>/dev/null && pwd || pwd)"
+# Under `curl ... | bash` the script is not a file, so skip local repo detection.
+script_path="${BASH_SOURCE[0]:-}"
+if [ -f "$script_path" ]; then
+  repo_root="$(cd "$(dirname "$script_path")" 2>/dev/null && pwd || pwd)"
+else
+  repo_root=""
+fi
 skills_dir="$repo_root/skills"
 targets=("$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/config/skills")
 commands_src="$repo_root/opencode/commands"
@@ -34,7 +40,7 @@ case "${1:-}" in
 esac
 
 # Support remote execution (e.g. curl -fsSL ... | bash)
-if [ ! -d "$repo_root/skills" ] && [ "$mode" != "init" ]; then
+if { [ -z "$repo_root" ] || [ ! -d "$repo_root/skills" ]; } && [ "$mode" != "init" ]; then
   repo_url="https://github.com/gilanggsb/grimoire.git"
   archive_url="https://github.com/gilanggsb/grimoire/archive/refs/heads/development.tar.gz"
   remote_target="${XDG_DATA_HOME:-$HOME/.local/share}/grimoire"
@@ -42,7 +48,9 @@ if [ ! -d "$repo_root/skills" ] && [ "$mode" != "init" ]; then
   if command -v git >/dev/null 2>&1; then
     if [ -d "$remote_target/.git" ]; then
       echo "Updating grimoire in $remote_target..."
-      git -C "$remote_target" pull --ff-only 2>/dev/null || true
+      if ! git -C "$remote_target" pull --ff-only; then
+        echo "Warning: could not update $remote_target; using the existing checkout." >&2
+      fi
     else
       echo "Cloning grimoire to $remote_target..."
       mkdir -p "$(dirname "$remote_target")"

@@ -110,7 +110,7 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally inside an
 - **Execution:** branches by default (`git switch -c <Branch>`), runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
 - **Bounded files:** plans live in `.grimoire/plans/` as `<NNN>-<slug>.md` (NNN = highest existing number + 1, or 001 if none), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept.
 
-Loaded cost: `plan.md` ~3.8 KB (~958 tokens); `plan-template.md` (~334 tokens) only when writing a plan file; `plan-execute.md` (~727 tokens) only when executing one.
+Loaded cost: `plan.md` ~3.8 KB (~958 tokens); `plan-template.md` (~334 tokens) only when writing a plan file; `plan-execute.md` (~670 tokens) only when executing one.
 
 ---
 
@@ -129,7 +129,7 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
        ▼               ▼               ▼               ▼
 ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
 │ code-rules  │ │ task-log    │ │ plan        │ │ init        │
-│ 4.1 KB      │ │ 2.7 KB      │ │ 3.8 KB      │ │ 0.3 KB      │
+│ 3.9 KB      │ │ 2.5 KB      │ │ 3.8 KB      │ │ 0.3 KB      │
 └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘
 
 Sub-references, each read only at its step:
@@ -138,7 +138,7 @@ Sub-references, each read only at its step:
   task-log   ─┬─ task-log-template.md            2.1 KB  write only
               └─ task-log-maintenance.md         3.5 KB  prune only
   plan       ─┬─ plan-template.md                1.3 KB  write plan
-              └─ plan-execute.md                 2.9 KB  execute plan
+              └─ plan-execute.md                 2.7 KB  execute plan
   init       ─── settings.md (the 0.3 KB above)
   clean      ─── clean.md                        0.5 KB  explicit call only
 ```
@@ -152,12 +152,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     2879 B    23898 B    26777 B         6694
+grimoire                     2879 B    23605 B    26484 B         6621
 ```
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **2,879 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently under **4,200 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: about **1,696 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,958 tokens**. Plan execution loads `SKILL.md` + `plan-execute.md`: about **1,393 tokens**.
+- A coding task loads `SKILL.md` + `code-rules.md`: about **1,704 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **1,958 tokens**. Plan execution loads `SKILL.md` + `plan-execute.md`: about **1,389 tokens**.
 
 ### Tested Compatibility Matrix
 

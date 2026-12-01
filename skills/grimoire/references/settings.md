@@ -20,3 +20,5 @@ Otherwise create it with this content:
   }
 }
 ```
+
+`grimoire.version` is the settings schema version, not the skill version.

@@ -35,9 +35,7 @@ One agent may hold several roles.
 
 ## Performance
 
-- Readability wins over micro-optimization.
-- Go beyond the MUST "No obvious waste" rule only when the task states a performance or size budget.
-- Every optimization claim needs before/after numbers. No estimates as facts.
+Readability wins. Optimize beyond MUST 9 only for a stated budget, and back each claim with before/after numbers.
 
 ## Reference files
 

@@ -46,4 +46,4 @@ Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new tas
 2. Learn: if the work taught something non-obvious, durable, and costly to forget, add a test that fails on that mistake. If no test can hold it, propose one line for the project's agent instructions file and wait for approval. Otherwise write nothing.
 3. Set the plan to `status: done` and prune plans beyond the limit in `references/plan.md`.
 4. Move the `task-log` entry to Done.
-5. Final report lists: commands run with results, Not run: <list with reason, or none>, and decisions made alone with reasons (the Rulings).
+5. Final report has the `code-rules` evidence and the decisions made alone with reasons (the Rulings).
