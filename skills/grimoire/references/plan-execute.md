@@ -1,6 +1,6 @@
 # Plan: Execute
 
-Project and user instructions override these rules. Apply `code-rules` to every task.
+Apply `code-rules` to every task.
 
 When the user cannot be reached, follow `references/plan.md`.
 

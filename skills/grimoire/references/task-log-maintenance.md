@@ -1,6 +1,6 @@
 # Task Log: Maintenance
 
-Read this file to prune, archive, resolve a conflict, change config, or find .grimoire/progress.md. Project and user instructions override it.
+Read this file to prune, archive, resolve a conflict, change config, or find .grimoire/progress.md.
 
 ## Config fields
 

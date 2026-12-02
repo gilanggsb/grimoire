@@ -63,12 +63,5 @@ One section at the bottom of the file. Cap and line format: see `references/task
 
 ## Usage notes
 
-- Copy the active template when you start a tracked task.
-- Tick step checkboxes as work progresses. Mark the current step.
-- Add a Decision for each non-obvious choice, with the reason.
-- Update the file only at step boundaries: step done, decision made, blocker hit, or session end. Not after every command.
-- Add a Log line only for a key command or notable result. Log max 10 lines. When exceeded, condense the oldest lines into one summary line.
-- Do not list changed files. The diff shows them.
-- On completion, convert the entry to the Done template and move it below the active section.
-- Keep entries short. Agents read this file, and it costs tokens.
-- Prune and conflict handling: see `references/task-log-maintenance.md`.
+- Tick step checkboxes and mark the current step.
+- Record non-obvious decisions with reasons.

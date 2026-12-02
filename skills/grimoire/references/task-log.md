@@ -1,6 +1,6 @@
 # Task Log
 
-Project and user instructions override these rules. Roles: tracker (writes .grimoire/progress.md), resumer (reads it first), maintainer (prunes it).
+Roles: tracker (writes .grimoire/progress.md), resumer (reads it first), maintainer (prunes it).
 
 ## When to track
 

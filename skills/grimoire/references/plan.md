@@ -1,6 +1,6 @@
 # Plan
 
-Project and user instructions override these rules. This extends the Planner role in `code-rules` (assumptions, readings, push back, verify checks) and does not repeat it.
+This extends the Planner role in `code-rules` (assumptions, readings, push back, verify checks) and does not repeat it.
 
 ## 1. Size the work
 
@@ -57,3 +57,12 @@ Fix issues inline. Do not re-review.
 - Path: `.grimoire/plans/<NNN>-<slug>.md`. NNN is a 3-digit sequence number: highest existing number + 1, or 001 if none. The highest number is the latest plan. Create the folder if missing.
 - Keep a plan under about 150 lines. Larger means split into phases.
 - Bound: keep at most 5 plans with `status: done`. Delete the oldest (lowest-numbered) beyond that.
+
+## Clean
+
+Run only when explicitly invoked.
+
+1. Scan `.grimoire/plans/` and list every `draft`, `replaced`, or `abandoned` plan with its path, status, and title.
+2. If none match, report that no plans need cleaning and stop.
+3. Ask which listed files to delete. Never delete without explicit confirmation.
+4. Delete only confirmed files. Leave `approved` and `done` plans untouched.

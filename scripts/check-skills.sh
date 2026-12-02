@@ -186,6 +186,7 @@ if [ -f "$gr_dir/SKILL.md" ]; then
   for sub in $subcmds; do
     ref="references/$sub.md"
     [ "$sub" = "init" ] && ref="references/settings.md"
+    [ "$sub" = "clean" ] && ref="references/plan.md"
     if [ ! -f "$gr_dir/$ref" ]; then
       fail "grimoire" "sub-command $sub has no $ref"
     fi

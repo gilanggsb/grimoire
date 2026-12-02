@@ -1,6 +1,6 @@
 # Code Rules
 
-Project and user instructions override these rules. Bias toward caution over speed. For trivial tasks, use judgment.
+Bias toward caution over speed. For trivial tasks, use judgment.
 
 ## Roles
 
@@ -35,7 +35,7 @@ One agent may hold several roles.
 
 ## Performance
 
-Readability wins. Optimize beyond MUST 9 only for a stated budget, and back each claim with before/after numbers.
+Optimize beyond MUST 9 only for a stated budget, and back each claim with before/after numbers.
 
 ## Reference files
 

@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+### Changed
+
+- `grimoire` 0.6.2 (T1): dedupe rule text. Review checklist points to the MUST list in `code-rules.md` instead of copying it. `SKILL.md` routes each reference once. The override sentence lives only in `SKILL.md`. `clean.md` folded into `plan.md`; `check-skills.sh` maps `clean` to `plan.md`. Size: 26484 -> 24563 B, delta -1921 B, est. -480 tokens (bytes/4), -7.3%.
+
 ### Added
 
 - Study 002 closed (G1 failed): the memory pilot (oracle memory vs none, stage A, 72 runs, 12 tasks x 3 seeds, $10.22) shows no reliable gain. Success +13.9 pts, CI (-5.6, +36.1), McNemar p=0.625. Non-cache tokens -1.7%, CI (-3.6%, +0.4%). Cost -5.3%, CI (-7.8%, -2.6%). Harm on 1 task. Stage B and phase 2 are cancelled: no memory skill. Users with large repos or project memory may consider an external code-graph or memory tool as an optional companion. `evals/memory-pilot/README.md` has the results, a deviation note, and how to retry an infra-marked run. `evals/.gitignore` ignores `__pycache__/`. No skill change (no token delta).
