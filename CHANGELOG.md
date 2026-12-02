@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `scripts/check-skills.sh`: enforce the frontmatter key whitelist, semver-like `metadata.version`, description routing phrases and locale-safe character limits, and when-to-read routes for Markdown references; accept an optional repository root for external fixtures. No skill content changed.
 - `install.sh`: remote installs now default to the latest release tag, support `--ref`/`GRIMOIRE_REF`, use detached checkouts and matching tarball refs, avoid network access for dry-run and uninstall, and compare canonical symlink paths. Installation docs now recommend reviewing the script before piping it to Bash. No skill content changed (no token delta).
 - `grimoire` 0.6.6: tighten the description and make `SKILL.md` tool-neutral. Size: 25418 -> 25499 B, delta +81 B, est. +20 tokens (bytes/4), +0.3%.
 - `grimoire` 0.6.5: cap the verify loop at 3 attempts and add a trust rule to `code-rules`. Size: 25109 -> 25418 B, delta +309 B, est. +77 tokens (bytes/4), +1.2%.

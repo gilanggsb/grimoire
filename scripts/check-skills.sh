@@ -4,8 +4,22 @@
 # at least one rule failed; each failure is printed with the skill name.
 set -euo pipefail
 
-repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+repo_root="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
 skills_dir="$repo_root/skills"
+
+# Count characters under an available UTF-8 locale rather than relying on the
+# caller's locale (Bash ${#value} counts bytes in single-byte locales).
+utf8_locale=""
+for locale_name in C.UTF-8 en_US.UTF-8 UTF-8; do
+  if LC_ALL="$locale_name" locale charmap 2>/dev/null | grep -Eiq '^UTF-?8$'; then
+    utf8_locale="$locale_name"
+    break
+  fi
+done
+if [ -z "$utf8_locale" ]; then
+  echo "FAIL [check-skills] no UTF-8 locale available for character counting"
+  exit 1
+fi
 
 # SKILL.md is loaded in full when a skill is invoked, so it must stay small.
 # Detail belongs in references/.
@@ -37,6 +51,22 @@ frontmatter_field() {
   ' "$file"
 }
 
+metadata_version() {
+  local file="$1"
+  awk '
+    NR == 1 && $0 != "---" { exit }
+    NR > 1 && $0 == "---" { exit }
+    /^metadata:[ ]*$/ { in_metadata = 1; next }
+    in_metadata && /^[^ ]/ { exit }
+    in_metadata && /^  version:[ ]*/ {
+      sub(/^  version:[ ]*/, "")
+      gsub(/^['\''"]|['\''"]$/, "")
+      print
+      exit
+    }
+  ' "$file"
+}
+
 for skill_path in "$skills_dir"/*/; do
   [ -d "$skill_path" ] || continue
   skill="$(basename "$skill_path")"
@@ -51,8 +81,37 @@ for skill_path in "$skills_dir"/*/; do
     fail "$skill" "SKILL.md must start with a --- frontmatter line"
   fi
 
+  invalid_keys="$(awk '
+    NR == 1 && $0 != "---" { exit }
+    NR > 1 && $0 == "---" { exit }
+    NR == 1 { next }
+    /^[^ ]+:/ {
+      key = $0
+      sub(/:.*/, "", key)
+      if (key !~ /^(name|description|license|metadata)$/) print "top-level " key
+      in_metadata = (key == "metadata")
+      next
+    }
+    in_metadata && /^[[:space:]]+[^[:space:]][^:]*:/ {
+      key = $0
+      sub(/^[[:space:]]+/, "", key)
+      sub(/:.*/, "", key)
+      if (key != "version") print "metadata." key
+      next
+    }
+    /^[^ ]/ { in_metadata = 0 }
+  ' "$skill_file")"
+  if [ -n "$invalid_keys" ]; then
+    while IFS= read -r invalid_key; do
+      fail "$skill" "frontmatter key '$invalid_key' is not allowed"
+    done <<EOF
+$invalid_keys
+EOF
+  fi
+
   name="$(frontmatter_field "$skill_file" name)"
   description="$(frontmatter_field "$skill_file" description)"
+  version="$(metadata_version "$skill_file")"
 
   if [ "$name" != "$skill" ]; then
     fail "$skill" "frontmatter name '$name' must match folder name '$skill'"
@@ -63,10 +122,25 @@ for skill_path in "$skills_dir"/*/; do
     fail "$skill" "name must be 1-64 chars of a-z, 0-9, and single hyphens"
   fi
 
+  if [ -z "$version" ]; then
+    fail "$skill" "metadata.version is missing"
+  elif ! [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+    fail "$skill" "metadata.version '$version' must use X.Y.Z"
+  fi
+
   if [ -z "$description" ]; then
     fail "$skill" "description is missing or not on a single line"
-  elif [ "${#description}" -gt "$max_description_chars" ]; then
-    fail "$skill" "description is ${#description} chars (max $max_description_chars)"
+  else
+    description_chars="$(printf '%s' "$description" | LC_ALL="$utf8_locale" wc -m | tr -d ' ')"
+    if [ "$description_chars" -gt "$max_description_chars" ]; then
+      fail "$skill" "description is $description_chars chars (max $max_description_chars)"
+    fi
+    if [[ "$description" != *"Use when"* ]]; then
+      fail "$skill" "description must contain 'Use when'"
+    fi
+    if [[ "$description" != *"Not for"* ]]; then
+      fail "$skill" "description must contain 'Not for'"
+    fi
   fi
 
   size="$(wc -c < "$skill_file" | tr -d ' ')"
@@ -79,14 +153,23 @@ for skill_path in "$skills_dir"/*/; do
     fail "$skill" "skill folder must not contain symlinks"
   fi
 
-  # SKILL.md is the router: an extra file it never names will never be read.
+  # SKILL.md is the router: each Markdown reference needs a route line. The
+  # simple heuristic accepts a line containing the path plus Read/when/for, or
+  # any Markdown table row containing the path; this matches current routers.
   if [ -d "$skill_path/references" ]; then
     for ref in "$skill_path"/references/*; do
       [ -f "$ref" ] || continue
       ref_name="references/$(basename "$ref")"
-      if ! grep -qF "$ref_name" "$skill_file"; then
-        fail "$skill" "$ref_name is not mentioned in SKILL.md"
-      fi
+      case "$ref" in
+        *.md)
+          if ! awk -v ref="$ref_name" '
+            index($0, ref) && ($0 ~ /(^|[^[:alpha:]])([Rr]ead|[Ww]hen|[Ff]or)([^[:alpha:]]|$)/ || $0 ~ /^\|.*\|/) { found = 1 }
+            END { exit !found }
+          ' "$skill_file"; then
+            fail "$skill" "$ref_name has no when-to-read route in SKILL.md"
+          fi
+          ;;
+      esac
       ref_size="$(wc -c < "$ref" | tr -d ' ')"
       if [ "$ref_size" -gt "$max_reference_bytes" ]; then
         fail "$skill" "$ref_name is $ref_size bytes (max $max_reference_bytes); split it by topic"

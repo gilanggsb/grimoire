@@ -16,9 +16,9 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 
 - **One skill, one job.** One umbrella skill may hold sub-commands, each with one job and its own reference files. If the description needs "and also" for unrelated jobs, split the skill.
 - **Tool-neutral content.** Write roles ("planner", "implementer", "reviewer"), not agent names from one tool. No tool-specific paths or commands.
-- **Frontmatter: only `name`, `description`, `license`, `metadata.version`.** These are the fields all three tools accept.
+- **Frontmatter: only `name`, `description`, `license`, `metadata.version`.** These are the fields all three tools accept. **(checked)**
 - **`name` matches the folder name**, 1-64 chars, `a-z`, `0-9`, single hyphens. **(checked)**
-- **`description` on one line, at most 1024 chars, with three parts:** what the skill gives, "Use when …", and "Not for …". It is the only text an agent sees before it loads the skill, so put every trigger term in it. **(checked: length, single line)**
+- **`description` on one line, at most 1024 characters, with three parts:** what the skill gives, "Use when …", and "Not for …". It is the only text an agent sees before it loads the skill, so put every trigger term in it. **(checked)**
 - **Keep `SKILL.md` short** (max 10,000 bytes). Move detail to `references/`. **(checked)**
 - **Route every reference file from `SKILL.md`** with a line that says when to read it, for example "Read `references/x.md` when you review a diff." A file that `SKILL.md` never names is never read. **(checked)**
 - **Be token-aware.** Every byte an agent loads costs tokens on every use.
@@ -28,7 +28,7 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
   - **Bound generated files:** if a skill tells agents to write a file (logs, progress, notes), it must keep entries short and define how the file stays small (limit, prune, or archive).
 - **Measure token cost before you add content.** Before you add or change text in a skill, measure the bytes of `SKILL.md` and its `references/` before and after (`scripts/check-skills.sh` prints them). State the delta in bytes, est. tokens (bytes / 4), and % in the `CHANGELOG.md` entry. If the delta is large, cut or move text to `references/` first.
 - **Respect higher priority.** State near the top that project and user instructions override the skill.
-- **Bump `metadata.version`** and add a `CHANGELOG.md` entry for every change to a skill.
+- **Set `metadata.version` to an `X.Y.Z` version**, bump it for every skill change, and add a `CHANGELOG.md` entry. **(checked: presence and format)**
 - **Run `scripts/check-skills.sh`** before you commit, then `./install.sh` to link a new skill.
 - **Test a new skill by explicit invocation** in each tool (see README) before you rely on auto-triggering.
 
