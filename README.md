@@ -176,15 +176,26 @@ Symlink discovery and command routing have been verified on macOS:
 
 ## Installation & Setup
 
-### 1-Liner Quick Install (Recommended)
+### 1-Liner Quick Install
 
-Install or update all Grimoire skills directly with a single command without manual cloning:
+Review the install script before piping it to Bash:
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh
+```
+
+Then install the latest Grimoire release:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash
 ```
 
-> **How it works:** This clones Grimoire into `~/.local/share/grimoire` (or updates it if already present via `git pull` or GitHub archive fallback) and symlinks the skills into your agent directories. Running the command again in the future automatically updates all skills.
+Remote installs resolve the latest `vX.Y.Z` release, check it out detached in `~/.local/share/grimoire`, and symlink its skills into the agent directories. Until the first release exists, the installer falls back to the default branch with a warning. To pin another tag or branch, pass `--ref` to Bash (or set `GRIMOIRE_REF`):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash -s -- --ref development
+# Equivalent: curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | GRIMOIRE_REF=development bash
+```
 
 ### Developer / Local Symlink Install
 
