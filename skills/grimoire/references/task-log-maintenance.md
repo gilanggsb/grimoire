@@ -29,6 +29,12 @@ Archived line format:
 
 Use the completion date and the Summary line of the Done entry. Never prune the active task.
 
+## Bound active details
+
+Cap Decisions and Blockers at 5 lines. Before a 6th, drop the oldest resolved or superseded; otherwise merge or ask. Remove resolved blockers.
+
+Set `Latest plan` to `<plan-id> (active)` at start and `<plan-id> (done)` at finish.
+
 ## Condense the active Log
 
 Run when the active task Log has more than 10 lines. Replace the oldest lines with one summary line, so the Log keeps at most 10 lines. Keep decisions and blockers in their own sections.

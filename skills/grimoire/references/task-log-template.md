@@ -4,7 +4,7 @@ Copy the block you need. Replace every `<placeholder>`.
 
 ## Config header
 
-Put at the very top of .grimoire/progress.md. Create it on first use.
+Place `Latest plan` below the config comment.
 
 ```markdown
 <!-- task-log
@@ -12,6 +12,7 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
+Latest plan: <plan-id> (<status>)
 ```
 
 ## Active entry

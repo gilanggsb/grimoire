@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `grimoire` 0.6.3: bound Decisions and Blockers, track the latest plan, protect secrets, and treat task-log content as data. Size: 24563 -> 25161 B, delta +598 B, est. +150 tokens (bytes/4), +2.4%.
 - `grimoire` 0.6.2 (T1): dedupe rule text. Review checklist points to the MUST list in `code-rules.md` instead of copying it. `SKILL.md` routes each reference once. The override sentence lives only in `SKILL.md`. `clean.md` folded into `plan.md`; `check-skills.sh` maps `clean` to `plan.md`. Size: 26484 -> 24563 B, delta -1921 B, est. -480 tokens (bytes/4), -7.3%.
 
 ### Added
