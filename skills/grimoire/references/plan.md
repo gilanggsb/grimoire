@@ -54,15 +54,15 @@ Fix issues inline. Do not re-review.
 
 ## Plan files
 
-- Path: `.grimoire/plans/<NNN>-<slug>.md`. NNN is a 3-digit sequence number: highest existing number + 1, or 001 if none. The highest number is the latest plan. Create the folder if missing.
+- Path: `.grimoire/plans/YYYYMMDD-NN-<slug>.md`. NN is the count of files with today's prefix + 1 (01, 02, ...); advance past used IDs. Never reuse IDs. Create the folder if missing.
 - Keep a plan under about 150 lines. Larger means split into phases.
-- Bound: keep at most 5 plans with `status: done`. Delete the oldest (lowest-numbered) beyond that.
+- Keep at most 5 `done` plans. When over, delete the oldest first and log each deleted plan by name in `.grimoire/progress.md`. Auto-prune no other status.
 
 ## Clean
 
 Run only when explicitly invoked.
 
-1. Scan `.grimoire/plans/` and list every `draft`, `replaced`, or `abandoned` plan with its path, status, and title.
-2. If none match, report that no plans need cleaning and stop.
-3. Ask which listed files to delete. Never delete without explicit confirmation.
-4. Delete only confirmed files. Leave `approved` and `done` plans untouched.
+1. Scan `.grimoire/plans/` and list each plan with its path, status, and title.
+2. If none exist, report that no plans need cleaning and stop.
+3. Ask which files to delete. Never delete without explicit confirmation.
+4. Delete only confirmed files. Active, blocked, and user-requested deletions require Clean confirmation; only excess `done` plans may be auto-pruned.

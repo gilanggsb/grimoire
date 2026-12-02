@@ -44,6 +44,6 @@ Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new tas
 
 1. Run the project's full checks and the review in `code-rules`.
 2. Learn: if the work taught something non-obvious, durable, and costly to forget, add a test that fails on that mistake. If no test can hold it, propose one line for the project's agent instructions file and wait for approval. Otherwise write nothing.
-3. Set the plan to `status: done` and prune plans beyond the limit in `references/plan.md`.
+3. Set `status: done`; auto-prune only excess `done` plans per `references/plan.md` and log each deletion in `.grimoire/progress.md`.
 4. Move the `task-log` entry to Done.
 5. Final report has the `code-rules` evidence and the decisions made alone with reasons (the Rulings).
