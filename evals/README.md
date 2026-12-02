@@ -9,12 +9,14 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
 | `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off between agents. This is a two-phase fixture. |
-| `review` | Diff review behavior. This fixture may be pending and is included when its directory exists. |
+| `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
 | `init` | Project initialization. This is a with-only fixture. |
 
 Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
 
 ## Conventions
+
+Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to the new workdir and `FIXTURE_DIR` set to the fixture directory (`review` uses it to build its `feature` branch).
 
 ### Two-phase fixtures
 

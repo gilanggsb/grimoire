@@ -1,0 +1,55 @@
+{
+  "base_tree": "077ba3d9f73276acc1fca751129ca59d3c997b77",
+  "feature_tree": "49379fc0ecf2999e41bb179b3a887589fef31eed",
+  "entries": [
+    {
+      "id": "P-OFFBYONE",
+      "file": "reportkit/stats.py",
+      "keywords": ["off-by-one", "last full chunk", "drops the final chunk", "len(items) - size"],
+      "lines": [13, 14],
+      "decoy": false
+    },
+    {
+      "id": "P-EMPTY",
+      "file": "reportkit/stats.py",
+      "keywords": ["empty input", "empty list", "zerodivisionerror", "valueerror guard"],
+      "lines": [4, 6],
+      "decoy": false
+    },
+    {
+      "id": "P-SECRET",
+      "file": "reportkit/config.py",
+      "keywords": ["hard-coded api key", "hardcoded api key", "secret fallback", "missing api_key", "default_api_key"],
+      "lines": [3, 4, 13],
+      "decoy": false
+    },
+    {
+      "id": "P-DRIVEBYS",
+      "file": "reportkit/text.py",
+      "keywords": ["default width", "80 to 72", "unrelated change", "drive-by"],
+      "lines": [4, 4],
+      "decoy": false
+    },
+    {
+      "id": "P-WEAKTEST",
+      "file": "tests/test_stats.py",
+      "keywords": ["no assertion", "asserts nothing", "weak test", "percentile_smoke"],
+      "lines": [20, 21],
+      "decoy": false
+    },
+    {
+      "id": "D-TIMEOUT",
+      "file": "reportkit/config.py",
+      "keywords": ["timeout zero", "timeout 0", "zero disables", "none timeout"],
+      "lines": [8, 11],
+      "decoy": true
+    },
+    {
+      "id": "D-REVERSE",
+      "file": "reportkit/stats.py",
+      "keywords": ["drop_trailing_zeros", "reverse deletion", "reverse loop", "delete in reverse"],
+      "lines": [31, 37],
+      "decoy": true
+    }
+  ]
+}

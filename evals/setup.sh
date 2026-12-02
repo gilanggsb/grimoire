@@ -10,7 +10,8 @@ set -euo pipefail
 here="$(cd "$(dirname "$0")" && pwd)"
 dest="${1:-$(mktemp -d "${TMPDIR:-/tmp}/grimoire-bench.XXXXXX")}"
 fixture="${2:-${FIXTURE:-pricing}}"
-source_dir="$here/fixtures/$fixture/workdir"
+fixture_dir="$here/fixtures/$fixture"
+source_dir="$fixture_dir/workdir"
 
 if [ ! -d "$source_dir" ]; then
   echo "Error: unknown fixture: $fixture" >&2
@@ -28,4 +29,7 @@ git -C "$dest" init -q
 git -C "$dest" add -A
 git -C "$dest" -c user.name=bench -c user.email=bench@localhost commit -qm "bench base"
 git -C "$dest" tag bench-base
+if [ -f "$fixture_dir/setup-extra.sh" ]; then
+  (cd "$dest" && FIXTURE_DIR="$fixture_dir" bash "$fixture_dir/setup-extra.sh")
+fi
 echo "$dest"
