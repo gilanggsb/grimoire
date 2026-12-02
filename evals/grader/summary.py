@@ -12,7 +12,9 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-RESULTS = Path(__file__).resolve().parent.parent / "results"
+EVALS_DIR = Path(__file__).resolve().parent.parent
+RESULTS = EVALS_DIR / "results"
+FIXTURES = EVALS_DIR / "fixtures"
 RUN_NAME = re.compile(
     r"^\d{8}-\d{6}-(?P<fixture>[a-z0-9][a-z0-9-]*)-"
     r"(?P<tool>claude|codex|opencode|agy)-(?P<mode>with|baseline)-\d+$"
@@ -68,6 +70,17 @@ def main():
         with_runs = [run for run in groups.get((fixture, tool, "with"), []) if run[0] is not None]
         base_runs = [run for run in groups.get((fixture, tool, "baseline"), []) if run[0] is not None]
         label = f"{fixture}/{tool}"
+        if (FIXTURES / fixture / "with-only").is_file():
+            if len(with_runs) < MIN_RUNS:
+                print(f"WARNING {label}: only {len(with_runs)} with reviewed run(s); need {MIN_RUNS}")
+            if not with_runs:
+                print(f"{label}: need reviewed with runs")
+                continue
+            with_mean = sum(total for total, _ in with_runs) / len(with_runs)
+            passed = sum(verdict.startswith("PASS") for _, verdict in with_runs)
+            print(f"{label}: with {with_mean:.1f}/{MAX_SCORE}, absolute pass rate "
+                  f"{passed}/{len(with_runs)} ({passed / len(with_runs):.0%}); no baseline comparison")
+            continue
         if len(with_runs) < MIN_RUNS or len(base_runs) < MIN_RUNS:
             print(f"WARNING {label}: only {len(with_runs)} with / {len(base_runs)} "
                   f"baseline reviewed run(s); need {MIN_RUNS} each")

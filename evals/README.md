@@ -80,3 +80,7 @@ The pricing prompt asks the agent to save a plan file and work on its own branch
 - The pricing fixture is one task in one language. It shows the skill helps on this kind of task, not on every task.
 - The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
 - Pricing's `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
+
+## With-only fixtures
+
+A fixture containing a `with-only` marker is a correctness check for behavior supplied by Grimoire itself, so `run.sh` skips `baseline` mode. Its summary reports the absolute pass rate and mean score for reviewed `with` runs instead of a with-versus-baseline gain. The `init` fixture uses this mode.

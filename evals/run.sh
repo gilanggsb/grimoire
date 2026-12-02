@@ -35,6 +35,10 @@ runs="${3:-1}"
 fixture="${4:-${FIXTURE:-pricing}}"
 fixture_dir="$repo/evals/fixtures/$fixture"
 [ -f "$fixture_dir/prompt.md" ] || { echo "Unknown fixture: $fixture" >&2; exit 2; }
+if [ "$mode" = baseline ] && [ -f "$fixture_dir/with-only" ]; then
+  echo "Skipping baseline: fixture '$fixture' is marked with-only; run it in 'with' mode." >&2
+  exit 0
+fi
 skill_links=("$HOME/.claude/skills/grimoire" "$HOME/.agents/skills/grimoire" "$HOME/.gemini/config/skills/grimoire")
 
 bench_model="${BENCH_MODEL:-sonnet}"
