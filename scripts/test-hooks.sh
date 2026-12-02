@@ -304,6 +304,20 @@ printf 'line with spaces   \n' > "$REPO/spacing.txt"
 git -C "$REPO" add spacing.txt
 expect_fail_with "T3 trailing whitespace fails" "trailing whitespace" commit_case "T3: add spacing fixture"
 
+fake_secret_line="$(printf '+API_%s = "%s"' 'KEY' 'not-a-real-value')"
+
+make_repo || exit 1
+mkdir -p "$REPO/evals/fixtures/demo"
+printf '%s\n' "$fake_secret_line" > "$REPO/evals/fixtures/demo/feature.patch"
+git -C "$REPO" add evals/fixtures/demo/feature.patch
+expect_pass "T3 fixture patch may plant a fake generic secret" commit_case "T3: add fixture patch"
+
+make_repo || exit 1
+mkdir -p "$REPO/evals/other"
+printf '%s\n' "$fake_secret_line" > "$REPO/evals/other/feature.patch"
+git -C "$REPO" add evals/other/feature.patch
+expect_fail_with "T3 generic secret outside fixtures still fails" "generic secret" commit_case "T3: add other patch"
+
 make_repo || exit 1
 marker="$(printf '%7s' '' | tr ' ' '<')"
 printf '%s branch\n' "$marker" > "$REPO/conflict.txt"
