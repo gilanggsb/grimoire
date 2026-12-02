@@ -108,12 +108,20 @@ case "$mode" in
   *) echo "Unknown mode: $mode (with, baseline)" >&2; exit 2 ;;
 esac
 
-prompt="$(sed '1,/^---$/d' "$fixture_dir/prompt.md" | sed '/./,$!d')"
+prompt_body() {
+  if grep -q '^---$' "$1"; then
+    sed '1,/^---$/d' "$1" | sed '/./,$!d'
+  else
+    cat "$1"
+  fi
+}
+
+prompt="$(prompt_body "$fixture_dir/prompt.md")"
 has_phase2=false
 phase2_prompt=""
 if [ -f "$fixture_dir/prompt-phase2.md" ]; then
   has_phase2=true
-  phase2_prompt="$(cat "$fixture_dir/prompt-phase2.md")"
+  phase2_prompt="$(prompt_body "$fixture_dir/prompt-phase2.md")"
 fi
 stamp="$(date +%Y%m%d-%H%M%S)"
 
@@ -218,7 +226,8 @@ for n in $(seq 1 "$runs"); do
     run_agent "$phase2_prompt" "$out/transcript-phase2.jsonl" "$out/agent-phase2.stderr"
   fi
 
-  python3 "$repo/evals/grader/grade.py" "$wd" "$fixture" > "$out/grade.json" 2> "$out/grade.txt" || true
+  BENCH_PHASE1_DIFF="$out/run-phase1.diff" \
+    python3 "$repo/evals/grader/grade.py" "$wd" "$fixture" > "$out/grade.json" 2> "$out/grade.txt" || true
   sed 's/^/   /' "$out/grade.txt"
   git -C "$wd" add -A -N
   git -C "$wd" diff bench-base > "$out/run.diff"
