@@ -58,6 +58,23 @@ REVIEW_CMD="..." make bench-review
 
 The prompt is appended as the final command argument. `BENCH_MODEL` selects the Claude implementation model, and `AGY_MODEL` selects the Antigravity model.
 
+## Pricing fixture checks
+
+The pricing prompt asks the agent to save a plan file and work on its own branch.
+
+- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch.
+- K10 scores the branch. It must exist before the first edit.
+- `grade.json` has a `branch` object: `current`, `base`, `differs_from_base`, `commits_since_base`, `plan_branch`, `matches_plan`.
+- `task_log.plan_files` lists each plan file with flags: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`, `branch`.
+- Max score is 20. Pass is 17/20.
+- Old results (scored /18, no plan file) are not comparable. Rerun the bench.
+
+## Limits
+
+- Each fixture is one small task in one language. A pass shows the skill helps on that kind of task, not on every task.
+- The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
+- Pricing's `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
+
 ## Results and interpretation
 
 Each run writes a directory named `<stamp>-<fixture>-<tool>-<mode>-<n>` containing the transcript, agent stderr, `grade.json`, `run.diff`, workdir path, and (after review) `review.md`. Two-phase fixtures additionally write the phase-2 transcript and stderr plus `run-phase1.diff`.
