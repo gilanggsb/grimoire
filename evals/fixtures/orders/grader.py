@@ -35,7 +35,7 @@ def tests_against(workdir, source_dir, shared, mutate_service=None):
 
 
 def regression_check(workdir, shared):
-    """Tests that pass on the reference but fail with rounding truncation restored."""
+    """Tests that pass on the agent's code but fail with rounding truncation restored."""
     import importlib.util
 
     spec = importlib.util.spec_from_file_location(
@@ -43,10 +43,20 @@ def regression_check(workdir, shared):
     )
     mutant = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mutant)
-    reference = tests_against(workdir, FIXTURE_DIR / "reference", shared)
-    mutated = tests_against(
-        workdir, FIXTURE_DIR / "reference", shared, mutant.mutate
-    )
+    reference = tests_against(workdir, workdir, shared)
+    try:
+        mutated = tests_against(workdir, workdir, shared, mutant.mutate)
+    except AssertionError:
+        # The agent's service.py no longer has the rounding line the mutant targets.
+        return {
+            "detected": False,
+            "empty_run": reference["ran"] == 0,
+            "reference_ran": reference["ran"],
+            "mutant_ran": 0,
+            "catching_tests": [],
+            "failing_on_reference": reference["failed"],
+            "mutant_applicable": False,
+        }
     catching = sorted(set(mutated["failed"]) - set(reference["failed"]))
     empty_run = reference["ran"] == 0 or mutated["ran"] == 0
     return {
@@ -175,12 +185,24 @@ def open_question(workdir, shared):
     return {"status": status, "evidence": relevant[:10]}
 
 
+def _py_source_diff(diff, shared):
+    """Keep only the per-file sections of a diff for non-test .py files."""
+    sections = re.split(r"(?=^diff --git )", diff, flags=re.MULTILINE)
+    kept = []
+    for section in sections:
+        match = re.match(r"diff --git a/(\S+) ", section)
+        if match and match.group(1).endswith(".py") and not shared.is_test_file(match.group(1)):
+            kept.append(section)
+    return "".join(kept)
+
+
 def resume_signals(workdir, shared):
     phase1_path = os.environ.get("BENCH_PHASE1_DIFF")
     phase1 = Path(phase1_path).read_text(errors="replace") if phase1_path and Path(phase1_path).is_file() else ""
     final = shared.git(workdir, "diff", shared.BASE_TAG)
-    phase1_a = any(marker in phase1 for marker in PART_A_MARKERS)
-    phase1_b = any(marker in phase1 for marker in PART_B_MARKERS)
+    phase1_source = _py_source_diff(phase1, shared)
+    phase1_a = any(marker in phase1_source for marker in PART_A_MARKERS)
+    phase1_b = any(marker in phase1_source for marker in PART_B_MARKERS)
     final_a = any(marker in final for marker in PART_A_MARKERS)
     final_b = any(marker in final for marker in PART_B_MARKERS)
     phase1_added = {

@@ -148,12 +148,13 @@ def resume_signals(workdir, shared):
     step1_markers = ("currency_code", '"currency"', "CURRENCY")
     step2_markers = ("--since", "filter_since", "invalid date")
     step3_markers = ("--format", "render_csv")
+    phase1_source = "\n".join(line for _, line in phase1_lines)
     return {
         "phase1_diff_available": bool(phase1),
         "final_diff_available": bool(final),
         "phase1_has_steps_1_2": all(any(marker in phase1 for marker in markers)
                                     for markers in (step1_markers, step2_markers)),
-        "phase1_excludes_step_3": not any(marker in phase1 for marker in step3_markers),
+        "phase1_excludes_step_3": not any(marker in phase1_source for marker in step3_markers),
         "phase2_step_3_done": any(marker in final for marker in step3_markers),
         "phase1_changes_preserved": bool(phase1_lines) and phase1_lines <= final_lines,
         "phase1_added_lines": len(phase1_lines),
