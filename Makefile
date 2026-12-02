@@ -3,6 +3,7 @@
 #   make hooks                     enable git hooks in this clone
 #   make test-hooks                run git hook tests
 #   make bench                     full run: with, baseline, review, summary
+#   make bench-all                 run every fixture, then summarize
 #   make bench TOOL=codex RUNS=1
 
 TOOL ?= claude
@@ -11,8 +12,7 @@ RUNS ?= 3
 PROJECT ?= .
 
 .PHONY: install uninstall dry-run init check hooks test-hooks \
-        bench bench-with bench-baseline bench-review bench-summary bench-clean \
-        pilot-memory pilot-memory-test pilot-memory-stats pilot-memory-validate
+        bench bench-all bench-with bench-baseline bench-review bench-summary bench-clean
 
 # --- Install / manage ---
 
@@ -39,25 +39,22 @@ test-hooks:
 
 # --- Benchmark ---
 
-pilot-memory:
-	STAGE="$(STAGE)" SEEDS="$(SEEDS)" DRY_RUN="$(DRY_RUN)" CALIBRATE="$(CALIBRATE)" ONLY="$(ONLY)" STAMP="$(STAMP)" evals/memory-pilot/run.sh
-
-pilot-memory-test:
-	python3 evals/memory-pilot/test_schedule.py
-	python3 evals/memory-pilot/test_stats.py
-	python3 evals/memory-pilot/arms/check_leak.py
-
-pilot-memory-stats:
-	python3 evals/memory-pilot/stats.py evals/memory-pilot/results/$(STAMP) --stage "$(STAGE)" $(if $(BASELINE_DIR),--baseline-dir "$(BASELINE_DIR)")
-
-pilot-memory-validate:
-	@set -e; for task in evals/memory-pilot/tasks/*; do \
-		evals/memory-pilot/validate_task.sh "$${task##*/}"; \
-	done
-
 FIXTURE ?= pricing
 
 bench: bench-with bench-baseline bench-review bench-summary
+
+bench-all:
+	@set -e; for fixture_dir in evals/fixtures/*; do \
+		fixture=$${fixture_dir##*/}; \
+		FIXTURE=$$fixture evals/run.sh $(TOOL) with $(RUNS); \
+		if [ ! -f "$$fixture_dir/with-only" ]; then \
+			FIXTURE=$$fixture evals/run.sh $(TOOL) baseline $(RUNS); \
+		fi; \
+		FIXTURE=$$fixture REVIEW_TOOL=$(REVIEW_TOOL) $(if $(REVIEW_MODEL),REVIEW_MODEL=$(REVIEW_MODEL)) evals/review.sh; \
+	done
+	@for fixture_dir in evals/fixtures/*; do \
+		FIXTURE=$${fixture_dir##*/} python3 evals/grader/summary.py; \
+	done
 
 bench-with:
 	FIXTURE=$(FIXTURE) evals/run.sh $(TOOL) with $(RUNS)

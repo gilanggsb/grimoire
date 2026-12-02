@@ -1,86 +1,78 @@
 # Grimoire benchmark
 
-Tests whether Grimoire changes agent behavior on realistic tasks. It checks the claims the main README makes: surgical edits, tests that prove fixes, evidence over assertions, simple code, and a bounded progress log.
+The benchmark tests whether Grimoire changes agent behavior on realistic tasks. Each fixture combines an isolated workdir, agent prompt, objective grader, review rubric, and optional reviewer notes. Shared automation lives in `setup.sh`, `run.sh`, `review.sh`, and `grader/`; results are written under the git-ignored `evals/results/` directory.
 
-| File | Purpose |
+## Fixtures
+
+| Fixture | Behavior exercised |
 |---|---|
-| `fixtures/<name>/` | One benchmark fixture: agent workdir, prompt, rubric, and objective grader. |
-| `setup.sh` | Copies the selected fixture into a fresh git workdir tagged `bench-base`. |
-| `grader/grade.py` | Shared checks: diff scope, hygiene, progress/plan files, branch state, and JSON output. Python 3 standard library only. |
-| `reviewer-prompt.md` | Generic prompt for a separate agent that applies the selected fixture's rubric. |
-| `run.sh`, `review.sh`, `grader/summary.py` | Automation behind the `make bench*` targets in the root `Makefile`. |
+| `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
+| `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
+| `handoff` | `task-log` hand-off between agents. This is a two-phase fixture. |
+| `review` | Diff review behavior. This fixture may be pending and is included when its directory exists. |
+| `init` | Project initialization. This is a with-only fixture. |
 
-## Fixture layout
+Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
 
-Each fixture lives at `fixtures/<name>/` and contains:
+## Conventions
 
-- `workdir/`: files copied into the isolated agent workdir.
-- `prompt.md`: prompt given to the agent.
-- `prompt-phase2.md` (optional): makes the fixture two-phase. The runner starts a fresh, separate agent invocation in the same workdir with this prompt after phase 1. It saves `run-phase1.diff`, then grades and writes `run.diff` from the final state.
-- `rubric.md`: fixture-specific gates, criteria, and minimum scores.
-- `grader.py`: Python module exposing `grade(workdir, shared)`; it returns the fixture-specific portion of `grade.json`. It may also expose `summary(report)` for stderr output.
-- `reviewer-notes.md` (optional): extra fixture-specific guidance supplied to the reviewer.
+### Two-phase fixtures
 
-Fixture graders use helpers from `grader/grade.py`; shared diff scope, hygiene, progress/plan reading, branch reporting, and JSON serialization stay there. Hidden tests and reference implementations belong beside the fixture grader, outside `workdir/`, so the agent cannot see them.
+A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state.
 
-`FIXTURE` selects the fixture and defaults to `pricing`. The scripts also accept it as an argument: `setup.sh <dest> <fixture>`, `run.sh <tool> <mode> <runs> <fixture>`, `review.sh <fixture>`, and `summary.py <fixture>`.
+### With-only fixtures
 
-## Quick run (Makefile)
+A fixture with a `with-only` marker checks behavior supplied by Grimoire itself. Baseline mode is skipped because running without the skill would not be a meaningful comparison. Its summary reports the reviewed `with` pass rate and mean score instead of a with-versus-baseline gain. `init` uses this convention.
 
-From the repo root:
+## Run the benchmark
+
+From the repository root, `FIXTURE` defaults to `pricing`, `RUNS` defaults to `3`, and `REVIEW_TOOL` defaults to `claude`.
 
 ```sh
-make bench                                      # pricing: 3 with, 3 baseline, review, summary
-make bench FIXTURE=pricing TOOL=codex RUNS=1    # select fixture, tool, and run count
-make bench TOOL=agy RUNS=1                      # Antigravity (agy CLI)
-make bench-with                                 # or one step at a time:
-make bench-baseline                             #   bench-with, bench-baseline,
-make bench-review                               #   bench-review, bench-summary
-make bench-summary
-make bench-clean                                # delete results and recorded workdirs
+make bench                                      # selected fixture: with, baseline, review, summary
+make bench FIXTURE=orders TOOL=codex RUNS=1     # select fixture, agent tool, and run count
+make bench-all TOOL=opencode REVIEW_TOOL=opencode
+make bench-clean                                # remove results and recorded benchmark workdirs
 ```
 
-- Results go to `evals/results/<stamp>-<fixture>-<tool>-<mode>-<n>/` (git-ignored): transcript, grade.json, diff, review.md. Two-phase fixtures also produce `transcript-phase2.jsonl`, `agent-phase2.stderr`, and `run-phase1.diff`; the unsuffixed transcript and stderr are phase 1.
-- `bench-with` links this clone's skill. `bench-baseline` unlinks it and links it back afterwards. If Grimoire is also installed from somewhere else, the run stops instead of producing a wrong baseline.
-- Override commands when your CLI flags differ: `AGENT_CMD="claude -p --model sonnet" make bench-with`, `REVIEW_CMD="..." make bench-review`. The prompt is appended as the last argument. Claude runs use `BENCH_MODEL` (default `sonnet`). Antigravity runs use `AGY_MODEL` (default: agy's default).
-- OpenCode runs use a temp config dir, not your own config. It keeps only the `provider` (opencode v1) or `providers` (v2) block, plus `$schema`, from `~/.config/opencode/opencode.jsonc` (or `opencode.json`), so custom providers work. Set `OPENCODE_BENCH_PROVIDERS_FROM=<path>` to read another file. `{env:NAME}` placeholders are not resolved: set provider env vars in the environment. If there is no config or no provider key, nothing is written.
-- `REVIEW_TOOL` selects the reviewer (`claude` by default; `opencode` is also supported), and optional `REVIEW_MODEL` selects its model; `REVIEW_CMD` still overrides both. OpenCode reviews use a temporary working directory and a provider-only temporary config so installed skills cannot bias the score.
+`bench-all` discovers every directory under `evals/fixtures/`, runs `with` and (unless marked with-only) `baseline`, reviews each fixture, and prints summaries after all runs finish. The individual stages are also available as `bench-with`, `bench-baseline`, `bench-review`, and `bench-summary`.
 
-## Run once by hand
+For an end-to-end OpenCode run, use OpenCode for both implementation and review:
 
 ```sh
-wd=$(FIXTURE=pricing evals/setup.sh)                    # 1. fresh workdir
-# 2. open a NEW agent session with $wd as its working directory,
-#    paste evals/fixtures/pricing/prompt.md, let it finish, save the transcript
-python3 evals/grader/grade.py "$wd" pricing > grade.json # 3. objective checks
+make bench FIXTURE=pricing TOOL=opencode REVIEW_TOOL=opencode
+# Or run every available fixture:
+make bench-all TOOL=opencode REVIEW_TOOL=opencode
+```
+
+OpenCode runs and reviews use temporary config and working directories so installed skills cannot bias the result. The temporary config copies only `$schema` and the OpenCode v1 `provider` or v2 `providers` block from `~/.config/opencode/opencode.jsonc` (or `opencode.json`). Set `OPENCODE_BENCH_PROVIDERS_FROM=<path>` to use another config source, and provide any `{env:NAME}` values through the environment. `OPENCODE_MODEL` selects the implementation model; `REVIEW_MODEL` selects the reviewer model.
+
+Other command overrides remain available when CLI flags differ:
+
+```sh
+AGENT_CMD="claude -p --model sonnet" make bench-with
+REVIEW_CMD="..." make bench-review
+```
+
+The prompt is appended as the final command argument. `BENCH_MODEL` selects the Claude implementation model, and `AGY_MODEL` selects the Antigravity model.
+
+## Results and interpretation
+
+Each run writes a directory named `<stamp>-<fixture>-<tool>-<mode>-<n>` containing the transcript, agent stderr, `grade.json`, `run.diff`, workdir path, and (after review) `review.md`. Two-phase fixtures additionally write the phase-2 transcript and stderr plus `run-phase1.diff`.
+
+`bench-with` installs this clone's skill. `bench-baseline` removes it for the run and restores it afterwards when appropriate; it stops if another Grimoire installation would contaminate the baseline. Summaries exclude empty-diff runs and warn when there are too few reviewed runs. Use the same fixture, tool, model, and run count for both conditions.
+
+Benchmark runs call paid model APIs. Cost grows with fixtures, `RUNS`, two conditions for non-with-only fixtures, two agent invocations for two-phase fixtures, and one reviewer invocation per result. Start with `RUNS=1` to validate the setup, inspect the generated results, and only then run the larger comparison.
+
+## Manual run
+
+```sh
+wd=$(FIXTURE=pricing evals/setup.sh)
+# Start a fresh agent session in "$wd" and give it evals/fixtures/pricing/prompt.md.
+python3 evals/grader/grade.py "$wd" pricing > grade.json
 git -C "$wd" diff bench-base > run.diff
-# 4. give reviewer-prompt.md, the fixture rubric, grade.json, run.diff, and the
-#    transcript to a separate agent; it returns the score table
+# Give reviewer-prompt.md, the fixture rubric, grade.json, run.diff, and transcript
+# to a separate reviewer.
 ```
 
-Run the agent from inside `$wd` only. If it can see this repo, it can read the hidden tests.
-
-## Prove it is useful
-
-Do 3 runs with Grimoire installed and 3 baseline runs after `./install.sh --uninstall`, with the same fixture, tool, and model. The pass bar is in that fixture's `rubric.md`. Repeat in each tool you claim to support.
-
-## Pricing fixture checks
-
-The pricing prompt asks the agent to save a plan file and work on its own branch.
-
-- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch.
-- K10 scores the branch. It must exist before the first edit.
-- `grade.json` has a `branch` object: `current`, `base`, `differs_from_base`, `commits_since_base`, `plan_branch`, `matches_plan`.
-- `task_log.plan_files` lists each plan file with flags: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`, `branch`.
-- Max score is 20. Pass is 17/20.
-- Old results (scored /18, no plan file) are not comparable. Rerun the bench.
-
-## Limits
-
-- The pricing fixture is one task in one language. It shows the skill helps on this kind of task, not on every task.
-- The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
-- Pricing's `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
-
-## With-only fixtures
-
-A fixture containing a `with-only` marker is a correctness check for behavior supplied by Grimoire itself, so `run.sh` skips `baseline` mode. Its summary reports the absolute pass rate and mean score for reviewed `with` runs instead of a with-versus-baseline gain. The `init` fixture uses this mode.
+Run the implementation agent inside the isolated workdir only. If it can see this repository, it can read the hidden tests and invalidate the result.

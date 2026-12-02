@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- Evals B1-B9: expanded the benchmark to multiple fixtures with two-phase execution, added the `orders` plan/resume, `handoff` task-log hand-off, `init` with-only, and `review` diff-review fixtures, and added `REVIEW_TOOL` support for isolated review runs. No skill change.
 - `grimoire` 0.7.0: release of 0.6.2-0.6.6 (token diet and hardening). Size: 25499 -> 25499 B, delta 0 B, est. 0 tokens (bytes/4), 0.0%.
 - `scripts/check-skills.sh`: enforce the frontmatter key whitelist, semver-like `metadata.version`, description routing phrases and locale-safe character limits, and when-to-read routes for Markdown references; accept an optional repository root for external fixtures. No skill content changed.
 - `install.sh`: remote installs now default to the latest release tag, support `--ref`/`GRIMOIRE_REF`, use detached checkouts and matching tarball refs, avoid network access for dry-run and uninstall, and compare canonical symlink paths. Installation docs now recommend reviewing the script before piping it to Bash. No skill content changed (no token delta).

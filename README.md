@@ -116,6 +116,10 @@ Loaded cost: `plan.md` 4,351 B (~1,088 tokens); `plan-template.md` 1,296 B (~324
 
 ## Proof & Verification
 
+### Behavior benchmark
+
+The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, project initialization, and diff review when that fixture is available. See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, results, and cost guidance.
+
 ### Proof of Token Efficiency: The Lazy Router Architecture
 
 Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversation turn. Grimoire uses a **two-tier router model**:
