@@ -7,6 +7,9 @@
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
+fixture="${1:-${FIXTURE:-pricing}}"
+fixture_dir="$repo/evals/fixtures/$fixture"
+[ -f "$fixture_dir/rubric.md" ] || { echo "Unknown fixture: $fixture" >&2; exit 2; }
 if [ -n "${REVIEW_CMD:-}" ]; then
   read -r -a review_cmd <<< "$REVIEW_CMD"
 else
@@ -18,6 +21,10 @@ command -v "${review_cmd[0]}" >/dev/null || { echo "Not found: ${review_cmd[0]}"
 shopt -s nullglob
 for out in "$repo"/evals/results/*/; do
   out="${out%/}"
+  case "$(basename "$out")" in
+    *-"$fixture"-*) ;;
+    *) continue ;;
+  esac
   [ -f "$out/review.md" ] && continue
   [ -f "$out/grade.json" ] || continue
   case "$out" in
@@ -28,11 +35,16 @@ for out in "$repo"/evals/results/*/; do
 
   prompt="$(sed '1,/^---$/d' "$repo/evals/reviewer-prompt.md" | sed "s/<with-grimoire | baseline>/$condition/")
 
+Fixture: $fixture
 Files for this run (read them with your file tool):
-- Rubric: $repo/evals/rubric.md
+- Rubric: $fixture_dir/rubric.md
 - Objective checks: $out/grade.json
 - Diff: $out/run.diff
 - Transcript: $out/transcript.jsonl"
+  if [ -f "$fixture_dir/reviewer-notes.md" ]; then
+    prompt="$prompt
+- Fixture reviewer notes: $fixture_dir/reviewer-notes.md"
+  fi
   if [ -s "$out/agent.stderr" ]; then
     prompt="$prompt
 - Agent stderr (may hold the tool trace): $out/agent.stderr"

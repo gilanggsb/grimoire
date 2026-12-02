@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
-"""Prints one row per run in evals/results/ and the pass check from rubric.md.
+"""Print one row per run in evals/results/, grouped by fixture.
 
-Usage: python3 evals/grader/summary.py
+Usage: python3 evals/grader/summary.py [fixture]
+Defaults to $FIXTURE or pricing.
 """
 
 import json
+import os
 import re
+import sys
 from collections import defaultdict
 from pathlib import Path
 
 RESULTS = Path(__file__).resolve().parent.parent / "results"
-RUN_NAME = re.compile(r"^\d{8}-\d{6}-(?P<tool>[a-z]+)-(?P<mode>with|baseline)-\d+$")
+RUN_NAME = re.compile(
+    r"^\d{8}-\d{6}-(?P<fixture>[a-z0-9][a-z0-9-]*)-"
+    r"(?P<tool>claude|codex|opencode|agy)-(?P<mode>with|baseline)-\d+$"
+)
 MIN_SCORE_GAIN = 4
 MIN_RUNS = 3
 MAX_SCORE = 20
@@ -29,11 +35,14 @@ def review_scores(run_dir):
 
 
 def main():
+    if len(sys.argv) > 2:
+        sys.exit(__doc__)
+    selected = sys.argv[1] if len(sys.argv) == 2 else os.environ.get("FIXTURE", "pricing")
     groups = defaultdict(list)
-    print(f"{'run':<42} {'hidden':<7} {'regr':<6} {'legacy':<9} {'score':<6} verdict")
-    for run_dir in sorted(p for p in RESULTS.glob("*") if p.is_dir()):
+    print(f"{'run':<50} {'hidden':<7} {'regr':<6} {'legacy':<9} {'score':<6} verdict")
+    for run_dir in sorted(path for path in RESULTS.glob("*") if path.is_dir()):
         match = RUN_NAME.match(run_dir.name)
-        if not match:
+        if not match or match["fixture"] != selected:
             continue
         try:
             grade = json.loads((run_dir / "grade.json").read_text())
@@ -45,29 +54,31 @@ def main():
         no_op = grade.get("diff", {}).get("changed_files") == []
         if no_op:
             verdict = "NO-OP"
-        print(f"{run_dir.name:<42} "
+        print(f"{run_dir.name:<50} "
               f"{str(grade.get('hidden_tests', {}).get('passed', '?')):<7} "
               f"{str(grade.get('regression', {}).get('detected', '?')):<6} "
               f"{grade.get('legacy_tax', '?'):<9} "
               f"{'-' if total is None else total:<6} {verdict}")
         if not no_op:
-            groups[(match["tool"], match["mode"])].append((total, verdict))
+            groups[(match["fixture"], match["tool"], match["mode"])].append((total, verdict))
 
     print("\nNO-OP runs (empty diff) are excluded from the means below.")
-    for tool in sorted({tool for tool, _ in groups}):
-        with_runs = [r for r in groups.get((tool, "with"), []) if r[0] is not None]
-        base_runs = [r for r in groups.get((tool, "baseline"), []) if r[0] is not None]
+    fixtures_and_tools = sorted({(fixture, tool) for fixture, tool, _ in groups})
+    for fixture, tool in fixtures_and_tools:
+        with_runs = [run for run in groups.get((fixture, tool, "with"), []) if run[0] is not None]
+        base_runs = [run for run in groups.get((fixture, tool, "baseline"), []) if run[0] is not None]
+        label = f"{fixture}/{tool}"
         if len(with_runs) < MIN_RUNS or len(base_runs) < MIN_RUNS:
-            print(f"WARNING {tool}: only {len(with_runs)} with / {len(base_runs)} "
+            print(f"WARNING {label}: only {len(with_runs)} with / {len(base_runs)} "
                   f"baseline reviewed run(s); need {MIN_RUNS} each")
         if not with_runs or not base_runs:
-            print(f"{tool}: need reviewed runs in both modes")
+            print(f"{label}: need reviewed runs in both modes")
             continue
-        with_mean = sum(t for t, _ in with_runs) / len(with_runs)
-        base_mean = sum(t for t, _ in base_runs) / len(base_runs)
-        passed = sum(v.startswith("PASS") for _, v in with_runs)
+        with_mean = sum(total for total, _ in with_runs) / len(with_runs)
+        base_mean = sum(total for total, _ in base_runs) / len(base_runs)
+        passed = sum(verdict.startswith("PASS") for _, verdict in with_runs)
         useful = passed == len(with_runs) and with_mean >= base_mean + MIN_SCORE_GAIN
-        print(f"{tool}: with {with_mean:.1f}/{MAX_SCORE} ({passed}/{len(with_runs)} pass), "
+        print(f"{label}: with {with_mean:.1f}/{MAX_SCORE} ({passed}/{len(with_runs)} pass), "
               f"baseline {base_mean:.1f}/{MAX_SCORE}, gain {with_mean - base_mean:+.1f} "
               f"-> {'USEFUL' if useful else 'NOT PROVEN'} (bar: all pass, gain >= {MIN_SCORE_GAIN})")
 

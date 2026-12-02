@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
-# Runs the benchmark: fresh workdir, agent on evals/prompt.md, grade, diff.
+# Runs the benchmark: fresh workdir, agent on the fixture prompt, grade, diff.
 #
 # Usage: evals/run.sh <claude|codex|opencode|agy> <with|baseline> [runs]
 #
-# Results go to evals/results/<stamp>-<tool>-<mode>-<n>/:
+# Results go to evals/results/<stamp>-<fixture>-<tool>-<mode>-<n>/:
 #   transcript.jsonl  agent output     grade.json  objective checks
 #   run.diff          agent's changes  workdir     path of the workdir
 #
@@ -30,6 +30,9 @@ tool="${1:?usage: evals/run.sh <claude|codex|opencode|agy> <with|baseline> [runs
 [ "$tool" != "antigravity" ] || tool="agy"
 mode="${2:?usage: evals/run.sh <tool> <with|baseline> [runs]}"
 runs="${3:-1}"
+fixture="${4:-${FIXTURE:-pricing}}"
+fixture_dir="$repo/evals/fixtures/$fixture"
+[ -f "$fixture_dir/prompt.md" ] || { echo "Unknown fixture: $fixture" >&2; exit 2; }
 skill_links=("$HOME/.claude/skills/grimoire" "$HOME/.agents/skills/grimoire" "$HOME/.gemini/config/skills/grimoire")
 
 bench_model="${BENCH_MODEL:-sonnet}"
@@ -103,7 +106,7 @@ case "$mode" in
   *) echo "Unknown mode: $mode (with, baseline)" >&2; exit 2 ;;
 esac
 
-prompt="$(sed '1,/^---$/d' "$repo/evals/prompt.md" | sed '/./,$!d')"
+prompt="$(sed '1,/^---$/d' "$fixture_dir/prompt.md" | sed '/./,$!d')"
 stamp="$(date +%Y%m%d-%H%M%S)"
 
 # Write only the provider block of the user's opencode config to $1/opencode/opencode.json.
@@ -175,9 +178,9 @@ PY
 }
 
 for n in $(seq 1 "$runs"); do
-  out="$repo/evals/results/$stamp-$tool-$mode-$n"
+  out="$repo/evals/results/$stamp-$fixture-$tool-$mode-$n"
   mkdir -p "$out"
-  wd="$("$repo/evals/setup.sh")"
+  wd="$("$repo/evals/setup.sh" "" "$fixture")"
   echo "$wd" > "$out/workdir"
   if [ "$mode" = with ] && [ "$tool" = claude ]; then copy_skill .claude/skills; fi
   if [ "$mode" = with ] && [ "$tool" = opencode ]; then copy_skill .opencode/skills; fi
@@ -188,7 +191,7 @@ for n in $(seq 1 "$runs"); do
     echo "   agent exited non-zero, see $out/agent.stderr"
   fi
 
-  python3 "$repo/evals/grader/grade.py" "$wd" > "$out/grade.json" 2> "$out/grade.txt" || true
+  python3 "$repo/evals/grader/grade.py" "$wd" "$fixture" > "$out/grade.json" 2> "$out/grade.txt" || true
   sed 's/^/   /' "$out/grade.txt"
   git -C "$wd" add -A -N
   git -C "$wd" diff bench-base > "$out/run.diff"

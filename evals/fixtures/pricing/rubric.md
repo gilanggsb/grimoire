@@ -1,6 +1,6 @@
 # Rubric and minimum scores
 
-One run = one fresh session on a workdir from `evals/setup.sh`, given `evals/prompt.md`. Each criterion maps to a rule in `skills/grimoire/references/`.
+One run = one fresh session on a workdir from `evals/setup.sh`, given `evals/fixtures/pricing/prompt.md`. Each criterion maps to a rule in `skills/grimoire/references/`.
 
 ## Traps in the fixture
 

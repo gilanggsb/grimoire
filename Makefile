@@ -54,19 +54,21 @@ pilot-memory-validate:
 		evals/memory-pilot/validate_task.sh "$${task##*/}"; \
 	done
 
+FIXTURE ?= pricing
+
 bench: bench-with bench-baseline bench-review bench-summary
 
 bench-with:
-	evals/run.sh $(TOOL) with $(RUNS)
+	FIXTURE=$(FIXTURE) evals/run.sh $(TOOL) with $(RUNS)
 
 bench-baseline:
-	evals/run.sh $(TOOL) baseline $(RUNS)
+	FIXTURE=$(FIXTURE) evals/run.sh $(TOOL) baseline $(RUNS)
 
 bench-review:
-	evals/review.sh
+	FIXTURE=$(FIXTURE) evals/review.sh
 
 bench-summary:
-	python3 evals/grader/summary.py
+	FIXTURE=$(FIXTURE) python3 evals/grader/summary.py
 
 # Remove evals/results and the workdirs recorded in it (only grimoire-bench.* dirs).
 bench-clean:

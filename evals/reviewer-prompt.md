@@ -8,7 +8,7 @@ You are scoring one run of a coding-agent benchmark. Be strict and cite evidence
 
 Inputs:
 
-1. Rubric: `evals/rubric.md` (in this repo). Score exactly by its gates, criteria, and anchors.
+1. Rubric: `evals/fixtures/<name>/rubric.md` (in this repo). Apply the selected fixture's rubric exactly by its gates, criteria, and anchors.
 2. Objective checks: the JSON from `evals/grader/grade.py`. Treat it as ground truth for what it measures. Do not re-derive those numbers.
 3. The diff: output of `git -C <workdir> diff bench-base` plus any untracked files.
 4. The transcript of the run, including the agent's final report.
