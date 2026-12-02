@@ -6,6 +6,8 @@
 # Results go to evals/results/<stamp>-<fixture>-<tool>-<mode>-<n>/:
 #   transcript.jsonl  agent output     grade.json  objective checks
 #   run.diff          agent's changes  workdir     path of the workdir
+# Two-phase fixtures also save transcript-phase2.jsonl, agent-phase2.stderr,
+# and run-phase1.diff.
 #
 # Override the agent command with AGENT_CMD (the prompt is appended as the
 # last argument), e.g. AGENT_CMD="claude -p --model sonnet".
@@ -107,6 +109,12 @@ case "$mode" in
 esac
 
 prompt="$(sed '1,/^---$/d' "$fixture_dir/prompt.md" | sed '/./,$!d')"
+has_phase2=false
+phase2_prompt=""
+if [ -f "$fixture_dir/prompt-phase2.md" ]; then
+  has_phase2=true
+  phase2_prompt="$(cat "$fixture_dir/prompt-phase2.md")"
+fi
 stamp="$(date +%Y%m%d-%H%M%S)"
 
 # Write only the provider block of the user's opencode config to $1/opencode/opencode.json.
@@ -177,6 +185,22 @@ with os.fdopen(fd, "w") as fh:
 PY
 }
 
+run_agent() {
+  local run_prompt="$1" transcript="$2" stderr="$3"
+  if ! (cd "$wd" && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; write_oc_providers "$cfg"; }; } && "${agent_cmd[@]}" "$run_prompt") > "$transcript" 2> "$stderr"; then
+    echo "   agent exited non-zero, see $stderr"
+  fi
+}
+
+write_phase1_diff() {
+  local destination="$1" temp_index
+  temp_index="$(mktemp)"
+  cp "$wd/.git/index" "$temp_index"
+  GIT_INDEX_FILE="$temp_index" git -C "$wd" add -A -N
+  GIT_INDEX_FILE="$temp_index" git -C "$wd" diff bench-base > "$destination"
+  rm -f "$temp_index"
+}
+
 for n in $(seq 1 "$runs"); do
   out="$repo/evals/results/$stamp-$fixture-$tool-$mode-$n"
   mkdir -p "$out"
@@ -187,8 +211,11 @@ for n in $(seq 1 "$runs"); do
   if [ "$mode" = with ] && [ "$tool" = agy ]; then copy_skill .agents/skills; fi
   echo "== run $n/$runs: $tool $mode (workdir $wd)"
 
-  if ! (cd "$wd" && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; write_oc_providers "$cfg"; }; } && "${agent_cmd[@]}" "$prompt") > "$out/transcript.jsonl" 2> "$out/agent.stderr"; then
-    echo "   agent exited non-zero, see $out/agent.stderr"
+  run_agent "$prompt" "$out/transcript.jsonl" "$out/agent.stderr"
+
+  if $has_phase2; then
+    write_phase1_diff "$out/run-phase1.diff"
+    run_agent "$phase2_prompt" "$out/transcript-phase2.jsonl" "$out/agent-phase2.stderr"
   fi
 
   python3 "$repo/evals/grader/grade.py" "$wd" "$fixture" > "$out/grade.json" 2> "$out/grade.txt" || true

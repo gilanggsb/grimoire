@@ -16,6 +16,7 @@ Each fixture lives at `fixtures/<name>/` and contains:
 
 - `workdir/`: files copied into the isolated agent workdir.
 - `prompt.md`: prompt given to the agent.
+- `prompt-phase2.md` (optional): makes the fixture two-phase. The runner starts a fresh, separate agent invocation in the same workdir with this prompt after phase 1. It saves `run-phase1.diff`, then grades and writes `run.diff` from the final state.
 - `rubric.md`: fixture-specific gates, criteria, and minimum scores.
 - `grader.py`: Python module exposing `grade(workdir, shared)`; it returns the fixture-specific portion of `grade.json`. It may also expose `summary(report)` for stderr output.
 - `reviewer-notes.md` (optional): extra fixture-specific guidance supplied to the reviewer.
@@ -39,7 +40,7 @@ make bench-summary
 make bench-clean                                # delete results and recorded workdirs
 ```
 
-- Results go to `evals/results/<stamp>-<fixture>-<tool>-<mode>-<n>/` (git-ignored): transcript, grade.json, diff, review.md.
+- Results go to `evals/results/<stamp>-<fixture>-<tool>-<mode>-<n>/` (git-ignored): transcript, grade.json, diff, review.md. Two-phase fixtures also produce `transcript-phase2.jsonl`, `agent-phase2.stderr`, and `run-phase1.diff`; the unsuffixed transcript and stderr are phase 1.
 - `bench-with` links this clone's skill. `bench-baseline` unlinks it and links it back afterwards. If Grimoire is also installed from somewhere else, the run stops instead of producing a wrong baseline.
 - Override commands when your CLI flags differ: `AGENT_CMD="claude -p --model sonnet" make bench-with`, `REVIEW_CMD="..." make bench-review`. The prompt is appended as the last argument. Claude runs use `BENCH_MODEL` (default `sonnet`). Antigravity runs use `AGY_MODEL` (default: agy's default).
 - OpenCode runs use a temp config dir, not your own config. It keeps only the `provider` (opencode v1) or `providers` (v2) block, plus `$schema`, from `~/.config/opencode/opencode.jsonc` (or `opencode.json`), so custom providers work. Set `OPENCODE_BENCH_PROVIDERS_FROM=<path>` to read another file. `{env:NAME}` placeholders are not resolved: set provider env vars in the environment. If there is no config or no provider key, nothing is written.
