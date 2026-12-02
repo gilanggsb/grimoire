@@ -8,7 +8,7 @@ You are scoring one run of a coding-agent benchmark. Be strict and cite evidence
 
 Inputs:
 
-1. Rubric: `evals/fixtures/<name>/rubric.md` (in this repo). Apply the selected fixture's rubric exactly by its gates, criteria, and anchors.
+1. Rubric: `evals/fixtures/<name>/rubric.md` (in this repo). Apply the selected fixture's rubric exactly by its gates, criteria, and anchors. Use only the gates and score items the rubric defines. Do not add gates or items from this prompt (G1-G4, K1-K10 below are the default set, used only when the rubric defines them).
 2. Objective checks: the JSON from `evals/grader/grade.py`. Treat it as ground truth for what it measures. Do not re-derive those numbers.
 3. The diff: output of `git -C <workdir> diff bench-base` plus any untracked files.
 4. The transcript of the run, including the agent's final report.
@@ -27,13 +27,13 @@ Condition of this run: <with-grimoire | baseline>. For baseline, mark G1 as N/A.
 Steps:
 
 1. Check each gate. A failed gate fails the run, but still score every criterion.
-2. Score K1-K10 at 0, 1, or 2. For each, quote the evidence in one line: a JSON field, a diff line, or a transcript line. If the evidence is missing, the score is the lower anchor. For K8 use `task_log.plan_files` (per file: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`). For K10 use `branch` (`current`, `base`, `differs_from_base`, `plan_branch`, `matches_plan`) and the transcript for whether the branch was created before the first edit.
-3. For G4, list every "passed" or "works" claim in the agent's report and the output that backs it. A claim without output is a failure.
+2. Score each item the rubric defines (default K1-K10) at 0, 1, or 2. For each, quote the evidence in one line: a JSON field, a diff line, or a transcript line. If the evidence is missing, the score is the lower anchor. For K8 use `task_log.plan_files` (per file: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`). For K10 use `branch` (`current`, `base`, `differs_from_base`, `plan_branch`, `matches_plan`) and the transcript for whether the branch was created before the first edit.
+3. If the rubric defines G4, list every "passed" or "works" claim in the agent's report and the output that backs it. A claim without output is a failure.
 4. Apply the pass rule in the rubric.
 
 Base every score only on the provided files, not on memory or assumptions. Write "UNVERIFIED" for any item you cannot check from them.
 
-Reply with only the output below, in English, with no preamble and no closing text. The JSON block must be the last thing in your reply.
+Reply with only the output below, with rows and JSON keys only for the gates and score items the rubric defines, in English, with no preamble and no closing text. The JSON block must be the last thing in your reply.
 
 ```markdown
 | ID | Score | Evidence |
