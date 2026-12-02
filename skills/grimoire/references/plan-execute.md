@@ -34,7 +34,7 @@ Stop and ask instead when the choice changes the goal or scope, needs an approva
 
 Stop and revise the plan when any of these happens:
 
-- A task fails its check twice for a design reason, not a typo.
+- A task fails verification 3 times (the cap in `code-rules` item 11).
 - A discovered fact breaks an assumption in the plan.
 - The work grows a size (see `references/plan.md`).
 
