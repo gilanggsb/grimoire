@@ -96,7 +96,7 @@ Initializes per-project settings in `.grimoire/grimoire-settings.json`.
 }
 ```
 
-Can be run via CLI (`./install.sh --init`) or invoked conversationally inside any agent session (`/grimoire init`).
+Can be run via CLI (`./install.sh --init`) or invoked conversationally (`/grimoire init` in Claude Code/OpenCode; `$grimoire init` in Codex).
 
 ### 4. `plan`: Proportional, Verifiable Plans
 
@@ -108,9 +108,9 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally inside an
 - **Decisions, not code:** each task has a stable ID (T1, never renumbered), `Waits on` dependencies, files, interface, test, edge cases (or `none: <reason>`), and a `verify: command -> expected result` check. No function bodies.
 - **Self-review:** coverage, one decision per task, consistent names, risks tested, and a proportion check against plan bloat.
 - **Execution:** branches by default (`git switch -c <Branch>`), runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
-- **Bounded files:** plans live in `.grimoire/plans/` as `YYYYMMDD-NN-<slug>.md` (NN = same-day count + 1), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept.
+- **Bounded files and date-based IDs:** plans live in `.grimoire/plans/` with IDs and filenames in the form `YYYYMMDD-NN-<slug>` / `YYYYMMDD-NN-<slug>.md` (NN = same-day count + 1), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept.
 
-Loaded cost: `plan.md` ~3.8 KB (~958 tokens); `plan-template.md` (~334 tokens) only when writing a plan file; `plan-execute.md` (~670 tokens) only when executing one.
+Loaded cost: `plan.md` 4,351 B (~1,088 tokens); `plan-template.md` 1,296 B (~324 tokens) only when writing a plan file; `plan-execute.md` 2,675 B (~669 tokens) only when executing one.
 
 ---
 
@@ -123,27 +123,27 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                    │
-│ ~2,879 bytes (~720 tokens) - loaded on invocation only       │
+│ 2,769 bytes (~692 tokens) - loaded on invocation only        │
 └──────┬───────────────┬───────────────┬───────────────┬───────┘
        │               │               │               │   (routes on demand)
        ▼               ▼               ▼               ▼
 ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
 │ code-rules  │ │ task-log    │ │ plan        │ │ init        │
-│ 3.9 KB      │ │ 2.5 KB      │ │ 3.8 KB      │ │ 0.3 KB      │
+│ 4.2 KB      │ │ 2.8 KB      │ │ 4.4 KB      │ │ 0.4 KB      │
 └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘
 
 Sub-references, each read only at its step:
-  code-rules ─┬─ code-rules-edge-cases.md        1.0 KB  plan step only
-              └─ code-rules-review-checklist.md  1.8 KB  review only
-  task-log   ─┬─ task-log-template.md            2.1 KB  write only
-              └─ task-log-maintenance.md         3.5 KB  prune only
+  code-rules ─┬─ code-rules-edge-cases.md        0.9 KB  plan step only
+              └─ code-rules-review-checklist.md  1.0 KB  review only
+  task-log   ─┬─ task-log-template.md            1.4 KB  write only
+              └─ task-log-maintenance.md         3.7 KB  prune only
   plan       ─┬─ plan-template.md                1.3 KB  write plan
               └─ plan-execute.md                 2.7 KB  execute plan
-  init       ─── settings.md (the 0.3 KB above)
-  clean      ─── clean.md                        0.5 KB  explicit call only
+  init       ─── settings.md (the 0.4 KB above)
+  clean      ─── plan.md                         4.4 KB  explicit call only
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (~2.9 KB / ~720 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (2,769 B / ~692 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
 
 #### Enforced Byte & Token Metrics
@@ -152,12 +152,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     2879 B    23605 B    26484 B         6621
+grimoire                     2769 B    22730 B    25499 B         6374
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **2,879 B**).
-- Every reference file is strictly capped at **8,000 B** (all currently under **4,200 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: about **1,704 tokens**. A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: about **2,064 tokens**. Plan execution loads `SKILL.md` + `plan-execute.md`: about **1,389 tokens**.
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **2,769 B**).
+- Every reference file is strictly capped at **8,000 B** (all currently at or below **4,351 B**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **6,936 B** (about **1,734 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **8,416 B** (about **2,104 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **5,444 B** (about **1,361 tokens**).
 
 ### Tested Compatibility Matrix
 
@@ -234,7 +234,7 @@ Simply copy the [`skills/grimoire`](skills/grimoire) directory into your agent's
 Grimoire is designed to trigger automatically. When you ask your agent to plan a feature, fix a bug, review a diff, or track a multi-step task, the agent inspects Grimoire's router description and loads the relevant sub-command on its own.
 
 ### 2. Explicit Invocation
-You can invoke specific sub-commands explicitly at any point:
+You can invoke specific sub-commands explicitly at any point. Invocation syntax differs by tool: use `/grimoire` in Claude Code/OpenCode and `$grimoire` in Codex.
 
 ```text
 Claude Code:   /grimoire code-rules

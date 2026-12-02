@@ -17,8 +17,7 @@ for locale_name in C.UTF-8 en_US.UTF-8 UTF-8; do
   fi
 done
 if [ -z "$utf8_locale" ]; then
-  echo "FAIL [check-skills] no UTF-8 locale available for character counting"
-  exit 1
+  echo 'WARN [check-skills] no UTF-8 locale available; description limits use byte length'
 fi
 
 # SKILL.md is loaded in full when a skill is invoked, so it must stay small.
@@ -131,7 +130,11 @@ EOF
   if [ -z "$description" ]; then
     fail "$skill" "description is missing or not on a single line"
   else
-    description_chars="$(printf '%s' "$description" | LC_ALL="$utf8_locale" wc -m | tr -d ' ')"
+    if [ -n "$utf8_locale" ]; then
+      description_chars="$(printf '%s' "$description" | LC_ALL="$utf8_locale" wc -m | tr -d ' ')"
+    else
+      description_chars="${#description}"
+    fi
     if [ "$description_chars" -gt "$max_description_chars" ]; then
       fail "$skill" "description is $description_chars chars (max $max_description_chars)"
     fi
