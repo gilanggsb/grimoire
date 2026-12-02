@@ -44,7 +44,7 @@ make bench-clean                                # delete results and recorded wo
 - `bench-with` links this clone's skill. `bench-baseline` unlinks it and links it back afterwards. If Grimoire is also installed from somewhere else, the run stops instead of producing a wrong baseline.
 - Override commands when your CLI flags differ: `AGENT_CMD="claude -p --model sonnet" make bench-with`, `REVIEW_CMD="..." make bench-review`. The prompt is appended as the last argument. Claude runs use `BENCH_MODEL` (default `sonnet`). Antigravity runs use `AGY_MODEL` (default: agy's default).
 - OpenCode runs use a temp config dir, not your own config. It keeps only the `provider` (opencode v1) or `providers` (v2) block, plus `$schema`, from `~/.config/opencode/opencode.jsonc` (or `opencode.json`), so custom providers work. Set `OPENCODE_BENCH_PROVIDERS_FROM=<path>` to read another file. `{env:NAME}` placeholders are not resolved: set provider env vars in the environment. If there is no config or no provider key, nothing is written.
-- The default reviewer is `claude -p` with only file reading and with skills blocked, so Grimoire cannot bias its own score.
+- `REVIEW_TOOL` selects the reviewer (`claude` by default; `opencode` is also supported), and optional `REVIEW_MODEL` selects its model; `REVIEW_CMD` still overrides both. OpenCode reviews use a temporary working directory and a provider-only temporary config so installed skills cannot bias the score.
 
 ## Run once by hand
 

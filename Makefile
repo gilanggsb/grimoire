@@ -6,6 +6,7 @@
 #   make bench TOOL=codex RUNS=1
 
 TOOL ?= claude
+REVIEW_TOOL ?= claude
 RUNS ?= 3
 PROJECT ?= .
 
@@ -65,7 +66,7 @@ bench-baseline:
 	FIXTURE=$(FIXTURE) evals/run.sh $(TOOL) baseline $(RUNS)
 
 bench-review:
-	FIXTURE=$(FIXTURE) evals/review.sh
+	FIXTURE=$(FIXTURE) REVIEW_TOOL=$(REVIEW_TOOL) $(if $(REVIEW_MODEL),REVIEW_MODEL=$(REVIEW_MODEL)) evals/review.sh
 
 bench-summary:
 	FIXTURE=$(FIXTURE) python3 evals/grader/summary.py
