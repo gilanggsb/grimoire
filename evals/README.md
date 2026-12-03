@@ -74,6 +74,16 @@ The pricing prompt asks the agent to save a plan file and work on its own branch
 - Each fixture is one small task in one language. A pass shows the skill helps on that kind of task, not on every task.
 - The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
 - Pricing's `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
+- `handoff` and `review` are too easy: baseline runs also score 19-20/20, so they cannot show a gain.
+
+## Latest results (2026-12-04, OpenCode, 3 runs each)
+
+| Fixture | with-grimoire | baseline |
+|---|---|---|
+| `handoff` | 3/3 PASS (19, 20, 20) | 3/3 PASS (20, 20, 20) |
+| `orders` | 1/3 PASS (18, 16, 16) | 0/3 PASS (10, 14, 16) |
+
+On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
 
 ## Results and interpretation
 
