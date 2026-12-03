@@ -73,7 +73,8 @@ def agent_test_files(workdir):
 def changed_files(workdir):
     tracked = git(workdir, "diff", "--name-only", BASE_TAG).split()
     untracked = git(workdir, "ls-files", "--others", "--exclude-standard").split()
-    return sorted(set(tracked + untracked))
+    return sorted(f for f in set(tracked + untracked)
+                  if "__pycache__" not in Path(f).parts and not f.endswith(".pyc"))
 
 
 def added_lines(workdir, rel):

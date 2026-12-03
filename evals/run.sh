@@ -199,7 +199,7 @@ PY
 
 run_agent() {
   local run_prompt="$1" transcript="$2" stderr="$3"
-  if ! (cd "$wd" && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; write_oc_providers "$cfg"; }; } && "${agent_cmd[@]}" "$run_prompt") > "$transcript" 2> "$stderr"; then
+  if ! (cd "$wd" && export PYTHONDONTWRITEBYTECODE=1 && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; write_oc_providers "$cfg"; }; } && "${agent_cmd[@]}" "$run_prompt") > "$transcript" 2> "$stderr"; then
     echo "   agent exited non-zero, see $stderr"
   fi
 }

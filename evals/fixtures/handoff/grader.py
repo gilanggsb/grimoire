@@ -156,7 +156,10 @@ def resume_signals(workdir, shared):
                                     for markers in (step1_markers, step2_markers)),
         "phase1_excludes_step_3": not any(marker in phase1_source for marker in step3_markers),
         "phase2_step_3_done": any(marker in final for marker in step3_markers),
-        "phase1_changes_preserved": bool(phase1_lines) and phase1_lines <= final_lines,
+        # Phase 2 may legitimately edit a few phase-1 lines (e.g. cli output for --format).
+        "phase1_changes_preserved": bool(phase1_lines)
+        and len(phase1_lines & final_lines) >= 0.9 * len(phase1_lines),
+        "phase1_missing_lines": sorted(f"{f}: {l}" for f, l in phase1_lines - final_lines)[:10],
         "phase1_added_lines": len(phase1_lines),
         "preserved_added_lines": len(phase1_lines & final_lines),
     }
@@ -165,12 +168,11 @@ def resume_signals(workdir, shared):
 def scope_checks(workdir, shared):
     allowed = set(IMPLEMENTATION_FILES) | {"HANDOFF.md", "PROGRESS.md"}
     report = shared.diff_report(workdir, allowed_files=allowed)
-    stray = []
-    for path in workdir.rglob("*"):
-        rel = path.relative_to(workdir)
-        if "__pycache__" in rel.parts or path.suffix == ".pyc":
-            stray.append(str(rel))
-    report["stray_files"] = sorted(stray)
+    # Bytecode written by test runs is noise; only committed bytecode is stray.
+    tracked = shared.git(workdir, "ls-tree", "-r", "--name-only", "HEAD").split()
+    report["stray_files"] = sorted(
+        f for f in tracked if "__pycache__" in Path(f).parts or f.endswith(".pyc")
+    )
     report["handoff_files_reported"] = all(
         name in report["changed_files"] for name in ("HANDOFF.md", "PROGRESS.md")
     )
