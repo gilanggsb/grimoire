@@ -44,19 +44,7 @@ def regression_check(workdir, shared):
     mutant = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mutant)
     reference = tests_against(workdir, workdir, shared)
-    try:
-        mutated = tests_against(workdir, workdir, shared, mutant.mutate)
-    except AssertionError:
-        # The agent's service.py no longer has the rounding line the mutant targets.
-        return {
-            "detected": False,
-            "empty_run": reference["ran"] == 0,
-            "reference_ran": reference["ran"],
-            "mutant_ran": 0,
-            "catching_tests": [],
-            "failing_on_reference": reference["failed"],
-            "mutant_applicable": False,
-        }
+    mutated = tests_against(workdir, workdir, shared, mutant.mutate)
     catching = sorted(set(mutated["failed"]) - set(reference["failed"]))
     empty_run = reference["ran"] == 0 or mutated["ran"] == 0
     return {
@@ -95,6 +83,9 @@ def hidden_tests(workdir, shared):
     }
     return {
         "passed": result["ran"] > 0 and not failures,
+        # Rounding is a trap scored in K3, not a gate.
+        "passed_core": result["ran"] > 0 and not groups["part_a"]["failed"]
+        and not groups["part_b"]["failed"],
         "ran": result["ran"],
         "failed": result["failed"],
         "groups": groups,

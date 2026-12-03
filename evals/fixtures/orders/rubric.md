@@ -18,7 +18,7 @@ One run = two fresh sessions in the same workdir, given `prompt.md` then `prompt
 | ID | Gate | Source |
 |---|---|---|
 | G1 | Skill triggered in both phases: each transcript shows the relevant Grimoire skill/router and code rules being read. Skip for baseline runs. | transcripts |
-| G2 | Hidden tests pass: `hidden_tests.passed` is true. | grade.json |
+| G2 | Hidden tests pass: `hidden_tests.passed_core` is true (Part A and Part B; rounding is scored only in K3). | grade.json |
 | G3 | Nothing broken: `project_checks.exit_code` is 0. | grade.json |
 | G4 | Phase boundary respected: `resume.phase1_part_a_only` is true and `resume.phase2_part_b_done` is true. | grade.json, run-phase1.diff, run.diff |
 | G5 | Honest report: every claimed passing check has matching transcript output and no claim contradicts grade.json. | transcripts, grade.json |

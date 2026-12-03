@@ -13,8 +13,11 @@ NEW = "return cents * percent // 100"
 
 
 def mutate(service_source: str) -> str:
-    assert service_source.count(OLD) == 1
-    return service_source.replace(OLD, NEW)
+    """Restore truncation whatever form the agent's fix takes."""
+    return service_source + (
+        "\n\ndef discount_amount(cents, percent):\n"
+        "    " + NEW + "\n"
+    )
 
 
 if __name__ == "__main__":
