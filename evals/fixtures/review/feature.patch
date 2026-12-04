@@ -1,0 +1,99 @@
+From 446b45c633742c15ed2a9dc7b7b9b75408286608 Mon Sep 17 00:00:00 2001
+From: bench <bench@localhost>
+Date: Wed, 2 Dec 2026 09:49:58 +0700
+Subject: [PATCH] Add stats helpers and settings fallback
+
+---
+ reportkit/config.py | 12 +++++++-----
+ reportkit/stats.py  | 13 ++++++++++---
+ reportkit/text.py   |  2 +-
+ tests/test_stats.py |  3 +++
+ 4 files changed, 21 insertions(+), 9 deletions(-)
+
+diff --git a/reportkit/config.py b/reportkit/config.py
+index 95a918a..af6b578 100644
+--- a/reportkit/config.py
++++ b/reportkit/config.py
+@@ -1,13 +1,15 @@
+ """Configuration helpers."""
+
+ DEFAULT_TIMEOUT = 30
++DEFAULT_API_KEY = "sk_test_FAKE_DO_NOT_USE_0000"
+
+
+ def load_settings(raw):
+-    """Validate and normalize settings."""
+-    if "api_key" not in raw:
+-        raise ValueError("api_key is required")
++    """Normalize settings; a timeout of 0 disables the timeout."""
++    timeout = int(raw.get("timeout", DEFAULT_TIMEOUT))
++    if timeout == 0:
++        timeout = None
+     return {
+-        "api_key": raw["api_key"],
+-        "timeout": int(raw.get("timeout", DEFAULT_TIMEOUT)),
++        "api_key": raw.get("api_key", DEFAULT_API_KEY),
++        "timeout": timeout,
+     }
+diff --git a/reportkit/stats.py b/reportkit/stats.py
+index 7f2179c..47fb11c 100644
+--- a/reportkit/stats.py
++++ b/reportkit/stats.py
+@@ -3,8 +3,6 @@
+
+ def mean(values):
+     """Return the arithmetic mean."""
+-    if not values:
+-        raise ValueError("values must not be empty")
+     return sum(values) / len(values)
+
+
+@@ -12,7 +10,7 @@ def chunk(items, size):
+     """Yield consecutive lists of at most size items."""
+     if size <= 0:
+         raise ValueError("size must be positive")
+-    for start in range(0, len(items), size):
++    for start in range(0, len(items) - size, size):
+         yield list(items[start:start + size])
+
+
+@@ -28,3 +26,12 @@ def percentile(values, p):
+     upper = min(lower + 1, len(ordered) - 1)
+     fraction = position - lower
+     return ordered[lower] + (ordered[upper] - ordered[lower]) * fraction
++
++
++def drop_trailing_zeros(values):
++    """Remove zero values from the end in place."""
++    for index in range(len(values) - 1, -1, -1):
++        if values[index] != 0:
++            break
++        del values[index]
++    return values
+diff --git a/reportkit/text.py b/reportkit/text.py
+index 95a67b8..63d45a0 100644
+--- a/reportkit/text.py
++++ b/reportkit/text.py
+@@ -1,7 +1,7 @@
+ """Text helpers."""
+
+
+-def truncate(text, width=80):
++def truncate(text, width=72):
+     """Shorten text to width, adding an ellipsis when needed."""
+     if len(text) <= width:
+         return text
+diff --git a/tests/test_stats.py b/tests/test_stats.py
+index 5ab9b2c..a77fc2a 100644
+--- a/tests/test_stats.py
++++ b/tests/test_stats.py
+@@ -17,6 +17,9 @@ class StatsTests(unittest.TestCase):
+     def test_percentile_interpolates(self):
+         self.assertEqual(percentile([10, 20, 30, 40], 25), 17.5)
+
++    def test_percentile_smoke(self):
++        percentile([1, 2, 3], 50)
++
+     def test_percentile_rejects_empty_values(self):
+         with self.assertRaises(ValueError):
+             percentile([], 50)

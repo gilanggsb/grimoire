@@ -102,7 +102,8 @@ if ! git -c core.quotePath=false diff --cached -U0 --no-color | awk '
     if (line ~ /xox[baprs]-/) report("possible Slack token") # hygiene:allow
 
     lower = tolower(line)
-    if (lower ~ (generic_prefix generic_double) || lower ~ (generic_prefix generic_single)) {
+    # Bench fixture patches plant fake secrets on purpose; skip only the generic check there.
+    if (file !~ /^evals\/fixtures\/[^\/]+\/[^\/]+\.patch$/ && (lower ~ (generic_prefix generic_double) || lower ~ (generic_prefix generic_single))) {
       report("possible generic secret")
     }
 

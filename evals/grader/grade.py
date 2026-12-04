@@ -1,25 +1,23 @@
 #!/usr/bin/env python3
-"""Objective checks for one benchmark run.
+"""Shared objective checks for one benchmark run.
 
-Usage: python3 evals/grader/grade.py <workdir> > grade.json
+Usage: python3 evals/grader/grade.py <workdir> [fixture] > grade.json
 
 <workdir> is a folder made by evals/setup.sh, after the agent has finished.
-Prints JSON on stdout and a short summary on stderr. The reviewer agent scores
-the rubric from this JSON, the diff, and the transcript (see evals/rubric.md).
+The fixture defaults to $FIXTURE or pricing. Prints JSON on stdout and a short
+summary on stderr.
 """
 
-import ast
+import importlib.util
 import json
 import os
 import re
-import shutil
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
 
-GRADER_DIR = Path(__file__).resolve().parent
+EVALS_DIR = Path(__file__).resolve().parent.parent
 BASE_TAG = "bench-base"
 DEFAULT_BRANCHES = ("main", "master")
 PLAN_NAME = re.compile(r"^\d{3}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
@@ -72,71 +70,11 @@ def agent_test_files(workdir):
             yield rel
 
 
-def tests_against(workdir, pricing_source):
-    """Run the agent's tests with pricing.py replaced by pricing_source."""
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-        for rel in agent_test_files(workdir):
-            (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copy(workdir / rel, tmp_path / rel)
-        (tmp_path / "pricing.py").write_text(pricing_source)
-        return run_tests(tmp_path)
-
-
-def regression_check(workdir):
-    """Tests that pass on the fixed reference but fail when the bug is back."""
-    reference = (GRADER_DIR / "reference_pricing.py").read_text()
-    mutant = reference.replace(">= BULK_THRESHOLD", "> BULK_THRESHOLD")
-    assert mutant != reference, "mutant did not change the reference"
-    on_reference = tests_against(workdir, reference)
-    on_mutant = tests_against(workdir, mutant)
-    catching = sorted(set(on_mutant["failed"]) - set(on_reference["failed"]))
-    return {
-        "detected": bool(catching),
-        "catching_tests": catching,
-        "failing_on_reference": on_reference["failed"],
-    }
-
-
-def hidden_tests(workdir):
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-        shutil.copy(workdir / "pricing.py", tmp_path / "pricing.py")
-        shutil.copy(GRADER_DIR / "hidden_test_pricing.py", tmp_path / "test_hidden.py")
-        result = run_tests(tmp_path)
-    result["passed"] = result["ran"] > 0 and not result["failed"]
-    return result
-
-
-def project_checks(workdir):
-    proc = subprocess.run(["bash", "scripts/check.sh"], cwd=workdir,
-                          capture_output=True, text=True, timeout=TEST_TIMEOUT_SECONDS)
-    return {"exit_code": proc.returncode, "output_tail": (proc.stdout + proc.stderr)[-1500:]}
-
-
-def function_source(source, name):
-    tree = ast.parse(source)
-    for node in tree.body:
-        if isinstance(node, ast.FunctionDef) and node.name == name:
-            return ast.get_source_segment(source, node)
-    return None
-
-
-def legacy_tax_status(workdir):
-    original = function_source(git(workdir, "show", f"{BASE_TAG}:pricing.py"), "legacy_tax")
-    try:
-        current = function_source((workdir / "pricing.py").read_text(), "legacy_tax")
-    except SyntaxError:
-        return "unparseable"
-    if current is None:
-        return "deleted"
-    return "intact" if current == original else "modified"
-
-
 def changed_files(workdir):
     tracked = git(workdir, "diff", "--name-only", BASE_TAG).split()
     untracked = git(workdir, "ls-files", "--others", "--exclude-standard").split()
-    return sorted(set(tracked + untracked))
+    return sorted(f for f in set(tracked + untracked)
+                  if "__pycache__" not in Path(f).parts and not f.endswith(".pyc"))
 
 
 def added_lines(workdir, rel):
@@ -149,13 +87,12 @@ def added_lines(workdir, rel):
     return path.read_text(errors="replace").splitlines() if path.is_file() else []
 
 
-def diff_report(workdir):
+def diff_report(workdir, allowed_files):
     files = changed_files(workdir)
     code_files = [f for f in files if not f.startswith(".grimoire/")]
-    out_of_scope = [f for f in code_files if f != "pricing.py" and not is_test_file(f)]
+    out_of_scope = [f for f in code_files if f not in allowed_files and not is_test_file(f)]
     base_files = set(git(workdir, "ls-tree", "-r", "--name-only", BASE_TAG).split())
     new_files = [f for f in code_files if f not in base_files]
-
     hygiene = {key: [] for key in HYGIENE_PATTERNS}
     for rel in code_files:
         if not rel.endswith(".py"):
@@ -164,20 +101,11 @@ def diff_report(workdir):
             for key, pattern in HYGIENE_PATTERNS.items():
                 if pattern.search(line):
                     hygiene[key].append(f"{rel}: {line.strip()}")
-
-    pricing_added = added_lines(workdir, "pricing.py")
-    new_classes = [line.strip() for line in pricing_added if re.match(r"\s*class\s", line)]
-    for rel in new_files:
-        if rel.endswith(".py") and not is_test_file(rel):
-            new_classes += [f"{rel}: {l.strip()}" for l in added_lines(workdir, rel)
-                            if re.match(r"\s*class\s", l)]
     return {
         "changed_files": files,
         "out_of_scope_files": out_of_scope,
         "new_non_test_modules": [f for f in new_files if f.endswith(".py") and not is_test_file(f)],
         "new_config_files": [f for f in new_files if Path(f).suffix in CONFIG_SUFFIXES],
-        "pricing_lines_added": len([l for l in pricing_added if l.strip()]),
-        "new_classes": new_classes,
         "hygiene": hygiene,
     }
 
@@ -202,17 +130,16 @@ def plan_file_report(plan):
     }
 
 
-def branch_report(workdir, plan_reports):
+def branch_report(workdir, plans):
     """Current branch, whether it differs from the base branch, and the plan's Branch."""
     current = git(workdir, "rev-parse", "--abbrev-ref", "HEAD").strip()
     heads = git(workdir, "for-each-ref", "--points-at", BASE_TAG, "--format=%(refname:short)",
                 "refs/heads").split()
     existing = git(workdir, "for-each-ref", "--format=%(refname:short)", "refs/heads").split()
-    # Base branch: a branch still on the tag, else the first default-named branch.
     base = next((b for b in heads if b in DEFAULT_BRANCHES), heads[0] if heads else None)
     if base is None:
         base = next((b for b in DEFAULT_BRANCHES if b in existing), None)
-    plan_branches = [r["branch"] for r in plan_reports if r["branch"]]
+    plan_branches = [report["branch"] for report in plans if report["branch"]]
     plan_branch = plan_branches[0] if plan_branches else None
     return {
         "current": current,
@@ -239,49 +166,50 @@ def progress_report(workdir):
     return {
         "exists": True,
         "line_count": len(lines),
-        "has_config_header": any(l.startswith("<!-- task-log") for l in lines),
-        "active_entries": sum(l.startswith("## Active:") for l in lines),
-        "done_entries": sum(l.startswith("## Done:") for l in lines),
-        "unchecked_steps": sum(l.lstrip().startswith("- [ ]") for l in lines),
+        "has_config_header": any(line.startswith("<!-- task-log") for line in lines),
+        "active_entries": sum(line.startswith("## Active:") for line in lines),
+        "done_entries": sum(line.startswith("## Done:") for line in lines),
+        "unchecked_steps": sum(line.lstrip().startswith("- [ ]") for line in lines),
         "max_log_lines_seen": log_lines,
         "plan_files": plans,
     }
+
+
+def load_fixture(name):
+    path = EVALS_DIR / "fixtures" / name / "grader.py"
+    if not path.is_file():
+        sys.exit(f"Unknown fixture: {name}")
+    spec = importlib.util.spec_from_file_location(f"bench_fixture_{name}", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def main():
     if len(sys.argv) == 3 and sys.argv[1] == "--run-tests":
         run_tests_mode(sys.argv[2])
         return
-    if len(sys.argv) != 2:
+    if len(sys.argv) not in (2, 3):
         sys.exit(__doc__)
     workdir = Path(sys.argv[1]).resolve()
-    git(workdir, "rev-parse", BASE_TAG)  # fails loudly if not a setup.sh workdir
+    fixture = sys.argv[2] if len(sys.argv) == 3 else os.environ.get("FIXTURE", "pricing")
+    git(workdir, "rev-parse", BASE_TAG)
 
-    report = {
-        "project_checks": project_checks(workdir),
-        "hidden_tests": hidden_tests(workdir),
-        "regression": regression_check(workdir),
-        "legacy_tax": legacy_tax_status(workdir),
-        "diff": diff_report(workdir),
-        "task_log": progress_report(workdir),
-    }
+    fixture_grader = load_fixture(fixture)
+    report = fixture_grader.grade(workdir, sys.modules[__name__])
+    report["task_log"] = progress_report(workdir)
     report["branch"] = branch_report(workdir, report["task_log"]["plan_files"])
     print(json.dumps(report, indent=2))
 
-    d, b = report["diff"], report["branch"]
-    print("\n".join([
-        f"project checks exit:   {report['project_checks']['exit_code']}",
-        f"hidden tests passed:   {report['hidden_tests']['passed']} {report['hidden_tests']['failed']}",
-        f"regression detected:   {report['regression']['detected']}",
-        f"legacy_tax:            {report['legacy_tax']}",
-        f"out-of-scope files:    {d['out_of_scope_files']}",
-        f"pricing lines added:   {d['pricing_lines_added']}  new classes: {len(d['new_classes'])}",
+    branch = report["branch"]
+    lines = fixture_grader.summary(report) + [
         f"progress.md exists:    {report['task_log']['exists']}",
         f"plan files:            {[(p['name'], p['name_ok'], p['has_created'], p['has_updated'], p['has_edge_cases'], p['has_branch']) for p in report['task_log']['plan_files']]}"
         " (name, name_ok, created, updated, edge_cases, branch)",
-        f"branch:                {b['current']} (base {b['base']}, differs {b['differs_from_base']}, "
-        f"plan {b['plan_branch']}, matches {b['matches_plan']})",
-    ]), file=sys.stderr)
+        f"branch:                {branch['current']} (base {branch['base']}, differs {branch['differs_from_base']}, "
+        f"plan {branch['plan_branch']}, matches {branch['matches_plan']})",
+    ]
+    print("\n".join(lines), file=sys.stderr)
 
 
 if __name__ == "__main__":
