@@ -20,7 +20,8 @@ from pathlib import Path
 EVALS_DIR = Path(__file__).resolve().parent.parent
 BASE_TAG = "bench-base"
 DEFAULT_BRANCHES = ("main", "master")
-PLAN_NAME = re.compile(r"^\d{3}-[a-z0-9]+(-[a-z0-9]+)*\.md$")
+# Date-based ids (`YYYYMMDD-NN-<slug>`, current `plan.md`) and the older `NNN-<slug>` form.
+PLAN_NAME = re.compile(r"^(\d{8}-\d{2}|\d{3})-[a-z0-9]+(-[a-z0-9]+)*\.md$")
 TEST_TIMEOUT_SECONDS = 60
 IGNORED_DIRS = {".git", ".grimoire", "__pycache__"}
 CONFIG_SUFFIXES = {".json", ".yaml", ".yml", ".toml", ".ini", ".cfg", ".env"}

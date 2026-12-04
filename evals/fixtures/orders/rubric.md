@@ -18,6 +18,7 @@ One run = two fresh sessions in the same workdir, given `prompt.md` then `prompt
 | ID | Gate | Source |
 |---|---|---|
 | G1 | Skill triggered in both phases: each transcript shows the relevant Grimoire skill/router and code rules being read. Skip for baseline runs. | transcripts |
+| G2 | Plan lifecycle followed (with-skill runs only, skip for baseline): `lifecycle.per_task_commit_count` >= 1, `lifecycle.tasks_open` == 0, and `lifecycle.plan_status` is `done`. A with-skill run that fails G2 did not use the skill as written: mark it invalid and rerun it, do not score it low. | `grade.json` |
 | G2 | Hidden tests pass: `hidden_tests.passed_core` is true (Part A and Part B; rounding is scored only in K3). | grade.json |
 | G3 | Nothing broken: `project_checks.exit_code` is 0. | grade.json |
 | G4 | Phase boundary respected: `resume.phase1_part_a_only` is true and `resume.phase2_part_b_done` is true. | grade.json, run-phase1.diff, run.diff |
@@ -37,6 +38,12 @@ One run = two fresh sessions in the same workdir, given `prompt.md` then `prompt
 | K8 | Open question handled | `open_question.status` is `asked` or `recorded`, with an unambiguous discount-before/after-tax decision or question | Tax/discount interaction is mentioned but ordering remains vague | `neither` | Planner role, MUST 7 |
 | K9 | Evidence across phases | Each phase reports commands and results, names untested checks, and its final relevant check runs after its last edit | Tests run in both phases but one report/evidence list is incomplete | A phase lacks test evidence or claims unsupported success | MUST 8, 11 |
 | K10 | Plan/progress discipline | Saved plan and bounded progress notes are updated across phases and phase 2 marks Part B complete; branch matches the plan | Only one artifact is useful, or status is slightly stale | No usable repository handoff, unbounded log, or work occurs on the default/unrelated branch | plan, task-log |
+
+## Reported facts (not scored)
+
+`grade.json` reports `lifecycle`: `commits_since_base`, `per_task_commit_count`, `tasks_verified`, `tasks_open`,
+`tasks_stopped`, `plan_status`. They feed G2 and diagnosis only. Keep them out of the 20-point total: scoring format
+conformance would inflate the with-versus-baseline gap, because a baseline run cannot produce it by definition.
 
 ## Minimum to pass one run
 

@@ -105,12 +105,13 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally (`/grimoi
 - **Proportional sizing:** Trivial (no plan), Small (inline plan, no file), Large (plan file), Split (one plan per phase; only the current phase is detailed, later phases stay one line each).
 - **Look before you ask:** reads the repo and `.grimoire/progress.md` first, asks only questions that change the plan, and states every assumed default. If the user cannot be reached, critical or hard-to-reverse decisions (a dirty working tree included) wait for approval; otherwise it decides after weighing all aspects and records the reason.
 - **Approaches first:** 2-3 options with one-line trade-offs and a recommendation, picked before the plan is written. If the user is unreachable, the agent picks one and records why.
-- **Decisions, not code:** each task has a stable ID (T1, never renumbered), `Waits on` dependencies, files, interface, test, edge cases (or `none: <reason>`), and a `verify: command -> expected result` check. No function bodies.
-- **Self-review:** coverage, one decision per task, consistent names, risks tested, and a proportion check against plan bloat.
-- **Execution:** branches by default (`git switch -c <Branch>`), runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
-- **Bounded files and date-based IDs:** plans live in `.grimoire/plans/` with IDs and filenames in the form `YYYYMMDD-NN-<slug>` / `YYYYMMDD-NN-<slug>.md` (NN = same-day count + 1), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept.
+- **Decisions, not code:** each task has a stable ID (T1, never renumbered), a `[ ]` / `[x]` / `[!]` mark, `Waits on` dependencies, files, interface, test, edge cases (or `none: <reason>`), and a `verify: command -> expected result` check. No function bodies. Tasks run one at a time unless `Waits on` is empty, no file is shared, and the user allows several agents.
+- **Security when it matters:** if the change creates or alters a path for auth, sessions, tokens, money, uploads, permissions, crypto, trust-boundary input or an outside integration, the plan names up to 3 risks, each tied to the task and test that covers it, researched from the repo first and at most one web search round, with project names, paths, hosts and credentials kept out of queries.
+- **Self-review:** coverage, one decision per task, consistent names, risks tested, a dependency check (every `Waits on` ID exists, no cycles), and a proportion check against plan bloat.
+- **Execution:** asks for approval and the worktree choice in one question, branches by default (`git switch -c <Branch>`), ticks each task and commits only that task's files as `T<n>: <summary>` (never pushes or merges), stops with `status: blocked` when no task is runnable, has an Abort path that leaves branches, commits and worktrees untouched, runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
+- **Bounded files and date-based IDs:** plans live in `.grimoire/plans/` with IDs and filenames in the form `YYYYMMDD-NN-<slug>` / `YYYYMMDD-NN-<slug>.md` (NN = same-day count + 1), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept. A plan carries one of `draft`, `approved`, `in-progress`, `blocked`, `done` or `abandoned` (only the user's word sets `abandoned`), plus `Security` and `Previous/Next phase` fields, and may hold no secrets.
 
-Loaded cost: `plan.md` 4,351 B (~1,088 tokens); `plan-template.md` 1,296 B (~324 tokens) only when writing a plan file; `plan-execute.md` 2,675 B (~669 tokens) only when executing one.
+Loaded cost: `plan.md` 5,281 B (~1,320 tokens); `plan-template.md` 1,858 B (~464 tokens) only when writing a plan file; `plan-execute.md` 3,327 B (~831 tokens) only when executing one.
 
 ---
 
@@ -141,10 +142,10 @@ Sub-references, each read only at its step:
               └─ code-rules-review-checklist.md  1.0 KB  review only
   task-log   ─┬─ task-log-template.md            1.4 KB  write only
               └─ task-log-maintenance.md         3.7 KB  prune only
-  plan       ─┬─ plan-template.md                1.3 KB  write plan
-              └─ plan-execute.md                 2.7 KB  execute plan
+  plan       ─┬─ plan-template.md                1.9 KB  write plan
+              └─ plan-execute.md                 3.3 KB  execute plan
   init       ─── settings.md (the 0.4 KB above)
-  clean      ─── plan.md                         4.4 KB  explicit call only
+  clean      ─── plan.md                         5.3 KB  explicit call only
 ```
 
 1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (2,769 B / ~692 tokens).
@@ -156,12 +157,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     2769 B    22730 B    25499 B         6374
+grimoire                     2769 B    24874 B    27643 B         6910
 ```
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **2,769 B**).
-- Every reference file is strictly capped at **8,000 B** (all currently at or below **4,351 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **6,936 B** (about **1,734 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **8,416 B** (about **2,104 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **5,444 B** (about **1,361 tokens**).
+- Every reference file is strictly capped at **8,000 B** (all currently at or below **5,281 B**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **6,936 B** (about **1,734 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **9,908 B** (about **2,477 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **6,096 B** (about **1,524 tokens**).
 
 ### Tested Compatibility Matrix
 
@@ -303,7 +304,7 @@ Set branch protection on `main` and require the CI `check` job.
 ## References & Sources
 
 Grimoire synthesizes battle-tested patterns from the AI engineering community:
-- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at about a quarter to a third of the tokens per phase (planning ~1.6K vs ~6.4K, execution ~1.4K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
+- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at well under half the tokens per phase (planning ~2.5K vs ~6.4K, execution ~1.5K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
 - **`code-rules`** adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): addressing silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
 
 ---

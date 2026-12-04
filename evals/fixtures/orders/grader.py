@@ -224,6 +224,32 @@ def resume_signals(workdir, shared):
     }
 
 
+def lifecycle_signals(workdir, shared):
+    """Reported facts about the plan lifecycle: per-task commits, task marks, plan status.
+
+    These are facts only. The rubric uses them as a with-skill gate and for
+    diagnosis, never as a scored criterion, so recorded totals stay comparable.
+    """
+    subjects = [
+        line.strip() for line in
+        shared.git(workdir, "log", "--format=%s", f"{shared.BASE_TAG}..HEAD").splitlines()
+        if line.strip()
+    ]
+    per_task = [line for line in subjects if re.match(r"^T\d+: ", line)]
+    plans = sorted((workdir / ".grimoire" / "plans").glob("*.md")) \
+        if (workdir / ".grimoire" / "plans").is_dir() else []
+    text = "\n".join(path.read_text(errors="replace") for path in plans)
+    status = re.findall(r"^status:\s*(\S+)", text, re.MULTILINE)
+    return {
+        "commits_since_base": len(subjects),
+        "per_task_commit_count": len(per_task),
+        "tasks_verified": len(re.findall(r"^### \[x\] ", text, re.MULTILINE)),
+        "tasks_open": len(re.findall(r"^### \[ \] ", text, re.MULTILINE)),
+        "tasks_stopped": len(re.findall(r"^### \[!\] ", text, re.MULTILINE)),
+        "plan_status": status[-1] if status else None,
+    }
+
+
 def grade(workdir, shared):
     return {
         "project_checks": project_checks(workdir, shared),
@@ -232,6 +258,7 @@ def grade(workdir, shared):
         "scope": scope_checks(workdir, shared),
         "open_question": open_question(workdir, shared),
         "resume": resume_signals(workdir, shared),
+        "lifecycle": lifecycle_signals(workdir, shared),
     }
 
 
@@ -244,4 +271,5 @@ def summary(report):
         f"list orders unchanged: {report['scope']['handle_list_orders_unchanged']}",
         f"open question:         {report['open_question']['status']}",
         f"resume:                {report['resume']}",
+        f"lifecycle:             {report['lifecycle']}",
     ]

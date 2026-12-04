@@ -6,6 +6,32 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `evals`: fix a third false negative. `cancellation_evidence` listed candidate files with `git ls-files`,
+  which reads the index only, so a cancellation note the agent wrote but never staged scored 0 on A5. It now
+  reads `--cached --others --exclude-standard`. `summary.py` gains `FIXTURE_BARS` so `lifecycle` is reported
+  against its own 14-point maximum and gain bar of 2, not the default 20 and 4.
+- `evals`: record the first real `lifecycle` result (Claude Sonnet, `--effort high`, 3 runs each): with 14.0,
+  baseline 14.0, no gain. Every run solved the task, so the fixture is saturated and is now listed under
+  Limits next to `handoff` and `review`. The `plan` route fired in 2 of 3 with-runs.
+- `evals`: add `BENCH_EFFORT` to select the Claude effort level for a bench run, and record the exact agent
+  command per run in `agent-cmd`, so a result says which model and effort produced it.
+- `evals`: fix two false negatives in the `lifecycle` fixture. `outcome.phase1_work_preserved` compared marker
+  lines from the whole diff, so prose in `README.md` or `NEXT.md` that merely named `add_stock` counted as
+  phase-1 code and any doc rewrite in phase 2 failed gate G2; it now reads `ledger.py` hunks only. The hidden
+  bad-sku test demanded `ValueError` for `"   "`, which the prompt allows, so a correct `add_stock` failed
+  group u1; that value is gone. Both recorded runs re-grade to hidden 3/3 and `phase1_work_preserved` true.
+- `evals`: enlarge the `lifecycle` fixture to three surfaces - a function in `ledger.py`, a subcommand in
+  `cli.py`, a row in `docs/operations.md`. The piece count stays at four. The first bench showed the skill
+  routing a one-file job to `code-rules` and `task-log` instead of `plan`, which the skill's own sizing table
+  calls correct, so the fixture could never test `plan`. New grader key `surfaces` (CLI chains run per piece,
+  docs rows matched, piece 4 absent from both) and new Block A criterion A7; Block A is now 0-14 with a pass
+  at 12/14 and A7 >= 1. Verified: the reference set satisfies every surface check, the untouched workdir
+  satisfies none, a run that forgets the docs rows is caught, and a piece-4 leak is caught.
+- `grimoire` 0.8.1: trim the wording of `plan.md`, `plan-template.md` and `plan-execute.md`. No rule, field, gate or status removed: only compressed phrasing, two lines that repeated `code-rules` or an earlier rule, and one rhetorical line. Size: 28303 -> 27643 B, delta -660 B, est. -165 tokens (bytes/4), -2.3%. Against 0.7.0 the change now costs +2144 B (~+536 tokens, +8.4%), still over the +1400 B budgeted. Per use: a Large planning run loads 9908 B (~2477 tokens, was 8416 B / ~2104); execution loads 6096 B (~1524 tokens, was 5444 B / ~1361).
+- `grimoire` 0.8.0: release of 0.7.1-0.7.3, the `plan` lifecycle (checkbox tasks, `in-progress`/`blocked` statuses, per-task commits, the deadlock stop, the Abort path, phase links, the approval-plus-worktree question, gated parallel tasks and a gated security step). Size: 25499 -> 28303 B, delta +2804 B, est. +701 tokens (bytes/4), +11.0%. Per use: a Large planning run loads 10303 B (~2575 tokens, was 8416 B / ~2104); execution loads 6361 B (~1590 tokens, was 5444 B / ~1361); a coding task is unchanged at 6936 B. This is over the +1400 B the plan for this change budgeted: the overrun is recorded, not hidden, and the security step is the largest single item.
+- `grimoire` 0.7.3 (T3): `plan-execute.md` sets `status: in-progress`, honours the worktree choice, ticks each task heading and commits only that task's files as `T<n>: <summary>`, stops with `status: blocked` when no task is runnable, keeps one task at a time unless `plan.md`'s three parallel conditions hold, gains an Abort section that leaves branches and worktrees untouched, and writes `Next phase` back into the previous phase's plan. Size: 27386 -> 28303 B, delta +917 B, est. +229 tokens (bytes/4), +3.3%.
+- `grimoire` 0.7.2 (T2): `plan.md` routes to `plan-execute.md` for running or resuming a plan, asks approval and the worktree choice in one question, gates parallel tasks on three conditions, adds a self-review dependency check, adds a gated security step (at most one web search round, queries free of project names, paths, hosts and credentials), names approval-gated changes per task, bans secrets in plan files, logs Clean deletions, and drops the duplicated ask rule in section 2. Size: 26104 -> 27386 B, delta +1282 B, est. +321 tokens (bytes/4), +4.9%.
+- `grimoire` 0.7.1 (T1): `plan-template.md` gains checkbox task headings (`[ ]`/`[x]`/`[!]`), a one-line bridge to `plan-execute.md`, `Security` and `Previous/Next phase` header fields, a `<type>/<slug>` branch, and the `in-progress` and `blocked` statuses with who may set each. Size: 25499 -> 26104 B, delta +605 B, est. +151 tokens (bytes/4), +2.4%.
 - Evals F1-F7: fixed fixture specs and grader false negatives (bytecode as stray files, strict handoff preserved check, orders mutant that could not apply); orders rounding is now scored in K3, not gate G2. Recorded latest handoff/orders results in `evals/README.md`. No skill change.
 - Evals B1-B9: expanded the benchmark to multiple fixtures with two-phase execution, added the `orders` plan/resume, `handoff` task-log hand-off, `init` with-only, and `review` diff-review fixtures, and added `REVIEW_TOOL` support for isolated review runs. No skill change.
 - `grimoire` 0.7.0: release of 0.6.2-0.6.6 (token diet and hardening). Size: 25499 -> 25499 B, delta 0 B, est. 0 tokens (bytes/4), 0.0%.
@@ -19,6 +45,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `evals/fixtures/lifecycle`: a two-phase benchmark fixture for the `plan` lifecycle. Phase 1 builds two of four pieces of a stock ledger, phase 2 resumes from the repository alone, finishes a third and cancels the fourth. Its rubric scores the outcome only (Block A, 0-12, reachable with no skill) and reports plan conformance as a with-skill gate (Block B), so the with-versus-baseline comparison measures results rather than format. Prompts carry no skill vocabulary. Not yet run: no results claimed. `evals/fixtures/orders` reports the same lifecycle facts as gate G2 without changing its 20-point total, and `evals/grader/grade.py` now accepts date-based plan names (`YYYYMMDD-NN-<slug>`), which it previously scored as invalid. No skill content in these files.
 - Study 002 closed (G1 failed): the memory pilot (oracle memory vs none, stage A, 72 runs, 12 tasks x 3 seeds, $10.22) shows no reliable gain. Success +13.9 pts, CI (-5.6, +36.1), McNemar p=0.625. Non-cache tokens -1.7%, CI (-3.6%, +0.4%). Cost -5.3%, CI (-7.8%, -2.6%). Harm on 1 task. Stage B and phase 2 are cancelled: no memory skill. Users with large repos or project memory may consider an external code-graph or memory tool as an optional companion. `evals/memory-pilot/README.md` has the results, a deviation note, and how to retry an infra-marked run. `evals/.gitignore` ignores `__pycache__/`. No skill change (no token delta).
 - Antigravity (agy) support. `install.sh` links skills into `~/.gemini/config/skills` alongside existing `~/.agents/skills` and `~/.claude/skills`. New `GEMINI.md` rule file (redirects to `AGENTS.md`). README badge, compatibility matrix (Antigravity Verified: bench 3/3 with-runs pass, 19.3/20 vs baseline 9.3/20, gain +10.0), manual copy instructions, and opening line updated. `AGENTS.md` updated.
 - evals: `run.sh` accepts `agy` (or `antigravity`) as a tool (`agy --output-format stream-json --disable-slash-commands --dangerously-skip-permissions -p`; the workdir is a temp dir). Skill copied into `.agents/skills/grimoire` for workspace discovery. `AGY_MODEL` env var for model override. The run stops if agy plugins are installed, since their skills would bias the baseline. `reviewer-prompt.md` documents the Antigravity transcript format (checked against a real run). `evals/README.md` updated.

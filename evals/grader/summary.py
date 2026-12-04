@@ -22,6 +22,8 @@ RUN_NAME = re.compile(
 MIN_SCORE_GAIN = 4
 MIN_RUNS = 3
 MAX_SCORE = 20
+# Fixtures whose rubric has its own maximum and gain bar: fixture -> (max, gain).
+FIXTURE_BARS = {"lifecycle": (14, 2)}
 
 
 def review_scores(run_dir):
@@ -70,6 +72,7 @@ def main():
         with_runs = [run for run in groups.get((fixture, tool, "with"), []) if run[0] is not None]
         base_runs = [run for run in groups.get((fixture, tool, "baseline"), []) if run[0] is not None]
         label = f"{fixture}/{tool}"
+        max_score, min_gain = FIXTURE_BARS.get(fixture, (MAX_SCORE, MIN_SCORE_GAIN))
         if (FIXTURES / fixture / "with-only").is_file():
             if len(with_runs) < MIN_RUNS:
                 print(f"WARNING {label}: only {len(with_runs)} with reviewed run(s); need {MIN_RUNS}")
@@ -78,7 +81,7 @@ def main():
                 continue
             with_mean = sum(total for total, _ in with_runs) / len(with_runs)
             passed = sum(verdict.startswith("PASS") for _, verdict in with_runs)
-            print(f"{label}: with {with_mean:.1f}/{MAX_SCORE}, absolute pass rate "
+            print(f"{label}: with {with_mean:.1f}/{max_score}, absolute pass rate "
                   f"{passed}/{len(with_runs)} ({passed / len(with_runs):.0%}); no baseline comparison")
             continue
         if len(with_runs) < MIN_RUNS or len(base_runs) < MIN_RUNS:
@@ -90,10 +93,10 @@ def main():
         with_mean = sum(total for total, _ in with_runs) / len(with_runs)
         base_mean = sum(total for total, _ in base_runs) / len(base_runs)
         passed = sum(verdict.startswith("PASS") for _, verdict in with_runs)
-        useful = passed == len(with_runs) and with_mean >= base_mean + MIN_SCORE_GAIN
-        print(f"{label}: with {with_mean:.1f}/{MAX_SCORE} ({passed}/{len(with_runs)} pass), "
-              f"baseline {base_mean:.1f}/{MAX_SCORE}, gain {with_mean - base_mean:+.1f} "
-              f"-> {'USEFUL' if useful else 'NOT PROVEN'} (bar: all pass, gain >= {MIN_SCORE_GAIN})")
+        useful = passed == len(with_runs) and with_mean >= base_mean + min_gain
+        print(f"{label}: with {with_mean:.1f}/{max_score} ({passed}/{len(with_runs)} pass), "
+              f"baseline {base_mean:.1f}/{max_score}, gain {with_mean - base_mean:+.1f} "
+              f"-> {'USEFUL' if useful else 'NOT PROVEN'} (bar: all pass, gain >= {min_gain})")
 
 
 if __name__ == "__main__":

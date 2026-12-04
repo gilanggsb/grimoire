@@ -12,7 +12,8 @@
 # Override the agent command with AGENT_CMD (the prompt is appended as the
 # last argument), e.g. AGENT_CMD="claude -p --model sonnet".
 # Claude runs ignore user config (--setting-sources project, auto memory off)
-# and use BENCH_MODEL (default: sonnet). In mode "with", the skill is copied
+# and use BENCH_MODEL (default: sonnet) and BENCH_EFFORT (default: the
+# model's own, i.e. no --effort flag), e.g. BENCH_EFFORT=high. In mode "with", the skill is copied
 # into the workdir (.claude/skills/grimoire) and git-excluded from the diff.
 # OpenCode runs ignore user config: XDG_CONFIG_HOME points to a temp dir
 # (auth stays in XDG_DATA_HOME), OPENCODE_DISABLE_CLAUDE_CODE=1, and --standalone
@@ -42,6 +43,9 @@ fi
 skill_links=("$HOME/.claude/skills/grimoire" "$HOME/.agents/skills/grimoire" "$HOME/.gemini/config/skills/grimoire")
 
 bench_model="${BENCH_MODEL:-sonnet}"
+bench_effort="${BENCH_EFFORT:-}"
+effort_args=()
+[ -z "$bench_effort" ] || effort_args=(--effort "$bench_effort")
 opencode_model="${OPENCODE_MODEL:-}"
 oc_model_args=()
 [ -z "$opencode_model" ] || oc_model_args=(--model "$opencode_model")
@@ -51,6 +55,7 @@ agy_model_args=()
 
 case "$tool" in
   claude) default_cmd=(claude -p --setting-sources project --model "$bench_model"
+                       ${effort_args[@]+"${effort_args[@]}"}
                        --allowedTools "Read,Edit,Write,Bash,Glob,Grep,Skill"
                        --output-format stream-json --verbose) ;;
   codex) default_cmd=(codex exec --full-auto) ;;
@@ -218,6 +223,8 @@ for n in $(seq 1 "$runs"); do
   mkdir -p "$out"
   wd="$("$repo/evals/setup.sh" "" "$fixture")"
   echo "$wd" > "$out/workdir"
+  # Record the agent command so model and effort stay traceable per run.
+  printf '%s\n' "${agent_cmd[*]}" > "$out/agent-cmd"
   if [ "$mode" = with ] && [ "$tool" = claude ]; then copy_skill .claude/skills; fi
   if [ "$mode" = with ] && [ "$tool" = opencode ]; then copy_skill .opencode/skills; fi
   if [ "$mode" = with ] && [ "$tool" = agy ]; then copy_skill .agents/skills; fi

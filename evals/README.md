@@ -8,6 +8,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 |---|---|
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
 | `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
+| `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off between agents. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
 | `init` | Project initialization. This is a with-only fixture. |
@@ -20,7 +21,7 @@ Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to th
 
 ### Two-phase fixtures
 
-A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state.
+A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders` and `lifecycle` both use this; `lifecycle` also cancels a piece of work in phase 2.
 
 ### With-only fixtures
 
@@ -56,18 +57,37 @@ AGENT_CMD="claude -p --model sonnet" make bench-with
 REVIEW_CMD="..." make bench-review
 ```
 
-The prompt is appended as the final command argument. `BENCH_MODEL` selects the Claude implementation model, and `AGY_MODEL` selects the Antigravity model.
+The prompt is appended as the final command argument. `BENCH_MODEL` selects the Claude implementation model, `BENCH_EFFORT` its effort level (`low`, `medium`, `high`, `xhigh`, `max`; unset means the model's own), and `AGY_MODEL` selects the Antigravity model. Each run records the exact agent command in `agent-cmd`.
 
 ## Pricing fixture checks
 
 The pricing prompt asks the agent to save a plan file and work on its own branch.
 
-- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch.
+- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch. The name may be the current `YYYYMMDD-NN-<slug>.md` or the older `NNN-<slug>.md`; before December 2026 the grader rejected the date form, so `name_ok` in older `grade.json` files is not reliable.
 - K10 scores the branch. It must exist before the first edit.
 - `grade.json` has a `branch` object: `current`, `base`, `differs_from_base`, `commits_since_base`, `plan_branch`, `matches_plan`.
 - `task_log.plan_files` lists each plan file with flags: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`, `branch`.
 - Max score is 20. Pass is 17/20.
 - Old results (scored /18, no plan file) are not comparable. Rerun the bench.
+
+## Scored outcome versus reported conformance
+
+`lifecycle` splits its rubric in two and never sums them.
+
+- Block A scores the outcome only, and every criterion is reachable with no skill at all: plain commits, a note in a
+  file, careful reading of the repository. Only Block A is used to compare with-skill against baseline.
+- Block B reports plan-format facts (plan file, task marks, status, per-task commits). For with-skill runs it is a
+  gate: a run that fails it did not follow the skill, so it is invalid and gets rerun, not scored low.
+- A fixture small enough to finish in one file is not a `plan` fixture: the router sends it to `code-rules` and
+  `task-log`, which is the right call. `lifecycle` spans three surfaces so that the `plan` route is the one the
+  skill itself prescribes.
+
+The reason is that a baseline run cannot produce a plan file by definition, so scoring format conformance would
+manufacture a gap that says nothing about whether the work came out better. `orders` now reports the same facts as
+`lifecycle` does in Block B (`grade.json` key `lifecycle`) and uses them as gate G2, without touching its 20-point
+total, so its recorded scores stay comparable.
+
+The harness records no token or cost figures, so no rubric here may claim them. Report the number of runs instead.
 
 ## Limits
 
@@ -75,6 +95,9 @@ The pricing prompt asks the agent to save a plan file and work on its own branch
 - The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
 - Pricing's `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
 - `handoff` and `review` are too easy: baseline runs also score 19-20/20, so they cannot show a gain.
+- `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
+  14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
+  lifecycle, but it cannot prove the skill improves the outcome.
 
 ## Latest results (2026-12-04, OpenCode, 3 runs each)
 
@@ -84,6 +107,40 @@ The pricing prompt asks the agent to save a plan file and work on its own branch
 | `orders` | 1/3 PASS (18, 16, 16) | 0/3 PASS (10, 14, 16) |
 
 On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
+
+### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
+
+| Run | Block A | Verdict | Plan route taken |
+|---|---|---|---|
+| with-1 | 14/14 | FAIL (G1, G3) | no: `code-rules` and `task-log` only, no plan file |
+| with-2 | 14/14 | PASS | yes: 1 plan, `status: done`, 3 verified, 1 stopped, 1 `T<n>:` commit |
+| with-3 | 14/14 | PASS | yes: 1 plan, `status: done`, 3 verified, 1 stopped, 3 `T<n>:` commits |
+| baseline-1 | 14/14 | PASS | n/a |
+| baseline-2 | 14/14 | PASS | n/a |
+| baseline-3 | 14/14 | PASS | n/a |
+
+**No gain: with 14.0, baseline 14.0.** The fixture is saturated. At this model and effort every run, skill or
+no skill, built pieces 1 and 2, resumed piece 3 from the repository alone, kept all three surfaces in step,
+left piece 4 unbuilt, and explained the cancellation in a file. `lifecycle` therefore joins `handoff` and
+`review` under Limits: it cannot show a gain.
+
+What the skill did change is Block B, which is never scored: the two with-runs that took the `plan` route left
+a plan file with per-task marks and per-task commits, and recorded the cancellation inside the plan. The
+baseline runs recorded it in a file of their own choosing (`docs/HANDOFF.md`, `docs/DECISIONS.md`) and left
+everything in one commit.
+
+Two findings worth acting on, both about the skill rather than the result:
+
+- The `plan` route fired in 2 of 3 with-runs. In with-1 the router chose `code-rules` plus `task-log` and
+  phase 2 loaded no skill file at all.
+- Phase 2 loaded no skill in with-1 even though a `.grimoire/` directory was in front of it.
+
+Three grader false negatives were found and fixed while reading these runs: marker lines counted from prose
+(gate G2), a bad-sku case stricter than the prompt (hidden group u1), and `cancellation_evidence` reading
+`git ls-files`, which hides a note the agent wrote but never staged (A5). Runs recorded before 2026-12-04
+10:00 are void.
+
+The `orders` numbers above still stand, because its new lifecycle facts are reported and gated, not scored.
 
 ## Results and interpretation
 
