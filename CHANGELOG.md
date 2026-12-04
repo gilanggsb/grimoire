@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `evals`: add `BENCH_EFFORT` to select the Claude effort level for a bench run, and record the exact agent
+  command per run in `agent-cmd`, so a result says which model and effort produced it.
 - `evals`: fix two false negatives in the `lifecycle` fixture. `outcome.phase1_work_preserved` compared marker
   lines from the whole diff, so prose in `README.md` or `NEXT.md` that merely named `add_stock` counted as
   phase-1 code and any doc rewrite in phase 2 failed gate G2; it now reads `ledger.py` hunks only. The hidden

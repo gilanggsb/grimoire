@@ -57,7 +57,7 @@ AGENT_CMD="claude -p --model sonnet" make bench-with
 REVIEW_CMD="..." make bench-review
 ```
 
-The prompt is appended as the final command argument. `BENCH_MODEL` selects the Claude implementation model, and `AGY_MODEL` selects the Antigravity model.
+The prompt is appended as the final command argument. `BENCH_MODEL` selects the Claude implementation model, `BENCH_EFFORT` its effort level (`low`, `medium`, `high`, `xhigh`, `max`; unset means the model's own), and `AGY_MODEL` selects the Antigravity model. Each run records the exact agent command in `agent-cmd`.
 
 ## Pricing fixture checks
 
