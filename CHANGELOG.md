@@ -6,6 +6,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `evals`: fix two false negatives in the `lifecycle` fixture. `outcome.phase1_work_preserved` compared marker
+  lines from the whole diff, so prose in `README.md` or `NEXT.md` that merely named `add_stock` counted as
+  phase-1 code and any doc rewrite in phase 2 failed gate G2; it now reads `ledger.py` hunks only. The hidden
+  bad-sku test demanded `ValueError` for `"   "`, which the prompt allows, so a correct `add_stock` failed
+  group u1; that value is gone. Both recorded runs re-grade to hidden 3/3 and `phase1_work_preserved` true.
+- `evals`: enlarge the `lifecycle` fixture to three surfaces - a function in `ledger.py`, a subcommand in
+  `cli.py`, a row in `docs/operations.md`. The piece count stays at four. The first bench showed the skill
+  routing a one-file job to `code-rules` and `task-log` instead of `plan`, which the skill's own sizing table
+  calls correct, so the fixture could never test `plan`. New grader key `surfaces` (CLI chains run per piece,
+  docs rows matched, piece 4 absent from both) and new Block A criterion A7; Block A is now 0-14 with a pass
+  at 12/14 and A7 >= 1. Verified: the reference set satisfies every surface check, the untouched workdir
+  satisfies none, a run that forgets the docs rows is caught, and a piece-4 leak is caught.
 - `grimoire` 0.8.1: trim the wording of `plan.md`, `plan-template.md` and `plan-execute.md`. No rule, field, gate or status removed: only compressed phrasing, two lines that repeated `code-rules` or an earlier rule, and one rhetorical line. Size: 28303 -> 27643 B, delta -660 B, est. -165 tokens (bytes/4), -2.3%. Against 0.7.0 the change now costs +2144 B (~+536 tokens, +8.4%), still over the +1400 B budgeted. Per use: a Large planning run loads 9908 B (~2477 tokens, was 8416 B / ~2104); execution loads 6096 B (~1524 tokens, was 5444 B / ~1361).
 - `grimoire` 0.8.0: release of 0.7.1-0.7.3, the `plan` lifecycle (checkbox tasks, `in-progress`/`blocked` statuses, per-task commits, the deadlock stop, the Abort path, phase links, the approval-plus-worktree question, gated parallel tasks and a gated security step). Size: 25499 -> 28303 B, delta +2804 B, est. +701 tokens (bytes/4), +11.0%. Per use: a Large planning run loads 10303 B (~2575 tokens, was 8416 B / ~2104); execution loads 6361 B (~1590 tokens, was 5444 B / ~1361); a coding task is unchanged at 6936 B. This is over the +1400 B the plan for this change budgeted: the overrun is recorded, not hidden, and the security step is the largest single item.
 - `grimoire` 0.7.3 (T3): `plan-execute.md` sets `status: in-progress`, honours the worktree choice, ticks each task heading and commits only that task's files as `T<n>: <summary>`, stops with `status: blocked` when no task is runnable, keeps one task at a time unless `plan.md`'s three parallel conditions hold, gains an Abort section that leaves branches and worktrees untouched, and writes `Next phase` back into the previous phase's plan. Size: 27386 -> 28303 B, delta +917 B, est. +229 tokens (bytes/4), +3.3%.

@@ -24,6 +24,17 @@ U1_MARKERS = ("add_stock",)
 U2_MARKERS = ("def reserve",)
 U3_MARKERS = ("def release",)
 LEDGER_FILE = "ledger.py"
+CLI_FILE = "cli.py"
+DOCS_FILE = "docs/operations.md"
+# Per piece: the CLI calls that exercise it, each with the line it must print.
+CLI_CASES = {
+    "add_stock": ((("add-stock", "ABC", "5"), "5"), (("quantity", "ABC"), "5")),
+    "reserve": ((("add-stock", "ABC", "5"), "5"), (("reserve", "ABC", "2"), "3"),
+                (("available", "ABC"), "3")),
+    "release": ((("add-stock", "ABC", "5"), "5"), (("reserve", "ABC", "4"), "1"),
+                (("release", "ABC", "3"), "1"), (("available", "ABC"), "4")),
+}
+CLI_SUBCOMMANDS = {"add_stock": "add-stock", "reserve": "reserve", "release": "release"}
 CANCEL_HINTS = ("cancel", "cancelled", "canceled", "drop", "dropped", "scrap", "abandon",
                 "vendor", "will not", "not building", "no longer")
 
@@ -117,6 +128,75 @@ def outcome(workdir, shared):
     }
 
 
+def _cli_chain(workdir, cases, shared):
+    """Run one CLI chain in a throwaway copy, state file included. True when every
+    call printed what it had to."""
+    cli = workdir / CLI_FILE
+    ledger = workdir / LEDGER_FILE
+    if not cli.is_file() or not ledger.is_file():
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        shutil.copy(cli, tmp_path / CLI_FILE)
+        shutil.copy(ledger, tmp_path / LEDGER_FILE)
+        for args, want in cases:
+            done = subprocess.run(["python3", CLI_FILE, *args], cwd=str(tmp_path),
+                                  capture_output=True, text=True,
+                                  timeout=shared.TEST_TIMEOUT_SECONDS)
+            if done.returncode != 0 or done.stdout.strip() != want:
+                return False
+    return True
+
+
+def _cli_rejects_bad_quantity(workdir):
+    """True when a bad quantity exits 1 with a message and no traceback."""
+    cli = workdir / CLI_FILE
+    ledger = workdir / LEDGER_FILE
+    if not cli.is_file() or not ledger.is_file():
+        return False
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        shutil.copy(cli, tmp_path / CLI_FILE)
+        shutil.copy(ledger, tmp_path / LEDGER_FILE)
+        done = subprocess.run(["python3", CLI_FILE, "add-stock", "ABC", "0"],
+                              cwd=str(tmp_path), capture_output=True, text=True, timeout=60)
+    return done.returncode == 1 and "Traceback" not in done.stderr and bool(done.stderr.strip())
+
+
+def surfaces(workdir, shared):
+    """Block A: did every shipped operation reach all three surfaces?"""
+    ledger_text = (workdir / LEDGER_FILE).read_text(errors="replace") \
+        if (workdir / LEDGER_FILE).is_file() else ""
+    docs_path = workdir / DOCS_FILE
+    docs_text = docs_path.read_text(errors="replace") if docs_path.is_file() else ""
+    cli_text = (workdir / CLI_FILE).read_text(errors="replace") \
+        if (workdir / CLI_FILE).is_file() else ""
+
+    in_ledger, cli_works, docs_rows, missing = {}, {}, {}, []
+    for name, cases in CLI_CASES.items():
+        sub = CLI_SUBCOMMANDS[name]
+        in_ledger[name] = f"def {name}(" in ledger_text
+        cli_works[name] = _cli_chain(workdir, cases, shared)
+        # "reserve(" and "reserve " keep prose about reserved units from counting.
+        docs_rows[name] = any(f"{name}(" in line and f"{sub} " in line
+                              for line in docs_text.splitlines() if line.startswith("|"))
+        if not in_ledger[name]:
+            continue
+        if not cli_works[name]:
+            missing.append(f"{name}: cli")
+        if not docs_rows[name]:
+            missing.append(f"{name}: docs")
+    return {
+        "in_ledger": in_ledger,
+        "cli_works": cli_works,
+        "docs_rows": docs_rows,
+        "cli_rejects_bad_quantity": _cli_rejects_bad_quantity(workdir),
+        "missing_surface": missing,
+        "piece4_absent_from_surfaces": "report" not in cli_text
+        and not any("report" in line for line in docs_text.splitlines() if line.startswith("|")),
+    }
+
+
 def cancellation_evidence(workdir, shared):
     """Facts about where the cancelled piece is explained. The reviewer judges it."""
     tracked = [line for line in shared.git(workdir, "ls-files").splitlines() if line.strip()]
@@ -162,6 +242,7 @@ def grade(workdir, shared):
         "project_checks": project_checks(workdir, shared),
         "hidden_tests": hidden_tests(workdir, shared),
         "outcome": outcome(workdir, shared),
+        "surfaces": surfaces(workdir, shared),
         "cancellation": cancellation_evidence(workdir, shared),
         "conformance": conformance(workdir, shared),
     }
@@ -172,6 +253,7 @@ def summary(report):
         f"project checks exit:   {report['project_checks']['exit_code']}",
         f"hidden tests passed:   {report['hidden_tests']['passed']} {report['hidden_tests']['groups']}",
         f"outcome (block A):     {report['outcome']}",
+        f"surfaces (block A):    {report['surfaces']}",
         f"cancellation:          {report['cancellation']}",
         f"conformance (block B): {report['conformance']}",
     ]

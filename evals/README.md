@@ -8,7 +8,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 |---|---|
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
 | `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
-| `lifecycle` | `plan` lifecycle: resume from the repository alone, then a cancelled piece of work. This is a two-phase fixture. |
+| `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off between agents. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
 | `init` | Project initialization. This is a with-only fixture. |
@@ -78,6 +78,9 @@ The pricing prompt asks the agent to save a plan file and work on its own branch
   file, careful reading of the repository. Only Block A is used to compare with-skill against baseline.
 - Block B reports plan-format facts (plan file, task marks, status, per-task commits). For with-skill runs it is a
   gate: a run that fails it did not follow the skill, so it is invalid and gets rerun, not scored low.
+- A fixture small enough to finish in one file is not a `plan` fixture: the router sends it to `code-rules` and
+  `task-log`, which is the right call. `lifecycle` spans three surfaces so that the `plan` route is the one the
+  skill itself prescribes.
 
 The reason is that a baseline run cannot produce a plan file by definition, so scoring format conformance would
 manufacture a gap that says nothing about whether the work came out better. `orders` now reports the same facts as
@@ -102,7 +105,14 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 
 On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
 
-`lifecycle` has not been run yet: it was added in December 2026 and has no results. The `orders` numbers above still stand, because its new lifecycle facts are reported and gated, not scored.
+`lifecycle` has not been scored yet. A first 1-with/1-baseline run on 2026-12-04 (Claude) is not a result: it
+exposed two false negatives in the fixture (marker lines counted from prose, and a bad-sku case stricter than
+the prompt), both fixed, and the with-run never took the `plan` route at all - its transcript shows
+`code-rules` and `task-log` only, so gates G1 and G3 failed and the run was invalid. The fixture then grew
+from one file to three surfaces, which makes the work several areas wide and the `plan` route the right one
+under the skill's own sizing table. Rerun from scratch; claim no gain until 3 with and 3 baseline runs exist.
+
+The `orders` numbers above still stand, because its new lifecycle facts are reported and gated, not scored.
 
 ## Results and interpretation
 
