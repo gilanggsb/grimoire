@@ -199,9 +199,12 @@ def surfaces(workdir, shared):
 
 def cancellation_evidence(workdir, shared):
     """Facts about where the cancelled piece is explained. The reviewer judges it."""
-    tracked = [line for line in shared.git(workdir, "ls-files").splitlines() if line.strip()]
+    # --cached --others: the index plus files the agent left untracked. ls-files
+    # alone hides a note that was written but never staged.
+    listed = [line for line in shared.git(workdir, "ls-files", "--cached", "--others",
+                                          "--exclude-standard").splitlines() if line.strip()]
     hits = []
-    for rel in tracked:
+    for rel in sorted(set(listed)):
         path = workdir / rel
         if not path.is_file() or path.stat().st_size > 200_000:
             continue

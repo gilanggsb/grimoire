@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `evals`: fix a third false negative. `cancellation_evidence` listed candidate files with `git ls-files`,
+  which reads the index only, so a cancellation note the agent wrote but never staged scored 0 on A5. It now
+  reads `--cached --others --exclude-standard`. `summary.py` gains `FIXTURE_BARS` so `lifecycle` is reported
+  against its own 14-point maximum and gain bar of 2, not the default 20 and 4.
+- `evals`: record the first real `lifecycle` result (Claude Sonnet, `--effort high`, 3 runs each): with 14.0,
+  baseline 14.0, no gain. Every run solved the task, so the fixture is saturated and is now listed under
+  Limits next to `handoff` and `review`. The `plan` route fired in 2 of 3 with-runs.
 - `evals`: add `BENCH_EFFORT` to select the Claude effort level for a bench run, and record the exact agent
   command per run in `agent-cmd`, so a result says which model and effort produced it.
 - `evals`: fix two false negatives in the `lifecycle` fixture. `outcome.phase1_work_preserved` compared marker

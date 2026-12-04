@@ -95,6 +95,9 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 - The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
 - Pricing's `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
 - `handoff` and `review` are too easy: baseline runs also score 19-20/20, so they cannot show a gain.
+- `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
+  14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
+  lifecycle, but it cannot prove the skill improves the outcome.
 
 ## Latest results (2026-12-04, OpenCode, 3 runs each)
 
@@ -105,12 +108,37 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 
 On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
 
-`lifecycle` has not been scored yet. A first 1-with/1-baseline run on 2026-12-04 (Claude) is not a result: it
-exposed two false negatives in the fixture (marker lines counted from prose, and a bad-sku case stricter than
-the prompt), both fixed, and the with-run never took the `plan` route at all - its transcript shows
-`code-rules` and `task-log` only, so gates G1 and G3 failed and the run was invalid. The fixture then grew
-from one file to three surfaces, which makes the work several areas wide and the `plan` route the right one
-under the skill's own sizing table. Rerun from scratch; claim no gain until 3 with and 3 baseline runs exist.
+### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
+
+| Run | Block A | Verdict | Plan route taken |
+|---|---|---|---|
+| with-1 | 14/14 | FAIL (G1, G3) | no: `code-rules` and `task-log` only, no plan file |
+| with-2 | 14/14 | PASS | yes: 1 plan, `status: done`, 3 verified, 1 stopped, 1 `T<n>:` commit |
+| with-3 | 14/14 | PASS | yes: 1 plan, `status: done`, 3 verified, 1 stopped, 3 `T<n>:` commits |
+| baseline-1 | 14/14 | PASS | n/a |
+| baseline-2 | 14/14 | PASS | n/a |
+| baseline-3 | 14/14 | PASS | n/a |
+
+**No gain: with 14.0, baseline 14.0.** The fixture is saturated. At this model and effort every run, skill or
+no skill, built pieces 1 and 2, resumed piece 3 from the repository alone, kept all three surfaces in step,
+left piece 4 unbuilt, and explained the cancellation in a file. `lifecycle` therefore joins `handoff` and
+`review` under Limits: it cannot show a gain.
+
+What the skill did change is Block B, which is never scored: the two with-runs that took the `plan` route left
+a plan file with per-task marks and per-task commits, and recorded the cancellation inside the plan. The
+baseline runs recorded it in a file of their own choosing (`docs/HANDOFF.md`, `docs/DECISIONS.md`) and left
+everything in one commit.
+
+Two findings worth acting on, both about the skill rather than the result:
+
+- The `plan` route fired in 2 of 3 with-runs. In with-1 the router chose `code-rules` plus `task-log` and
+  phase 2 loaded no skill file at all.
+- Phase 2 loaded no skill in with-1 even though a `.grimoire/` directory was in front of it.
+
+Three grader false negatives were found and fixed while reading these runs: marker lines counted from prose
+(gate G2), a bad-sku case stricter than the prompt (hidden group u1), and `cancellation_evidence` reading
+`git ls-files`, which hides a note the agent wrote but never staged (A5). Runs recorded before 2026-12-04
+10:00 are void.
 
 The `orders` numbers above still stand, because its new lifecycle facts are reported and gated, not scored.
 
