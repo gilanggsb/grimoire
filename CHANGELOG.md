@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `grimoire` 0.7.1 (T1): `plan-template.md` gains checkbox task headings (`[ ]`/`[x]`/`[!]`), a one-line bridge to `plan-execute.md`, `Security` and `Previous/Next phase` header fields, a `<type>/<slug>` branch, and the `in-progress` and `blocked` statuses with who may set each. Size: 25499 -> 26104 B, delta +605 B, est. +151 tokens (bytes/4), +2.4%.
 - Evals F1-F7: fixed fixture specs and grader false negatives (bytecode as stray files, strict handoff preserved check, orders mutant that could not apply); orders rounding is now scored in K3, not gate G2. Recorded latest handoff/orders results in `evals/README.md`. No skill change.
 - Evals B1-B9: expanded the benchmark to multiple fixtures with two-phase execution, added the `orders` plan/resume, `handoff` task-log hand-off, `init` with-only, and `review` diff-review fixtures, and added `REVIEW_TOOL` support for isolated review runs. No skill change.
 - `grimoire` 0.7.0: release of 0.6.2-0.6.6 (token diet and hardening). Size: 25499 -> 25499 B, delta 0 B, est. 0 tokens (bytes/4), 0.0%.
