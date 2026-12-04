@@ -47,16 +47,15 @@ _Run or resume: read `references/plan-execute.md`._
 ```
 
 `<type>`: Conventional Commits type of the main change (feat, fix, refactor, perf, docs, test, chore, ci, build).
-
-Marks: `[ ]` open, `[x]` Verify passed, `[!]` stopped. Only `plan-execute` changes them.
+Marks, set only by `plan-execute`: `[ ]` open, `[x]` Verify passed, `[!]` stopped.
 
 ## Status values
 
-The agent sets every status except `abandoned`, which needs the user's word.
+The agent sets each one except `abandoned`, which needs the user's word.
 
-- `draft`: written, not yet approved.
-- `approved`: the user approved it; implementation may start.
+- `draft`: written, not approved.
+- `approved`: approved; implementation may start.
 - `in-progress`: the first task has started.
 - `blocked`: stopped, waiting on the user or an outside fact; report why.
 - `done`: every task verified. Counts toward the 5-plan limit.
-- `abandoned`: stopped and will not be finished.
+- `abandoned`: stopped for good.
