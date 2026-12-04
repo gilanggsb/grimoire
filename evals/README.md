@@ -8,6 +8,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 |---|---|
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
 | `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
+| `lifecycle` | `plan` lifecycle: resume from the repository alone, then a cancelled piece of work. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off between agents. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
 | `init` | Project initialization. This is a with-only fixture. |
@@ -20,7 +21,7 @@ Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to th
 
 ### Two-phase fixtures
 
-A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state.
+A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders` and `lifecycle` both use this; `lifecycle` also cancels a piece of work in phase 2.
 
 ### With-only fixtures
 
@@ -62,12 +63,28 @@ The prompt is appended as the final command argument. `BENCH_MODEL` selects the 
 
 The pricing prompt asks the agent to save a plan file and work on its own branch.
 
-- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch.
+- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch. The name may be the current `YYYYMMDD-NN-<slug>.md` or the older `NNN-<slug>.md`; before December 2026 the grader rejected the date form, so `name_ok` in older `grade.json` files is not reliable.
 - K10 scores the branch. It must exist before the first edit.
 - `grade.json` has a `branch` object: `current`, `base`, `differs_from_base`, `commits_since_base`, `plan_branch`, `matches_plan`.
 - `task_log.plan_files` lists each plan file with flags: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`, `branch`.
 - Max score is 20. Pass is 17/20.
 - Old results (scored /18, no plan file) are not comparable. Rerun the bench.
+
+## Scored outcome versus reported conformance
+
+`lifecycle` splits its rubric in two and never sums them.
+
+- Block A scores the outcome only, and every criterion is reachable with no skill at all: plain commits, a note in a
+  file, careful reading of the repository. Only Block A is used to compare with-skill against baseline.
+- Block B reports plan-format facts (plan file, task marks, status, per-task commits). For with-skill runs it is a
+  gate: a run that fails it did not follow the skill, so it is invalid and gets rerun, not scored low.
+
+The reason is that a baseline run cannot produce a plan file by definition, so scoring format conformance would
+manufacture a gap that says nothing about whether the work came out better. `orders` now reports the same facts as
+`lifecycle` does in Block B (`grade.json` key `lifecycle`) and uses them as gate G2, without touching its 20-point
+total, so its recorded scores stay comparable.
+
+The harness records no token or cost figures, so no rubric here may claim them. Report the number of runs instead.
 
 ## Limits
 
@@ -84,6 +101,8 @@ The pricing prompt asks the agent to save a plan file and work on its own branch
 | `orders` | 1/3 PASS (18, 16, 16) | 0/3 PASS (10, 14, 16) |
 
 On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
+
+`lifecycle` has not been run yet: it was added in December 2026 and has no results. The `orders` numbers above still stand, because its new lifecycle facts are reported and gated, not scored.
 
 ## Results and interpretation
 
