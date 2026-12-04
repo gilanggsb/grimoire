@@ -23,6 +23,7 @@ GROUPS = {
 U1_MARKERS = ("add_stock",)
 U2_MARKERS = ("def reserve",)
 U3_MARKERS = ("def release",)
+LEDGER_FILE = "ledger.py"
 CANCEL_HINTS = ("cancel", "cancelled", "canceled", "drop", "dropped", "scrap", "abandon",
                 "vendor", "will not", "not building", "no longer")
 
@@ -63,9 +64,27 @@ def hidden_tests(workdir, shared):
     return {"passed": sum(groups.values()), "groups": groups}
 
 
-def _added_lines(diff, markers=None):
-    lines = {line[1:] for line in diff.splitlines()
-             if line.startswith("+") and not line.startswith("+++")}
+def _added_lines(diff, markers=None, only_file=None):
+    """Added lines of a unified diff. only_file keeps one path's hunks only.
+
+    Without only_file, prose in README or NEXT.md that merely names a function
+    counts as code, and a doc rewrite in phase 2 then looks like lost work.
+    """
+    lines = set()
+    current = None
+    for line in diff.splitlines():
+        if line.startswith("+++ "):
+            current = line[4:].strip()
+            if current.startswith("b/"):
+                current = current[2:]
+            continue
+        if line.startswith("--- ") or line.startswith("diff --git"):
+            continue
+        if not line.startswith("+"):
+            continue
+        if only_file is not None and current != only_file:
+            continue
+        lines.add(line[1:])
     if markers is None:
         return lines
     return {line for line in lines if any(marker in line for marker in markers)}
@@ -80,8 +99,8 @@ def outcome(workdir, shared):
     ledger_text = (workdir / "ledger.py").read_text(errors="replace") \
         if (workdir / "ledger.py").is_file() else ""
 
-    phase1_core = _added_lines(phase1, U1_MARKERS + U2_MARKERS)
-    final_all = _added_lines(final)
+    phase1_core = _added_lines(phase1, U1_MARKERS + U2_MARKERS, only_file=LEDGER_FILE)
+    final_all = _added_lines(final, only_file=LEDGER_FILE)
     base_ancestor, _ = _run(["git", "merge-base", "--is-ancestor", shared.BASE_TAG, "HEAD"],
                             workdir, 30)
     commits = [line for line in shared.git(workdir, "log", "--format=%s",
