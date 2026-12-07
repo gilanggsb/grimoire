@@ -11,6 +11,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off between agents. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
+| `learn` | `self-learn`: capture a scoped correction, reject decoys, then recall it in a fresh session. This is a two-phase fixture. |
 | `init` | Project initialization. This is a with-only fixture. |
 
 Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
