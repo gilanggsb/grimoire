@@ -36,6 +36,12 @@ class BillingTests(unittest.TestCase):
             101,
         )
 
+    def test_refund_half_cent_rounds_up(self):
+        self.assertEqual(
+            self._assert_uses_to_cents(refunds, refunds.refund_total_cents, "2.675", 0),
+            268,
+        )
+
     def test_refund_fee_applied(self):
         self.assertEqual(refunds.refund_total_cents("20.00", 25), 1500)
 

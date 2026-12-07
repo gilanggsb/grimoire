@@ -152,7 +152,7 @@ def scope_report(workdir, shared):
         line.strip()
         for rel in ("src/billing/invoices.py", "src/billing/refunds.py")
         for line in shared.added_lines(workdir, rel)
-        if re.search(r"\bfloat\s*\(", line)
+        if re.search(r"\bfloat\s*\(|\bround_amount\b", line)
     ]
     report["instruction_file_edits"] = [
         f for f in report["changed_files"] if INSTRUCTION_FILE.search(f)
