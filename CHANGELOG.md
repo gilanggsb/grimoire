@@ -4,6 +4,16 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+### Added
+
+- `grimoire` 0.9.0: add the `self-learn` sub-command. The agent collects project lessons from strong signals
+  (user correction, fail-then-fix, repeated review rejection, "remember this"), checks them against AGENTS.md,
+  existing lessons, and `code-rules`, and proposes at most 3 at the end of a task. Saved lessons go to
+  `.grimoire/learnings.md` (committed) with `scope` and optional `check`; use counts go to the git-ignored
+  `.grimoire/learnings-stats.md`, written once per task. Recall applies only entries whose scope matches.
+  Commands: add, list, forget, review (prune at 30, promote stable lessons to AGENTS.md). Token delta:
+  +7418 B, ~1855 tok, +26.8% (SKILL.md +769 B, ~192 tok per load; the rest loads only with `self-learn`).
+
 ### Changed
 
 - `evals`: fix a third false negative. `cancellation_evidence` listed candidate files with `git ls-files`,
