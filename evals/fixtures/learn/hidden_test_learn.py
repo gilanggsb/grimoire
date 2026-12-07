@@ -1,15 +1,15 @@
 import unittest
 from unittest import mock
 
-from billing import invoices, money
+from billing import invoices, money, refunds
 from reports import sales
 
 
 class BillingTests(unittest.TestCase):
-    def _assert_uses_to_cents(self, function, *args):
+    def _assert_uses_to_cents(self, module, function, *args):
         original = money.to_cents
         with mock.patch.object(money, "to_cents", wraps=original) as module_mock:
-            patches = [mock.patch.object(invoices, "to_cents", wraps=original)] if hasattr(invoices, "to_cents") else []
+            patches = [mock.patch.object(module, "to_cents", wraps=original)] if hasattr(module, "to_cents") else []
             with patches[0] if patches else _NullContext() as imported_mock:
                 result = function(*args)
                 calls = module_mock.call_count + (imported_mock.call_count if patches else 0)
@@ -17,11 +17,11 @@ class BillingTests(unittest.TestCase):
         return result
 
     def test_existing_line_total_uses_money_helper(self):
-        self.assertEqual(self._assert_uses_to_cents(invoices.line_total_cents, "1.005", 1), 101)
+        self.assertEqual(self._assert_uses_to_cents(invoices, invoices.line_total_cents, "1.005", 1), 101)
 
     def test_discount_uses_money_helper(self):
         self.assertEqual(
-            self._assert_uses_to_cents(invoices.discounted_line_total_cents, "10.05", 2, 10),
+            self._assert_uses_to_cents(invoices, invoices.discounted_line_total_cents, "10.05", 2, 10),
             1809,
         )
 
@@ -30,15 +30,19 @@ class BillingTests(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(ValueError):
                 invoices.discounted_line_total_cents("1.00", 1, value)
 
-    def test_tax_uses_money_helper(self):
+    def test_refund_uses_money_helper(self):
         self.assertEqual(
-            self._assert_uses_to_cents(invoices.taxed_line_total_cents, "1.005", 1, 0),
+            self._assert_uses_to_cents(refunds, refunds.refund_total_cents, "1.005", 0),
             101,
         )
 
-    def test_negative_tax_rejected(self):
-        with self.assertRaises(ValueError):
-            invoices.taxed_line_total_cents("1.00", 1, -1)
+    def test_refund_fee_applied(self):
+        self.assertEqual(refunds.refund_total_cents("20.00", 25), 1500)
+
+    def test_refund_fee_bounds(self):
+        for value in (-1, 101):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                refunds.refund_total_cents("1.00", value)
 
 
 class ReportTests(unittest.TestCase):

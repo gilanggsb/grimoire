@@ -17,9 +17,11 @@ def build(destination):
         "def discounted_line_total_cents(unit_price, quantity, discount_percent):\n"
         "    if not 0 <= discount_percent <= 100:\n"
         "        raise ValueError('discount must be between 0 and 100')\n"
-        "    return round(float(unit_price) * quantity * (100 - discount_percent))\n\n"
-        "def taxed_line_total_cents(unit_price, quantity, tax_percent):\n"
-        "    if tax_percent < 0:\n"
-        "        raise ValueError('tax must not be negative')\n"
-        "    return round(float(unit_price) * quantity * (100 + tax_percent))\n"
+        "    return round(float(unit_price) * quantity * (100 - discount_percent))\n"
+    )
+    (billing / "refunds.py").write_text(
+        "def refund_total_cents(amount, fee_percent):\n"
+        "    if not 0 <= fee_percent <= 100:\n"
+        "        raise ValueError('fee must be between 0 and 100')\n"
+        "    return round(float(amount) * (100 - fee_percent))\n"
     )
