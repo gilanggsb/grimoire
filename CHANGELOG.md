@@ -6,6 +6,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.11.0: merge the `debug` sub-command (built as 0.9.0-0.10.3 on its own branch, entries below) with
+  `self-learn` (0.9.0-0.9.1). Both branches used 0.9.0, so the merged skill takes a new minor version.
+  `.grimoire/debug/` holds bug cases; `.grimoire/learnings.md` holds lessons from `self-learn`. Size vs development:
+  35217 -> 38660 B (+3443 B, ~861 est. tokens, +9.78%).
+- `grimoire` 0.10.3: trim `debug.md` wording so the merged sub-command stays under the 10% growth limit; no rule
+  removed. Size: 31395 -> 31086 B (-309 B, ~-77 est. tokens, -1.0%).
+- `grimoire` 0.10.2: the agent that writes the `debug` report writes the case file itself and confirms it exists;
+  it no longer delegates it. A bench run passed the rule to a sub-agent as "if appropriate" and no file was written.
+  Size: 31338 -> 31395 B (+57 B, ~14 est. tokens, +0.2%).
+- `grimoire` 0.10.1: `debug` writes a case file after every verified fix unless the error message alone showed
+  the cause, always for order-dependent, flaky, cross-module, or production bugs; step 5 now names the case file and
+  a delegated fixer gets the rule. A bench run skipped the file for an order-dependent bug. Size: 31192 -> 31338 B (+146 B, ~37 est. tokens, +0.5%).
+- `grimoire` 0.10.0: `debug` reports now use fixed labels (Symptom, Cause, Fix, Evidence, Impact). After a verified
+  fix with a non-obvious cause, the agent writes a case file in `.grimoire/debug/` (at most 15 lines, a `Signature:`
+  first line, at most 20 files, oldest deleted, committed by default) and greps those signatures before it
+  gathers evidence. The folder holds bug cases only. Size: 30402 -> 31192 B (+790 B, ~198 est. tokens, +2.6%).
+- `grimoire` 0.9.0: add the `debug` sub-command (`references/debug.md`) for failures whose cause is unknown:
+  gather evidence, reproduce as a failing test, test one hypothesis at a time, make one root-cause fix, verify,
+  and report. Production incidents mitigate first; the agent stops after 3 failed fixes and never weakens a test.
+  Routing sends an unknown-cause failure to `debug` and a known small fix to `code-rules`. Size: 27643 -> 30402 B
+  (+2759 B, ~690 est. tokens, +9.98%); `SKILL.md` 2769 -> 3164 B (+395 B, ~99 tokens).
+
 - `grimoire` 0.9.1: `self-learn` step 10 now states the stats line format inline and runs before reporting
   done, so agents no longer skip the write when they do not open the maintenance file (2 of 3 bench runs did).
   Token delta: +156 B, ~39 tok, +0.4%.
