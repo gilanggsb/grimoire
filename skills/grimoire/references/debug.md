@@ -23,7 +23,15 @@ Use for a failure with an unknown cause. A small fix with a known cause stays in
 
 Use exactly these labels:
 
-- Symptom: what failed, and how to reproduce it.
+- Symptom: what failed.
+- Reproduce: numbered steps the user can run without the agent, with real commands and values:
+  1. Setup: version, branch, data, env, flags.
+  2. Action: exact command, or UI steps in order.
+  3. Before fix: what the user sees.
+  4. After fix: what the user should see now.
+  For a flaky or order-dependent bug, give the run count, seed, and failure rate (for example "20 runs, ~5 fail").
+  If a step needs access the user lacks (production, secrets), give a safe local variant with fake data or a fixture.
+  Name the reproduce test and the command that runs it, so the user can rerun it later.
 - Cause: why it happened, with the evidence.
 - Fix: what changed, or the workaround and its limit.
 - Evidence: the test and suite output.
@@ -34,7 +42,7 @@ Use exactly these labels:
 `.grimoire/debug/` stores bug cases only; other lessons belong to other sub-commands. Write a case after every verified fix unless the error message alone showed the cause. Always write one for order-dependent, flaky, cross-module, or production bugs. A trivial bug needs only its regression test.
 
 - Path: `.grimoire/debug/YYYY-MM-DD-<slug>.md`, at most 15 lines.
-- First line: `Signature: <exact error text, test name, or symptom>`. Then the report labels and `Files:`.
+- First line: `Signature: <exact error text, test name, or symptom>`. Then the report labels (Reproduce: setup and action on one line) and `Files:`.
 - Keep at most 20 cases; delete the oldest first.
 - The agent that writes the report writes the case file. Do not delegate it.
 - Commit it with the fix unless project instructions say otherwise.

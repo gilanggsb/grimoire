@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.11.1: the `debug` report adds a `Reproduce:` template (setup, action, before fix, after fix) so the
+  user can verify the bug and the fix without the agent; it covers flaky runs, a safe local variant when access is
+  missing, and the rerun command. Size: 38660 -> 39273 B (+613 B, ~153 est. tokens, +1.59%).
 - `grimoire` 0.11.0: merge the `debug` sub-command (built as 0.9.0-0.10.3 on its own branch, entries below) with
   `self-learn` (0.9.0-0.9.1). Both branches used 0.9.0, so the merged skill takes a new minor version.
   `.grimoire/debug/` holds bug cases; `.grimoire/learnings.md` holds lessons from `self-learn`. Size vs development:
