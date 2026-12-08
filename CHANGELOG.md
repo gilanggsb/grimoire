@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.11.3: `debug` Reproduce derives the likely UI path from the code, labeled "not verified on a device",
+  when the user's exact path is unknown; it never drops the UI steps. An OpenCode run on 0.11.2 gave only the test
+  command because the UI path was unverified, and wrote the UI steps only when the user asked. Size: 39506 -> 39649 B
+  (+143 B, ~36 est. tokens, +0.36%).
 - `grimoire` 0.11.2: `debug` Reproduce requires UI steps (with timing) for a user-visible bug; the test command is
   added on its own line, not instead. An OpenCode run on a mobile bug gave only a `_test.dart` command because the
   template said "command, or UI steps". Size: 39273 -> 39506 B (+233 B, ~58 est. tokens, +0.59%).
