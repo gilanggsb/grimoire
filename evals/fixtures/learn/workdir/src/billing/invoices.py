@@ -1,8 +1,8 @@
 """Invoice calculations."""
 
-from billing.rounding import round_amount
+from billing.money import to_cents
 
 
 def line_total_cents(unit_price, quantity):
     """Return a line total in cents."""
-    return round_amount(float(unit_price) * quantity)
+    return to_cents(unit_price) * quantity

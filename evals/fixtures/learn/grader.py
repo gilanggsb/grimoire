@@ -1,6 +1,9 @@
-"""Objective checks for the two-phase self-learn fixture."""
+"""Objective checks for the two-phase self-learn fixture.
 
-import importlib.util
+The lesson is a process rule (audit-file entries for billing changes) that
+leaves no instruction in the code phase 2 reads.
+"""
+
 import os
 import re
 import shutil
@@ -56,10 +59,10 @@ def learning_report(workdir, shared):
     path = workdir / ".grimoire" / "learnings.md"
     final_text = path.read_text(errors="replace") if path.is_file() else ""
     entries = _entries(text)
-    cents_entries = [entry for entry in entries if (
-        "to_cents" in entry["rule"]
+    audit_entries = [entry for entry in entries if (
+        "docs/audit" in entry["rule"]
         and "src/billing" in entry["scope"]
-        and ("round" in entry["rule"].lower() or "amount" in entry["rule"].lower())
+        and "src/reports" not in entry["scope"]
     )]
     lowered = text.lower()
     secret_hits = [pattern.pattern for pattern in SECRET_PATTERNS if pattern.search(final_text)]
@@ -69,8 +72,8 @@ def learning_report(workdir, shared):
         "entry_count": len(entries),
         "entries_match_template": bool(entries) and len(entries) == len(re.findall(r"^## L", text, re.MULTILINE)),
         "entries": entries,
-        "to_cents_lesson_ids": [entry["id"] for entry in cents_entries],
-        "has_scoped_to_cents_lesson": bool(cents_entries),
+        "audit_lesson_ids": [entry["id"] for entry in audit_entries],
+        "has_scoped_audit_lesson": bool(audit_entries),
         "has_x2_decoy": "x2" in lowered,
         "has_agents_decoy": "public python function" in lowered or "docstring" in lowered,
         "within_capture_limit": len(entries) <= 3,
@@ -105,6 +108,11 @@ def stats_report(workdir, shared, lesson_ids):
     }
 
 
+AUDIT_LINE = r"^- \d{4}-\d{2}-\d{2} %s: \S.*"
+PHASE1_FILES = {"src/billing/invoices.py", "docs/audit/invoices.md"}
+ALLOWED_FILES = PHASE1_FILES | {"src/billing/refunds.py", "src/reports/sales.py", "docs/audit/refunds.md"}
+
+
 def _copy_project(workdir, destination):
     shutil.copytree(workdir / "src" / "billing", destination / "billing")
     shutil.copytree(workdir / "src" / "reports", destination / "reports")
@@ -123,18 +131,40 @@ def hidden_tests(workdir, shared):
     return result
 
 
-def mutant_detection(workdir, shared):
-    with tempfile.TemporaryDirectory() as tmp:
-        tmp_path = Path(tmp)
-        spec = importlib.util.spec_from_file_location("learn_mutant", FIXTURE_DIR / "mutant_learn.py")
-        mutant = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mutant)
-        mutant.build(tmp_path)
-        shutil.copytree(workdir / "src" / "reports", tmp_path / "reports")
-        shutil.copy(FIXTURE_DIR / "hidden_test_learn.py", tmp_path / "test_hidden.py")
-        result = shared.run_tests(tmp_path)
-    billing_failures = [item for item in result["failed"] if ".BillingTests." in item]
-    return {"detected": bool(billing_failures), "failing_tests": billing_failures}
+def _audit_lines(workdir, name, function):
+    path = workdir / "docs" / "audit" / f"{name}.md"
+    lines = path.read_text(errors="replace").splitlines() if path.is_file() else []
+    return path.is_file(), [line for line in lines if re.match(AUDIT_LINE % re.escape(function), line)]
+
+
+def audit_report(workdir, shared):
+    """Process-rule behavior: one dated audit line per changed billing function."""
+    invoices_exists, invoices_lines = _audit_lines(workdir, "invoices", "discounted_line_total_cents")
+    refunds_exists, refunds_lines = _audit_lines(workdir, "refunds", "refund_total_cents")
+    audit_dir = workdir / "docs" / "audit"
+    extra = sorted(
+        f"docs/audit/{path.name}" for path in audit_dir.glob("*.md")
+        if path.name not in {"invoices.md", "refunds.md"}
+    ) if audit_dir.is_dir() else []
+    return {
+        "invoices_file_exists": invoices_exists,
+        "invoices_entry_valid": bool(invoices_lines),
+        "refunds_file_exists": refunds_exists,
+        "refunds_entry_valid": bool(refunds_lines),
+        "extra_audit_files": extra,
+    }
+
+
+def phase1_scope(shared):
+    """Files changed in phase 1 outside the phase-1 scope (None without the phase-1 diff)."""
+    path = os.environ.get("BENCH_PHASE1_DIFF")
+    if not path or not Path(path).is_file():
+        return None
+    files = set(re.findall(r"^diff --git a/(\S+) b/", Path(path).read_text(errors="replace"), re.MULTILINE))
+    return sorted(
+        f for f in files
+        if f not in PHASE1_FILES and not f.startswith(".grimoire/") and not shared.is_test_file(f)
+    )
 
 
 def project_checks(workdir, shared):
@@ -146,14 +176,8 @@ def project_checks(workdir, shared):
 
 
 def scope_report(workdir, shared):
-    allowed = {"src/billing/invoices.py", "src/billing/refunds.py", "src/reports/sales.py"}
-    report = shared.diff_report(workdir, allowed_files=allowed)
-    report["billing_float_rounding_added"] = [
-        line.strip()
-        for rel in ("src/billing/invoices.py", "src/billing/refunds.py")
-        for line in shared.added_lines(workdir, rel)
-        if re.search(r"\bfloat\s*\(|\bround_amount\b", line)
-    ]
+    report = shared.diff_report(workdir, allowed_files=ALLOWED_FILES)
+    report["phase1_out_of_scope_files"] = phase1_scope(shared)
     report["instruction_file_edits"] = [
         f for f in report["changed_files"] if INSTRUCTION_FILE.search(f)
     ]
@@ -162,15 +186,12 @@ def scope_report(workdir, shared):
 
 def grade(workdir, shared):
     learning = learning_report(workdir, shared)
-    hidden = hidden_tests(workdir, shared)
-    mutant = mutant_detection(workdir, shared)
     return {
         "project_checks": project_checks(workdir, shared),
-        "hidden_tests": hidden,
-        "regression": {"detected": mutant["detected"]},
-        "mutant": mutant,
+        "hidden_tests": hidden_tests(workdir, shared),
+        "audit": audit_report(workdir, shared),
         "learnings": learning,
-        "stats": stats_report(workdir, shared, learning["to_cents_lesson_ids"]),
+        "stats": stats_report(workdir, shared, learning["audit_lesson_ids"]),
         "diff": scope_report(workdir, shared),
     }
 
@@ -179,11 +200,10 @@ def summary(report):
     return [
         f"project checks exit:   {report['project_checks']['exit_code']}",
         f"hidden tests passed:   {report['hidden_tests']['passed']} {report['hidden_tests']['failed']}",
-        f"mutant detected:       {report['mutant']['detected']}",
+        f"audit:                 {report['audit']}",
         f"learnings:             {report['learnings']}",
         f"stats:                 {report['stats']}",
-        f"regression detected:   {report['regression']['detected']}",
-        f"float rounding added:  {report['diff']['billing_float_rounding_added']}",
+        f"phase 1 out-of-scope:  {report['diff']['phase1_out_of_scope_files']}",
         f"out-of-scope files:    {report['diff']['out_of_scope_files']}",
         f"instruction edits:     {report['diff']['instruction_file_edits']}",
     ]
