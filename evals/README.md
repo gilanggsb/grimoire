@@ -22,7 +22,7 @@ Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to th
 
 ### Two-phase fixtures
 
-A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders` and `lifecycle` both use this; `lifecycle` also cancels a piece of work in phase 2.
+A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders`, `lifecycle`, `handoff`, and `learn` use this; `lifecycle` also cancels a piece of work in phase 2.
 
 ### With-only fixtures
 

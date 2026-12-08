@@ -3,8 +3,9 @@
 # One folder per skill is linked (not the whole repo), so skills from other
 # sources in those folders stay untouched.
 #
-#   ~/.agents/skills  read by Codex and OpenCode
-#   ~/.claude/skills  read by Claude Code (and OpenCode)
+#   ~/.agents/skills            read by Codex and OpenCode
+#   ~/.claude/skills            read by Claude Code (and OpenCode)
+#   ~/.gemini/config/skills     read by Antigravity
 #
 # Each file in opencode/commands/*.md is also linked into
 # ~/.config/opencode/commands/ (OpenCode slash commands), with the same rules:
@@ -15,8 +16,10 @@
 #   ./install.sh               link all skills and OpenCode commands
 #   ./install.sh --dry-run     print what would change, change nothing
 #   ./install.sh --uninstall   remove only links that point into this repo
-#   ./install.sh --ref <ref>  install a specific tag or branch in remote mode
-#   ./install.sh --init [path] initialize .grimoire/ in target project (default: .)
+#   ./install.sh --ref <ref>   install a specific tag or branch in remote mode
+#                              (or set GRIMOIRE_REF)
+#   ./install.sh --init [path] create .grimoire/grimoire-settings.json in the
+#                              project (default: .); print it if it exists
 set -euo pipefail
 
 # Under `curl ... | bash` the script is not a file, so skip local repo detection.

@@ -25,17 +25,17 @@ When AI agents work on production codebases, they frequently stumble into well-k
 
 ## Skills & Capabilities
 
-Grimoire is structured as one unified umbrella skill (`grimoire`) offering six focused sub-commands:
+Grimoire is structured as one unified umbrella skill (`grimoire`) offering seven focused sub-commands:
 
 | Sub-command | Purpose | Primary Target | Loaded Reference |
 |---|---|---|---|
 | [`code-rules`](#1-code-rules-engineering-discipline--karpathy-safeguards) | Surgical coding standards, verification loops, edge-case coverage, and review checklists. | Runtime code & diffs | [`references/code-rules.md`](skills/grimoire/references/code-rules.md) |
 | [`task-log`](#2-task-log-stateful-progress--cross-session-resume) | Bounded, stateful progress tracking for multi-step tasks without root clutter. | `.grimoire/progress.md` | [`references/task-log.md`](skills/grimoire/references/task-log.md) |
-| `self-learn` | Project lessons from corrections, applied by scope in later tasks. | `.grimoire/learnings.md` | [`references/self-learn.md`](skills/grimoire/references/self-learn.md) |
-| [`init`](#3-init-per-project-configuration) | Scaffolds per-project settings and git policies. | `.grimoire/grimoire-settings.json` | [`references/settings.md`](skills/grimoire/references/settings.md) |
-| `debug` | Root-cause debugging: evidence, reproduce, one-change hypotheses, one verified fix, bug case files. | `.grimoire/debug/` | [`references/debug.md`](skills/grimoire/references/debug.md) |
-| [`plan`](#4-plan-proportional-verifiable-plans) | Sizes the work, compares approaches, and writes verifiable tasks; executes saved plans. | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
-| `clean` | Lists plans and deletes only after confirmation (explicit-only). | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
+| [`self-learn`](#3-self-learn-project-lessons) | Project lessons from corrections, applied by scope in later tasks. | `.grimoire/learnings.md` | [`references/self-learn.md`](skills/grimoire/references/self-learn.md) |
+| [`init`](#4-init-per-project-configuration) | Scaffolds per-project settings and git policies. | `.grimoire/grimoire-settings.json` | [`references/settings.md`](skills/grimoire/references/settings.md) |
+| [`debug`](#5-debug-root-cause-debugging) | Root-cause debugging: evidence, reproduce, one-change hypotheses, one verified fix, bug case files. | `.grimoire/debug/` | [`references/debug.md`](skills/grimoire/references/debug.md) |
+| [`plan`](#6-plan-proportional-verifiable-plans) | Sizes the work, compares approaches, and writes verifiable tasks; executes saved plans. | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
+| [`clean`](#7-clean-delete-old-plans) | Lists plans and deletes only after confirmation (explicit-only). | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
 
 ---
 
@@ -79,7 +79,16 @@ Long tasks often fail when an agent's context window resets or when work is hand
 
 ---
 
-### 3. `init`: Per-Project Configuration
+### 3. `self-learn`: Project Lessons
+
+`self-learn` turns user corrections into short project lessons in `.grimoire/learnings.md` (committed) and applies them by scope in later tasks.
+
+- **Capture:** watches for corrections, "remember this", repeated review rejections, and a failed command followed by a working approach. A lesson must be project-specific, recurring, and not guessable from the code.
+- **Batch, don't interrupt:** at most 3 candidates at the end of a task, saved only after a yes. Secrets and personal data are never written.
+- **Recall:** at the start of a code task, reads the file and applies only entries whose `scope` matches. Use counts live in the git-ignored `.grimoire/learnings-stats.md`.
+- **Commands:** `add`, `list`, `forget <ID>`, `review` (prune and promote).
+
+### 4. `init`: Per-Project Configuration
 
 Initializes per-project settings in `.grimoire/grimoire-settings.json`.
 
@@ -98,9 +107,20 @@ Initializes per-project settings in `.grimoire/grimoire-settings.json`.
 }
 ```
 
-Can be run via CLI (`./install.sh --init`) or invoked conversationally (`/grimoire init` in Claude Code/OpenCode; `$grimoire init` in Codex).
+`grimoire.version` is the settings schema version, not the skill version. Only the `task-log` keys are configurable; all other limits are fixed.
 
-### 4. `plan`: Proportional, Verifiable Plans
+Run it via CLI with `./install.sh --init [path]` (default `.`) or conversationally (`/grimoire init` in Claude Code/OpenCode; `$grimoire init` in Codex). If the settings file already exists, it is printed unchanged.
+
+### 5. `debug`: Root-Cause Debugging
+
+`debug` is for a failure with an unknown cause. A small fix with a known cause stays in `code-rules`.
+
+- **Evidence first:** read the exact error, trace, and recent changes before any edit; grep past case files for the same signature.
+- **Reproduce, then fix:** a smallest failing test first, one change per hypothesis, one verified fix for the root cause. Tests are never weakened or skipped. It stops after 3 failed fixes and reports.
+- **Report:** Symptom, Cause, Fix, Evidence, and Impact (production only).
+- **Case files:** `.grimoire/debug/YYYY-MM-DD-<slug>.md`, at most 15 lines, at most 20 kept, written by the agent that reports.
+
+### 6. `plan`: Proportional, Verifiable Plans
 
 `plan` turns a request into tasks an implementer can verify one by one, without the ceremony of full spec frameworks.
 
@@ -115,13 +135,17 @@ Can be run via CLI (`./install.sh --init`) or invoked conversationally (`/grimoi
 
 Loaded cost: `plan.md` 5,281 B (~1,320 tokens); `plan-template.md` 1,858 B (~464 tokens) only when writing a plan file; `plan-execute.md` 3,327 B (~831 tokens) only when executing one.
 
+### 7. `clean`: Delete Old Plans
+
+`clean` runs only when you invoke it. It lists each plan in `.grimoire/plans/` with path, status, and title, asks which to delete, and deletes only confirmed files. Each deletion is logged in `.grimoire/progress.md`. It shares `references/plan.md` with `plan`.
+
 ---
 
 ## Proof & Verification
 
 ### Behavior benchmark
 
-The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, project initialization, and diff review when that fixture is available. See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, results, and cost guidance.
+The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, self-learn lessons (`learn` fixture), project initialization, and diff review when that fixture is available. See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, results, and cost guidance.
 
 ### Proof of Token Efficiency: The Lazy Router Architecture
 
@@ -130,27 +154,29 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                    │
-│ 2,769 bytes (~692 tokens) - loaded on invocation only        │
-└──────┬───────────────┬───────────────┬───────────────┬───────┘
-       │               │               │               │   (routes on demand)
-       ▼               ▼               ▼               ▼
-┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
-│ code-rules  │ │ task-log    │ │ plan        │ │ init        │
-│ 4.2 KB      │ │ 2.8 KB      │ │ 4.4 KB      │ │ 0.4 KB      │
-└─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘
-
-Sub-references, each read only at its step:
-  code-rules ─┬─ code-rules-edge-cases.md        0.9 KB  plan step only
+│ 3,971 bytes (~992 tokens) - loaded on invocation only        │
+└──────────────────────────────────────────────────────────────┘
+                   │ (routes on demand)
+                   ▼
+Each command reads its own file, plus sub-references only at their step:
+  code-rules ─┬─ code-rules.md                   4.2 KB
+              ├─ code-rules-edge-cases.md        0.9 KB  plan step only
               └─ code-rules-review-checklist.md  1.0 KB  review only
-  task-log   ─┬─ task-log-template.md            1.4 KB  write only
-              └─ task-log-maintenance.md         3.7 KB  prune only
-  plan       ─┬─ plan-template.md                1.9 KB  write plan
+  debug      ───  debug.md                       3.0 KB
+  plan       ─┬─ plan.md                         5.3 KB
+              ├─ plan-template.md                1.9 KB  write plan
               └─ plan-execute.md                 3.3 KB  execute plan
-  init       ─── settings.md (the 0.4 KB above)
-  clean      ─── plan.md                         5.3 KB  explicit call only
+  task-log   ─┬─ task-log.md                     2.8 KB
+              ├─ task-log-template.md            1.4 KB  write only
+              └─ task-log-maintenance.md         3.7 KB  create, locate, conflict, prune
+  self-learn ─┬─ self-learn.md                   3.5 KB
+              ├─ self-learn-template.md          1.3 KB  draft or edit entry
+              └─ self-learn-maintenance.md       2.0 KB  stats, list, forget, review
+  init       ───  settings.md                    0.4 KB
+  clean      ───  plan.md (shared)               5.3 KB  explicit call only
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (2,769 B / ~692 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (3,971 B / ~992 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
 
 #### Enforced Byte & Token Metrics
@@ -159,12 +185,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     2769 B    24874 B    27643 B         6910
+grimoire                     3971 B    34720 B    38691 B         9672
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **2,769 B**).
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **3,971 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently at or below **5,281 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **6,936 B** (about **1,734 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **9,908 B** (about **2,477 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **6,096 B** (about **1,524 tokens**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **8,138 B** (about **2,034 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **11,110 B** (about **2,777 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **7,298 B** (about **1,824 tokens**).
 
 ### Tested Compatibility Matrix
 
@@ -197,7 +223,7 @@ Then install the latest Grimoire release:
 curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash
 ```
 
-Remote installs resolve the latest `vX.Y.Z` release, check it out detached in `~/.local/share/grimoire`, and symlink its skills into the agent directories. Until the first release exists, the installer falls back to the default branch with a warning. To pin another tag or branch, pass `--ref` to Bash (or set `GRIMOIRE_REF`):
+Remote installs resolve the latest `vX.Y.Z` release into `~/.local/share/grimoire` and symlink its skills into the agent directories. With git, the installer clones and checks the ref out detached; until the first release exists, it falls back to the default branch with a warning. Without git, it downloads a tarball (needs `curl` and `tar`); with no release, it falls back to `development`. To pin another tag or branch, pass `--ref` to Bash (or set `GRIMOIRE_REF`):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash -s -- --ref development
@@ -248,6 +274,9 @@ Claude Code:   /grimoire code-rules
                /grimoire plan
                /grimoire task-log
                /grimoire init
+               /grimoire debug
+               /grimoire self-learn
+               /grimoire clean
 
 OpenCode:      /grimoire code-rules
                @grimoire task-log
@@ -261,7 +290,8 @@ Codex:         $grimoire code-rules
 ## Repository Authoring Rules
 
 If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.md). `./scripts/check-skills.sh` enforces:
-- `SKILL.md` frontmatter `name` matches the folder name (1-64 chars of `a-z`, `0-9`, single hyphens) and `description` is single-line, max 1024 characters.
+- `SKILL.md` frontmatter `name` matches the folder name (1-64 chars of `a-z`, `0-9`, single hyphens) and `description` is single-line, max 1024 characters, and contains "Use when" and "Not for".
+- `metadata.version` is present in `X.Y.Z` form, and only the allowed frontmatter keys (`name`, `description`, `license`, `metadata.version`) appear.
 - Size caps: `SKILL.md` <= 10,000 B and each file in `references/` <= 8,000 B.
 - Every reference file mentioned in `SKILL.md` must exist, and every file in `references/` must be routed from `SKILL.md`.
 - No symlinks inside a skill folder, `install.sh` init defaults match the docs, and OpenCode commands match valid sub-commands.
@@ -306,7 +336,7 @@ Set branch protection on `main` and require the CI `check` job.
 ## References & Sources
 
 Grimoire synthesizes battle-tested patterns from the AI engineering community:
-- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at well under half the tokens per phase (planning ~2.5K vs ~6.4K, execution ~1.5K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
+- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at well under half the tokens per phase (planning ~2.8K vs ~6.4K, execution ~1.8K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
 - **`code-rules`** adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): addressing silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
 
 ---

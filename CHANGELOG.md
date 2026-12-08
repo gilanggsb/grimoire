@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+### Fixed
+
+- `grimoire` 0.11.1: `self-learn` prune now keeps the 10 newest IDs (entries have no saved date). `debug` lists
+  `Files:` in the labels and greps old signatures first, as 0.10.0 intended. Size: 38660 -> 38691 B (+31 B,
+  ~7 est. tokens, +0.08%).
+
 ### Added
 
 - `grimoire` 0.11.0: merge the `debug` sub-command (built as 0.9.0-0.10.3 on its own branch, entries below) with
