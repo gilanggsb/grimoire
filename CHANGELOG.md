@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.10.1: `debug` writes a case file after every verified fix unless the error message alone showed
+  the cause, always for order-dependent, flaky, cross-module, or production bugs; step 5 now names the case file and
+  a delegated fixer gets the rule. A bench run skipped the file for an order-dependent bug. Size: 31192 -> 31338 B (+146 B, ~37 est. tokens, +0.5%).
 - `grimoire` 0.10.0: `debug` reports now use fixed labels (Symptom, Cause, Fix, Evidence, Impact). After a verified
   fix with a non-obvious cause, the agent writes a case file in `.grimoire/debug/` (at most 15 lines, a `Signature:`
   first line, at most 20 files, oldest deleted, committed by default) and greps those signatures before it
