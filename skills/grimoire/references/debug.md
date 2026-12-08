@@ -26,7 +26,7 @@ Use exactly these labels:
 - Symptom: what failed.
 - Reproduce: numbered steps the user can run without the agent, with real commands and values:
   1. Setup: version, branch, data, env, flags.
-  2. Action: exact command, or UI steps in order.
+  2. Action: for a user-visible bug (UI, mobile, web), the UI path in order (open screen A, tap B, enter C), with timing if it matters (for example "edit while the request is pending"). Add the test command on its own line, not instead of the UI steps. Otherwise, the exact command.
   3. Before fix: what the user sees.
   4. After fix: what the user should see now.
   For a flaky or order-dependent bug, give the run count, seed, and failure rate (for example "20 runs, ~5 fail").
