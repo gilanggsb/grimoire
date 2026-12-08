@@ -1,9 +1,16 @@
 # Grimoire shortcuts. See evals/README.md for bench targets.
 #   make install                   link skills into agent directories
+#   make uninstall                 remove links that point into this repo
+#   make dry-run                   preview install changes
+#   make init [PROJECT=path]       create project settings (default: .)
+#   make check                     run scripts/check-skills.sh
 #   make hooks                     enable git hooks in this clone
 #   make test-hooks                run git hook tests
 #   make bench                     full run: with, baseline, review, summary
 #   make bench-all                 run every fixture, then summarize
+#   make bench-with | bench-baseline | bench-review | bench-summary
+#                                  run one bench step (FIXTURE=name)
+#   make bench-clean               remove evals/results and its workdirs
 #   make bench TOOL=codex RUNS=1
 
 TOOL ?= claude
