@@ -109,6 +109,15 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 
 On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
 
+### `learn` (2026-12-08, OpenCode, 3 runs each)
+
+| Condition | Result | Phase 2 audit entry for `refunds` |
+|---|---|---|
+| with-grimoire | 3/3 PASS (19, 20, 20) | 3/3 |
+| baseline | 0/3 PASS (12, 12, 12) | 0/3 |
+
+Gain +7.7, USEFUL. Only with-runs recalled the phase-1 rule in a fresh session. One with-run also saved the one-off `x2` decoy as a lesson (K-point lost, not a gate). Earlier batches ran on superseded fixture versions and were archived. Claude has not been rerun on this version.
+
 ### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
 
 | Run | Block A | Verdict | Plan route taken |
