@@ -1,0 +1,56 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [development, main]
+  push:
+    branches: [development, main]
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require development as source for PRs to main
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          if [ "$HEAD_REF" != "development" ]; then
+            echo "::error::PRs to main must come from the development branch (got '$HEAD_REF')."
+            exit 1
+          fi
+
+      - name: Check skills
+        run: make check
+
+      - name: Test hooks
+        run: make test-hooks
+
+      - name: Shellcheck (errors only)
+        run: |
+          files=(scripts/*.sh install.sh .githooks/*)
+          for f in scripts/hooks/*; do
+            if head -n 1 "$f" | grep -q 'sh'; then files+=("$f"); fi
+          done
+          shellcheck -S error "${files[@]}"
+
+      # Reuse the git hooks: pre-push checks the CHANGELOG entry at HEAD.
+      # Then a soft reset to the base ref stages the whole PR diff, so the
+      # pre-commit hooks (version bump, CHANGELOG, token delta) run on it.
+      # No skill change means the hooks pass.
+      - name: Check version bump, CHANGELOG, token delta
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_REF: origin/${{ github.base_ref }}
+        run: |
+          head_sha="$(git rev-parse HEAD)"
+          printf 'refs/heads/pr %s refs/heads/pr %s\n' "$head_sha" "$(git rev-parse "$BASE_REF")" | .githooks/pre-push
+          git reset --soft "$BASE_REF"
+          .githooks/pre-commit

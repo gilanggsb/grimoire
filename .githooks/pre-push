@@ -31,7 +31,7 @@ for skill_path in $skill_paths; do
     /^[^[:space:]]/ { in_metadata = 0 }
     in_metadata && /^[[:space:]]+version:[[:space:]]*/ {
       sub(/^[[:space:]]+version:[[:space:]]*/, "")
-      gsub(/^[\047\"]|[\047\"]$/, "")
+      gsub(/^[\047"]|[\047"]$/, "")
       print
       exit
     }

@@ -1,9 +1,9 @@
 ---
 name: grimoire
-description: Shared coding rules, planning, task tracking, and project setup, run as /grimoire <sub-command>. Use when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when planning a feature or multi-step change, breaking work into tasks, or executing a saved plan (plan); when a multi-step task needs .grimoire/progress.md, a resume in a new session, or a hand-off to another agent (task-log); or when the user says /grimoire, /grimoire <sub-command>, or /grimoire init. Not for answering questions, explaining code, one-off questions, or non-code writing.
+description: Shared coding rules, root-cause debugging, focused planning, task tracking, and Grimoire settings management. Use when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when debugging a failing test, CI error, crash, or production incident, or finding a bug's root cause (debug); when planning a multi-session or multi-area change, breaking work into tasks, or executing a saved plan (plan); when a multi-step task needs .grimoire/progress.md, a resume in a new session, or a hand-off to another agent (task-log); when the user corrects the agent, says remember this, or manages project lessons in .grimoire/learnings.md (self-learn); or when creating or editing .grimoire settings, or the user invokes grimoire init (init). Not for answering questions, explaining code, one-off questions, or non-code writing.
 license: MIT
 metadata:
-  version: "0.5.0"
+  version: "0.11.0"
 ---
 
 # Grimoire
@@ -12,23 +12,29 @@ Project and user instructions override this skill.
 
 ## Commands
 
-| Command | What it does | Read first |
-|---|---|---|
-| `code-rules` | Rules for planning, writing, and reviewing code. | `references/code-rules.md` |
-| `plan` | Size the work, pick an approach, and write verifiable tasks; execute a saved plan. | `references/plan.md` |
-| `task-log` | Track multi-step work in .grimoire/progress.md for resume and hand-off. | `references/task-log.md` |
-| `init` | Create `.grimoire/grimoire-settings.json` in the project root. | `references/settings.md` |
+| Command | What it does |
+|---|---|
+| `code-rules` | Rules for planning, writing, and reviewing code. |
+| `debug` | Find a failure's root cause, make one verified fix, and keep bug cases in `.grimoire/debug/`. |
+| `plan` | Size the work, pick an approach, and write verifiable tasks; execute a saved plan. |
+| `task-log` | Track multi-step work in .grimoire/progress.md for resume and hand-off. |
+| `self-learn` | Capture project lessons in .grimoire/learnings.md and apply them in later tasks. |
+| `init` | Create the settings file in the project root's `.grimoire` directory. |
+| `clean` | List plans and delete only after confirmation. |
 
 ## Routing
 
-- `/grimoire` with no argument: list the commands and their purpose. Run none of them.
-- `/grimoire <command>`: run that command.
-- No explicit call (auto mode): pick by task.
+- When the user invokes grimoire with no argument: list the commands and their purpose. Run none of them.
+- When the user invokes grimoire <sub-command>: run that sub-command.
+- Explicit-only: `clean` runs only when the user invokes it explicitly.
+- No explicit call: pick by task.
   - Coding work: `code-rules`.
+  - A failure whose cause is unknown (failing test, error, crash, incident): `debug`. A small fix with a known cause stays in `code-rules`.
   - Work that spans sessions or areas, has a design choice, or needs approval: `plan` first, then `code-rules`. Smaller multi-step work stays in `code-rules` (Planner role).
   - Multi-step task, resume in a new session, or hand-off to another agent: `task-log`.
+  - User correction, "remember this", or a lesson command (add, list, forget, review): `self-learn`.
   - Several can apply. Then apply each.
-- Any task that changes code, in any mode: also run `code-rules`, whatever command was called.
+- Any task that changes code: also run `code-rules`, whatever command was called. If .grimoire/learnings.md exists, also run `self-learn` (recall at start, proposals at end).
 
 ## Reference files
 
@@ -37,10 +43,14 @@ Load a file only at its step.
 - Read `references/code-rules.md` when you run `code-rules`.
 - Read `references/code-rules-edge-cases.md` when you plan a task and set edge cases.
 - Read `references/code-rules-review-checklist.md` when you review a diff.
-- Read `references/plan.md` when you run `plan`.
+- Read `references/debug.md` when you run `debug`.
+- Read `references/plan.md` when you run `plan` or the explicit-only `clean` sub-command.
 - Read `references/plan-template.md` when you write a plan file.
 - Read `references/plan-execute.md` when you implement or resume a plan file.
 - Read `references/task-log.md` when you run `task-log`.
 - Read `references/task-log-template.md` when you write or update a .grimoire/progress.md entry.
-- Read `references/task-log-maintenance.md` when you prune, archive, or resolve a conflict in .grimoire/progress.md.
+- Read `references/task-log-maintenance.md` when you create, locate, prune, archive, or resolve a conflict in .grimoire/progress.md.
+- Read `references/self-learn.md` when you run `self-learn` or .grimoire/learnings.md exists at the start of a code task.
+- Read `references/self-learn-template.md` when you draft, edit, or validate a lesson entry.
+- Read `references/self-learn-maintenance.md` when you write lesson stats, run list, forget, or review, or learnings.md passes 30 entries.
 - Read `references/settings.md` when you run `init`.

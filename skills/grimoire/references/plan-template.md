@@ -1,6 +1,6 @@
 # Plan Template
 
-Copy into `.grimoire/plans/<NNN>-<slug>.md`. NNN is a 3-digit sequence number. Replace every `<placeholder>`. Drop optional lines that do not apply.
+Copy into `.grimoire/plans/YYYYMMDD-NN-<slug>.md` per `references/plan.md`. Replace every `<placeholder>`. Drop optional lines that do not apply.
 
 ```markdown
 <!-- plan
@@ -9,17 +9,22 @@ phase: <n of m, or 1 of 1>
 -->
 # Plan: <title>
 
+_Run or resume: read `references/plan-execute.md`._
+
 **Goal:** <one sentence: outcome and why it matters>
-**Branch:** feat/<slug>
+**Branch:** <type>/<slug>
 **Approach:** <chosen option> - <reason>. Rejected: <option> (<reason>)
 **Assumptions:** <default you filled in>; <decision made alone, with reason>
 **Out of scope:** <what this plan will not do>
+**Security:** <risk>: covered by T<n> (or `none: <reason>`)
+**Previous phase:** <plan path> (optional)
+**Next phase:** <plan path> (optional)
 **Created:** YYYY-MM-DD HH:MM (timezone)
 **Updated:** YYYY-MM-DD HH:MM (timezone)
 
 ## Tasks
 
-### T1. <deliverable>
+### [ ] T1. <deliverable>
 
 - Waits on: <task IDs, or none>
 - Files: <path> (new | edit)
@@ -28,7 +33,7 @@ phase: <n of m, or 1 of 1>
 - Edge cases: <case>: <expected outcome> (or `none: <reason>`)
 - Verify: <command> -> <expected result>
 
-### T2. <deliverable>
+### [ ] T2. <deliverable>
 
 ...
 
@@ -41,9 +46,16 @@ phase: <n of m, or 1 of 1>
 - Phase <n>: <title> - plan it after phase <n-1> ships
 ```
 
+`<type>`: Conventional Commits type of the main change (feat, fix, refactor, perf, docs, test, chore, ci, build).
+Marks, set only by `plan-execute`: `[ ]` open, `[x]` Verify passed, `[!]` stopped.
+
 ## Status values
 
-- `draft`: written, not yet approved.
-- `approved`: the user approved it; implementation may start.
-- `done`: every task verified. Count it toward the 5-plan limit.
-- `replaced`: a revised plan superseded it. Delete it once the new plan is approved.
+The agent sets each one except `abandoned`, which needs the user's word.
+
+- `draft`: written, not approved.
+- `approved`: approved; implementation may start.
+- `in-progress`: the first task has started.
+- `blocked`: stopped, waiting on the user or an outside fact; report why.
+- `done`: every task verified. Counts toward the 5-plan limit.
+- `abandoned`: stopped for good.

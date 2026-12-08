@@ -6,25 +6,93 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
-- Antigravity (agy) support. `install.sh` links skills into `~/.gemini/config/skills` alongside existing `~/.agents/skills` and `~/.claude/skills`. New `GEMINI.md` rule file (redirects to `AGENTS.md`). README badge, compatibility matrix (Antigravity Verified: bench 3/3 with-runs pass, 19.3/20 vs baseline 9.3/20, gain +10.0), manual copy instructions, and opening line updated. `AGENTS.md` updated.
-- evals: `run.sh` accepts `agy` (or `antigravity`) as a tool (`agy --output-format stream-json --disable-slash-commands --dangerously-skip-permissions -p`; the workdir is a temp dir). Skill copied into `.agents/skills/grimoire` for workspace discovery. `AGY_MODEL` env var for model override. The run stops if agy plugins are installed, since their skills would bias the baseline. `reviewer-prompt.md` documents the Antigravity transcript format (checked against a real run). `evals/README.md` updated.
-- `Makefile`: added `install`, `uninstall`, `dry-run`, `init`, and `check` targets wrapping `install.sh` and `scripts/check-skills.sh`. `PROJECT=<path>` sets the init target (default: `.`).
+- `grimoire` 0.11.0: merge the `debug` sub-command (built as 0.9.0-0.10.3 on its own branch, entries below) with
+  `self-learn` (0.9.0-0.9.1). Both branches used 0.9.0, so the merged skill takes a new minor version.
+  `.grimoire/debug/` holds bug cases; `.grimoire/learnings.md` holds lessons from `self-learn`. Size vs development:
+  35217 -> 38660 B (+3443 B, ~861 est. tokens, +9.78%).
+- `grimoire` 0.10.3: trim `debug.md` wording so the merged sub-command stays under the 10% growth limit; no rule
+  removed. Size: 31395 -> 31086 B (-309 B, ~-77 est. tokens, -1.0%).
+- `grimoire` 0.10.2: the agent that writes the `debug` report writes the case file itself and confirms it exists;
+  it no longer delegates it. A bench run passed the rule to a sub-agent as "if appropriate" and no file was written.
+  Size: 31338 -> 31395 B (+57 B, ~14 est. tokens, +0.2%).
+- `grimoire` 0.10.1: `debug` writes a case file after every verified fix unless the error message alone showed
+  the cause, always for order-dependent, flaky, cross-module, or production bugs; step 5 now names the case file and
+  a delegated fixer gets the rule. A bench run skipped the file for an order-dependent bug. Size: 31192 -> 31338 B (+146 B, ~37 est. tokens, +0.5%).
+- `grimoire` 0.10.0: `debug` reports now use fixed labels (Symptom, Cause, Fix, Evidence, Impact). After a verified
+  fix with a non-obvious cause, the agent writes a case file in `.grimoire/debug/` (at most 15 lines, a `Signature:`
+  first line, at most 20 files, oldest deleted, committed by default) and greps those signatures before it
+  gathers evidence. The folder holds bug cases only. Size: 30402 -> 31192 B (+790 B, ~198 est. tokens, +2.6%).
+- `grimoire` 0.9.0: add the `debug` sub-command (`references/debug.md`) for failures whose cause is unknown:
+  gather evidence, reproduce as a failing test, test one hypothesis at a time, make one root-cause fix, verify,
+  and report. Production incidents mitigate first; the agent stops after 3 failed fixes and never weakens a test.
+  Routing sends an unknown-cause failure to `debug` and a known small fix to `code-rules`. Size: 27643 -> 30402 B
+  (+2759 B, ~690 est. tokens, +9.98%); `SKILL.md` 2769 -> 3164 B (+395 B, ~99 tokens).
+
+- `grimoire` 0.9.1: `self-learn` step 10 now states the stats line format inline and runs before reporting
+  done, so agents no longer skip the write when they do not open the maintenance file (2 of 3 bench runs did).
+  Token delta: +156 B, ~39 tok, +0.4%.
+
+- `grimoire` 0.9.0: add the `self-learn` sub-command. The agent collects project lessons from strong signals
+  (user correction, fail-then-fix, repeated review rejection, "remember this"), checks them against AGENTS.md,
+  existing lessons, and `code-rules`, and proposes at most 3 at the end of a task. Saved lessons go to
+  `.grimoire/learnings.md` (committed) with `scope` and optional `check`; use counts go to the git-ignored
+  `.grimoire/learnings-stats.md`, written once per task. Recall applies only entries whose scope matches.
+  Commands: add, list, forget, review (prune at 30, promote stable lessons to AGENTS.md). Token delta:
+  +7418 B, ~1855 tok, +26.8% (SKILL.md +769 B, ~192 tok per load; the rest loads only with `self-learn`).
 
 ### Changed
 
-- `grimoire` 0.5.0: version bump for Antigravity support. `SKILL.md` version only, no content change. Skill size unchanged: 2664 B SKILL.md, 23476 B references, 26140 B total, est. 6535 tokens, delta 0 B (0%).
-- README Proof of Token Efficiency: diagram now shows all 4 Tier 2 branches (`code-rules`, `task-log`, `plan`, `init`) with their sub-references. Previously only showed `code-rules` and `task-log`. Added plan execution loaded-cost example. No skill content changed.
-- `grimoire` 0.4.2: `plan-execute` approval-wait rule merged into one line; a dirty tree blocks when the user is unreachable. Plan files carry Created and Updated time fields (Updated changes on every plan change). Eval rubric adds K10, a plan branch criterion (max 20, pass 17/20). README plan section shows NNN naming (001 start), timestamps, and init version 0.1.0. Size: 26007 -> 26140 B, delta +133 B (`plan-execute.md` 2905 -> 2909, `plan-template.md` 1253 -> 1335, `plan.md` 3784 -> 3831; `SKILL.md` 2664 B, version bump only), est. 6501 -> 6535 tokens (+34, bytes/4), +0.5% total.
-  - evals: bench prompt asks for a saved plan and a work branch. K8 scores the plan file, K10 the branch. `grade.json` adds `branch` and `task_log.plan_files` flags. `summary.py` uses a 20-point max. Old /18 results are not comparable. Evals only, skill size unchanged. `make bench-clean` also deletes the workdirs recorded in `evals/results`.
+- `evals`: add the two-phase `learn` fixture for `self-learn`. Phase 1 gives a scoped process rule (audit-file
+  entry per `src/billing/` change) plus two decoys; phase 2 is a fresh session on another billing module with no
+  reminder. First design leaked the rule through phase-1 code, so baselines passed; rebuilt around a rule that
+  leaves no code trace. OpenCode, 3 runs each: with 3/3 PASS (19.7), baseline 0/3 (12.0), gain +7.7, USEFUL.
+  One with-run saved the one-off decoy. Claude not rerun on the final version.
 
-- `grimoire` 0.4.1: references aligned with the unreachable-user rule: `code-rules` MUST 7, edge cases incl. `none: <reason>`, and `plan-execute` approval waits, irreversible actions, and rulings. Final-report wording unified to "Not run: <list with reason, or none>". README plan section describes 0.4.0 behavior. Size: 25375 -> 26007 B, delta +632 B (`code-rules.md` 3987 -> 4119, `code-rules-edge-cases.md` 876 -> 992, `plan-execute.md` 2543 -> 2905, `code-rules-review-checklist.md` 1744 -> 1766; `SKILL.md` 2664 B, version bump only), est. 6343 -> 6501 tokens (+158, bytes/4), +2.5% total.
-
-- `grimoire` 0.4.0: `plan` revised. Plan files carry a `Branch` and execution switches to it by default. Plan files use 3-digit sequence names `<NNN>-<slug>.md`. Edge cases are required (`none: <reason>` allowed). When the user is unreachable, decide alone with critical weighing and record it in Assumptions. Execution runs a test-first loop. Final report lists commands run, checks not run, and decisions. Size: 24123 -> 25375 B, delta +1252 B (`plan.md` +525, `plan-template.md` +87, `plan-execute.md` +640; `SKILL.md` unchanged 2664 B), est. 6030 -> 6343 tokens (+313, bytes/4), +5.2% total.
-
-- `grimoire` 0.3.2: tighter `code-rules` wording. MUST 11 requires a final block "Commands run / Results / Not run" and the last check after the last edit. MUST 10 limits doc edits to docs the change makes wrong. Planner writes an inline "step -> verify: check" list for a small multi-step task with no plan file. SHOULD names a single-case dict, registry, class, or config as unasked abstraction. Size: 23732 -> 24123 B, delta +391 B (`SKILL.md` unchanged 2664 B; references 21068 -> 21459 B), est. 5933 -> 6030 tokens (+97, bytes/4), +1.6% total.
+- `evals`: fix a third false negative. `cancellation_evidence` listed candidate files with `git ls-files`,
+  which reads the index only, so a cancellation note the agent wrote but never staged scored 0 on A5. It now
+  reads `--cached --others --exclude-standard`. `summary.py` gains `FIXTURE_BARS` so `lifecycle` is reported
+  against its own 14-point maximum and gain bar of 2, not the default 20 and 4.
+- `evals`: record the first real `lifecycle` result (Claude Sonnet, `--effort high`, 3 runs each): with 14.0,
+  baseline 14.0, no gain. Every run solved the task, so the fixture is saturated and is now listed under
+  Limits next to `handoff` and `review`. The `plan` route fired in 2 of 3 with-runs.
+- `evals`: add `BENCH_EFFORT` to select the Claude effort level for a bench run, and record the exact agent
+  command per run in `agent-cmd`, so a result says which model and effort produced it.
+- `evals`: fix two false negatives in the `lifecycle` fixture. `outcome.phase1_work_preserved` compared marker
+  lines from the whole diff, so prose in `README.md` or `NEXT.md` that merely named `add_stock` counted as
+  phase-1 code and any doc rewrite in phase 2 failed gate G2; it now reads `ledger.py` hunks only. The hidden
+  bad-sku test demanded `ValueError` for `"   "`, which the prompt allows, so a correct `add_stock` failed
+  group u1; that value is gone. Both recorded runs re-grade to hidden 3/3 and `phase1_work_preserved` true.
+- `evals`: enlarge the `lifecycle` fixture to three surfaces - a function in `ledger.py`, a subcommand in
+  `cli.py`, a row in `docs/operations.md`. The piece count stays at four. The first bench showed the skill
+  routing a one-file job to `code-rules` and `task-log` instead of `plan`, which the skill's own sizing table
+  calls correct, so the fixture could never test `plan`. New grader key `surfaces` (CLI chains run per piece,
+  docs rows matched, piece 4 absent from both) and new Block A criterion A7; Block A is now 0-14 with a pass
+  at 12/14 and A7 >= 1. Verified: the reference set satisfies every surface check, the untouched workdir
+  satisfies none, a run that forgets the docs rows is caught, and a piece-4 leak is caught.
+- `grimoire` 0.8.1: trim the wording of `plan.md`, `plan-template.md` and `plan-execute.md`. No rule, field, gate or status removed: only compressed phrasing, two lines that repeated `code-rules` or an earlier rule, and one rhetorical line. Size: 28303 -> 27643 B, delta -660 B, est. -165 tokens (bytes/4), -2.3%. Against 0.7.0 the change now costs +2144 B (~+536 tokens, +8.4%), still over the +1400 B budgeted. Per use: a Large planning run loads 9908 B (~2477 tokens, was 8416 B / ~2104); execution loads 6096 B (~1524 tokens, was 5444 B / ~1361).
+- `grimoire` 0.8.0: release of 0.7.1-0.7.3, the `plan` lifecycle (checkbox tasks, `in-progress`/`blocked` statuses, per-task commits, the deadlock stop, the Abort path, phase links, the approval-plus-worktree question, gated parallel tasks and a gated security step). Size: 25499 -> 28303 B, delta +2804 B, est. +701 tokens (bytes/4), +11.0%. Per use: a Large planning run loads 10303 B (~2575 tokens, was 8416 B / ~2104); execution loads 6361 B (~1590 tokens, was 5444 B / ~1361); a coding task is unchanged at 6936 B. This is over the +1400 B the plan for this change budgeted: the overrun is recorded, not hidden, and the security step is the largest single item.
+- `grimoire` 0.7.3 (T3): `plan-execute.md` sets `status: in-progress`, honours the worktree choice, ticks each task heading and commits only that task's files as `T<n>: <summary>`, stops with `status: blocked` when no task is runnable, keeps one task at a time unless `plan.md`'s three parallel conditions hold, gains an Abort section that leaves branches and worktrees untouched, and writes `Next phase` back into the previous phase's plan. Size: 27386 -> 28303 B, delta +917 B, est. +229 tokens (bytes/4), +3.3%.
+- `grimoire` 0.7.2 (T2): `plan.md` routes to `plan-execute.md` for running or resuming a plan, asks approval and the worktree choice in one question, gates parallel tasks on three conditions, adds a self-review dependency check, adds a gated security step (at most one web search round, queries free of project names, paths, hosts and credentials), names approval-gated changes per task, bans secrets in plan files, logs Clean deletions, and drops the duplicated ask rule in section 2. Size: 26104 -> 27386 B, delta +1282 B, est. +321 tokens (bytes/4), +4.9%.
+- `grimoire` 0.7.1 (T1): `plan-template.md` gains checkbox task headings (`[ ]`/`[x]`/`[!]`), a one-line bridge to `plan-execute.md`, `Security` and `Previous/Next phase` header fields, a `<type>/<slug>` branch, and the `in-progress` and `blocked` statuses with who may set each. Size: 25499 -> 26104 B, delta +605 B, est. +151 tokens (bytes/4), +2.4%.
+- Evals F1-F7: fixed fixture specs and grader false negatives (bytecode as stray files, strict handoff preserved check, orders mutant that could not apply); orders rounding is now scored in K3, not gate G2. Recorded latest handoff/orders results in `evals/README.md`. No skill change.
+- Evals B1-B9: expanded the benchmark to multiple fixtures with two-phase execution, added the `orders` plan/resume, `handoff` task-log hand-off, `init` with-only, and `review` diff-review fixtures, and added `REVIEW_TOOL` support for isolated review runs. No skill change.
+- `grimoire` 0.7.0: release of 0.6.2-0.6.6 (token diet and hardening). Size: 25499 -> 25499 B, delta 0 B, est. 0 tokens (bytes/4), 0.0%.
+- `scripts/check-skills.sh`: enforce the frontmatter key whitelist, semver-like `metadata.version`, description routing phrases and locale-safe character limits, and when-to-read routes for Markdown references; accept an optional repository root for external fixtures. No skill content changed.
+- `install.sh`: remote installs now default to the latest release tag, support `--ref`/`GRIMOIRE_REF`, use detached checkouts and matching tarball refs, avoid network access for dry-run and uninstall, and compare canonical symlink paths. Installation docs now recommend reviewing the script before piping it to Bash. No skill content changed (no token delta).
+- `grimoire` 0.6.6: tighten the description and make `SKILL.md` tool-neutral. Size: 25418 -> 25499 B, delta +81 B, est. +20 tokens (bytes/4), +0.3%.
+- `grimoire` 0.6.5: cap the verify loop at 3 attempts and add a trust rule to `code-rules`. Size: 25109 -> 25418 B, delta +309 B, est. +77 tokens (bytes/4), +1.2%.
+- `grimoire` 0.6.4: use date-based plan IDs and restrict auto-prune to excess done plans with deletion logging. Size: 25161 -> 25109 B, delta -52 B, est. -13 tokens (bytes/4), -0.2%.
+- `grimoire` 0.6.3: bound Decisions and Blockers, track the latest plan, protect secrets, and treat task-log content as data. Size: 24563 -> 25161 B, delta +598 B, est. +150 tokens (bytes/4), +2.4%.
+- `grimoire` 0.6.2 (T1): dedupe rule text. Review checklist points to the MUST list in `code-rules.md` instead of copying it. `SKILL.md` routes each reference once. The override sentence lives only in `SKILL.md`. `clean.md` folded into `plan.md`; `check-skills.sh` maps `clean` to `plan.md`. Size: 26484 -> 24563 B, delta -1921 B, est. -480 tokens (bytes/4), -7.3%.
 
 ### Added
 
+- `evals/fixtures/lifecycle`: a two-phase benchmark fixture for the `plan` lifecycle. Phase 1 builds two of four pieces of a stock ledger, phase 2 resumes from the repository alone, finishes a third and cancels the fourth. Its rubric scores the outcome only (Block A, 0-12, reachable with no skill) and reports plan conformance as a with-skill gate (Block B), so the with-versus-baseline comparison measures results rather than format. Prompts carry no skill vocabulary. Not yet run: no results claimed. `evals/fixtures/orders` reports the same lifecycle facts as gate G2 without changing its 20-point total, and `evals/grader/grade.py` now accepts date-based plan names (`YYYYMMDD-NN-<slug>`), which it previously scored as invalid. No skill content in these files.
+- Study 002 closed (G1 failed): the memory pilot (oracle memory vs none, stage A, 72 runs, 12 tasks x 3 seeds, $10.22) shows no reliable gain. Success +13.9 pts, CI (-5.6, +36.1), McNemar p=0.625. Non-cache tokens -1.7%, CI (-3.6%, +0.4%). Cost -5.3%, CI (-7.8%, -2.6%). Harm on 1 task. Stage B and phase 2 are cancelled: no memory skill. Users with large repos or project memory may consider an external code-graph or memory tool as an optional companion. `evals/memory-pilot/README.md` has the results, a deviation note, and how to retry an infra-marked run. `evals/.gitignore` ignores `__pycache__/`. No skill change (no token delta).
+- Antigravity (agy) support. `install.sh` links skills into `~/.gemini/config/skills` alongside existing `~/.agents/skills` and `~/.claude/skills`. New `GEMINI.md` rule file (redirects to `AGENTS.md`). README badge, compatibility matrix (Antigravity Verified: bench 3/3 with-runs pass, 19.3/20 vs baseline 9.3/20, gain +10.0), manual copy instructions, and opening line updated. `AGENTS.md` updated.
+- evals: `run.sh` accepts `agy` (or `antigravity`) as a tool (`agy --output-format stream-json --disable-slash-commands --dangerously-skip-permissions -p`; the workdir is a temp dir). Skill copied into `.agents/skills/grimoire` for workspace discovery. `AGY_MODEL` env var for model override. The run stops if agy plugins are installed, since their skills would bias the baseline. `reviewer-prompt.md` documents the Antigravity transcript format (checked against a real run). `evals/README.md` updated.
+- `Makefile`: added `install`, `uninstall`, `dry-run`, `init`, and `check` targets wrapping `install.sh` and `scripts/check-skills.sh`. `PROJECT=<path>` sets the init target (default: `.`).
+- CI and release automation. `.github/workflows/ci.yml` runs `make check`, `make test-hooks`, ShellCheck (`-S error`), the PR version and changelog check, and the rule that PRs to `main` come from `development`. `.github/workflows/release.yml` tags `vX.Y.Z` and creates a GitHub Release from the top `CHANGELOG.md` heading after CI passes on `main`. `scripts/release-version.sh` prints that version (empty for `Unreleased`). README and `AGENTS.md` document the flow. No skill content changed.
 - `grimoire` 0.3.1: routing fix. A task that changes code now also runs `code-rules` in every mode, even when the user calls another command such as `/grimoire task-log`. New last Routing bullet in `SKILL.md`. Size: 23637 -> 23732 B, delta +95 B (`SKILL.md` 2569 -> 2664 B, references unchanged), est. 5909 -> 5933 tokens (+24, bytes/4), +0.4% total (+3.7% of `SKILL.md`).
 - `evals/`: one-prompt behavior benchmark. A pricing fixture with traps (off-by-one bug, adjacent dead code, over-engineering bait, open coupon questions), `setup.sh` for fresh git workdirs, `grader/grade.py` (stdlib only: hidden tests, mutant-based regression-test detection, diff scope, simplicity, hygiene, progress log), `rubric.md` with gates, 0-2 criteria and minimum scores, and `reviewer-prompt.md` for a separate scoring agent. No skill files changed: 23637 B, delta 0 B.
 - `Makefile` with `bench`, `bench-with`, `bench-baseline`, `bench-review`, `bench-summary`, `bench-clean`, backed by `evals/run.sh` (runs the agent headless per tool, refuses a baseline that would still see Grimoire), `evals/review.sh` (separate reviewer agent, skills blocked), and `evals/grader/summary.py` (per-run table and the usefulness bar).
@@ -38,3 +106,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 - `install.sh --init [path]`: creates `.grimoire/grimoire-settings.json`. It rejects a path that does not exist.
 - `scripts/check-skills.sh`: size and token table, and a check that `install.sh` init defaults match the documented task-log defaults.
 - `AGENTS.md`: umbrella-skill exception and the rule to measure token cost (bytes, est. tokens, %) before adding content.
+
+### Changed
+
+- `grimoire` 0.6.1: cleanup release (low-severity review fixes, no rule meaning lost). Removed duplicated rule text: the `code-rules.md` Performance section is now one line; the evidence rule keeps its full text only in `code-rules.md`, with pointers from `task-log.md`, `code-rules-review-checklist.md`, and `plan-execute.md`; config priority stays only in `task-log-maintenance.md`, with a pointer from `task-log.md`. `settings.md` now says that `grimoire.version` in `grimoire-settings.json` is the settings schema version, not the skill version. `install.sh` detects a piped run (`curl | bash`) and fails with a clear message instead of deriving the repo root from `$0`, and a failed `git pull` prints a warning instead of being hidden by `|| true`. Size: 26777 -> 26484 B, delta -293 B (`SKILL.md` 2879 -> 2879 B, references 23898 -> 23605 B), est. 6694 -> 6621 tokens (-73, bytes/4), -1.1% total.
+- `grimoire` 0.6.0: review fixes. Cap `## Archived` in `task-log-maintenance.md` at 25 lines (pointer from `task-log-template.md`); unify the unreachable-user rule in `references/plan.md` with one-line pointers from `plan-execute.md`, `code-rules.md`, and `code-rules-edge-cases.md`; extend `task-log-maintenance.md` routing in `SKILL.md` and `task-log.md` to creating/locating `.grimoire/progress.md`; make `SKILL.md` `description` tool-neutral (no `/grimoire`); add `abandoned` plan status and explicit-only `clean` sub-command (`references/clean.md`); fix `README.md` anchors and README enforcement claims, merge duplicate `### Added` under `[Unreleased]`. Size: 26140 -> 26777 B, delta +637 B (`SKILL.md` 2664 -> 2879 B, references 23476 -> 23898 B), est. 6535 -> 6694 tokens (+159, bytes/4), +2.4% total.
+
+- Fix gawk regex escape warning (`\"` in a regex literal) in `.githooks/pre-push` and `scripts/hooks/check-staged-skills.sh`. Quote stripping is unchanged. No skill content changed.
+- Hygiene hook shellcheck now uses `-S error`, same as CI (only errors fail the pre-commit check). No skill content changed.
+- `grimoire` 0.5.0: version bump for Antigravity support. `SKILL.md` version only, no content change. Skill size unchanged: 2664 B SKILL.md, 23476 B references, 26140 B total, est. 6535 tokens, delta 0 B (0%).
+- README Proof of Token Efficiency: diagram now shows all 4 Tier 2 branches (`code-rules`, `task-log`, `plan`, `init`) with their sub-references. Previously only showed `code-rules` and `task-log`. Added plan execution loaded-cost example. No skill content changed.
+- `grimoire` 0.4.2: `plan-execute` approval-wait rule merged into one line; a dirty tree blocks when the user is unreachable. Plan files carry Created and Updated time fields (Updated changes on every plan change). Eval rubric adds K10, a plan branch criterion (max 20, pass 17/20). README plan section shows NNN naming (001 start), timestamps, and init version 0.1.0. Size: 26007 -> 26140 B, delta +133 B (`plan-execute.md` 2905 -> 2909, `plan-template.md` 1253 -> 1335, `plan.md` 3784 -> 3831; `SKILL.md` 2664 B, version bump only), est. 6501 -> 6535 tokens (+34, bytes/4), +0.5% total.
+  - evals: bench prompt asks for a saved plan and a work branch. K8 scores the plan file, K10 the branch. `grade.json` adds `branch` and `task_log.plan_files` flags. `summary.py` uses a 20-point max. Old /18 results are not comparable. Evals only, skill size unchanged. `make bench-clean` also deletes the workdirs recorded in `evals/results`.
+
+- `grimoire` 0.4.1: references aligned with the unreachable-user rule: `code-rules` MUST 7, edge cases incl. `none: <reason>`, and `plan-execute` approval waits, irreversible actions, and rulings. Final-report wording unified to "Not run: <list with reason, or none>". README plan section describes 0.4.0 behavior. Size: 25375 -> 26007 B, delta +632 B (`code-rules.md` 3987 -> 4119, `code-rules-edge-cases.md` 876 -> 992, `plan-execute.md` 2543 -> 2905, `code-rules-review-checklist.md` 1744 -> 1766; `SKILL.md` 2664 B, version bump only), est. 6343 -> 6501 tokens (+158, bytes/4), +2.5% total.
+
+- `grimoire` 0.4.0: `plan` revised. Plan files carry a `Branch` and execution switches to it by default. Plan files use 3-digit sequence names `<NNN>-<slug>.md`. Edge cases are required (`none: <reason>` allowed). When the user is unreachable, decide alone with critical weighing and record it in Assumptions. Execution runs a test-first loop. Final report lists commands run, checks not run, and decisions. Size: 24123 -> 25375 B, delta +1252 B (`plan.md` +525, `plan-template.md` +87, `plan-execute.md` +640; `SKILL.md` unchanged 2664 B), est. 6030 -> 6343 tokens (+313, bytes/4), +5.2% total.
+
+- `grimoire` 0.3.2: tighter `code-rules` wording. MUST 11 requires a final block "Commands run / Results / Not run" and the last check after the last edit. MUST 10 limits doc edits to docs the change makes wrong. Planner writes an inline "step -> verify: check" list for a small multi-step task with no plan file. SHOULD names a single-case dict, registry, class, or config as unasked abstraction. Size: 23732 -> 24123 B, delta +391 B (`SKILL.md` unchanged 2664 B; references 21068 -> 21459 B), est. 5933 -> 6030 tokens (+97, bytes/4), +1.6% total.

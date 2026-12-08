@@ -64,6 +64,37 @@ expect_fail_with() {
   fi
 }
 
+expect_output() {
+  name="$1"
+  expected="$2"
+  shift 2
+  output="$TMP_ROOT/output.$((PASSES + FAILS + 1))"
+  "$@" >"$output" 2>&1
+  status=$?
+  if [ "$status" -eq 0 ] && [ "$(cat "$output")" = "$expected" ]; then
+    printf 'PASS %s\n' "$name"
+    PASSES=$((PASSES + 1))
+  else
+    printf 'FAIL %s\n' "$name"
+    indent_output "$output"
+    FAILS=$((FAILS + 1))
+  fi
+}
+
+make_check_fixture() {
+  CHECK_ROOT="$(mktemp -d "$TMP_ROOT/check.XXXXXX")"
+  mkdir -p "$CHECK_ROOT/skills/test-skill"
+  cat > "$CHECK_ROOT/skills/test-skill/SKILL.md" <<'EOF'
+---
+name: test-skill
+description: A test skill. Use when testing. Not for production.
+license: MIT
+metadata:
+  version: "1.0.0"
+---
+EOF
+}
+
 make_repo() {
   REPO="$(mktemp -d "$TMP_ROOT/repo.XXXXXX")"
   git -C "$SRC" archive HEAD | tar -x -C "$REPO" || return 1
@@ -273,6 +304,20 @@ printf 'line with spaces   \n' > "$REPO/spacing.txt"
 git -C "$REPO" add spacing.txt
 expect_fail_with "T3 trailing whitespace fails" "trailing whitespace" commit_case "T3: add spacing fixture"
 
+fake_secret_line="$(printf '+API_%s = "%s"' 'KEY' 'not-a-real-value')"
+
+make_repo || exit 1
+mkdir -p "$REPO/evals/fixtures/demo"
+printf '%s\n' "$fake_secret_line" > "$REPO/evals/fixtures/demo/feature.patch"
+git -C "$REPO" add evals/fixtures/demo/feature.patch
+expect_pass "T3 fixture patch may plant a fake generic secret" commit_case "T3: add fixture patch"
+
+make_repo || exit 1
+mkdir -p "$REPO/evals/other"
+printf '%s\n' "$fake_secret_line" > "$REPO/evals/other/feature.patch"
+git -C "$REPO" add evals/other/feature.patch
+expect_fail_with "T3 generic secret outside fixtures still fails" "generic secret" commit_case "T3: add other patch"
+
 make_repo || exit 1
 marker="$(printf '%7s' '' | tr ' ' '<')"
 printf '%s branch\n' "$marker" > "$REPO/conflict.txt"
@@ -310,6 +355,50 @@ expect_fail_with "T5 version bumped without changelog fails" "no CHANGELOG" prep
 
 make_repo || exit 1
 expect_pass "T5 delete ref line passes" prepush_delete
+
+printf 'T6 release version\n'
+REPO="$SRC"
+rv_unreleased="$(mktemp "$TMP_ROOT/changelog.XXXXXX")"
+printf '# Changelog\n\n## [Unreleased]\n\n## [1.0.0] - 2026-11-26\n' > "$rv_unreleased"
+expect_output "T6 Unreleased prints nothing" "" "$SRC/scripts/release-version.sh" "$rv_unreleased"
+
+rv_released="$(mktemp "$TMP_ROOT/changelog.XXXXXX")"
+printf '# Changelog\n\n## [1.0.0] - 2026-11-26\n\n## [0.9.0] - 2026-01-01\n' > "$rv_released"
+expect_output "T6 released heading prints version" "1.0.0" "$SRC/scripts/release-version.sh" "$rv_released"
+
+rv_bad="$(mktemp "$TMP_ROOT/changelog.XXXXXX")"
+printf '# Changelog\n\n## [1.0]\n' > "$rv_bad"
+expect_fail_with "T6 bad version format fails" "bad heading" "$SRC/scripts/release-version.sh" "$rv_bad"
+expect_fail_with "T6 missing file fails" "not found" "$SRC/scripts/release-version.sh" "$TMP_ROOT/missing.md"
+
+printf 'T7 check-skills validation\n'
+REPO="$SRC"
+make_check_fixture
+awk 'NR == 2 { print "extra: value" } { print }' "$CHECK_ROOT/skills/test-skill/SKILL.md" > "$CHECK_ROOT/skill.tmp"
+mv "$CHECK_ROOT/skill.tmp" "$CHECK_ROOT/skills/test-skill/SKILL.md"
+expect_fail_with "T7 frontmatter whitelist fails" "frontmatter key" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
+
+make_check_fixture
+sed 's/version: "1.0.0"/version: "one"/' "$CHECK_ROOT/skills/test-skill/SKILL.md" > "$CHECK_ROOT/skill.tmp"
+mv "$CHECK_ROOT/skill.tmp" "$CHECK_ROOT/skills/test-skill/SKILL.md"
+expect_fail_with "T7 metadata.version format fails" "must use X.Y.Z" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
+
+make_check_fixture
+sed 's/ Not for production\.//' "$CHECK_ROOT/skills/test-skill/SKILL.md" > "$CHECK_ROOT/skill.tmp"
+mv "$CHECK_ROOT/skill.tmp" "$CHECK_ROOT/skills/test-skill/SKILL.md"
+expect_fail_with "T7 description phrases fail" "Not for" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
+
+make_check_fixture
+mkdir -p "$CHECK_ROOT/skills/test-skill/references"
+printf '# Detail\n' > "$CHECK_ROOT/skills/test-skill/references/detail.md"
+printf '\n`references/detail.md`\n' >> "$CHECK_ROOT/skills/test-skill/SKILL.md"
+expect_fail_with "T7 reference route fails" "when-to-read route" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
+
+make_check_fixture
+description="$(awk 'BEGIN { for (i = 0; i < 1025; i++) printf "é" }')"
+awk -v description="$description" '/^description:/ { print "description: " description; next } { print }' "$CHECK_ROOT/skills/test-skill/SKILL.md" > "$CHECK_ROOT/skill.tmp"
+mv "$CHECK_ROOT/skill.tmp" "$CHECK_ROOT/skills/test-skill/SKILL.md"
+expect_fail_with "T7 UTF-8 description counts characters" "description is 1025 chars" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
 
 printf '%d passed, %d failed\n' "$PASSES" "$FAILS"
 if [ "$FAILS" -gt 0 ]; then

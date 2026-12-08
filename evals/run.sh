@@ -1,16 +1,19 @@
 #!/usr/bin/env bash
-# Runs the benchmark: fresh workdir, agent on evals/prompt.md, grade, diff.
+# Runs the benchmark: fresh workdir, agent on the fixture prompt, grade, diff.
 #
 # Usage: evals/run.sh <claude|codex|opencode|agy> <with|baseline> [runs]
 #
-# Results go to evals/results/<stamp>-<tool>-<mode>-<n>/:
+# Results go to evals/results/<stamp>-<fixture>-<tool>-<mode>-<n>/:
 #   transcript.jsonl  agent output     grade.json  objective checks
 #   run.diff          agent's changes  workdir     path of the workdir
+# Two-phase fixtures also save transcript-phase2.jsonl, agent-phase2.stderr,
+# and run-phase1.diff.
 #
 # Override the agent command with AGENT_CMD (the prompt is appended as the
 # last argument), e.g. AGENT_CMD="claude -p --model sonnet".
 # Claude runs ignore user config (--setting-sources project, auto memory off)
-# and use BENCH_MODEL (default: sonnet). In mode "with", the skill is copied
+# and use BENCH_MODEL (default: sonnet) and BENCH_EFFORT (default: the
+# model's own, i.e. no --effort flag), e.g. BENCH_EFFORT=high. In mode "with", the skill is copied
 # into the workdir (.claude/skills/grimoire) and git-excluded from the diff.
 # OpenCode runs ignore user config: XDG_CONFIG_HOME points to a temp dir
 # (auth stays in XDG_DATA_HOME), OPENCODE_DISABLE_CLAUDE_CODE=1, and --standalone
@@ -30,9 +33,19 @@ tool="${1:?usage: evals/run.sh <claude|codex|opencode|agy> <with|baseline> [runs
 [ "$tool" != "antigravity" ] || tool="agy"
 mode="${2:?usage: evals/run.sh <tool> <with|baseline> [runs]}"
 runs="${3:-1}"
+fixture="${4:-${FIXTURE:-pricing}}"
+fixture_dir="$repo/evals/fixtures/$fixture"
+[ -f "$fixture_dir/prompt.md" ] || { echo "Unknown fixture: $fixture" >&2; exit 2; }
+if [ "$mode" = baseline ] && [ -f "$fixture_dir/with-only" ]; then
+  echo "Skipping baseline: fixture '$fixture' is marked with-only; run it in 'with' mode." >&2
+  exit 0
+fi
 skill_links=("$HOME/.claude/skills/grimoire" "$HOME/.agents/skills/grimoire" "$HOME/.gemini/config/skills/grimoire")
 
 bench_model="${BENCH_MODEL:-sonnet}"
+bench_effort="${BENCH_EFFORT:-}"
+effort_args=()
+[ -z "$bench_effort" ] || effort_args=(--effort "$bench_effort")
 opencode_model="${OPENCODE_MODEL:-}"
 oc_model_args=()
 [ -z "$opencode_model" ] || oc_model_args=(--model "$opencode_model")
@@ -42,6 +55,7 @@ agy_model_args=()
 
 case "$tool" in
   claude) default_cmd=(claude -p --setting-sources project --model "$bench_model"
+                       ${effort_args[@]+"${effort_args[@]}"}
                        --allowedTools "Read,Edit,Write,Bash,Glob,Grep,Skill"
                        --output-format stream-json --verbose) ;;
   codex) default_cmd=(codex exec --full-auto) ;;
@@ -103,7 +117,21 @@ case "$mode" in
   *) echo "Unknown mode: $mode (with, baseline)" >&2; exit 2 ;;
 esac
 
-prompt="$(sed '1,/^---$/d' "$repo/evals/prompt.md" | sed '/./,$!d')"
+prompt_body() {
+  if grep -q '^---$' "$1"; then
+    sed '1,/^---$/d' "$1" | sed '/./,$!d'
+  else
+    cat "$1"
+  fi
+}
+
+prompt="$(prompt_body "$fixture_dir/prompt.md")"
+has_phase2=false
+phase2_prompt=""
+if [ -f "$fixture_dir/prompt-phase2.md" ]; then
+  has_phase2=true
+  phase2_prompt="$(prompt_body "$fixture_dir/prompt-phase2.md")"
+fi
 stamp="$(date +%Y%m%d-%H%M%S)"
 
 # Write only the provider block of the user's opencode config to $1/opencode/opencode.json.
@@ -174,21 +202,43 @@ with os.fdopen(fd, "w") as fh:
 PY
 }
 
+run_agent() {
+  local run_prompt="$1" transcript="$2" stderr="$3"
+  if ! (cd "$wd" && export PYTHONDONTWRITEBYTECODE=1 && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; write_oc_providers "$cfg"; }; } && "${agent_cmd[@]}" "$run_prompt") > "$transcript" 2> "$stderr"; then
+    echo "   agent exited non-zero, see $stderr"
+  fi
+}
+
+write_phase1_diff() {
+  local destination="$1" temp_index
+  temp_index="$(mktemp)"
+  cp "$wd/.git/index" "$temp_index"
+  GIT_INDEX_FILE="$temp_index" git -C "$wd" add -A -N
+  GIT_INDEX_FILE="$temp_index" git -C "$wd" diff bench-base > "$destination"
+  rm -f "$temp_index"
+}
+
 for n in $(seq 1 "$runs"); do
-  out="$repo/evals/results/$stamp-$tool-$mode-$n"
+  out="$repo/evals/results/$stamp-$fixture-$tool-$mode-$n"
   mkdir -p "$out"
-  wd="$("$repo/evals/setup.sh")"
+  wd="$("$repo/evals/setup.sh" "" "$fixture")"
   echo "$wd" > "$out/workdir"
+  # Record the agent command so model and effort stay traceable per run.
+  printf '%s\n' "${agent_cmd[*]}" > "$out/agent-cmd"
   if [ "$mode" = with ] && [ "$tool" = claude ]; then copy_skill .claude/skills; fi
   if [ "$mode" = with ] && [ "$tool" = opencode ]; then copy_skill .opencode/skills; fi
   if [ "$mode" = with ] && [ "$tool" = agy ]; then copy_skill .agents/skills; fi
   echo "== run $n/$runs: $tool $mode (workdir $wd)"
 
-  if ! (cd "$wd" && { [ "$tool" != claude ] || export CLAUDE_CODE_DISABLE_AUTO_MEMORY=1; } && { [ "$tool" != opencode ] || { cfg="$(mktemp -d)"; trap 'rm -rf "$cfg"' EXIT; export XDG_CONFIG_HOME="$cfg" OPENCODE_DISABLE_CLAUDE_CODE=1; write_oc_providers "$cfg"; }; } && "${agent_cmd[@]}" "$prompt") > "$out/transcript.jsonl" 2> "$out/agent.stderr"; then
-    echo "   agent exited non-zero, see $out/agent.stderr"
+  run_agent "$prompt" "$out/transcript.jsonl" "$out/agent.stderr"
+
+  if $has_phase2; then
+    write_phase1_diff "$out/run-phase1.diff"
+    run_agent "$phase2_prompt" "$out/transcript-phase2.jsonl" "$out/agent-phase2.stderr"
   fi
 
-  python3 "$repo/evals/grader/grade.py" "$wd" > "$out/grade.json" 2> "$out/grade.txt" || true
+  BENCH_PHASE1_DIFF="$out/run-phase1.diff" \
+    python3 "$repo/evals/grader/grade.py" "$wd" "$fixture" > "$out/grade.json" 2> "$out/grade.txt" || true
   sed 's/^/   /' "$out/grade.txt"
   git -C "$wd" add -A -N
   git -C "$wd" diff bench-base > "$out/run.diff"
