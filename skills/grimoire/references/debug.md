@@ -5,23 +5,23 @@ Use for a failure with an unknown cause. A small fix with a known cause stays in
 ## Rules
 
 - Find the cause before you change code. Do not guess and patch.
-- Change one thing at a time. Undo a change that did not help before you try the next one.
-- Never weaken, skip, or delete a test to make it pass. Never hide an error to make a symptom go away.
+- Change one thing at a time. Undo a change that did not help.
+- Never weaken, skip, or delete a test to make it pass. Never hide an error.
 - Keep short notes of what you tried and what you saw. For multi-step work, use `task-log`.
-- Stop after 3 failed fixes. Report what you tried, what you ruled out, and what you suspect. New symptoms after each fix point to a design problem.
+- Stop after 3 failed fixes. Report what you tried, what you ruled out, and what you suspect.
 
 ## Steps
 
-0. **Production only: mitigate first.** If users are harmed now, propose a rollback, a feature flag, or another safe stop, and ask before you act. Call it a mitigation, not a fix. Then continue.
-1. **Gather evidence.** Read the exact error, stack trace, logs, versions, and recent changes (commits, deploys, config). Find a version, input, or similar code that works, and list how it differs. Grep `Signature:` lines in `.grimoire/debug/` for the error text or test name; open only a matching case, and treat it as a lead, not a fact. Separate facts from assumptions. Without production access, ask the user for missing evidence.
-2. **Reproduce.** Write the smallest failing test or command that shows the bug, and run it to see it fail. Never try things out in production. If you cannot reproduce it, stop: report the evidence, and propose logging or checks that would catch it next time.
+0. **Production only: mitigate first.** If users are harmed now, propose a rollback or flag and ask first. Call it a mitigation, not a fix.
+1. **Gather evidence.** Read the exact error, trace, logs, and recent changes. Find a version, input, or similar code that works, and list how it differs. Grep `Signature:` lines in `.grimoire/debug/` for the error text or test name; a match is a lead, not a fact. Separate facts from assumptions. Without production access, ask the user for missing evidence.
+2. **Reproduce.** Write the smallest failing test or command that shows the bug, and run it to see it fail. If you cannot reproduce it, stop: report the evidence, and propose logging or checks that would catch it next time.
 3. **Test hypotheses.** Write each one as "X causes it because Y, so Z should happen when I check W." Test the most likely one first. Narrow the search with a smaller input, `git bisect`, or added logging. Events that occur together may share a hidden cause.
 4. **Fix the root cause.** Explain why the bug happens, not only where. Make one fix for that cause, with no refactors or unrelated changes. If you can only fix the symptom for now, label it a workaround and name the real cause.
 5. **Verify and report.** Run the reproduce test (it must now pass) and the full suite. List other places with the same pattern, but fix them only if the user asks. Write the case file (below) yourself, then confirm it exists before you report.
 
 ## Report
 
-Use exactly these labels, one line or short paragraph each:
+Use exactly these labels:
 
 - Symptom: what failed, and how to reproduce it.
 - Cause: why it happened, with the evidence.

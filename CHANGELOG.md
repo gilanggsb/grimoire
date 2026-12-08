@@ -6,6 +6,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.10.3: trim `debug.md` wording so the merged sub-command stays under the 10% growth limit; no rule
+  removed. Size: 31395 -> 31086 B (-309 B, ~-77 est. tokens, -1.0%).
 - `grimoire` 0.10.2: the agent that writes the `debug` report writes the case file itself and confirms it exists;
   it no longer delegates it. A bench run passed the rule to a sub-agent as "if appropriate" and no file was written.
   Size: 31338 -> 31395 B (+57 B, ~14 est. tokens, +0.2%).
