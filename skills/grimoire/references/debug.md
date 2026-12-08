@@ -17,7 +17,7 @@ Use for a failure with an unknown cause. A small fix with a known cause stays in
 2. **Reproduce.** Write the smallest failing test or command that shows the bug, and run it to see it fail. Never try things out in production. If you cannot reproduce it, stop: report the evidence, and propose logging or checks that would catch it next time.
 3. **Test hypotheses.** Write each one as "X causes it because Y, so Z should happen when I check W." Test the most likely one first. Narrow the search with a smaller input, `git bisect`, or added logging. Events that occur together may share a hidden cause.
 4. **Fix the root cause.** Explain why the bug happens, not only where. Make one fix for that cause, with no refactors or unrelated changes. If you can only fix the symptom for now, label it a workaround and name the real cause.
-5. **Verify and report.** Run the reproduce test (it must now pass) and the full suite. List other places with the same pattern, but fix them only if the user asks. Write the case file (below) before you report.
+5. **Verify and report.** Run the reproduce test (it must now pass) and the full suite. List other places with the same pattern, but fix them only if the user asks. Write the case file (below) yourself, then confirm it exists before you report.
 
 ## Report
 
@@ -36,5 +36,5 @@ Use exactly these labels, one line or short paragraph each:
 - Path: `.grimoire/debug/YYYY-MM-DD-<slug>.md`, at most 15 lines.
 - First line: `Signature: <exact error text, test name, or symptom>`. Then the report labels and `Files:`.
 - Keep at most 20 cases; delete the oldest first.
-- If another agent makes the fix, pass this rule on.
+- The agent that writes the report writes the case file. Do not delegate it.
 - Commit it with the fix unless project instructions say otherwise.

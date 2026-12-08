@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.10.2: the agent that writes the `debug` report writes the case file itself and confirms it exists;
+  it no longer delegates it. A bench run passed the rule to a sub-agent as "if appropriate" and no file was written.
+  Size: 31338 -> 31395 B (+57 B, ~14 est. tokens, +0.2%).
 - `grimoire` 0.10.1: `debug` writes a case file after every verified fix unless the error message alone showed
   the cause, always for order-dependent, flaky, cross-module, or production bugs; step 5 now names the case file and
   a delegated fixer gets the rule. A bench run skipped the file for an order-dependent bug. Size: 31192 -> 31338 B (+146 B, ~37 est. tokens, +0.5%).
