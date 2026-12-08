@@ -25,13 +25,14 @@ When AI agents work on production codebases, they frequently stumble into well-k
 
 ## Skills & Capabilities
 
-Grimoire is structured as one unified umbrella skill (`grimoire`) offering five focused sub-commands:
+Grimoire is structured as one unified umbrella skill (`grimoire`) offering six focused sub-commands:
 
 | Sub-command | Purpose | Primary Target | Loaded Reference |
 |---|---|---|---|
 | [`code-rules`](#1-code-rules-engineering-discipline--karpathy-safeguards) | Surgical coding standards, verification loops, edge-case coverage, and review checklists. | Runtime code & diffs | [`references/code-rules.md`](skills/grimoire/references/code-rules.md) |
 | [`task-log`](#2-task-log-stateful-progress--cross-session-resume) | Bounded, stateful progress tracking for multi-step tasks without root clutter. | `.grimoire/progress.md` | [`references/task-log.md`](skills/grimoire/references/task-log.md) |
 | [`init`](#3-init-per-project-configuration) | Scaffolds per-project settings and git policies. | `.grimoire/grimoire-settings.json` | [`references/settings.md`](skills/grimoire/references/settings.md) |
+| `debug` | Root-cause debugging: evidence, reproduce, one-change hypotheses, one verified fix. | Failures & incidents | [`references/debug.md`](skills/grimoire/references/debug.md) |
 | [`plan`](#4-plan-proportional-verifiable-plans) | Sizes the work, compares approaches, and writes verifiable tasks; executes saved plans. | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
 | `clean` | Lists plans and deletes only after confirmation (explicit-only). | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
 

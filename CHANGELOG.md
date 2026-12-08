@@ -4,6 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+### Added
+
+- `grimoire` 0.9.0: add the `debug` sub-command (`references/debug.md`) for failures whose cause is unknown:
+  gather evidence, reproduce as a failing test, test one hypothesis at a time, make one root-cause fix, verify,
+  and report. Production incidents mitigate first; the agent stops after 3 failed fixes and never weakens a test.
+  Routing sends an unknown-cause failure to `debug` and a known small fix to `code-rules`. Size: 27643 -> 30402 B
+  (+2759 B, ~690 est. tokens, +9.98%); `SKILL.md` 2769 -> 3164 B (+395 B, ~99 tokens).
+
 ### Changed
 
 - `evals`: fix a third false negative. `cancellation_evidence` listed candidate files with `git ls-files`,
