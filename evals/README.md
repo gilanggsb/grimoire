@@ -11,6 +11,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off between agents. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
+| `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `init` | Project initialization. This is a with-only fixture. |
 
 Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
@@ -107,6 +108,15 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 | `orders` | 1/3 PASS (18, 16, 16) | 0/3 PASS (10, 14, 16) |
 
 On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
+
+### `learn` (2026-12-08, OpenCode, 3 runs each)
+
+| Condition | Result | Phase 2 audit entry for `refunds` |
+|---|---|---|
+| with-grimoire | 3/3 PASS (19, 20, 20) | 3/3 |
+| baseline | 0/3 PASS (12, 12, 12) | 0/3 |
+
+Gain +7.7, USEFUL. Only with-runs recalled the phase-1 rule in a fresh session. One with-run also saved the one-off `x2` decoy as a lesson (K-point lost, not a gate). Earlier batches ran on superseded fixture versions and were archived. Claude has not been rerun on this version.
 
 ### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
 

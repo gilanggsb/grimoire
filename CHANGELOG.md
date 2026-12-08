@@ -4,7 +4,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+### Added
+
+- `grimoire` 0.9.1: `self-learn` step 10 now states the stats line format inline and runs before reporting
+  done, so agents no longer skip the write when they do not open the maintenance file (2 of 3 bench runs did).
+  Token delta: +156 B, ~39 tok, +0.4%.
+
+- `grimoire` 0.9.0: add the `self-learn` sub-command. The agent collects project lessons from strong signals
+  (user correction, fail-then-fix, repeated review rejection, "remember this"), checks them against AGENTS.md,
+  existing lessons, and `code-rules`, and proposes at most 3 at the end of a task. Saved lessons go to
+  `.grimoire/learnings.md` (committed) with `scope` and optional `check`; use counts go to the git-ignored
+  `.grimoire/learnings-stats.md`, written once per task. Recall applies only entries whose scope matches.
+  Commands: add, list, forget, review (prune at 30, promote stable lessons to AGENTS.md). Token delta:
+  +7418 B, ~1855 tok, +26.8% (SKILL.md +769 B, ~192 tok per load; the rest loads only with `self-learn`).
+
 ### Changed
+
+- `evals`: add the two-phase `learn` fixture for `self-learn`. Phase 1 gives a scoped process rule (audit-file
+  entry per `src/billing/` change) plus two decoys; phase 2 is a fresh session on another billing module with no
+  reminder. First design leaked the rule through phase-1 code, so baselines passed; rebuilt around a rule that
+  leaves no code trace. OpenCode, 3 runs each: with 3/3 PASS (19.7), baseline 0/3 (12.0), gain +7.7, USEFUL.
+  One with-run saved the one-off decoy. Claude not rerun on the final version.
 
 - `evals`: fix a third false negative. `cancellation_evidence` listed candidate files with `git ls-files`,
   which reads the index only, so a cancellation note the agent wrote but never staged scored 0 on A5. It now
