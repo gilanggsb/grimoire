@@ -36,7 +36,7 @@ Run when the user asks, or propose it when learnings.md passes 30 entries. Show 
 
 1. Stale: an entry whose rule no longer matches the code (renamed path, removed tool). Propose forget or edit.
 2. Merge: two entries with the same scope and overlapping rules. Propose one merged entry with the lower ID.
-3. Prune (when over 30): rank by last used (oldest first), then uses (lowest first). Entries with no stats line count as never used, but keep entries saved in the last 30 days. Propose the bottom entries until the count is 30.
+3. Prune (when over 30): rank by last used (oldest first), then uses (lowest first). Entries with no stats line count as never used, but keep the 10 newest IDs. Propose the bottom entries until the count is 30.
 4. Promote: an entry with 5+ uses or 1+ check failure is stable. Propose moving its rule into AGENTS.md (or the project's coding rules), then delete the entry and its stats line. A lesson in AGENTS.md is loaded every time and needs no recall.
 
 Keep the review message short: one line per proposal, `ID action reason`.

@@ -185,7 +185,7 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     3971 B    34689 B    38660 B         9665
+grimoire                     3971 B    34720 B    38691 B         9672
 ```
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **3,971 B**).
