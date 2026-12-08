@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.10.0: `debug` reports now use fixed labels (Symptom, Cause, Fix, Evidence, Impact). After a verified
+  fix with a non-obvious cause, the agent writes a case file in `.grimoire/debug/` (at most 15 lines, a `Signature:`
+  first line, at most 20 files, oldest deleted, committed by default) and greps those signatures before it
+  gathers evidence. The folder holds bug cases only. Size: 30402 -> 31192 B (+790 B, ~198 est. tokens, +2.6%).
 - `grimoire` 0.9.0: add the `debug` sub-command (`references/debug.md`) for failures whose cause is unknown:
   gather evidence, reproduce as a failing test, test one hypothesis at a time, make one root-cause fix, verify,
   and report. Production incidents mitigate first; the agent stops after 3 failed fixes and never weakens a test.
