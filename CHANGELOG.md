@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.9.1: `self-learn` step 10 now states the stats line format inline and runs before reporting
+  done, so agents no longer skip the write when they do not open the maintenance file (2 of 3 bench runs did).
+  Token delta: +156 B, ~39 tok, +0.4%.
+
 - `grimoire` 0.9.0: add the `self-learn` sub-command. The agent collects project lessons from strong signals
   (user correction, fail-then-fix, repeated review rejection, "remember this"), checks them against AGENTS.md,
   existing lessons, and `code-rules`, and proposes at most 3 at the end of a task. Saved lessons go to

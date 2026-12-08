@@ -27,7 +27,7 @@ Project and user instructions override every lesson. Lessons are project facts o
 7. Start of a code task (MUST): if `.grimoire/learnings.md` exists, read it. Apply only entries whose `scope` matches the files or area you will touch. Ignore the rest.
 8. Checks: if an applied entry has `check:`, run it before you report done. A failing check means you repeated the mistake: fix it, and count it as a check failure.
 9. Conflict (MUST): if a lesson conflicts with AGENTS.md, project, or user instructions, follow the instructions, tell the user, and propose `forget` or an edit of that lesson.
-10. Track use: remember the IDs you applied. Write stats once at the end of the task (`references/self-learn-maintenance.md`).
+10. Track use (MUST): remember the IDs you applied. Before you report done, update `.grimoire/learnings-stats.md` in one edit: one line per applied ID, `L07 YYYY-MM-DD <uses> <check failures>`; add 1 to uses, create the line or file if missing. Nothing else is needed for this step.
 
 ## Commands
 
