@@ -12,6 +12,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.11.4: merge the `debug` Reproduce work (built as 0.11.1-0.11.3 on its own branch, entries below)
+  with the `Fixed` 0.11.1 above. Both branches used 0.11.1, so the merged skill takes a new patch version. Size vs
+  development: 38691 -> 39680 B (+989 B, ~247 est. tokens, +2.56%).
+- `grimoire` 0.11.3: `debug` Reproduce derives the likely UI path from the code, labeled "not verified on a device",
+  when the user's exact path is unknown; it never drops the UI steps. An OpenCode run on 0.11.2 gave only the test
+  command because the UI path was unverified, and wrote the UI steps only when the user asked. Size: 39506 -> 39649 B
+  (+143 B, ~36 est. tokens, +0.36%).
+- `grimoire` 0.11.2: `debug` Reproduce requires UI steps (with timing) for a user-visible bug; the test command is
+  added on its own line, not instead. An OpenCode run on a mobile bug gave only a `_test.dart` command because the
+  template said "command, or UI steps". Size: 39273 -> 39506 B (+233 B, ~58 est. tokens, +0.59%).
+- `grimoire` 0.11.1: the `debug` report adds a `Reproduce:` template (setup, action, before fix, after fix) so the
+  user can verify the bug and the fix without the agent; it covers flaky runs, a safe local variant when access is
+  missing, and the rerun command. Size: 38660 -> 39273 B (+613 B, ~153 est. tokens, +1.59%).
 - `grimoire` 0.11.0: merge the `debug` sub-command (built as 0.9.0-0.10.3 on its own branch, entries below) with
   `self-learn` (0.9.0-0.9.1). Both branches used 0.9.0, so the merged skill takes a new minor version.
   `.grimoire/debug/` holds bug cases; `.grimoire/learnings.md` holds lessons from `self-learn`. Size vs development:
