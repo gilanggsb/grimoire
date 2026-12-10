@@ -6,6 +6,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Fixed
 
+- `grimoire` 0.12.1: `debug` step 5 no longer always requires a case file; it follows the Case file rules, so a
+  trivial bug needs only its regression test. The two places disagreed before. Size: 40552 -> 40576 B (+24 B,
+  ~6 est. tokens, +0.06%).
 - `grimoire` 0.11.1: `self-learn` prune now keeps the 10 newest IDs (entries have no saved date). `debug` lists
   `Files:` in the labels and greps old signatures first, as 0.10.0 intended. Size: 38660 -> 38691 B (+31 B,
   ~7 est. tokens, +0.08%).
