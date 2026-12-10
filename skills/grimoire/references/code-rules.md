@@ -26,6 +26,7 @@ One agent may hold several roles.
 9. **No obvious waste:** no N+1 queries, no nested loops over large data when a lookup works, no repeated allocation or I/O in hot paths.
 10. **Clean diff:** no added debug code, dead code, commented-out code, or TODO without context. Update docs your change makes wrong. Other doc edits are out of scope.
 11. **Evidence:** end with: "Commands run: ... / Results: ... / Not run: <list with reason, or none>". The last check runs after the last edit. Never claim a check passed without output. Verify each goal at most 3 times. Retry until verified, within that cap. After the 3rd failed attempt, stop, report what failed with command output, and ask the user what to do.
+12. **Readability:** code you add or change must be easy to read, not only working. Each function or component has one job; nesting is about 3 levels or less. Size: follow the project's lint limits; if none, a function stays under about 50 lines and a file under about 300 lines. Split past that by job. UI: split a long component into named parts; when the same UI appears a second time, extract one shared component. Splitting by job is not speculative abstraction. Existing code you do not touch stays as is (MUST 1); report a bulky part you build on.
 
 ## SHOULD
 
