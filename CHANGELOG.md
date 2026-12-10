@@ -12,6 +12,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.12.0: `code-rules` MUST 12 Readability. Added or changed code keeps one job per function or
+  component, nesting about 3, and size limits (project lint, else function ~50 and file ~300 lines); long UI
+  components split, repeated UI becomes one shared component. Before, readability lived only in the review
+  checklist as notes, so implementers shipped "works" code with bulky functions. The checklist now treats its
+  first four items as MUST fails. Size: 39680 -> 40552 B (+872 B, ~218 est. tokens, +2.20%).
 - `grimoire` 0.11.4: merge the `debug` Reproduce work (built as 0.11.1-0.11.3 on its own branch, entries below)
   with the `Fixed` 0.11.1 above. Both branches used 0.11.1, so the merged skill takes a new patch version. Size vs
   development: 38691 -> 39680 B (+989 B, ~247 est. tokens, +2.56%).
