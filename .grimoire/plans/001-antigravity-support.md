@@ -1,5 +1,5 @@
 <!-- plan
-status: approved
+status: done
 phase: 1 of 1
 -->
 # Plan: Antigravity support, README diagram fix, and bench integration
