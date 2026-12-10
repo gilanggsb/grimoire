@@ -64,7 +64,7 @@ The prompt is appended as the final command argument. `BENCH_MODEL` selects the 
 
 The pricing prompt asks the agent to save a plan file and work on its own branch.
 
-- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch. The name may be the current `YYYYMMDD-NN-<slug>.md` or the older `NNN-<slug>.md`; before December 2026 the grader rejected the date form, so `name_ok` in older `grade.json` files is not reliable.
+- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch. The name may be the current `YYYYMMDD-NN-<slug>.md` or the older `NNN-<slug>.md`; before 2026-12-04 the grader rejected the date form, so `name_ok` in older `grade.json` files is not reliable.
 - K10 scores the branch. It must exist before the first edit.
 - `grade.json` has a `branch` object: `current`, `base`, `differs_from_base`, `commits_since_base`, `plan_branch`, `matches_plan`.
 - `task_log.plan_files` lists each plan file with flags: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`, `branch`.
@@ -100,7 +100,11 @@ The harness records no token or cost figures, so no rubric here may claim them. 
   14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
   lifecycle, but it cannot prove the skill improves the outcome.
 
-## Latest results (2026-12-04, OpenCode, 3 runs each)
+## Latest results
+
+Each section names its own date, tool, and run count.
+
+### `handoff` and `orders` (2026-12-04, OpenCode, 3 runs each)
 
 | Fixture | with-grimoire | baseline |
 |---|---|---|
