@@ -8,7 +8,8 @@ First public release. One `grimoire` skill (now 0.12.1) with seven sub-commands:
 `task-log`, `self-learn`, `init`, and `clean`. It installs into Claude Code, OpenCode, Codex, and Antigravity
 with `install.sh`. Version 0.x: rules may still change between minor versions. Benchmark status: `self-learn`
 shows a gain (+7.7 on OpenCode); the other sub-commands have no proven gain yet (see `evals/README.md`). The
-entries below are the full history.
+entries below are the full history. Size vs the previous `main`: 38660 -> 40576 B (+1916 B, ~479 est. tokens,
++5.0%).
 
 ### Fixed
 
