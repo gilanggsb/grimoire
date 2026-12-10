@@ -3,7 +3,7 @@ name: grimoire
 description: Shared coding rules, root-cause debugging, focused planning, task tracking, and Grimoire settings management. Use when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when debugging a failing test, CI error, crash, or production incident, or finding a bug's root cause (debug); when planning a multi-session or multi-area change, breaking work into tasks, or executing a saved plan (plan); when a multi-step task needs .grimoire/progress.md, a resume in a new session, or a hand-off to another agent (task-log); when the user corrects the agent, says remember this, or manages project lessons in .grimoire/learnings.md (self-learn); or when creating or editing .grimoire settings, or the user invokes grimoire init (init). Not for answering questions, explaining code, one-off questions, or non-code writing.
 license: MIT
 metadata:
-  version: "0.11.0"
+  version: "0.12.1"
 ---
 
 # Grimoire

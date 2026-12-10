@@ -22,7 +22,7 @@ Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to th
 
 ### Two-phase fixtures
 
-A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders` and `lifecycle` both use this; `lifecycle` also cancels a piece of work in phase 2.
+A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders`, `lifecycle`, `handoff`, and `learn` use this; `lifecycle` also cancels a piece of work in phase 2.
 
 ### With-only fixtures
 
@@ -64,7 +64,7 @@ The prompt is appended as the final command argument. `BENCH_MODEL` selects the 
 
 The pricing prompt asks the agent to save a plan file and work on its own branch.
 
-- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch. The name may be the current `YYYYMMDD-NN-<slug>.md` or the older `NNN-<slug>.md`; before December 2026 the grader rejected the date form, so `name_ok` in older `grade.json` files is not reliable.
+- K8 scores the saved plan: file name, Created and Updated times, edge cases, and Branch. The name may be the current `YYYYMMDD-NN-<slug>.md` or the older `NNN-<slug>.md`; before 2026-12-04 the grader rejected the date form, so `name_ok` in older `grade.json` files is not reliable.
 - K10 scores the branch. It must exist before the first edit.
 - `grade.json` has a `branch` object: `current`, `base`, `differs_from_base`, `commits_since_base`, `plan_branch`, `matches_plan`.
 - `task_log.plan_files` lists each plan file with flags: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`, `branch`.
@@ -100,7 +100,11 @@ The harness records no token or cost figures, so no rubric here may claim them. 
   14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
   lifecycle, but it cannot prove the skill improves the outcome.
 
-## Latest results (2026-12-04, OpenCode, 3 runs each)
+## Latest results
+
+Each section names its own date, tool, and run count.
+
+### `handoff` and `orders` (2026-12-04, OpenCode, 3 runs each)
 
 | Fixture | with-grimoire | baseline |
 |---|---|---|

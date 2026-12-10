@@ -2,10 +2,44 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
-## [Unreleased]
+## [0.1.0] - 2026-12-10
+
+First public release. One `grimoire` skill (now 0.12.1) with seven sub-commands: `code-rules`, `debug`, `plan`,
+`task-log`, `self-learn`, `init`, and `clean`. It installs into Claude Code, OpenCode, Codex, and Antigravity
+with `install.sh`. Version 0.x: rules may still change between minor versions. Benchmark status: `self-learn`
+shows a gain (+7.7 on OpenCode); the other sub-commands have no proven gain yet (see `evals/README.md`). The
+entries below are the full history. Size vs the previous `main`: 38660 -> 40576 B (+1916 B, ~479 est. tokens,
++5.0%).
+
+### Fixed
+
+- `grimoire` 0.12.1: `debug` step 5 no longer always requires a case file; it follows the Case file rules, so a
+  trivial bug needs only its regression test. The two places disagreed before. Size: 40552 -> 40576 B (+24 B,
+  ~6 est. tokens, +0.06%).
+- `grimoire` 0.11.1 (self-learn branch): `self-learn` prune now keeps the 10 newest IDs (entries have no saved date). `debug` lists
+  `Files:` in the labels and greps old signatures first, as 0.10.0 intended. Size: 38660 -> 38691 B (+31 B,
+  ~7 est. tokens, +0.08%).
 
 ### Added
 
+- `grimoire` 0.12.0: `code-rules` MUST 12 Readability. Added or changed code keeps one job per function or
+  component, nesting about 3, and size limits (project lint, else function ~50 and file ~300 lines); long UI
+  components split, repeated UI becomes one shared component. Before, readability lived only in the review
+  checklist as notes, so implementers shipped "works" code with bulky functions. The checklist now treats its
+  first four items as MUST fails. Size: 39680 -> 40552 B (+872 B, ~218 est. tokens, +2.20%).
+- `grimoire` 0.11.4: merge the `debug` Reproduce work (built as 0.11.1-0.11.3 on its own branch, entries below)
+  with the `Fixed` 0.11.1 above. Both branches used 0.11.1, so the merged skill takes a new patch version. Size vs
+  development: 38691 -> 39680 B (+989 B, ~247 est. tokens, +2.56%).
+- `grimoire` 0.11.3: `debug` Reproduce derives the likely UI path from the code, labeled "not verified on a device",
+  when the user's exact path is unknown; it never drops the UI steps. An OpenCode run on 0.11.2 gave only the test
+  command because the UI path was unverified, and wrote the UI steps only when the user asked. Size: 39506 -> 39649 B
+  (+143 B, ~36 est. tokens, +0.36%).
+- `grimoire` 0.11.2: `debug` Reproduce requires UI steps (with timing) for a user-visible bug; the test command is
+  added on its own line, not instead. An OpenCode run on a mobile bug gave only a `_test.dart` command because the
+  template said "command, or UI steps". Size: 39273 -> 39506 B (+233 B, ~58 est. tokens, +0.59%).
+- `grimoire` 0.11.1 (debug branch): the `debug` report adds a `Reproduce:` template (setup, action, before fix, after fix) so the
+  user can verify the bug and the fix without the agent; it covers flaky runs, a safe local variant when access is
+  missing, and the rerun command. Size: 38660 -> 39273 B (+613 B, ~153 est. tokens, +1.59%).
 - `grimoire` 0.11.0: merge the `debug` sub-command (built as 0.9.0-0.10.3 on its own branch, entries below) with
   `self-learn` (0.9.0-0.9.1). Both branches used 0.9.0, so the merged skill takes a new minor version.
   `.grimoire/debug/` holds bug cases; `.grimoire/learnings.md` holds lessons from `self-learn`. Size vs development:
@@ -87,8 +121,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
-- `evals/fixtures/lifecycle`: a two-phase benchmark fixture for the `plan` lifecycle. Phase 1 builds two of four pieces of a stock ledger, phase 2 resumes from the repository alone, finishes a third and cancels the fourth. Its rubric scores the outcome only (Block A, 0-12, reachable with no skill) and reports plan conformance as a with-skill gate (Block B), so the with-versus-baseline comparison measures results rather than format. Prompts carry no skill vocabulary. Not yet run: no results claimed. `evals/fixtures/orders` reports the same lifecycle facts as gate G2 without changing its 20-point total, and `evals/grader/grade.py` now accepts date-based plan names (`YYYYMMDD-NN-<slug>`), which it previously scored as invalid. No skill content in these files.
-- Study 002 closed (G1 failed): the memory pilot (oracle memory vs none, stage A, 72 runs, 12 tasks x 3 seeds, $10.22) shows no reliable gain. Success +13.9 pts, CI (-5.6, +36.1), McNemar p=0.625. Non-cache tokens -1.7%, CI (-3.6%, +0.4%). Cost -5.3%, CI (-7.8%, -2.6%). Harm on 1 task. Stage B and phase 2 are cancelled: no memory skill. Users with large repos or project memory may consider an external code-graph or memory tool as an optional companion. `evals/memory-pilot/README.md` has the results, a deviation note, and how to retry an infra-marked run. `evals/.gitignore` ignores `__pycache__/`. No skill change (no token delta).
+- `evals/fixtures/lifecycle`: a two-phase benchmark fixture for the `plan` lifecycle. Phase 1 builds two of four pieces of a stock ledger, phase 2 resumes from the repository alone, finishes a third and cancels the fourth. Its rubric scores the outcome only (Block A, reachable with no skill; later enlarged to 0-14, see the entries above) and reports plan conformance as a with-skill gate (Block B), so the with-versus-baseline comparison measures results rather than format. Prompts carry no skill vocabulary. `evals/fixtures/orders` reports the same lifecycle facts as gate G2 without changing its 20-point total, and `evals/grader/grade.py` now accepts date-based plan names (`YYYYMMDD-NN-<slug>`), which it previously scored as invalid. No skill content in these files.
 - Antigravity (agy) support. `install.sh` links skills into `~/.gemini/config/skills` alongside existing `~/.agents/skills` and `~/.claude/skills`. New `GEMINI.md` rule file (redirects to `AGENTS.md`). README badge, compatibility matrix (Antigravity Verified: bench 3/3 with-runs pass, 19.3/20 vs baseline 9.3/20, gain +10.0), manual copy instructions, and opening line updated. `AGENTS.md` updated.
 - evals: `run.sh` accepts `agy` (or `antigravity`) as a tool (`agy --output-format stream-json --disable-slash-commands --dangerously-skip-permissions -p`; the workdir is a temp dir). Skill copied into `.agents/skills/grimoire` for workspace discovery. `AGY_MODEL` env var for model override. The run stops if agy plugins are installed, since their skills would bias the baseline. `reviewer-prompt.md` documents the Antigravity transcript format (checked against a real run). `evals/README.md` updated.
 - `Makefile`: added `install`, `uninstall`, `dry-run`, `init`, and `check` targets wrapping `install.sh` and `scripts/check-skills.sh`. `PROJECT=<path>` sets the init target (default: `.`).
