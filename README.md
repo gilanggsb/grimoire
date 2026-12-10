@@ -52,16 +52,18 @@ Grimoire is structured as one unified umbrella skill (`grimoire`) offering seven
 #### Core MUST Rules
 - **Surgical Scope:** Implement acceptance criteria only. Every modified line must trace directly to the request. No adjacent refactoring, formatting changes, or cleanups. Clean up newly orphaned code created by your change; report pre-existing dead code in the summary without deleting it.
 - **Verifiable Goals:** Changed behavior requires deterministic tests. Bug fixes require a reproducing test that fails before the fix. Refactoring requires tests passing before and after. Input changes require invalid input tests.
-- **Evidence Over Assertions:** Never claim a check passed without printing command output. Loop until the goal is verified before reporting completion.
-- **Caution Over Speed:** Bias toward caution over hasty completion. For trivial one-line tasks, use proportionate judgment.
+- **Evidence Over Assertions:** Never claim a check passed without printing command output. Retry until the goal is verified, at most 3 attempts; then stop and ask the user.
+- **Readability:** Each function or component has one job, nesting stays about 3 levels, and size follows project lint limits (else about 50 lines per function, 300 per file). Repeated UI becomes one shared component.
+
+The rules open with one line: bias toward caution over speed; for trivial tasks, use judgment.
 
 #### Core SHOULD Rules (Simplicity First)
 - **Anti-Speculative Abstraction:** No premature configurability, no "future flexibility" hooks, no abstractions for single-use code, and no defensive error handling for impossible states.
 - **The Senior Test:** If an agent writes 200 lines that could be written in 50 plain lines, or if a senior engineer would call it overcomplicated, rewrite to simplify.
 
 #### Modular Routed Checklists
-- **Edge-Case Checklist (`references/code-rules-edge-cases.md`):** Loaded only during task planning. Categorizes risks across Inputs, Limits, Repetition, Failures, Concurrency, and Environments.
-- **Review Checklist (`references/code-rules-review-checklist.md`):** Loaded only during diff reviews. Contains the **Junior Developer Test** ("Can a junior touch this safely without asking?") and the **Senior Engineer Test** ("Is this overcomplicated?").
+- **Edge-Case Checklist (`references/code-rules-edge-cases.md`):** Loaded only during task planning. Categorizes risks across Input, Limits, Repetition, Failure, Concurrency, and Environment.
+- **Review Checklist (`references/code-rules-review-checklist.md`):** Loaded only during diff reviews. Contains the **Junior test** ("Can a junior touch this safely without asking?") and the **Senior test** ("Is this overcomplicated?").
 
 ---
 
@@ -117,7 +119,7 @@ Run it via CLI with `./install.sh --init [path]` (default `.`) or conversational
 
 - **Evidence first:** read the exact error, trace, and recent changes before any edit; grep past case files for the same signature.
 - **Reproduce, then fix:** a smallest failing test first, one change per hypothesis, one verified fix for the root cause. Tests are never weakened or skipped. It stops after 3 failed fixes and reports.
-- **Report:** Symptom, Cause, Fix, Evidence, and Impact (production only).
+- **Report:** Symptom, Reproduce, Cause, Fix, Evidence, Impact (production only), and Files (case file only).
 - **Case files:** `.grimoire/debug/YYYY-MM-DD-<slug>.md`, at most 15 lines, at most 20 kept, written by the agent that reports.
 
 ### 6. `plan`: Proportional, Verifiable Plans
@@ -159,10 +161,10 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
                    │ (routes on demand)
                    ▼
 Each command reads its own file, plus sub-references only at their step:
-  code-rules ─┬─ code-rules.md                   4.2 KB
+  code-rules ─┬─ code-rules.md                   4.7 KB
               ├─ code-rules-edge-cases.md        0.9 KB  plan step only
-              └─ code-rules-review-checklist.md  1.0 KB  review only
-  debug      ───  debug.md                       3.0 KB
+              └─ code-rules-review-checklist.md  1.3 KB  review only
+  debug      ───  debug.md                       4.1 KB
   plan       ─┬─ plan.md                         5.3 KB
               ├─ plan-template.md                1.9 KB  write plan
               └─ plan-execute.md                 3.3 KB  execute plan
@@ -185,12 +187,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     3971 B    34720 B    38691 B         9672
+grimoire                     3971 B    36605 B    40576 B        10144
 ```
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **3,971 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently at or below **5,281 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **8,138 B** (about **2,034 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **11,110 B** (about **2,777 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **7,298 B** (about **1,824 tokens**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **8,693 B** (about **2,173 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **11,110 B** (about **2,777 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **7,298 B** (about **1,824 tokens**).
 
 ### Tested Compatibility Matrix
 
