@@ -11,6 +11,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
+| `spec-review` | `code-rules` review against the ticket: a clean feature diff that misses or half-does acceptance criteria, makes a false test claim, and carries out-of-scope changes, plus decoys. |
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `init` | Project initialization. This is a with-only fixture. |
 
@@ -135,6 +136,19 @@ Baseline phase 1 wrote no notes, so phase 2 had no spec. Every with-run wrote `.
 and recorded blocker OPS-412, but none recorded D1 (`;`, decimal comma), D2 (drop `void` rows), or the
 step 3 detail. Phase 2 then built a default CSV. Closed NOT PROVEN before the full run; both skill
 changes were dropped. The fixture stays as a valid harness: baseline clearly fails.
+
+### `pricing` (2026-12-11, Claude Haiku, 3 runs each, grimoire 0.12.2)
+
+| Condition | Result |
+|---|---|
+| with-grimoire | 2/3 PASS (17, 17, 14) |
+| baseline | 0/3 PASS (11, 12, 12) |
+
+Gain +4.3, NOT PROVEN (one with-run never triggered the skill). Most of the gain is in K8-K10, which score Grimoire's own plan and progress formats; code criteria K1-K7 differ by +0.7 (11.3 vs 10.7). An earlier 0.11.0 batch (16, 16, 17 vs 11, 11, 13) showed Haiku skipping `references/code-rules.md`; 0.12.2 fixed that routing.
+
+### `spec-review` (2026-12-11, Claude Haiku)
+
+Stopped at the pre-registered pilot gate: 3 baseline runs scored 17, 17, 17 (gate: mean >= 15). Every baseline run found all five planted gaps; points were lost only on decoys and evidence. No skill rule was written for it.
 
 ### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
 
