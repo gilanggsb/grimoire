@@ -62,6 +62,8 @@ REVIEW_CMD="..." make bench-review
 
 The prompt is appended as the final command argument. `BENCH_MODEL` selects the Claude implementation model, `BENCH_EFFORT` its effort level (`low`, `medium`, `high`, `xhigh`, `max`; unset means the model's own), and `AGY_MODEL` selects the Antigravity model. Each run records the exact agent command in `agent-cmd`.
 
+`REVIEW_TOOL` accepts only `claude` or `opencode`; other values exit with code 2. With `TOOL=agy`, the run stops if any Antigravity plugin is installed, because plugins load skills that would bias the result (check with `agy plugin list`).
+
 ## Pricing fixture checks
 
 The pricing prompt asks the agent to save a plan file and work on its own branch.
@@ -106,6 +108,8 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 ## Latest results
 
 Each section names its own date, tool, and run count.
+
+Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
 
 ### `handoff` and `orders` (2026-12-04, OpenCode, 3 runs each)
 
@@ -205,9 +209,9 @@ The `orders` numbers above still stand, because its new lifecycle facts are repo
 
 ## Results and interpretation
 
-Each run writes a directory named `<stamp>-<fixture>-<tool>-<mode>-<n>` containing the transcript, agent stderr, `grade.json`, `run.diff`, workdir path, and (after review) `review.md`. Two-phase fixtures additionally write the phase-2 transcript and stderr plus `run-phase1.diff`.
+Each run writes a directory named `<stamp>-<fixture>-<tool>-<mode>-<n>` containing the transcript, agent stderr, `agent-cmd`, `grade.json`, `grade.txt`, `run.diff`, workdir path, and (after review) `review.md` and `review.stderr`. Two-phase fixtures additionally write the phase-2 transcript and stderr plus `run-phase1.diff`.
 
-`bench-with` installs this clone's skill. `bench-baseline` removes it for the run and restores it afterwards when appropriate; it stops if another Grimoire installation would contaminate the baseline. Summaries exclude empty-diff runs and warn when there are too few reviewed runs. Use the same fixture, tool, model, and run count for both conditions.
+`bench-with` installs this clone's skill. It stops if a skill link in `~/.claude`, `~/.agents`, or `~/.gemini` already points to another clone, because `install.sh` skips such links; remove them first and reinstall your usual clone afterwards. `bench-baseline` removes it for the run and restores it afterwards when appropriate; it stops if another Grimoire installation would contaminate the baseline. Summaries exclude empty-diff runs and warn when there are too few reviewed runs. Use the same fixture, tool, model, and run count for both conditions.
 
 Benchmark runs call paid model APIs. Cost grows with fixtures, `RUNS`, two conditions for non-with-only fixtures, two agent invocations for two-phase fixtures, and one reviewer invocation per result. Start with `RUNS=1` to validate the setup, inspect the generated results, and only then run the larger comparison.
 
