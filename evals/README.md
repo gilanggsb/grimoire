@@ -119,6 +119,19 @@ On `orders`, baseline runs added unrequested plan files (K1), and one reverted P
 
 Gain +7.7, USEFUL. Only with-runs recalled the phase-1 rule in a fresh session. One with-run also saved the one-off `x2` decoy as a lesson (K-point lost, not a gate). Earlier batches ran on superseded fixture versions and were archived. Claude has not been rerun on this version.
 
+### `handoff` v2 (2026-12-11, OpenCode, pilot n=1)
+
+| Skill | with-grimoire | baseline |
+|---|---|---|
+| 0.11.0 | FAIL 9 | FAIL 6 |
+| 0.14.0, prose rule for unfinished sessions | FAIL 9 | - |
+| 0.14.1, template fields `Remaining spec`, `User notes` | FAIL 9 | - |
+
+Baseline phase 1 wrote no notes, so phase 2 had no spec. Every with-run wrote `.grimoire/progress.md`
+and recorded blocker OPS-412, but none recorded D1 (`;`, decimal comma), D2 (drop `void` rows), or the
+step 3 detail. Phase 2 then built a default CSV. Closed NOT PROVEN before the full run; both skill
+changes were dropped. The fixture stays as a valid harness: baseline clearly fails.
+
 ### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
 
 | Run | Block A | Verdict | Plan route taken |

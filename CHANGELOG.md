@@ -46,7 +46,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   scored 20/20 and no run ever wrote `.grimoire/progress.md`. In v2, steps 3-4, two lead notes (`;` and decimal comma
   in the CSV, drop `void` rows) and blocker OPS-412 appear only in the phase 1 prompt; phase 2 gets one sentence.
   New seed data, reference, hidden test groups (`s1`-`s3`, `d1`, `d2`), mutant, rubric (pass >= 16/20) and grader.
-  Pre-registered bar: every with-run PASSes and gain >= +4, OpenCode, 5 runs each. v1 results moved to the archive.
+  Pre-registered bar: every with-run PASSes and gain >= +4, OpenCode, 5 runs each. Three pilots
+  (skill 0.11.0 and two `task-log` variants, not kept) scored with 9/20 against baseline 6/20, so the
+  study closed NOT PROVEN before the full run. v1 results moved to the archive.
 - `evals`: add the two-phase `learn` fixture for `self-learn`. Phase 1 gives a scoped process rule (audit-file
   entry per `src/billing/` change) plus two decoys; phase 2 is a fresh session on another billing module with no
   reminder. First design leaked the rule through phase-1 code, so baselines passed; rebuilt around a rule that
