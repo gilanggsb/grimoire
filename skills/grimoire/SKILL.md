@@ -3,7 +3,7 @@ name: grimoire
 description: Shared coding rules, root-cause debugging, focused planning, task tracking, and Grimoire settings management. Use when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when debugging a failing test, CI error, crash, or production incident, or finding a bug's root cause (debug); when planning a multi-session or multi-area change, breaking work into tasks, or executing a saved plan (plan); when a multi-step task needs .grimoire/progress.md, a resume in a new session, or a hand-off to another agent (task-log); when the user corrects the agent, says remember this, or manages project lessons in .grimoire/learnings.md (self-learn); or when creating or editing .grimoire settings, or the user invokes grimoire init (init). Not for answering questions, explaining code, one-off questions, or non-code writing.
 license: MIT
 metadata:
-  version: "0.12.1"
+  version: "0.12.2"
 ---
 
 # Grimoire
@@ -34,13 +34,13 @@ Project and user instructions override this skill.
   - Multi-step task, resume in a new session, or hand-off to another agent: `task-log`.
   - User correction, "remember this", or a lesson command (add, list, forget, review): `self-learn`.
   - Several can apply. Then apply each.
-- Any task that changes code: also run `code-rules`, whatever command was called. If .grimoire/learnings.md exists, also run `self-learn` (recall at start, proposals at end).
+- Any task that changes code: also run `code-rules`, whatever command was called. Read `references/code-rules.md` before the first edit. If .grimoire/learnings.md exists, also run `self-learn` (recall at start, proposals at end).
 
 ## Reference files
 
 Load a file only at its step.
 
-- Read `references/code-rules.md` when you run `code-rules`.
+- Read `references/code-rules.md` when you run `code-rules`, before the first code edit.
 - Read `references/code-rules-edge-cases.md` when you plan a task and set edge cases.
 - Read `references/code-rules-review-checklist.md` when you review a diff.
 - Read `references/debug.md` when you run `debug`.

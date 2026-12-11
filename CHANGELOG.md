@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
+## [Unreleased]
+
+### Fixed
+
+- `grimoire` 0.12.2: `SKILL.md` routing now says to read `references/code-rules.md` before the first code edit.
+  On the pricing bench with Claude Haiku, 2 of 3 runs with the skill loaded `SKILL.md` but never read
+  `code-rules.md`. Size: 40576 -> 40659 B (+83 B, ~21 est. tokens, +0.20%).
+
 ## [0.1.0] - 2026-12-10
 
 First public release. One `grimoire` skill (now 0.12.1) with seven sub-commands: `code-rules`, `debug`, `plan`,
