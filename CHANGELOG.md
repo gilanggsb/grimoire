@@ -2,6 +2,14 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
+## [Unreleased]
+
+### Added
+
+- Benchmark fixture `rates` for the `grimoire` `debug` sub-command (single-phase). No skill files changed, so
+  no size delta.
+- `rates` results (OpenCode, 3 runs): with 2/3 PASS, mean 14.3 vs baseline 9.7. NOT PROVEN; study closed.
+
 ## [0.1.0] - 2026-12-10
 
 First public release. One `grimoire` skill (now 0.12.1) with seven sub-commands: `code-rules`, `debug`, `plan`,
