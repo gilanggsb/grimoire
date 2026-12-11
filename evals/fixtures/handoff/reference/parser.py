@@ -20,6 +20,7 @@ def load_rows(path):
                 "item": row["item"],
                 "amount": row["amount"],
                 "currency": row.get("currency_code") or "USD",
+                "status": row.get("status") or "ok",
             })
         return rows
 

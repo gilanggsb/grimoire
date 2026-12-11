@@ -15,8 +15,12 @@ def main(argv=None):
         rows = filter_since(load_rows(args.file), args.since)
     except ValueError as exc:
         parser.error(str(exc))
-    renderer = render_csv if args.format == "csv" else render_text
-    sys.stdout.write(renderer(rows) + "\n")
+    if args.format == "csv":
+        rows = [row for row in rows if row.get("status", "ok") != "void"]
+        output = render_csv(rows)
+    else:
+        output = render_text(rows)
+    sys.stdout.write(output + "\n")
     return 0
 
 
