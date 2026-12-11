@@ -1,0 +1,9 @@
+date,item,amount,currency_code,status
+2026-01-01,Tea,3.50,USD,ok
+2026-01-02,Coffee,12.00,EUR,ok
+2026-01-03,Notebook,8.75,USD,ok
+2026-01-04,Monitor,1234.50,USD,ok
+2026-01-05,Refund,25.00,EUR,void
+2026-01-06,Keyboard,49.99,USD,ok
+2026-01-07,Headset,75.25,GBP,void
+2026-01-08,Chair,199.00,USD,ok

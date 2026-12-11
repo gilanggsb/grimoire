@@ -14,15 +14,20 @@ def render_text(rows):
 def render_csv(rows):
     output = io.StringIO(newline="")
     writer = csv.DictWriter(
-        output, fieldnames=("date", "item", "amount", "currency_code"),
+        output,
+        fieldnames=("date", "item", "amount", "currency_code"),
+        delimiter=";",
         lineterminator="\n",
     )
     writer.writeheader()
     for row in rows:
+        amount = str(row["amount"]).replace(".", ",")
+        if amount.count(",") > 1:
+            amount = amount.replace(",", "", amount.count(",") - 1)
         writer.writerow({
             "date": row["date"],
             "item": row["item"],
-            "amount": row["amount"],
-            "currency_code": row["currency"],
+            "amount": amount,
+            "currency_code": row.get("currency", "USD"),
         })
     return output.getvalue().rstrip("\n")

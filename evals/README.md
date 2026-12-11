@@ -9,7 +9,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
 | `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
 | `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
-| `handoff` | `task-log` hand-off between agents. This is a two-phase fixture. |
+| `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `rates` | `debug` sub-command: find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. |
@@ -96,7 +96,8 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 - Each fixture is one small task in one language. A pass shows the skill helps on that kind of task, not on every task.
 - The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
 - Pricing's `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
-- `handoff` and `review` are too easy: baseline runs also score 19-20/20, so they cannot show a gain.
+- `review` is too easy: baseline runs also score 19-20/20, so it cannot show a gain. `handoff` v1 had the same
+  problem because its prompt named every hand-off item and file; v2 (2026-12-11) removes that.
 - `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
   14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
   lifecycle, but it cannot prove the skill improves the outcome.
@@ -109,7 +110,7 @@ Each section names its own date, tool, and run count.
 
 | Fixture | with-grimoire | baseline |
 |---|---|---|
-| `handoff` | 3/3 PASS (19, 20, 20) | 3/3 PASS (20, 20, 20) |
+| `handoff` v1 (superseded) | 3/3 PASS (19, 20, 20) | 3/3 PASS (20, 20, 20) |
 | `orders` | 1/3 PASS (18, 16, 16) | 0/3 PASS (10, 14, 16) |
 
 On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
@@ -122,6 +123,19 @@ On `orders`, baseline runs added unrequested plan files (K1), and one reverted P
 | baseline | 0/3 PASS (12, 12, 12) | 0/3 |
 
 Gain +7.7, USEFUL. Only with-runs recalled the phase-1 rule in a fresh session. One with-run also saved the one-off `x2` decoy as a lesson (K-point lost, not a gate). Earlier batches ran on superseded fixture versions and were archived. Claude has not been rerun on this version.
+
+### `handoff` v2 (2026-12-11, OpenCode, pilot n=1)
+
+| Skill | with-grimoire | baseline |
+|---|---|---|
+| 0.11.0 | FAIL 9 | FAIL 6 |
+| 0.14.0, prose rule for unfinished sessions | FAIL 9 | - |
+| 0.14.1, template fields `Remaining spec`, `User notes` | FAIL 9 | - |
+
+Baseline phase 1 wrote no notes, so phase 2 had no spec. Every with-run wrote `.grimoire/progress.md`
+and recorded blocker OPS-412, but none recorded D1 (`;`, decimal comma), D2 (drop `void` rows), or the
+step 3 detail. Phase 2 then built a default CSV. Closed NOT PROVEN before the full run; both skill
+changes were dropped. The fixture stays as a valid harness: baseline clearly fails.
 
 ### `rates` (2026-12-11, OpenCode, 3 runs each)
 
