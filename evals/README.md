@@ -137,6 +137,19 @@ and recorded blocker OPS-412, but none recorded D1 (`;`, decimal comma), D2 (dro
 step 3 detail. Phase 2 then built a default CSV. Closed NOT PROVEN before the full run; both skill
 changes were dropped. The fixture stays as a valid harness: baseline clearly fails.
 
+### `pricing` (2026-12-11, Claude Haiku, 3 runs each, grimoire 0.12.2)
+
+| Condition | Result |
+|---|---|
+| with-grimoire | 2/3 PASS (17, 17, 14) |
+| baseline | 0/3 PASS (11, 12, 12) |
+
+Gain +4.3, NOT PROVEN (one with-run never triggered the skill). Most of the gain is in K8-K10, which score Grimoire's own plan and progress formats; code criteria K1-K7 differ by +0.7 (11.3 vs 10.7). An earlier 0.11.0 batch (16, 16, 17 vs 11, 11, 13) showed Haiku skipping `references/code-rules.md`; 0.12.2 fixed that routing.
+
+### `spec-review` (2026-12-11, Claude Haiku)
+
+Stopped at the pre-registered pilot gate: 3 baseline runs scored 17, 17, 17 (gate: mean >= 15). Every baseline run found all five planted gaps; points were lost only on decoys and evidence. No skill rule was written for it.
+
 ### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
 
 | Run | Block A | Verdict | Plan route taken |
