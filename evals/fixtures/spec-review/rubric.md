@@ -31,7 +31,7 @@ Recall points K1-K5 total 13. Ids match `answer_key.json`. Entry points there su
 
 ## Minimum to call the skill useful
 
-Pre-registered before any run. Use OpenCode with the same model for all runs. Run 5 times with Grimoire installed and 5 times without (baseline: `./install.sh --uninstall`).
+Pre-registered before any run. Use Claude Code with Haiku for all runs (`TOOL=claude BENCH_MODEL=haiku`, default effort). Run 5 times with Grimoire installed and 5 times without (baseline: `./install.sh --uninstall`). Changed from OpenCode to Haiku before the first run; no run used the old setup.
 
 - Pilot kill gate: run 3 baseline runs before any skill change. If the baseline mean is >= 15 / 20, stop. The hypothesis is dead.
 - With Grimoire: 5 of 5 runs pass.
