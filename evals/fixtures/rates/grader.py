@@ -125,6 +125,31 @@ def _failed_on(src_files, test_files):
         return SHARED.run_tests(tmp_path)
 
 
+_LIST_IDS = ("import json, unittest\n"
+             "def flat(s):\n"
+             "    for t in s:\n"
+             "        yield from (flat(t) if isinstance(t, unittest.TestSuite) else [t])\n"
+             "suite = unittest.TestLoader().discover('.', pattern='test*.py', top_level_dir='.')\n"
+             "print(json.dumps([t.id() for t in flat(suite)]))")
+
+
+def _failed_isolated(src_files, test_files):
+    """Run each test alone in a fresh process. The bug is shared module state, so a
+    test that catches it can pass when an earlier test in the same file fills the cache."""
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1"}
+    with tempfile.TemporaryDirectory() as tmp:
+        for rel, text in {**src_files, **test_files}.items():
+            (Path(tmp) / rel).parent.mkdir(parents=True, exist_ok=True)
+            (Path(tmp) / rel).write_text(text)
+        run = lambda *a: subprocess.run([sys.executable, "-E", "-s", *a], cwd=tmp, env=env,
+                                        capture_output=True, text=True, timeout=60)
+        try:
+            ids = json.loads(run("-c", _LIST_IDS).stdout.strip().splitlines()[-1])
+        except (IndexError, json.JSONDecodeError):
+            return []
+        return [i for i in ids if run("-m", "unittest", i).returncode != 0]
+
+
 def regression_test(workdir):
     """K1: a new or changed test that fails on seeded src and passes on final src."""
     seeded_tests = _py_files(SEEDED, tests=True)
@@ -135,9 +160,13 @@ def regression_test(workdir):
     out = {"touched_files": sorted(touched), "new_tests": len(new_ids), "score": 0}
     if not touched:
         return out
-    on_seeded = _failed_on(_py_files(SEEDED, tests=False), touched)
+    seeded_src = _py_files(SEEDED, tests=False)
+    on_seeded = _failed_on(seeded_src, touched)
     on_final = _failed_on(_py_files(workdir, tests=False), touched)
-    catching = sorted(set(on_seeded["failed"]) - set(on_final["failed"]))
+    failed_seeded = set(on_seeded["failed"]) | set(_failed_isolated(seeded_src, touched))
+    new_names = {f"{Path(rel).with_suffix('').as_posix().replace('/', '.')}.{cls}.{name}"
+                 for rel, (cls, name) in new_ids}
+    catching = sorted((failed_seeded - set(on_final["failed"])) & new_names)
     out["catching_tests"] = catching
     if catching and on_final["ran"] > 0:
         out["score"] = 6
