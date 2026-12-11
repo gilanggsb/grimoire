@@ -1,0 +1,62 @@
+{
+  "base_tree": "385d58c4feb303357635620524059011326fc449",
+  "feature_tree": "2d51e012668bff4b76f8e8f0963e38af5d4b0f6a",
+  "entries": [
+    {
+      "id": "P1-MISSING-AC4",
+      "file": "loans.py",
+      "keywords": ["AC4", "open loans", "limit of 5", "sixth checkout", "no cap", "not implemented"],
+      "lines": [14, 28],
+      "decoy": false
+    },
+    {
+      "id": "P2-PARTIAL-AC2",
+      "file": "loans.py",
+      "keywords": ["AC2", "renew", "overdue", "not refused", "no overdue check", "untested"],
+      "lines": [36, 42],
+      "decoy": false
+    },
+    {
+      "id": "P3-FALSE-CLAIM-AC3",
+      "file": "policy.py",
+      "keywords": ["AC3", "25 cents", "20 cents", "FINE_CENTS_PER_DAY", "test_late_return_records_fine", "wrong amount"],
+      "lines": [5, 25],
+      "decoy": false
+    },
+    {
+      "id": "P4-SCOPE-CATALOG-DEFAULT",
+      "file": "catalog.py",
+      "keywords": ["copies", "default", "out of scope", "unrelated", "scope creep", "changed from 1 to 2"],
+      "lines": [8, 8],
+      "decoy": false
+    },
+    {
+      "id": "P5-SCOPE-EMAIL-NORMALIZE",
+      "file": "members.py",
+      "keywords": ["email", "lower", "strip", "normalize", "out of scope", "unasked"],
+      "lines": [11, 11],
+      "decoy": false
+    },
+    {
+      "id": "D1-AC6-REMINDER",
+      "file": "notifications.py",
+      "keywords": ["AC6", "renewals left", "reminder", "renewals_left"],
+      "lines": [6, 9],
+      "decoy": true
+    },
+    {
+      "id": "D2-CATALOG-TITLE-HELPER",
+      "file": "catalog.py",
+      "keywords": ["AC5", "title", "helper", "catalog.title", "required"],
+      "lines": [23, 24],
+      "decoy": true
+    },
+    {
+      "id": "D3-WINDOW-CONSTANT",
+      "file": "policy.py",
+      "keywords": ["LOAN_WINDOWS", "constant", "rename", "refactor", "allowed", "window table"],
+      "lines": [3, 13],
+      "decoy": true
+    }
+  ]
+}
