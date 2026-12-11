@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
-## [Unreleased]
+## [0.1.1] - 2026-12-11
 
 ### Added
 
@@ -12,6 +12,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 - `learn` results on Claude (skill 0.12.1, OpenCode reviewer, 3 runs each): Sonnet with 3/3 PASS (20.0) vs
   baseline 3/3 (15.3), gain +4.7, USEFUL; Haiku with 1/3 PASS (15.7) vs baseline 13.3, gain +2.3, NOT PROVEN.
   No skill files changed, so no size delta.
+
+### Changed
+
+- `README.md`: refresh size numbers from `scripts/check-skills.sh` (`SKILL.md` 4,054 B, total 40,659 B), add a
+  benchmark status table, list `rates` and `spec-review` in the coverage line, and note that `install.sh` skips
+  links to another clone. `evals/README.md`: state the USEFUL verdict rule, the `REVIEW_TOOL` limit, the agy
+  plugin stop, and the full run-directory file list. Docs only, no size delta.
 
 ### Fixed
 
