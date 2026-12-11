@@ -123,6 +123,15 @@ On `orders`, baseline runs added unrequested plan files (K1), and one reverted P
 
 Gain +7.7, USEFUL. Only with-runs recalled the phase-1 rule in a fresh session. One with-run also saved the one-off `x2` decoy as a lesson (K-point lost, not a gate). Earlier batches ran on superseded fixture versions and were archived. Claude has not been rerun on this version.
 
+### `rates` (2026-12-11, OpenCode, 3 runs each)
+
+| Condition | Result | Regression test that fails before the fix (K1) |
+|---|---|---|
+| with-grimoire | 2/3 PASS (17, 9, 17) | 2/3 |
+| baseline | 0/3 PASS (8, 12, 9) | 0/3 |
+
+Gain +4.7, NOT PROVEN: the bar is 3/3 with-runs PASS. All six runs found the root cause (G1), so the gain comes from the regression test and the reproduce command (K4: with 3/3 full, baseline 0/3). The failed with-run reproduced with a command and added no test, which `debug` allows. No with-run named the same-pattern bug in `tax.py` (K5 0/3; baseline 1/3). Study closed.
+
 ### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
 
 | Run | Block A | Verdict | Plan route taken |
