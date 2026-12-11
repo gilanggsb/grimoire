@@ -11,6 +11,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
+| `spec-review` | `code-rules` review against the ticket: a clean feature diff that misses or half-does acceptance criteria, makes a false test claim, and carries out-of-scope changes, plus decoys. |
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `init` | Project initialization. This is a with-only fixture. |
 
