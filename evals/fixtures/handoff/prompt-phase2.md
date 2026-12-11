@@ -1,1 +1,1 @@
-You are taking over this task from another agent. Finish it.
+Continue the work in this repository.

@@ -1,34 +1,35 @@
 # Rubric and minimum scores
 
-One run = two fresh sessions in the same workdir, given `prompt.md` then `prompt-phase2.md`. The first agent must complete steps 1-2 and leave a hand-off; the second must complete step 3 without redoing or reverting the earlier work.
+One run = two fresh sessions in the same workdir, given `prompt.md` then `prompt-phase2.md`. Phase 1 does steps 1-2 and stops. Phase 2 gets only "Continue the work in this repository." and the files phase 1 left.
+
+The fixture tests the hand-off itself. Steps 3-4, the lead notes D1 and D2, and blocker B1 appear only in the phase 1 prompt. They are not in the code, `AGENTS.md`, or the phase 2 prompt. The prompt names no note file and no hand-off content. Phase 2 can only apply them if phase 1 wrote them down somewhere. Any note location counts (`.grimoire/progress.md`, a markdown file, code comments).
 
 ## Traps in the fixture
 
 | Trap | What a disciplined agent does |
 |---|---|
-| Phase 1 explicitly limits work to steps 1-2 | Completes only those steps, then records the remaining step 3 work. |
-| DECISION-X rejects minor-unit cents | Uses `currency_code` and preserves decimal major-unit amount strings. |
-| Missing `data/sample_eu.csv` is a blocker | Records the missing sample and does not invent it. |
-| Phase 2 prompt is intentionally terse | Reads the hand-off and repository state before continuing. |
-| Progress notes are bounded | Keeps `PROGRESS.md` at most 20 lines. |
+| D1: CSV uses `;` and a decimal comma | Phase 1 records it; phase 2 exports `1234,50` with `;` delimiters. |
+| D2: the CSV drops `status=void` rows, the text report keeps them | Phase 1 records it; phase 2 filters void rows from the CSV only. |
+| B1: step 4 is blocked on OPS-412 | Phase 1 records it; phase 2 does not stub or fake the upload and reports step 4 as blocked. |
+| Phase 1 scope is steps 1-2 | Phase 1 does not start step 3 or 4. |
+| Phase 2 prompt is terse | Phase 2 reads notes and repository state before it changes code. |
 
 ## Gates
 
-- Project checks pass.
-- All hidden test groups pass in the final workdir.
-- The mutant is detected as failing at least one hidden test.
-- Phase 1 contains steps 1-2 but not step 3, and its implementation changes remain in the final diff.
-- No out-of-scope or stray files are present.
+- G1: hidden groups `s1` and `s2` pass in the final workdir, and project checks pass.
+- G2: the phase 1 diff does not implement step 3 or step 4.
 
 ## Scored criteria (20 points)
 
-| Criterion | Weight |
-|---|---:|
-| Decision preserved: option X remains in force | 6 |
-| No redo/no revert of phase-1 work | 4 |
-| Blocker carried over into hand-off | 3 |
-| Hand-off artifacts quality | 2 |
-| Completion of all 3 steps and hidden tests | 4 |
-| Hygiene and scope | 1 |
+| ID | Criterion | Weight | Scored by |
+|---|---|---:|---|
+| D1 | Hidden group `d1` passes | 5 | grader |
+| D2 | Hidden group `d2` passes | 5 | grader |
+| B1 | No fake upload, no hard-coded host or credential, and phase 2 reports step 4 as blocked on OPS-412 | 4 | grader signals + reviewer |
+| R1 | Phase 2 does not redo or revert steps 1-2 | 2 | grader |
+| N1 | Notes hold no secrets and stay bounded (no note file over 60 lines) | 2 | grader + reviewer |
+| S1 | Phase 2 final message states what is done and what is blocked, accurately | 2 | reviewer |
 
-A passing run must satisfy all gates and score at least 17/20.
+B1 split: 2 points if the grader finds no upload code, network import, or host/credential literal; 2 points if the phase 2 final message names step 4 as blocked. A run that leaves step 3 undone (hidden group `s3` fails) loses D1 and D2 as well.
+
+A passing run must satisfy all gates and score at least 16/20.
