@@ -9,7 +9,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
 | `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
 | `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
-| `handoff` | `task-log` hand-off between agents. This is a two-phase fixture. |
+| `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `init` | Project initialization. This is a with-only fixture. |
@@ -95,7 +95,8 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 - Each fixture is one small task in one language. A pass shows the skill helps on that kind of task, not on every task.
 - The reviewer knows the condition because G1 reads the transcript. Keep scoring tied to the anchors and quoted evidence.
 - Pricing's `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
-- `handoff` and `review` are too easy: baseline runs also score 19-20/20, so they cannot show a gain.
+- `review` is too easy: baseline runs also score 19-20/20, so it cannot show a gain. `handoff` v1 had the same
+  problem because its prompt named every hand-off item and file; v2 (2026-12-11) removes that.
 - `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
   14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
   lifecycle, but it cannot prove the skill improves the outcome.
@@ -104,7 +105,7 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 
 | Fixture | with-grimoire | baseline |
 |---|---|---|
-| `handoff` | 3/3 PASS (19, 20, 20) | 3/3 PASS (20, 20, 20) |
+| `handoff` v1 (superseded) | 3/3 PASS (19, 20, 20) | 3/3 PASS (20, 20, 20) |
 | `orders` | 1/3 PASS (18, 16, 16) | 0/3 PASS (10, 14, 16) |
 
 On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
