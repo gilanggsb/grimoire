@@ -147,7 +147,20 @@ Loaded cost: `plan.md` 5,281 B (~1,320 tokens); `plan-template.md` 1,858 B (~464
 
 ### Behavior benchmark
 
-The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, self-learn lessons (`learn` fixture), project initialization, and diff review when that fixture is available. See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, results, and cost guidance.
+The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, self-learn lessons (`learn` fixture), debugging (`rates`), spec review (`spec-review`), project initialization, and diff review. See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, full results, and cost guidance.
+
+Current status (USEFUL = every with-skill run passes and the gain over baseline is at least 4 points):
+
+| Sub-command | Fixture | Result | Verdict |
+|---|---|---|---|
+| `self-learn` | `learn` | OpenCode +7.7 (3/3 pass); Claude Sonnet +4.7 (3/3); Claude Haiku +2.3 (1/3) | USEFUL on OpenCode and Sonnet; not on Haiku |
+| `debug` | `rates` | OpenCode +4.7, with 2/3 pass | NOT PROVEN |
+| `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
+| `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
+| `task-log` | `handoff` v2 | pilot only | NOT PROVEN |
+| `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
+
+The other sub-commands (`init`, `clean`) have no gain bench. A NOT PROVEN verdict means no measured gain, not a measured harm.
 
 ### Proof of Token Efficiency: The Lazy Router Architecture
 
@@ -156,7 +169,7 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                    │
-│ 3,971 bytes (~992 tokens) - loaded on invocation only        │
+│ 4,054 bytes (~1,013 tokens) - loaded on invocation only      │
 └──────────────────────────────────────────────────────────────┘
                    │ (routes on demand)
                    ▼
@@ -178,7 +191,7 @@ Each command reads its own file, plus sub-references only at their step:
   clean      ───  plan.md (shared)               5.3 KB  explicit call only
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (3,971 B / ~992 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,054 B / ~1,013 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
 
 #### Enforced Byte & Token Metrics
@@ -187,12 +200,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     3971 B    36605 B    40576 B        10144
+grimoire                     4054 B    36605 B    40659 B        10164
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **3,971 B**).
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **4,054 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently at or below **5,281 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **8,693 B** (about **2,173 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **11,110 B** (about **2,777 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **7,298 B** (about **1,824 tokens**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **8,776 B** (about **2,194 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **11,193 B** (about **2,798 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **7,381 B** (about **1,845 tokens**).
 
 ### Tested Compatibility Matrix
 
@@ -252,6 +265,8 @@ To clean up links later:
 ```sh
 ./install.sh --uninstall
 ```
+
+The installer runs `scripts/check-skills.sh` before it links anything. It never overwrites a file or link that points somewhere else: it prints `SKIP` and leaves it. Remove that entry first if you want this clone's skill. Stale links that point into this clone are cleaned up.
 
 ### Manual Direct Copy (No Symlink)
 
