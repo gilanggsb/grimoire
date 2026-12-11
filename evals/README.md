@@ -123,7 +123,16 @@ On `orders`, baseline runs added unrequested plan files (K1), and one reverted P
 | with-grimoire | 3/3 PASS (19, 20, 20) | 3/3 |
 | baseline | 0/3 PASS (12, 12, 12) | 0/3 |
 
-Gain +7.7, USEFUL. Only with-runs recalled the phase-1 rule in a fresh session. One with-run also saved the one-off `x2` decoy as a lesson (K-point lost, not a gate). Earlier batches ran on superseded fixture versions and were archived. Claude has not been rerun on this version.
+Gain +7.7, USEFUL. Only with-runs recalled the phase-1 rule in a fresh session. One with-run also saved the one-off `x2` decoy as a lesson (K-point lost, not a gate). Earlier batches ran on superseded fixture versions and were archived.
+
+### `learn` on Claude (2026-12-11, skill 0.12.1, OpenCode reviewer, 3 runs each)
+
+| Model | with-grimoire | baseline | Gain | Verdict |
+|---|---|---|---|---|
+| Sonnet | 3/3 PASS (20, 20, 20) | 3/3 PASS (16, 15, 15) | +4.7 | USEFUL |
+| Haiku | 1/3 PASS (14, 19, 14) | 1/3 PASS (16, 12, 12) | +2.3 | NOT PROVEN |
+
+Sonnet clears the bar, but only just: its baseline also passes, so the skill raises the score, not the pass rate. Both failed Haiku with-runs lost K1.
 
 ### `handoff` v2 (2026-12-11, OpenCode, pilot n=1)
 
