@@ -9,6 +9,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 - Benchmark fixture `rates` for the `grimoire` `debug` sub-command (single-phase). No skill files changed, so
   no size delta.
 - `rates` results (OpenCode, 3 runs): with 2/3 PASS, mean 14.3 vs baseline 9.7. NOT PROVEN; study closed.
+- `learn` results on Claude (skill 0.12.1, OpenCode reviewer, 3 runs each): Sonnet with 3/3 PASS (20.0) vs
+  baseline 3/3 (15.3), gain +4.7, USEFUL; Haiku with 1/3 PASS (15.7) vs baseline 13.3, gain +2.3, NOT PROVEN.
+  No skill files changed, so no size delta.
 
 ## [0.1.0] - 2026-12-10
 
