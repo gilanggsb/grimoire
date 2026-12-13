@@ -33,4 +33,5 @@ Do not apply this test against a project design system or DESIGN.md.
 
 Report actionable findings only, in severity order. Do not assign scores.
 Use one entry per finding: `path:line | P0-P3 | problem | fix`.
-End with: `UI review: <finding count> findings; <checks not run or none>.`
+End with: `UI review: <finding count> findings. Not run: <checks>.`
+List every check you did not run. A review of code or a diff alone did not run render, keyboard, touch, or screen reader checks; list them. Write `Not run: none` only when you ran every check.

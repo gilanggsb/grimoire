@@ -35,6 +35,7 @@ Grimoire is structured as one unified umbrella skill (`grimoire`) offering seven
 | [`init`](#4-init-per-project-configuration) | Scaffolds per-project settings and git policies. | `.grimoire/grimoire-settings.json` | [`references/settings.md`](skills/grimoire/references/settings.md) |
 | [`debug`](#5-debug-root-cause-debugging) | Root-cause debugging: evidence, reproduce, one-change hypotheses, one verified fix, bug case files. | `.grimoire/debug/` | [`references/debug.md`](skills/grimoire/references/debug.md) |
 | [`plan`](#6-plan-proportional-verifiable-plans) | Sizes the work, compares approaches, and writes verifiable tasks; executes saved plans. | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
+| [`ui-design`](#8-ui-design-design-source-ui-rules-and-ui-review) | Finds or writes `DESIGN.md`, builds UI by shared a11y and visual rules, and reviews UI diffs (P0-P3). | `DESIGN.md` (project root) | [`references/ui-design.md`](skills/grimoire/references/ui-design.md) |
 | [`clean`](#7-clean-delete-old-plans) | Lists plans and deletes only after confirmation (explicit-only). | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
 
 ---
@@ -141,13 +142,22 @@ Loaded cost: `plan.md` 5,281 B (~1,320 tokens); `plan-template.md` 1,858 B (~464
 
 `clean` runs only when you invoke it. It lists each plan in `.grimoire/plans/` with path, status, and title, asks which to delete, and deletes only confirmed files. Each deletion is logged in `.grimoire/progress.md`. It shares `references/plan.md` with `plan`.
 
+### 8. `ui-design`: Design Source, UI Rules, and UI Review
+
+`ui-design` runs when an agent builds, styles, or reviews UI (web and generic mobile). Project and user instructions, the project design system, and `DESIGN.md` always win over its defaults.
+
+- **Build mode:** the agent first looks for `DESIGN.md` at the project root and for token sources (theme config, CSS variables, token files). If none exists, it asks what the product is and who it serves, checks current style trends when it has web search (generic terms only, never project details), offers three style options with one recommendation and its reason, and writes `DESIGN.md` after the user picks. If it cannot ask the user, it stops with NEEDS_CLARIFICATION.
+- **Rules (`references/ui-design-rules.md`):** type, spacing, color, and motion; states (loading, empty, error); forms, focus, keyboard, and WCAG AA contrast; generic mobile (touch targets, safe areas, 16 px inputs); and anti-generic patterns, used only when the project has no design system.
+- **Review mode (`references/ui-design-review.md`):** P0-P3 findings as `path:line | severity | problem | fix`, no scores. `code-rules` review runs it when a diff changes UI files.
+- **`DESIGN.md` (`references/ui-design-template.md`):** fixed sections (Product, Audience, Style, Tokens, Component rules, Don'ts), about 4 KB max, updated in place.
+
 ---
 
 ## Proof & Verification
 
 ### Behavior benchmark
 
-The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, self-learn lessons (`learn` fixture), debugging (`rates`), spec review (`spec-review`), project initialization, and diff review. See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, full results, and cost guidance.
+The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, self-learn lessons (`learn` fixture), debugging (`rates`), spec review (`spec-review`), project initialization, and diff review, and UI review (`ui-audit`). See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, full results, and cost guidance.
 
 Current status (USEFUL = every with-skill run passes and the gain over baseline is at least 4 points):
 
@@ -159,6 +169,7 @@ Current status (USEFUL = every with-skill run passes and the gain over baseline 
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
 | `task-log` | `handoff` v2 | pilot only | NOT PROVEN |
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
+| `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 
 The other sub-commands (`init`, `clean`) have no gain bench. A NOT PROVEN verdict means no measured gain, not a measured harm.
 
@@ -169,16 +180,16 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                    │
-│ 4,054 bytes (~1,013 tokens) - loaded on invocation only      │
+│ 4,623 bytes (~1,155 tokens) - loaded on invocation only      │
 └──────────────────────────────────────────────────────────────┘
                    │ (routes on demand)
                    ▼
 Each command reads its own file, plus sub-references only at their step:
   code-rules ─┬─ code-rules.md                   4.7 KB
               ├─ code-rules-edge-cases.md        0.9 KB  plan step only
-              └─ code-rules-review-checklist.md  1.3 KB  review only
+              └─ code-rules-review-checklist.md  1.4 KB  review only
   debug      ───  debug.md                       4.1 KB
-  plan       ─┬─ plan.md                         5.3 KB
+  plan       ─┬─ plan.md                         5.4 KB
               ├─ plan-template.md                1.9 KB  write plan
               └─ plan-execute.md                 3.3 KB  execute plan
   task-log   ─┬─ task-log.md                     2.8 KB
@@ -187,11 +198,15 @@ Each command reads its own file, plus sub-references only at their step:
   self-learn ─┬─ self-learn.md                   3.5 KB
               ├─ self-learn-template.md          1.3 KB  draft or edit entry
               └─ self-learn-maintenance.md       2.0 KB  stats, list, forget, review
+  ui-design  ─┬─ ui-design.md                    2.1 KB
+              ├─ ui-design-rules.md              3.4 KB  build or review
+              ├─ ui-design-review.md             1.9 KB  review only
+              └─ ui-design-template.md           0.7 KB  write DESIGN.md
   init       ───  settings.md                    0.4 KB
-  clean      ───  plan.md (shared)               5.3 KB  explicit call only
+  clean      ───  plan.md (shared)               5.4 KB  explicit call only
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,054 B / ~1,013 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,623 B / ~1,155 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
 
 #### Enforced Byte & Token Metrics
@@ -200,11 +215,11 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     4054 B    36605 B    40659 B        10164
+grimoire                     4623 B    44871 B    49494 B        12373
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **4,054 B**).
-- Every reference file is strictly capped at **8,000 B** (all currently at or below **5,281 B**).
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **4,623 B**).
+- Every reference file is strictly capped at **8,000 B** (all currently at or below **5,393 B**).
 - A coding task loads `SKILL.md` + `code-rules.md`: **8,776 B** (about **2,194 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **11,193 B** (about **2,798 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **7,381 B** (about **1,845 tokens**).
 
 ### Tested Compatibility Matrix
@@ -355,6 +370,11 @@ Set branch protection on `main` and require the CI `check` job.
 Grimoire synthesizes battle-tested patterns from the AI engineering community:
 - **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at well under half the tokens per phase (planning ~2.8K vs ~6.4K, execution ~1.8K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
 - **`code-rules`** adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): addressing silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
+- **`ui-design`** combines and rewrites (no copied text) ideas from four UI skills. Grimoire adds the `DESIGN.md` flow, the ask-first style gate with trend search, the stop rule when the agent cannot ask, generic mobile rules, and one review format. It drops scores, detector scripts, style databases, and remote rule fetches.
+  - [anthropics/skills `frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (Apache-2.0): subject and audience first, a token set before code, a check against generic defaults, empty and error states.
+  - [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (MIT): mode by surface, keep identity on refinement, P0-P3 severity, persona walk, the "could fit any product" test, most anti-generic patterns.
+  - [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) (MIT): forms, focus, keyboard, touch targets, reduced motion, URL state, optimistic updates with Undo.
+  - [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT): breakpoint checks, WCAG AA contrast, one SVG icon set, wrap instead of clip.
 
 ---
 

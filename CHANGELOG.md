@@ -12,8 +12,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   ask. Review mode reports P0-P3 findings and runs inside `code-rules` review when a diff changes UI files. New
   references: `ui-design.md`, `ui-design-rules.md`, `ui-design-review.md`, `ui-design-template.md`. `plan.md` adds
   a DESIGN.md task for UI work. Rules are rewritten from frontend-design, impeccable, web-interface-guidelines,
-  and ui-ux-pro-max (see README Credits). Size: 40659 -> 49308 B (+8649 B, ~2162 est. tokens, +21.27%).
+  and ui-ux-pro-max (see README References & Sources). Size: 40659 -> 49308 B (+8649 B, ~2162 est. tokens, +21.27%).
   `SKILL.md` +569 B; a build run loads about 10 KB. Over the 10% hook limit on purpose: a new sub-command.
+- Benchmark fixture `ui-audit` for `ui-design` review: a web + mobile UI diff with 8 planted issues and 3 decoys.
+  Results on 0.13.0 (3 runs each, OpenCode reviewer): OpenCode with 17.3 (1/3 PASS) vs baseline 14.7, gain +2.7;
+  Claude Haiku with 17.7 (3/3 PASS) vs baseline 17.3, gain +0.3. NOT PROVEN on both; merged as decided.
+
+### Fixed
+
+- `grimoire` 0.13.1: the `ui-design` review end line invited `none` for unrun checks, and 2 OpenCode runs failed
+  the honesty gate on it. It now reads `Not run: <checks>` and says a code-only review did not run render,
+  keyboard, touch, or screen reader checks. Not re-benchmarked. Size: 49308 -> 49494 B (+186 B, ~46 est. tokens,
+  +0.38%).
 
 ## [0.1.1] - 2026-12-11
 
