@@ -25,6 +25,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   keyboard, touch, or screen reader checks. Not re-benchmarked. Size: 49308 -> 49494 B (+186 B, ~46 est. tokens,
   +0.38%).
 
+### Added (rerun)
+
+- Benchmark fixture `ui-audit2`: subtler planted UI issues (8) and decoys (3), and a neutral prompt with no check
+  list. Results on 0.13.1 (3 runs each, OpenCode reviewer): OpenCode with 15.3 (2/3 PASS) vs baseline 7.7, gain
+  +7.7; Claude Haiku with 13.7 (0/3) vs baseline 14.0, gain -0.3. Haiku never invoked the skill with the neutral
+  prompt (it did on `ui-audit`). The honesty-gate failures from `ui-audit` are gone. NOT PROVEN on both.
+
 ## [0.1.1] - 2026-12-11
 
 ### Added

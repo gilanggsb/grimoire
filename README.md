@@ -157,7 +157,7 @@ Loaded cost: `plan.md` 5,281 B (~1,320 tokens); `plan-template.md` 1,858 B (~464
 
 ### Behavior benchmark
 
-The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, self-learn lessons (`learn` fixture), debugging (`rates`), spec review (`spec-review`), project initialization, and diff review, and UI review (`ui-audit`). See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, full results, and cost guidance.
+The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, self-learn lessons (`learn` fixture), debugging (`rates`), spec review (`spec-review`), project initialization, and diff review, and UI review (`ui-audit`, `ui-audit2`). See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, full results, and cost guidance.
 
 Current status (USEFUL = every with-skill run passes and the gain over baseline is at least 4 points):
 
@@ -170,6 +170,7 @@ Current status (USEFUL = every with-skill run passes and the gain over baseline 
 | `task-log` | `handoff` v2 | pilot only | NOT PROVEN |
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
+| `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill never invoked) | NOT PROVEN |
 
 The other sub-commands (`init`, `clean`) have no gain bench. A NOT PROVEN verdict means no measured gain, not a measured harm.
 
