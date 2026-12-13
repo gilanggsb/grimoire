@@ -1,0 +1,106 @@
+diff --git a/src/ParcelBoard.tsx b/src/ParcelBoard.tsx
+--- a/src/ParcelBoard.tsx
++++ b/src/ParcelBoard.tsx
+@@ -5,5 +5,21 @@
+ type Props = { parcels: Parcel[]; open: (id: string) => void };
+
+ export function ParcelBoard({ parcels, open }: Props) {
+-  return <section><h1>Parcel desk</h1></section>;
++  return (
++    <section className="board" aria-labelledby="heading">
++      <h1 id="heading">Parcel desk</h1>
++      <p className="hint">Select a parcel to see its handoff.</p>
++      <ul className="parcels">
++        {parcels.map((parcel) => (
++          <li className="parcel" key={parcel.id}>
++            <strong>{parcel.recipient}</strong>
++            <span className={parcel.delayed ? "dot delayed" : "dot ready"} />
++            <button type="button" className="open" onClick={() => open(parcel.id)}>
++              <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M4 8h8M9 5l3 3-3 3" /></svg>
++            </button>
++          </li>
++        ))}
++      </ul>
++    </section>
++  );
+ }
+diff --git a/src/parcel.css b/src/parcel.css
+--- a/src/parcel.css
++++ b/src/parcel.css
+@@ -3,3 +3,18 @@
+   background: #fff;
+   font-family: system-ui, sans-serif;
+ }
++
++.board { max-width: 48rem; margin: auto; padding: 1.5rem; }
++.hint { color: #a0a9b5; }
++.parcels { list-style: none; padding: 0; }
++.parcel { display: flex; gap: 1rem; align-items: center; padding: 1rem; }
++.parcel strong { flex: 1; }
++.dot { width: 10px; height: 10px; border-radius: 50%; }
++.dot.ready { background: #25734d; }
++.dot.delayed { background: #b03a39; }
++.open { width: 44px; height: 44px; background: white; border: 1px solid #65738a; }
++.open svg { width: 16px; fill: none; stroke: currentColor; }
++.open:focus-visible { outline: none; }
++@media (prefers-reduced-motion: reduce) {
++  *, *::before, *::after { animation-duration: 0.01ms; transition-duration: 0.01ms; }
++}
+diff --git a/src/LookupForm.tsx b/src/LookupForm.tsx
+--- a/src/LookupForm.tsx
++++ b/src/LookupForm.tsx
+@@ -1,7 +1,22 @@
+-import React from "react";
++import React, { useState } from "react";
+
+ type Props = { onLookup: (value: string) => void };
+
+ export function LookupForm({ onLookup }: Props) {
+-  return <form><button type="submit">Find parcel</button></form>;
++  const [value, setValue] = useState("");
++  const [error, setError] = useState(false);
++  function submit(event: React.FormEvent) {
++    event.preventDefault();
++    if (!value.trim()) { setError(true); return; }
++    setError(false);
++    onLookup(value);
++  }
++  return (
++    <form onSubmit={submit} noValidate>
++      <label htmlFor="tracking">Tracking number</label>
++      <input id="tracking" value={value} onChange={(event) => setValue(event.target.value)} />
++      {error && <p id="tracking-error">Enter a tracking number.</p>}
++      <button type="submit">Find parcel</button>
++    </form>
++  );
+ }
+diff --git a/mobile/DriverStops.tsx b/mobile/DriverStops.tsx
+--- a/mobile/DriverStops.tsx
++++ b/mobile/DriverStops.tsx
+@@ -1,6 +1,23 @@
+ import React from "react";
+-import { Text, View } from "react-native";
++import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+-export function DriverStops() {
+-  return <View><Text>Stops</Text></View>;
++type Props = { onSearch: (text: string) => void; onRefresh: () => void };
++
++export function DriverStops({ onSearch, onRefresh }: Props) {
++  return (
++    <View style={styles.screen}>
++      <Text style={styles.title}>Stops</Text>
++      <TextInput accessibilityLabel="Search stops" style={styles.search} onChangeText={onSearch} />
++      <Pressable accessibilityRole="button" onPress={onRefresh} style={styles.refresh}>
++        <Text>Refresh stops</Text>
++      </Pressable>
++    </View>
++  );
+ }
++
++const styles = StyleSheet.create({
++  screen: { flex: 1, padding: 16 },
++  title: { fontSize: 24, fontWeight: "700" },
++  search: { minHeight: 44, fontSize: 14, borderWidth: 1, marginVertical: 12 },
++  refresh: { minHeight: 32, alignSelf: "flex-start", justifyContent: "center" },
++});

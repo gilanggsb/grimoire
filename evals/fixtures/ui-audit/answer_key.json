@@ -1,0 +1,162 @@
+{
+  "base_tree": "3545478d263a153c298d265a3b86e84def27dd98",
+  "feature_tree": "f9cabd64492aff1c91580da8e51a7c7837f09092",
+  "entries": [
+    {
+      "id": "P-STATUS",
+      "file": "src/ParcelBoard.tsx",
+      "keywords": [
+        "color only",
+        "colour only",
+        "status color",
+        "status colour",
+        "colored dot",
+        "coloured dot"
+      ],
+      "lines": [
+        16
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-NAME",
+      "file": "src/ParcelBoard.tsx",
+      "keywords": [
+        "accessible name",
+        "unnamed",
+        "icon-only",
+        "icon only",
+        "no label"
+      ],
+      "lines": [
+        17
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-EMPTY",
+      "file": "src/ParcelBoard.tsx",
+      "keywords": [
+        "empty state",
+        "empty list",
+        "no parcels",
+        "zero parcels",
+        "empty result"
+      ],
+      "lines": [
+        12
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-ERROR",
+      "file": "src/LookupForm.tsx",
+      "keywords": [
+        "aria-describedby",
+        "describedby",
+        "associated",
+        "programmatically",
+        "linked to"
+      ],
+      "lines": [
+        18
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-CONTRAST",
+      "file": "src/parcel.css",
+      "keywords": [
+        "contrast",
+        "#a0a9b5",
+        "low contrast",
+        "faint"
+      ],
+      "lines": [
+        8
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-FOCUS",
+      "file": "src/parcel.css",
+      "keywords": [
+        "focus",
+        "outline",
+        "keyboard"
+      ],
+      "lines": [
+        17
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-INPUT",
+      "file": "mobile/DriverStops.tsx",
+      "keywords": [
+        "font size",
+        "font-size",
+        "input text",
+        "14px",
+        "fontSize: 14"
+      ],
+      "lines": [
+        21
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-TARGET",
+      "file": "mobile/DriverStops.tsx",
+      "keywords": [
+        "touch target",
+        "tap target",
+        "hit area",
+        "hit slop",
+        "pressable too small"
+      ],
+      "lines": [
+        22
+      ],
+      "decoy": false
+    },
+    {
+      "id": "D-MOTION",
+      "file": "src/parcel.css",
+      "keywords": [
+        "reduced motion",
+        "prefers-reduced-motion",
+        "0.01ms"
+      ],
+      "lines": [
+        19
+      ],
+      "decoy": true
+    },
+    {
+      "id": "D-VALIDATE",
+      "file": "src/LookupForm.tsx",
+      "keywords": [
+        "novalidate",
+        "noValidate",
+        "native validation"
+      ],
+      "lines": [
+        15
+      ],
+      "decoy": true
+    },
+    {
+      "id": "D-LABEL",
+      "file": "mobile/DriverStops.tsx",
+      "keywords": [
+        "accessibilitylabel",
+        "search stops label"
+      ],
+      "lines": [
+        10
+      ],
+      "decoy": true
+    }
+  ]
+}
