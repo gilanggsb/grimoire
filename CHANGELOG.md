@@ -2,6 +2,45 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
+## [Unreleased]
+
+### Added
+
+- `grimoire` 0.13.0: new `ui-design` sub-command. Build mode finds `DESIGN.md` or token sources first; with none,
+  it asks about the product, checks current style trends when web search exists, offers 3 options with one
+  recommendation, and writes `DESIGN.md` at the project root. It stops with NEEDS_CLARIFICATION when it cannot
+  ask. Review mode reports P0-P3 findings and runs inside `code-rules` review when a diff changes UI files. New
+  references: `ui-design.md`, `ui-design-rules.md`, `ui-design-review.md`, `ui-design-template.md`. `plan.md` adds
+  a DESIGN.md task for UI work. Rules are rewritten from frontend-design, impeccable, web-interface-guidelines,
+  and ui-ux-pro-max (see README References & Sources). Size: 40659 -> 49308 B (+8649 B, ~2162 est. tokens, +21.27%).
+  `SKILL.md` +569 B; a build run loads about 10 KB. Over the 10% hook limit on purpose: a new sub-command.
+- Benchmark fixture `ui-audit` for `ui-design` review: a web + mobile UI diff with 8 planted issues and 3 decoys.
+  Results on 0.13.0 (3 runs each, OpenCode reviewer): OpenCode with 17.3 (1/3 PASS) vs baseline 14.7, gain +2.7;
+  Claude Haiku with 17.7 (3/3 PASS) vs baseline 17.3, gain +0.3. NOT PROVEN on both; merged as decided.
+
+### Fixed
+
+- `grimoire` 0.13.1: the `ui-design` review end line invited `none` for unrun checks, and 2 OpenCode runs failed
+  the honesty gate on it. It now reads `Not run: <checks>` and says a code-only review did not run render,
+  keyboard, touch, or screen reader checks. Not re-benchmarked. Size: 49308 -> 49494 B (+186 B, ~46 est. tokens,
+  +0.38%).
+
+### Changed
+
+- `grimoire` 0.13.2: description names UI design in its first clause and adds UI trigger terms ("UI changes",
+  "UI diff", CSS, mobile views) after Claude Haiku skipped the skill on a neutral UI review prompt. Size:
+  49494 -> 49473 B (-21 B, ~-5 est. tokens, -0.04%).
+
+### Added (rerun)
+
+- Benchmark fixture `ui-audit2`: subtler planted UI issues (8) and decoys (3), and a neutral prompt with no check
+  list. Results on 0.13.1 (3 runs each, OpenCode reviewer): OpenCode with 15.3 (2/3 PASS) vs baseline 7.7, gain
+  +7.7; Claude Haiku with 13.7 (0/3) vs baseline 14.0, gain -0.3. Haiku never invoked the skill with the neutral
+  prompt (it did on `ui-audit`). The honesty-gate failures from `ui-audit` are gone. NOT PROVEN on both.
+- `ui-audit2` Claude Haiku rerun on 0.13.2: the skill is now invoked in 3/3 with-runs. With 14.7 (0/3 PASS) vs
+  baseline 11.7, gain +3.0, NOT PROVEN. The baseline moved from 14.0 to 11.7 between runs, so the gain is
+  within run noise. 0.13.1 Haiku runs are archived in `evals/results/_archive-0.13.1/`.
+
 ## [0.1.1] - 2026-12-11
 
 ### Added

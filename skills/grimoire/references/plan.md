@@ -39,6 +39,7 @@ List 2 or 3 ways to build it, one line of trade-off each, and recommend one with
 - Order tasks so each one leaves the project working and testable. Name dependencies with `Waits on`; a task with none may ship separately. Run one task at a time unless all three hold: `Waits on: none`, no shared file, and the user allows several agents.
 - Name any approval-gated change (new dependency, public API, migration) in the task that needs it.
 - Security: if the change creates or alters a path for auth, sessions, tokens, money, uploads, permissions, crypto, trust-boundary input, or an outside integration, name up to 3 risks in `Security`, each with the task and test covering it. Repo and docs first, then at most one web search round, for facts that move (a CVE, a protocol change); keep project names, internal paths, hosts, and credentials out of queries. Else `Security: none: <reason>`.
+- UI work: add a first task that runs `ui-design` build steps 1-3 (find or write DESIGN.md) before any UI task.
 - Set edge cases per `code-rules` (read `references/code-rules-edge-cases.md`).
 
 ## 5. Self-review before you show it
