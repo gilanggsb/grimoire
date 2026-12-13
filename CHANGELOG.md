@@ -4,6 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+Net `grimoire` size since 0.1.1: 40576 -> 49473 B (+8897 B, ~2224 est. tokens, +21.9%), mostly `ui-design`.
+
 ### Added
 
 - `grimoire` 0.13.0: new `ui-design` sub-command. Build mode finds `DESIGN.md` or token sources first; with none,
@@ -34,6 +36,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- CI: the PR label `allow-large-delta` raises the token growth limit from 10% to 25% for that PR. No skill files
+  changed, so no size delta.
 - `grimoire` 0.13.2: description names UI design in its first clause and adds UI trigger terms ("UI changes",
   "UI diff", CSS, mobile views) after Claude Haiku skipped the skill on a neutral UI review prompt. Size:
   49494 -> 49473 B (-21 B, ~-5 est. tokens, -0.04%).
