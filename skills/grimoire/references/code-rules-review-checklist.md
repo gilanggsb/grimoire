@@ -16,6 +16,10 @@ The first four items check MUST 12 on added or changed code: a fail is a MUST fa
 - [ ] **Junior test:** a junior developer could change this code safely without asking. Name every part that fails this test.
 - [ ] **Senior test:** a senior engineer would not call it overcomplicated (200 lines that could be 50 fail).
 
+## UI
+
+If the diff changes UI files, also run the `ui-design` review and add its findings.
+
 ## MUST rules
 
 Check each MUST rule in code-rules.md.

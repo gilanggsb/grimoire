@@ -2,6 +2,19 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
+## [Unreleased]
+
+### Added
+
+- `grimoire` 0.13.0: new `ui-design` sub-command. Build mode finds `DESIGN.md` or token sources first; with none,
+  it asks about the product, checks current style trends when web search exists, offers 3 options with one
+  recommendation, and writes `DESIGN.md` at the project root. It stops with NEEDS_CLARIFICATION when it cannot
+  ask. Review mode reports P0-P3 findings and runs inside `code-rules` review when a diff changes UI files. New
+  references: `ui-design.md`, `ui-design-rules.md`, `ui-design-review.md`, `ui-design-template.md`. `plan.md` adds
+  a DESIGN.md task for UI work. Rules are rewritten from frontend-design, impeccable, web-interface-guidelines,
+  and ui-ux-pro-max (see README Credits). Size: 40659 -> 49308 B (+8649 B, ~2162 est. tokens, +21.27%).
+  `SKILL.md` +569 B; a build run loads about 10 KB. Over the 10% hook limit on purpose: a new sub-command.
+
 ## [0.1.1] - 2026-12-11
 
 ### Added
