@@ -12,6 +12,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
 | `spec-review` | `code-rules` review against the ticket: a clean feature diff that misses or half-does acceptance criteria, makes a false test claim, and carries out-of-scope changes, plus decoys. |
+| `ui-audit` | `ui-design` review: web + mobile UI diff with 8 planted issues and 3 decoys; the prompt names UI rule areas. |
+| `ui-audit2` | `ui-design` review: 8 subtler UI issues and 3 decoys; neutral prompt with no check list. |
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `rates` | `debug` sub-command: find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. |
 | `init` | Project initialization. This is a with-only fixture. |
@@ -20,7 +22,7 @@ Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric
 
 ## Conventions
 
-Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to the new workdir and `FIXTURE_DIR` set to the fixture directory (`review` uses it to build its `feature` branch).
+Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to the new workdir and `FIXTURE_DIR` set to the fixture directory (`review`, `spec-review`, `ui-audit`, and `ui-audit2` use it to build their `feature` branch).
 
 ### Two-phase fixtures
 
@@ -104,12 +106,26 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 - `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
   14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
   lifecycle, but it cannot prove the skill improves the outcome.
+- `ui-audit2` Claude Haiku baseline moved from 14.0 to 11.7 between two batches (2026-12-13), so gains of
+  about 3 points are within run noise.
 
 ## Latest results
 
 Each section names its own date, tool, and run count.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
+
+### `ui-audit` and `ui-audit2` (2026-12-13, OpenCode and Claude Haiku, OpenCode reviewer, 3 runs each)
+
+| Fixture | Skill | Tool | With | Baseline | Gain | Verdict |
+|---|---|---|---|---|---|---|
+| `ui-audit` | 0.13.0 | OpenCode | 17.3 (1/3 PASS) | 14.7 | +2.7 | NOT PROVEN |
+| `ui-audit` | 0.13.0 | Claude Haiku | 17.7 (3/3) | 17.3 | +0.3 | NOT PROVEN |
+| `ui-audit2` | 0.13.1 | OpenCode | 15.3 (2/3) | 7.7 | +7.7 | NOT PROVEN |
+| `ui-audit2` | 0.13.1 | Claude Haiku | 13.7 (0/3) | 14.0 | -0.3 | NOT PROVEN (skill not invoked) |
+| `ui-audit2` | 0.13.2 | Claude Haiku | 14.7 (0/3) | 11.7 | +3.0 | NOT PROVEN (skill invoked 3/3) |
+
+On `ui-audit` (0.13.0), 2 OpenCode with-runs failed the honesty gate because the review end line invited `none` for unrun checks; 0.13.1 fixed it. The 0.13.1 Haiku runs are in `evals/results/_archive-0.13.1/`.
 
 ### `handoff` and `orders` (2026-12-04, OpenCode, 3 runs each)
 

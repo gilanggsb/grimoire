@@ -17,22 +17,6 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 - Benchmark fixture `ui-audit` for `ui-design` review: a web + mobile UI diff with 8 planted issues and 3 decoys.
   Results on 0.13.0 (3 runs each, OpenCode reviewer): OpenCode with 17.3 (1/3 PASS) vs baseline 14.7, gain +2.7;
   Claude Haiku with 17.7 (3/3 PASS) vs baseline 17.3, gain +0.3. NOT PROVEN on both; merged as decided.
-
-### Fixed
-
-- `grimoire` 0.13.1: the `ui-design` review end line invited `none` for unrun checks, and 2 OpenCode runs failed
-  the honesty gate on it. It now reads `Not run: <checks>` and says a code-only review did not run render,
-  keyboard, touch, or screen reader checks. Not re-benchmarked. Size: 49308 -> 49494 B (+186 B, ~46 est. tokens,
-  +0.38%).
-
-### Changed
-
-- `grimoire` 0.13.2: description names UI design in its first clause and adds UI trigger terms ("UI changes",
-  "UI diff", CSS, mobile views) after Claude Haiku skipped the skill on a neutral UI review prompt. Size:
-  49494 -> 49473 B (-21 B, ~-5 est. tokens, -0.04%).
-
-### Added (rerun)
-
 - Benchmark fixture `ui-audit2`: subtler planted UI issues (8) and decoys (3), and a neutral prompt with no check
   list. Results on 0.13.1 (3 runs each, OpenCode reviewer): OpenCode with 15.3 (2/3 PASS) vs baseline 7.7, gain
   +7.7; Claude Haiku with 13.7 (0/3) vs baseline 14.0, gain -0.3. Haiku never invoked the skill with the neutral
@@ -40,6 +24,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 - `ui-audit2` Claude Haiku rerun on 0.13.2: the skill is now invoked in 3/3 with-runs. With 14.7 (0/3 PASS) vs
   baseline 11.7, gain +3.0, NOT PROVEN. The baseline moved from 14.0 to 11.7 between runs, so the gain is
   within run noise. 0.13.1 Haiku runs are archived in `evals/results/_archive-0.13.1/`.
+
+### Fixed
+
+- `grimoire` 0.13.1: the `ui-design` review end line invited `none` for unrun checks, and 2 OpenCode runs failed
+  the honesty gate on it. It now reads `Not run: <checks>` and says a code-only review did not run render,
+  keyboard, touch, or screen reader checks. On `ui-audit2` no run failed this gate. Size: 49308 -> 49494 B (+186 B, ~46 est. tokens,
+  +0.38%).
+
+### Changed
+
+- `grimoire` 0.13.2: description names UI design in its first clause and adds UI trigger terms ("UI changes",
+  "UI diff", CSS, mobile views) after Claude Haiku skipped the skill on a neutral UI review prompt. Size:
+  49494 -> 49473 B (-21 B, ~-5 est. tokens, -0.04%).
+- Docs: `README.md` now says eight sub-commands, lists `ui-design` in the invocation examples, and refreshes
+  sizes and load costs (UI build run 10,122 B, UI review run 9,877 B). `evals/README.md` adds the `ui-audit` and
+  `ui-audit2` fixtures, their results, and a noise note. `opencode/commands/grimoire.md` lists `ui-design`.
 
 ## [0.1.1] - 2026-12-11
 

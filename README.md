@@ -25,7 +25,7 @@ When AI agents work on production codebases, they frequently stumble into well-k
 
 ## Skills & Capabilities
 
-Grimoire is structured as one unified umbrella skill (`grimoire`) offering seven focused sub-commands:
+Grimoire is structured as one unified umbrella skill (`grimoire`) offering eight focused sub-commands:
 
 | Sub-command | Purpose | Primary Target | Loaded Reference |
 |---|---|---|---|
@@ -136,7 +136,7 @@ Run it via CLI with `./install.sh --init [path]` (default `.`) or conversational
 - **Execution:** asks for approval and the worktree choice in one question, branches by default (`git switch -c <Branch>`), ticks each task and commits only that task's files as `T<n>: <summary>` (never pushes or merges), stops with `status: blocked` when no task is runnable, has an Abort path that leaves branches, commits and worktrees untouched, runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
 - **Bounded files and date-based IDs:** plans live in `.grimoire/plans/` with IDs and filenames in the form `YYYYMMDD-NN-<slug>` / `YYYYMMDD-NN-<slug>.md` (NN = same-day count + 1), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept. A plan carries one of `draft`, `approved`, `in-progress`, `blocked`, `done` or `abandoned` (only the user's word sets `abandoned`), plus `Security` and `Previous/Next phase` fields, and may hold no secrets.
 
-Loaded cost: `plan.md` 5,281 B (~1,320 tokens); `plan-template.md` 1,858 B (~464 tokens) only when writing a plan file; `plan-execute.md` 3,327 B (~831 tokens) only when executing one.
+Loaded cost: `plan.md` 5,393 B (~1,348 tokens); `plan-template.md` 1,858 B (~464 tokens) only when writing a plan file; `plan-execute.md` 3,327 B (~831 tokens) only when executing one.
 
 ### 7. `clean`: Delete Old Plans
 
@@ -181,7 +181,7 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                    │
-│ 4,623 bytes (~1,155 tokens) - loaded on invocation only      │
+│ 4,602 bytes (~1,150 tokens) - loaded on invocation only      │
 └──────────────────────────────────────────────────────────────┘
                    │ (routes on demand)
                    ▼
@@ -207,7 +207,7 @@ Each command reads its own file, plus sub-references only at their step:
   clean      ───  plan.md (shared)               5.4 KB  explicit call only
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,623 B / ~1,155 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,602 B / ~1,150 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
 
 #### Enforced Byte & Token Metrics
@@ -216,12 +216,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     4623 B    44871 B    49494 B        12373
+grimoire                     4602 B    44871 B    49473 B        12368
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **4,623 B**).
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **4,602 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently at or below **5,393 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **8,776 B** (about **2,194 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **11,193 B** (about **2,798 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **7,381 B** (about **1,845 tokens**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **9,324 B** (about **2,331 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **11,853 B** (about **2,963 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **7,929 B** (about **1,982 tokens**). A UI build run loads `SKILL.md` + `ui-design.md` + `ui-design-rules.md`: **10,122 B** (about **2,530 tokens**), plus `ui-design-template.md` (690 B) when it writes `DESIGN.md`. A UI review run loads `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md`: **9,877 B** (about **2,469 tokens**).
 
 ### Tested Compatibility Matrix
 
@@ -297,7 +297,7 @@ Simply copy the [`skills/grimoire`](skills/grimoire) directory into your agent's
 ## How to Use
 
 ### 1. Automatic Activation
-Grimoire is designed to trigger automatically. When you ask your agent to plan a feature, fix a bug, review a diff, or track a multi-step task, the agent inspects Grimoire's router description and loads the relevant sub-command on its own.
+Grimoire is designed to trigger automatically. When you ask your agent to plan a feature, fix a bug, review a diff, build or review UI, or track a multi-step task, the agent inspects Grimoire's router description and loads the relevant sub-command on its own.
 
 ### 2. Explicit Invocation
 You can invoke specific sub-commands explicitly at any point. Invocation syntax differs by tool: use `/grimoire` in Claude Code/OpenCode and `$grimoire` in Codex.
@@ -309,13 +309,16 @@ Claude Code:   /grimoire code-rules
                /grimoire init
                /grimoire debug
                /grimoire self-learn
+               /grimoire ui-design
                /grimoire clean
 
 OpenCode:      /grimoire code-rules
                @grimoire task-log
+               /grimoire ui-design
 
 Codex:         $grimoire code-rules
                $grimoire task-log
+               $grimoire ui-design
 ```
 
 ---
