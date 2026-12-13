@@ -25,6 +25,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   keyboard, touch, or screen reader checks. Not re-benchmarked. Size: 49308 -> 49494 B (+186 B, ~46 est. tokens,
   +0.38%).
 
+### Changed
+
+- `grimoire` 0.13.2: description names UI design in its first clause and adds UI trigger terms ("UI changes",
+  "UI diff", CSS, mobile views) after Claude Haiku skipped the skill on a neutral UI review prompt. Size:
+  49494 -> 49473 B (-21 B, ~-5 est. tokens, -0.04%).
+
 ### Added (rerun)
 
 - Benchmark fixture `ui-audit2`: subtler planted UI issues (8) and decoys (3), and a neutral prompt with no check
