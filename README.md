@@ -170,7 +170,7 @@ Current status (USEFUL = every with-skill run passes and the gain over baseline 
 | `task-log` | `handoff` v2 | pilot only | NOT PROVEN |
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
-| `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill never invoked) | NOT PROVEN |
+| `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN |
 
 The other sub-commands (`init`, `clean`) have no gain bench. A NOT PROVEN verdict means no measured gain, not a measured harm.
 
