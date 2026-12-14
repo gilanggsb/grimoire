@@ -6,7 +6,7 @@ Apply `code-rules` to every task. Unreachable user: follow `references/plan.md`.
 
 1. Run `grep -nE '^### \[' <plan>` for task status, then read the plan's header (all above `## Tasks`) and only the task you run next. Read another task when you need its interface or result; read the whole plan only to re-plan or finish.
 2. If the plan is `draft`, show it and wait for approval.
-3. Branch, always: before the first task run `git switch -c <Branch from plan>` from the current branch; if the user chose a worktree, create it first and branch inside it. Dirty tree, not counting this plan and `.grimoire/progress.md`: stop and ask. Never push or merge. Skip branching only if the user says so. On resume, keep the existing branch and worktree.
+3. Branch, always: before the first task run `git switch -c <Branch from plan>` from the current branch. One branch per plan; tasks never get their own. If the user chose a worktree, create it first and branch inside it. Dirty tree, not counting this plan and `.grimoire/progress.md`: stop and ask. Never push or merge. Skip branching only if the user says so. On resume, keep the existing branch and worktree.
 4. Set `status: in-progress` before the first task.
 
 ## Task loop

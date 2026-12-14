@@ -59,6 +59,8 @@ Fix issues inline. Do not re-review.
 - Read-only mode: show the plan, then save the file as your first write, before any code edit.
 - Approval covers only what the user saw. Wait for approval before you implement, then set `status: approved`.
 - Large and Split: ask approval and the worktree choice in one question - approve, and work in a separate worktree or on a branch here? Unreachable: use this checkout and say so in `Assumptions`.
+- Approving the plan also approves its `Commits` line: one local commit per task on the plan's branch. Do not ask again or leave tasks uncommitted. Push and merge stay forbidden.
+- Before the first task (MUST): read `references/plan-execute.md`.
 - Start a `task-log` entry with `**Plan:**` and `**Next:**` lines and no Steps: task status lives only in the plan. Do not copy plan text into `.grimoire/progress.md`.
 
 ## Plan files

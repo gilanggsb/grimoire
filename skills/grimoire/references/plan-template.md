@@ -13,6 +13,7 @@ _Run or resume: read `references/plan-execute.md`._
 
 **Goal:** <one sentence: outcome and why it matters>
 **Branch:** <type>/<slug>
+**Commits:** one per task on this branch (`T<n>: <summary>`), no push
 **Approach:** <chosen option> - <reason>. Rejected: <option> (<reason>)
 **Assumptions:** <default you filled in>; <decision made alone, with reason>
 **Out of scope:** <what this plan will not do>

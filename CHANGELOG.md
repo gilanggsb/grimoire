@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-Net `grimoire` size since 0.1.1: 40576 -> 50615 B (+10039 B, ~2510 est. tokens, +24.7%), mostly `ui-design`.
+Net `grimoire` size since 0.1.1: 40576 -> 50979 B (+10403 B, ~2601 est. tokens, +25.6%), mostly `ui-design`.
 
 ### Added
 
@@ -29,6 +29,12 @@ Net `grimoire` size since 0.1.1: 40576 -> 50615 B (+10039 B, ~2510 est. tokens, 
 
 ### Fixed
 
+- `grimoire` 0.13.5: agents skipped the per-task commit because the user "did not ask for a commit". The plan
+  template now has a `Commits` line, and approving the plan approves one local commit per task, no push. `plan.md`
+  makes `plan-execute.md` a required read before the first task. One branch per plan, never per task. Haiku on
+  `pricing` and `orders` (2 runs each, no baseline, no reviewer): one commit per task in 4/4 runs, 1/4 on 0.13.4.
+  One `orders` run still used a second branch for the same plan in session 2. Size: 50615 -> 50979 B (+364 B,
+  ~91 est. tokens, +0.72%).
 - `grimoire` 0.13.4: the skill description now names "save a plan before coding", "keep a progress file", and
   "resume or continue earlier work". Bench `pricing` and `orders`, mode `with`, 2 runs each, no baseline and no
   reviewer, so this is a regression check, not proof. A valid plan file in `.grimoire/plans/`: Sonnet 4/4 on

@@ -134,7 +134,7 @@ Run it via CLI with `./install.sh --init [path]` (default `.`) or conversational
 - **Security when it matters:** if the change creates or alters a path for auth, sessions, tokens, money, uploads, permissions, crypto, trust-boundary input or an outside integration, the plan names up to 3 risks, each tied to the task and test that covers it, researched from the repo first and at most one web search round, with project names, paths, hosts and credentials kept out of queries.
 - **File first:** the plan is saved as `status: draft` and its path shown before approval. No code edit happens before that.
 - **Self-review:** coverage, one decision per task, consistent names, risks tested, a dependency check (every `Waits on` ID exists, no cycles), and a proportion check against plan bloat.
-- **Execution:** asks for approval and the worktree choice in one question, branches by default (`git switch -c <Branch>`), ticks each task in the plan file only, and makes one commit per task with that task's files plus the plan and progress files as `T<n>: <summary>` (never pushes or merges), stops with `status: blocked` when no task is runnable, has an Abort path that leaves branches, commits and worktrees untouched, runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path: `.grimoire/progress.md` holds `Plan` and `Next` lines, not a copy of the tasks. On resume the agent lists task headings and reads only the plan header and the next task. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
+- **Execution:** asks for approval and the worktree choice in one question, uses one branch per plan by default (`git switch -c <Branch>`, named `<type>/<slug>`), never one per task, ticks each task in the plan file only, and makes one commit per task with that task's files plus the plan and progress files as `T<n>: <summary>` (never pushes or merges), stops with `status: blocked` when no task is runnable, has an Abort path that leaves branches, commits and worktrees untouched, runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path: `.grimoire/progress.md` holds `Plan` and `Next` lines, not a copy of the tasks. On resume the agent lists task headings and reads only the plan header and the next task. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
 - **Bounded files and date-based IDs:** plans live in `.grimoire/plans/` with IDs and filenames in the form `YYYYMMDD-NN-<slug>` / `YYYYMMDD-NN-<slug>.md` (NN = same-day count + 1), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept. A plan carries one of `draft`, `approved`, `in-progress`, `blocked`, `done` or `abandoned` (only the user's word sets `abandoned`), plus `Security` and `Previous/Next phase` fields, and may hold no secrets.
 
 #### Plan flow
@@ -176,7 +176,7 @@ flowchart TD
 
 The chart leaves out two cases: an active task that does not match the request (the agent asks first), and a small re-plan (shown to you, no new approval needed).
 
-Loaded cost: `plan.md` 5,801 B (~1,450 tokens); `plan-template.md` 1,858 B (~464 tokens) only when writing a plan file; `plan-execute.md` 3,637 B (~909 tokens) only when executing one.
+Loaded cost: `plan.md` 6,047 B (~1,512 tokens); `plan-template.md` 1,928 B (~482 tokens) only when writing a plan file; `plan-execute.md` 3,685 B (~921 tokens) only when executing one.
 
 ### 7. `clean`: Delete Old Plans
 
@@ -230,9 +230,9 @@ Each command reads its own file, plus sub-references only at their step:
               ├─ code-rules-edge-cases.md        0.9 KB  plan step only
               └─ code-rules-review-checklist.md  1.4 KB  review only
   debug      ───  debug.md                       4.1 KB
-  plan       ─┬─ plan.md                         5.8 KB
+  plan       ─┬─ plan.md                         6.0 KB
               ├─ plan-template.md                1.9 KB  write plan
-              └─ plan-execute.md                 3.6 KB  execute plan
+              └─ plan-execute.md                 3.7 KB  execute plan
   task-log   ─┬─ task-log.md                     2.9 KB
               ├─ task-log-template.md            1.5 KB  write only
               └─ task-log-maintenance.md         3.7 KB  create, locate, conflict, prune
@@ -244,7 +244,7 @@ Each command reads its own file, plus sub-references only at their step:
               ├─ ui-design-review.md             1.9 KB  review only
               └─ ui-design-template.md           0.7 KB  write DESIGN.md
   init       ───  settings.md                    0.4 KB
-  clean      ───  plan.md (shared)               5.8 KB  explicit call only
+  clean      ───  plan.md (shared)               6.0 KB  explicit call only
 ```
 
 1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,747 B / ~1,187 tokens).
@@ -256,12 +256,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     4747 B    45868 B    50615 B        12653
+grimoire                     4747 B    46232 B    50979 B        12744
 ```
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **4,747 B**).
-- Every reference file is strictly capped at **8,000 B** (all currently at or below **5,801 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **9,469 B** (about **2,367 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **12,406 B** (about **3,102 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **8,384 B** (about **2,096 tokens**). A UI build run loads `SKILL.md` + `ui-design.md` + `ui-design-rules.md`: **10,267 B** (about **2,567 tokens**), plus `ui-design-template.md` (690 B) when it writes `DESIGN.md`. A UI review run loads `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md`: **10,022 B** (about **2,506 tokens**).
+- Every reference file is strictly capped at **8,000 B** (all currently at or below **6,047 B**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **9,469 B** (about **2,367 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **12,722 B** (about **3,180 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **8,432 B** (about **2,108 tokens**). A UI build run loads `SKILL.md` + `ui-design.md` + `ui-design-rules.md`: **10,267 B** (about **2,567 tokens**), plus `ui-design-template.md` (690 B) when it writes `DESIGN.md`. A UI review run loads `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md`: **10,022 B** (about **2,506 tokens**).
 
 ### Tested Compatibility Matrix
 
