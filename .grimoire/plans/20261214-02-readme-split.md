@@ -1,5 +1,5 @@
 <!-- plan
-status: in-progress
+status: done
 phase: 1 of 1
 -->
 # Plan: Split README into a short landing page and docs per sub-command
@@ -20,7 +20,7 @@ _Run or resume: read `references/plan-execute.md`._
 **Out of scope:** Indonesian translation; changes to skill rules, `install.sh`, or CI; new benchmark runs; screenshots or GIFs.
 **Security:** none: docs only. The install commands move or stay unchanged.
 **Created:** 2026-12-14 15:14 (WIB)
-**Updated:** 2026-12-14 15:14 (WIB)
+**Updated:** 2026-12-14 15:36 (WIB)
 
 ## Writing rules (all tasks)
 
@@ -77,7 +77,7 @@ _Run or resume: read `references/plan-execute.md`._
 - Edge cases: a source or license line lost in the move: compare all URLs in the old section with `credits.md`.
 - Verify: link check on the 5 files -> no broken link; URL compare for credits -> no missing URL
 
-### [ ] T4. Rewrite `README.md` as a landing page
+### [x] T4. Rewrite `README.md` as a landing page
 
 - Waits on: T1, T2, T3
 - CODER: native

@@ -31,7 +31,7 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 - **Respect higher priority.** State near the top that project and user instructions override the skill.
 - **Set `metadata.version` to an `X.Y.Z` version**, bump it for every skill change, and add a `CHANGELOG.md` entry. **(checked: presence and format)**
 - **Run `scripts/check-skills.sh`** before you commit, then `./install.sh` to link a new skill.
-- **Test a new skill by explicit invocation** in each tool (see README) before you rely on auto-triggering.
+- **Test a new skill by explicit invocation** in each tool (see `docs/installation.md#tested-compatibility`) before you rely on auto-triggering.
 
 ## Don't
 
@@ -57,5 +57,5 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 2. Write the description: what, "Use when …", "Not for …".
 3. Keep rules in `SKILL.md`; move detail to `references/` and route each file.
 4. Run `scripts/check-skills.sh`.
-5. Add the skill to the table in `README.md` and an entry in `CHANGELOG.md`.
+5. Add the skill to the table in `README.md`, add a guide page in `docs/skills/` (for a new sub-command too), and add an entry in `CHANGELOG.md`.
 6. Run `./install.sh`, then invoke the skill once in each tool (Claude Code, OpenCode, Codex, Antigravity).
