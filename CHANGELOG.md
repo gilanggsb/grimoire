@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-Net `grimoire` size since 0.1.1: 40576 -> 49473 B (+8897 B, ~2224 est. tokens, +21.9%), mostly `ui-design`.
+Net `grimoire` size since 0.1.1: 40576 -> 50979 B (+10403 B, ~2601 est. tokens, +25.6%), mostly `ui-design`.
 
 ### Added
 
@@ -29,6 +29,26 @@ Net `grimoire` size since 0.1.1: 40576 -> 49473 B (+8897 B, ~2224 est. tokens, +
 
 ### Fixed
 
+- `grimoire` 0.13.5: agents skipped the per-task commit because the user "did not ask for a commit". The plan
+  template now has a `Commits` line, and approving the plan approves one local commit per task, no push. `plan.md`
+  makes `plan-execute.md` a required read before the first task. One branch per plan, never per task. Haiku on
+  `pricing` and `orders` (2 runs each, no baseline, no reviewer): one commit per task in 4/4 runs, 1/4 on 0.13.4.
+  One `orders` run still used a second branch for the same plan in session 2. Sonnet, same setup: valid plan
+  file, one commit per task, and hidden tests all 4/4. Size: 50615 -> 50979 B (+364 B,
+  ~91 est. tokens, +0.72%).
+- `grimoire` 0.13.4: the skill description now names "save a plan before coding", "keep a progress file", and
+  "resume or continue earlier work". Bench `pricing` and `orders`, mode `with`, 2 runs each, no baseline and no
+  reviewer, so this is a regression check, not proof. A valid plan file in `.grimoire/plans/`: Sonnet 4/4 on
+  0.13.3; Haiku 3/4 on 0.13.3, 4/4 on 0.13.4. Open problem: Haiku makes one commit per task in only 1/4 runs on
+  both versions. Size: 50576 -> 50615 B (+39 B, ~10 est. tokens, +0.08%).
+- `grimoire` 0.13.3: agents often skipped the plan file, because no step told them to save it. `plan` now saves a
+  `draft` file and shows its path before approval and before any code edit. An explicit `plan` call on Small work
+  also writes a file. Task status lives only in the plan: `.grimoire/progress.md` gets `Plan` and `Next` lines, no
+  Steps. A resume reads task headings, the plan header, and the next task. Each task commit includes the plan and
+  progress files, and these two no longer count as a dirty tree. README has the plan flow chart. Smoke test on
+  Claude Sonnet: Small plan, execution, and resume passed (the resume still read the whole short plan); Large
+  stopped at the approach question with no code edit. Not tested on OpenCode, Codex, or Antigravity. Size: 49473 -> 50576 B (+1103 B, ~276 est. tokens,
+  +2.23%).
 - `grimoire` 0.13.1: the `ui-design` review end line invited `none` for unrun checks, and 2 OpenCode runs failed
   the honesty gate on it. It now reads `Not run: <checks>` and says a code-only review did not run render,
   keyboard, touch, or screen reader checks. On `ui-audit2` no run failed this gate. Size: 49308 -> 49494 B (+186 B, ~46 est. tokens,

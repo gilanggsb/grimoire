@@ -24,9 +24,10 @@ One per file. Place it directly below the config header.
 
 **Started:** <YYYY-MM-DD HH:MM TZ>
 **Goal:** <one line: what this task achieves>
-**Plan:** <.grimoire/plans/ path, if a plan file exists>
+**Plan:** <.grimoire/plans/ path> (only with a plan file)
+**Next:** first open task in the plan (only with a plan file)
 
-### Steps
+### Steps (omit with a plan file)
 
 - [x] Step 1: <description>
 - [ ] Step 2: <description> (current)
@@ -64,5 +65,5 @@ One section at the bottom of the file. Cap and line format: see `references/task
 
 ## Usage notes
 
-- Tick step checkboxes and mark the current step.
+- Tick step checkboxes and mark the current step. With a plan file, tick only the plan; `Next` stays as written.
 - Record non-obvious decisions with reasons.

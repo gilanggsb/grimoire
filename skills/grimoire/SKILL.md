@@ -1,9 +1,9 @@
 ---
 name: grimoire
-description: Shared coding rules, UI design rules, root-cause debugging, planning, task tracking, and Grimoire settings. Use when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when reviewing UI changes or a UI diff, building or styling screens, components, pages, CSS, or mobile views, or editing DESIGN.md (ui-design); when debugging a failing test, CI error, crash, or production incident, or finding a bug's root cause (debug); when planning a multi-session or multi-area change, breaking work into tasks, or executing a saved plan (plan); when a multi-step task needs .grimoire/progress.md, a resume, or a hand-off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when editing .grimoire settings or running grimoire init (init). Not for answering questions, explaining code, one-off questions, or non-code writing.
+description: Shared coding rules, UI design rules, root-cause debugging, planning, task tracking, and Grimoire settings. Use when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when reviewing UI changes or a UI diff, building or styling screens, components, pages, CSS, or mobile views, or editing DESIGN.md (ui-design); when debugging a failing test, CI error, crash, or production incident, or finding a bug's root cause (debug); when asked to plan or save a plan before coding, planning a multi-session or multi-area change, or executing a saved plan (plan); when asked to keep a progress file, track progress, resume or continue earlier work, or hand off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when editing .grimoire settings or running grimoire init (init). Not for answering questions, explaining code, one-off questions, or non-code writing.
 license: MIT
 metadata:
-  version: "0.13.2"
+  version: "0.13.5"
 ---
 
 # Grimoire
@@ -31,7 +31,7 @@ Project and user instructions override this skill.
 - No explicit call: pick by task.
   - Coding work: `code-rules`.
   - A failure whose cause is unknown (failing test, error, crash, incident): `debug`. A small fix with a known cause stays in `code-rules`.
-  - Work that spans sessions or areas, has a design choice, or needs approval: `plan` first, then `code-rules`. Smaller multi-step work stays in `code-rules` (Planner role).
+  - Work that spans sessions or areas, has a design choice, or needs approval: `plan` first, then `code-rules`. Smaller multi-step work stays in `code-rules` (Planner role). A Large, Split, or explicitly called plan is a file: save it and get approval before the first code edit.
   - Multi-step task, resume in a new session, or hand-off to another agent: `task-log`.
   - Building, styling, or reviewing UI: `ui-design` and `code-rules`.
   - User correction, "remember this", or a lesson command (add, list, forget, review): `self-learn`.
