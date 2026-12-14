@@ -3,7 +3,18 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261214-01 (done)
+Latest plan: 20261214-02 (in-progress)
+
+## Active: Split README into a landing page and docs
+
+**Started:** 2026-12-14 15:20 WIB
+**Goal:** Short README, plus one guide with a flow per sub-command in `docs/skills/`.
+**Plan:** .grimoire/plans/20261214-02-readme-split.md
+**Next:** first open task in the plan
+
+### Decisions
+
+- Untracked files that existed before the plan stay untouched: the user approved it (2026-12-14)
 
 ## Done: Grill mode for plan and ui-design
 
