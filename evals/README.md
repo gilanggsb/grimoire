@@ -113,6 +113,23 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 
 Each section names its own date, tool, and run count.
 
+### Current status
+
+NOT PROVEN means the result did not meet the verdict rule below. It does not mean a measured harm.
+
+| Sub-command | Fixture | Result | Verdict |
+|---|---|---|---|
+| `self-learn` | `learn` | OpenCode +7.7 (3/3 pass); Claude Sonnet +4.7 (3/3); Claude Haiku +2.3 (1/3) | USEFUL on OpenCode and Sonnet; not on Haiku |
+| `debug` | `rates` | OpenCode +4.7, with 2/3 pass | NOT PROVEN |
+| `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
+| `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
+| `task-log` | `handoff` v2 | pilot only | NOT PROVEN |
+| `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
+| `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
+| `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN |
+
+The other sub-commands (`init`, `clean`) have no gain bench.
+
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
 
 ### `ui-audit` and `ui-audit2` (2026-12-13, OpenCode and Claude Haiku, OpenCode reviewer, 3 runs each)

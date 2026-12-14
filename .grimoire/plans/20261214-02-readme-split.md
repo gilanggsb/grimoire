@@ -62,7 +62,7 @@ _Run or resume: read `references/plan-execute.md`._
 - Edge cases: `clean` runs only on an explicit call and deletes only after confirmation: stated at the top of its page.
 - Verify: link check and mermaid check on the 4 files -> no broken link, every block renders
 
-### [ ] T3. Move the remaining README detail
+### [x] T3. Move the remaining README detail
 
 - Waits on: none
 - CODER: native
