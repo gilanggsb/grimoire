@@ -56,6 +56,9 @@ grill mode.
 
 ### Fixed
 
+- Docs: `README.md` and `docs/skills/debug.md` now report `debug` as PROVEN when called by name (`rates-explicit`:
+  Claude Sonnet 3/3 PASS, +8.0; Claude Haiku 3/3 PASS, +6.2), and say that a prompt that does not name it loaded the
+  skill in 0 of 6 runs. No skill text changed: 0 B skill delta.
 - `grimoire` 0.14.2: `debug` let a run reproduce with a command and add no regression test, and runs skipped
   other places with the same bug. In the `rates` bench this cost the one with-run that failed (no test), and no
   with-run named the same-pattern bug (0/3). Now, when the project has tests, step 2 keeps the reproduce test as a
