@@ -1,0 +1,92 @@
+# ui-design
+
+`ui-design` keeps your UI consistent. It sets the style in a `DESIGN.md` file, builds screens by shared rules, and reviews UI changes with a severity-ranked list of findings.
+
+## When to use it
+
+Use it when you build or style a screen, component, page, or mobile view, when you create or update `DESIGN.md`, or when you review a UI diff.
+
+Skip it for code with no UI.
+
+## Try it
+
+- "Build a settings page for the app. Follow our design."
+- "Review this diff for UI problems."
+
+Call it by name: `/grimoire ui-design` in Claude Code and OpenCode, `$grimoire ui-design` in Codex. Antigravity picks it up on its own from your words.
+
+## How it works
+
+Two paths: build and review.
+
+```mermaid
+flowchart TD
+    A[You ask for UI work] --> B{Build or review?}
+    B -- Build --> C[Agent looks for DESIGN.md<br/>and existing tokens]
+    C --> D{Style already set?}
+    D -- Yes --> E[Agent follows it]
+    D -- No --> F[Agent offers 3 styles<br/>and you choose]
+    F --> G[Agent writes DESIGN.md]
+    E --> H[Agent builds the UI<br/>and checks it at 2 widths]
+    G --> H
+    B -- Review --> I[Agent checks the diff<br/>against the rules]
+    I --> J[Agent lists findings<br/>P0 to P3]
+```
+
+Left out of this chart: no design source and nobody to ask (the agent stops), and the grill offer. See the detailed flow.
+
+<details>
+<summary>Detailed flow</summary>
+
+```mermaid
+flowchart TD
+    A[UI work] --> B{Mode?}
+
+    B -- Build --> C[Check DESIGN.md and tokens:<br/>Tailwind theme, CSS variables,<br/>tokens.json, mobile theme]
+    C --> D{Design source exists?}
+    D -- Yes --> E[Follow it, no debate.<br/>Tokens but no DESIGN.md:<br/>offer to summarize them]
+    D -- No --> F{Can you ask the user?}
+    F -- No --> G[Stop: NEEDS_CLARIFICATION,<br/>no search]
+    F -- Yes --> H[Ask product and audience.<br/>Search trends up to 3 times<br/>if a search tool exists]
+    H --> I[Offer 3 style options<br/>with fit and risk,<br/>mark one recommendation]
+    I --> J[You choose]
+    J --> K[Write DESIGN.md<br/>at the project root]
+    E --> L[Build the UI]
+    K --> L
+    L --> M{Can render the view?}
+    M -- Yes --> N[Check 375 px and 1440 px]
+    M -- No --> O[Say: not visually verified]
+
+    B -- Review --> P[Read DESIGN.md,<br/>follow it]
+    P --> Q[Trace the main task:<br/>keyboard, pointer, touch]
+    Q --> R[Check labels, focus, contrast,<br/>states, layouts, motion]
+    R --> S{Project has own<br/>design system?}
+    S -- No --> T[Apply the generic test]
+    S -- Yes --> U
+    T --> U[Report path:line, P0-P3,<br/>problem, fix]
+    U --> V[End line lists<br/>checks not run]
+```
+
+</details>
+
+## What you get
+
+- Build: a `DESIGN.md` at the project root, about 4 KB at most, with product, audience, style, tokens, component rules, and don'ts. It is updated in place, with no history log.
+- Review: one line per finding, `path:line | P0-P3 | problem | fix`, in severity order, with no scores. P0 means the main task cannot be done. P1 means a major barrier or a WCAG AA failure.
+- The review ends with `UI review: <count> findings. Not run: <checks>.` A review of code alone did not run render, keyboard, touch, or screen reader checks, and it says so.
+- In build mode, when 2 or more UI decisions are open, the agent offers a short interview once (see grill mode in [plan](plan.md)).
+
+## Limits
+
+- The project design system and `DESIGN.md` always win over the generic rules.
+- With no way to render, the agent says "not visually verified".
+- The agent sends only generic terms in a trend search, never project names or details.
+- Benchmark status: the review path is NOT PROVEN. OpenCode showed gains on one fixture (+7.7) but passed only 2 of 3 runs. Claude Haiku showed no proven gain. The build path has no benchmark. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+
+## Full rules
+
+- [`ui-design.md`](../../skills/grimoire/references/ui-design.md): build mode and routing.
+- [`ui-design-rules.md`](../../skills/grimoire/references/ui-design-rules.md): visual, accessibility, mobile, and anti-generic rules.
+- [`ui-design-review.md`](../../skills/grimoire/references/ui-design-review.md): severity, check order, report.
+- [`ui-design-template.md`](../../skills/grimoire/references/ui-design-template.md): the `DESIGN.md` format.
+- [`code-rules.md`](../../skills/grimoire/references/code-rules.md): also applies to the code the UI work changes.

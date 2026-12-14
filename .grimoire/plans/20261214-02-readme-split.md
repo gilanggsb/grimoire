@@ -52,7 +52,7 @@ _Run or resume: read `references/plan-execute.md`._
 - Edge cases: a special case left out of the simple flow: one line under the diagram says so.
 - Verify: link check and mermaid check on the 4 files -> no broken link, every block renders
 
-### [ ] T2. Guides for `self-learn`, `ui-design`, `init`, `clean`
+### [x] T2. Guides for `self-learn`, `ui-design`, `init`, `clean`
 
 - Waits on: T1 (same page style)
 - CODER: native
