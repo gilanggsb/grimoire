@@ -2,19 +2,25 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-14
 
 Net `grimoire` size since 0.1.1: 40576 -> 54425 B (+13849 B, ~3462 est. tokens, +34.1%), mostly `ui-design` and
 grill mode.
 
 ### Added
 
+- Docs: `README.md` is now a short landing page (pitch, before/after, install, try-it, sub-command table). Moved: one
+  guide per sub-command in `docs/skills/`; install, uninstall, and the compatibility table in
+  `docs/installation.md`; the token and file-loading design in `docs/architecture.md`; References & Sources in
+  `docs/credits.md`; authoring rules, git hooks, CI, and releases in `CONTRIBUTING.md`; the verdict table in
+  `evals/README.md`. `AGENTS.md` now asks for a guide page for each new sub-command. No skill text changed:
+  0 B skill delta.
 - `grimoire` 0.14.0: new grill mode for `plan` and `ui-design`. The agent offers once to interview the user when 2 or
   more open decisions could change the result, or starts on "grill me". It checks facts first, sends up to 3
   independent questions with a recommendation each, asks about effects instead of technology, and stops when no
   decision is open or the user says "enough". High-risk decisions nobody could settle go on a new `Open` line in the
   plan and block their task. New reference: `grill.md` (3057 B), read only when the mode runs. Rules are rewritten
-  from five interview skills (see README References & Sources). Size: 50595 -> 54426 B (+3831 B, ~958 est. tokens,
+  from five interview skills (see `docs/credits.md`). Size: 50595 -> 54426 B (+3831 B, ~958 est. tokens,
   +7.57%); existing files +774 B.
 - Grill mode smoke check on 0.14.0 (no baseline, no reviewer, so not proof of a gain). `orders` on Claude Haiku, 2
   runs: both loaded `plan.md`, made no offer (the user is unreachable), and finished; core hidden tests passed in
@@ -35,7 +41,7 @@ grill mode.
   ask. Review mode reports P0-P3 findings and runs inside `code-rules` review when a diff changes UI files. New
   references: `ui-design.md`, `ui-design-rules.md`, `ui-design-review.md`, `ui-design-template.md`. `plan.md` adds
   a DESIGN.md task for UI work. Rules are rewritten from frontend-design, impeccable, web-interface-guidelines,
-  and ui-ux-pro-max (see README References & Sources). Size: 40659 -> 49308 B (+8649 B, ~2162 est. tokens, +21.27%).
+  and ui-ux-pro-max (see `docs/credits.md`). Size: 40659 -> 49308 B (+8649 B, ~2162 est. tokens, +21.27%).
   `SKILL.md` +569 B; a build run loads about 10 KB. Over the 10% hook limit on purpose: a new sub-command.
 - Benchmark fixture `ui-audit` for `ui-design` review: a web + mobile UI diff with 8 planted issues and 3 decoys.
   Results on 0.13.0 (3 runs each, OpenCode reviewer): OpenCode with 17.3 (1/3 PASS) vs baseline 14.7, gain +2.7;

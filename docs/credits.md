@@ -1,0 +1,36 @@
+# Credits
+
+Grimoire combines patterns from the AI engineering community. This page lists each source and its license. Where it says "no copied text", Grimoire rewrote the ideas in its own words.
+
+## `plan`
+
+`plan` distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at well under half the tokens per phase (planning ~2.8K vs ~6.4K, execution ~1.8K vs ~4.6K).
+
+It adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin). It borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
+
+## `code-rules`
+
+`code-rules` adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)). It addresses silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
+
+## Grill mode (`plan` and `ui-design`)
+
+Grill mode combines and rewrites (no copied text) ideas from five interview skills. Grimoire adds the one-time offer, the plain-language rule for technical questions, and the `Open` line.
+
+- [mattpocock/skills `grilling`](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md) (MIT): walk the decision tree, recommend an answer to every question, the agent finds facts and the user decides.
+- [obra/superpowers `brainstorming`](https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md) (MIT): ask only what changes the result, open questions for purpose, play the decisions back.
+- [github/spec-kit `clarify`](https://github.com/github/spec-kit/blob/main/templates/commands/clarify.md) (MIT): short replies that accept a recommendation, a list of unresolved items.
+- [pbakaus/impeccable `shape`](https://github.com/pbakaus/impeccable/blob/main/.claude/skills/impeccable/reference/shape.md) (Apache-2.0): the UI decision list, small rounds, no questions about CSS values.
+- [jasonku09/grill-with-ui](https://github.com/jasonku09/grill-with-ui) (MIT): up to 3 lettered questions per round, routine decisions apart from risky ones.
+
+## `ui-design`
+
+`ui-design` combines and rewrites (no copied text) ideas from four UI skills. Grimoire adds the `DESIGN.md` flow, the ask-first style gate with trend search, the stop rule when the agent cannot ask, generic mobile rules, and one review format. It drops scores, detector scripts, style databases, and remote rule fetches.
+
+- [anthropics/skills `frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (Apache-2.0): subject and audience first, a token set before code, a check against generic defaults, empty and error states.
+- [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0): mode by surface, keep identity on refinement, P0-P3 severity, persona walk, the "could fit any product" test, most anti-generic patterns.
+- [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) (MIT): forms, focus, keyboard, touch targets, reduced motion, URL state, optimistic updates with Undo.
+- [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT): breakpoint checks, WCAG AA contrast, one SVG icon set, wrap instead of clip.
+
+## License
+
+Grimoire is MIT. See [`LICENSE`](../LICENSE).

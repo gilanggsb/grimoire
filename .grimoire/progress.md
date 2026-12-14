@@ -3,7 +3,14 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261214-01 (done)
+Latest plan: 20261214-02 (done)
+
+## Done: Split README into a landing page and docs
+
+**Completed:** 2026-12-14 15:36 WIB | **Started:** 2026-12-14 15:20 WIB
+**Summary:** README cut from 438 to about 100 lines; 8 guides with flows in `docs/skills/`, plus install, architecture, credits, and contributing docs.
+
+Open: the default install gives v0.1.0, which has no grill mode or `ui-design`; the new README needs a new release.
 
 ## Done: Grill mode for plan and ui-design
 

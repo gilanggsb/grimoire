@@ -1,0 +1,79 @@
+# debug
+
+`debug` makes the agent find the real cause of a failure before it changes code. It then makes one fix and proves it works.
+
+## When to use it
+
+Use it for a failing test, a CI error, a crash, or a production incident when you do not yet know the cause.
+
+Skip it for a small fix with a known cause. That stays in `code-rules`.
+
+## Try it
+
+- "The checkout test fails on CI but passes on my machine. Find the root cause."
+- "Users get a 500 error on login since yesterday. Debug it."
+
+Call it by name: `/grimoire debug` in Claude Code and OpenCode, `$grimoire debug` in Codex. Antigravity picks it up on its own from your words.
+
+## How it works
+
+```mermaid
+flowchart TD
+    A[You report a failure] --> B[Agent reads the error,<br/>logs, and recent changes]
+    B --> C[Agent writes the smallest<br/>failing test]
+    C --> D[Agent tests one guess<br/>at a time]
+    D --> E[Agent makes one fix<br/>for the root cause]
+    E --> F{Test and full suite pass?}
+    F -- Yes --> G[Agent writes the report<br/>and a case file when needed]
+    F -- No, under 3 fixes --> D
+    F -- No, 3 fixes --> H[Agent stops and reports<br/>what it ruled out]
+```
+
+Left out of this chart: production incidents (the agent proposes a rollback first and asks you) and bugs it cannot reproduce. See the detailed flow.
+
+<details>
+<summary>Detailed flow</summary>
+
+```mermaid
+flowchart TD
+    A[Failure with unknown cause] --> M{Production and users<br/>harmed now?}
+    M -- Yes --> N[Propose a rollback or flag,<br/>ask first, call it a mitigation]
+    M -- No --> B
+    N --> B[Gather evidence:<br/>grep past cases by Signature,<br/>read error, trace, logs, changes]
+    B --> C[Reproduce: smallest failing<br/>test or command, see it fail]
+    C --> D{Reproduced?}
+    D -- No --> S[Stop: report evidence,<br/>propose logging or checks]
+    D -- Yes --> H[Write one hypothesis:<br/>X causes it because Y]
+    H --> T[Test it, most likely first,<br/>one change at a time]
+    T --> U{Hypothesis holds?}
+    U -- No --> H
+    U -- Yes --> F[One fix for the root cause,<br/>no unrelated changes]
+    F --> V{Reproduce test and<br/>full suite pass?}
+    V -- "No, under 3 failed fixes" --> H
+    V -- "No, 3 failed fixes" --> Z[Stop: report what was tried,<br/>ruled out, and suspected]
+    V -- Yes --> W{Case file needed?}
+    W -- "Flaky, order-dependent,<br/>cross-module, production" --> Y[Write case file<br/>in .grimoire/debug/]
+    W -- "Cause obvious from the error" --> R
+    Y --> R[Report: Symptom, Reproduce,<br/>Cause, Fix, Evidence]
+```
+
+</details>
+
+## What you get
+
+- A report with these labels: Symptom, Reproduce, Cause, Fix, Evidence. Production bugs also get Impact. A case file also lists Files.
+- Reproduce steps you can run without the agent, with real commands. For a UI bug it gives the click path too.
+- A case file in `.grimoire/debug/YYYY-MM-DD-<slug>.md`, at most 15 lines, for flaky, order-dependent, cross-module, and production bugs. At most 20 are kept. A trivial bug needs only its regression test.
+- A fix for the root cause. If only a symptom fix is possible, it is labeled a workaround and the real cause is named.
+
+## Limits
+
+- The agent never weakens, skips, or deletes a test to make it pass.
+- After 3 failed fixes it stops and asks you.
+- It lists other places with the same pattern but fixes them only if you ask.
+- Benchmark status: NOT PROVEN. The test found the root cause in every run, with or without the skill. The gain came from the regression test and the reproduce command, and one run fell short of the pass bar. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+
+## Full rules
+
+- [`debug.md`](../../skills/grimoire/references/debug.md): steps, report labels, case files.
+- [`code-rules.md`](../../skills/grimoire/references/code-rules.md): applies to every code change the fix makes.
