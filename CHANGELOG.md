@@ -22,7 +22,13 @@ grill mode.
   "grill me" gave 1-3 questions per message with no file change (4/4), the UI runs did not re-ask `DESIGN.md`
   (2/2), and a plain plan request got the offer (2/2). Open problem: without an explicit call Haiku often skips the
   skill. "Grill me" loaded it in 2/4 runs (0/3 on 0.13.6); "Plan a feature" in 0/4 (1/3 on 0.13.6). Sonnet loaded
-  it in 1/1. The stop rule and the `Open` line were not tested.
+  it in 1/1.
+- Grill mode full-conversation check on 0.14.1: one scripted non-technical user on Haiku and one on Sonnet, from
+  "grill me" to a saved draft plan, so a smoke check only. Both followed the rules for "you decide", "explain", and
+  "enough", played the decisions back, and edited no code before approval. Haiku refused "you decide" on a risky
+  choice and asked for a clear yes. After approval Haiku did 5 tasks, left the 3 tasks that `Open` blocks, and set
+  the plan to `blocked`. One slip: Haiku listed two unanswered questions as "you said you decide". A full UI grill
+  was not tested, nor were OpenCode, Codex, and Antigravity.
 - `grimoire` 0.13.0: new `ui-design` sub-command. Build mode finds `DESIGN.md` or token sources first; with none,
   it asks about the product, checks current style trends when web search exists, offers 3 options with one
   recommendation, and writes `DESIGN.md` at the project root. It stops with NEEDS_CLARIFICATION when it cannot
