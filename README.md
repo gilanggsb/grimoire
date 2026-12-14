@@ -221,7 +221,7 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                    │
-│ 4,708 bytes (~1,177 tokens) - loaded on invocation only      │
+│ 4,747 bytes (~1,187 tokens) - loaded on invocation only      │
 └──────────────────────────────────────────────────────────────┘
                    │ (routes on demand)
                    ▼
@@ -247,7 +247,7 @@ Each command reads its own file, plus sub-references only at their step:
   clean      ───  plan.md (shared)               5.8 KB  explicit call only
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,708 B / ~1,177 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,747 B / ~1,187 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
 
 #### Enforced Byte & Token Metrics
@@ -256,12 +256,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     4708 B    45868 B    50576 B        12644
+grimoire                     4747 B    45868 B    50615 B        12653
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **4,708 B**).
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **4,747 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently at or below **5,801 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **9,430 B** (about **2,358 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **12,367 B** (about **3,092 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **8,345 B** (about **2,086 tokens**). A UI build run loads `SKILL.md` + `ui-design.md` + `ui-design-rules.md`: **10,228 B** (about **2,557 tokens**), plus `ui-design-template.md` (690 B) when it writes `DESIGN.md`. A UI review run loads `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md`: **9,983 B** (about **2,496 tokens**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **9,469 B** (about **2,367 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **12,406 B** (about **3,102 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **8,384 B** (about **2,096 tokens**). A UI build run loads `SKILL.md` + `ui-design.md` + `ui-design-rules.md`: **10,267 B** (about **2,567 tokens**), plus `ui-design-template.md` (690 B) when it writes `DESIGN.md`. A UI review run loads `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md`: **10,022 B** (about **2,506 tokens**).
 
 ### Tested Compatibility Matrix
 

@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-Net `grimoire` size since 0.1.1: 40576 -> 50576 B (+10000 B, ~2500 est. tokens, +24.6%), mostly `ui-design`.
+Net `grimoire` size since 0.1.1: 40576 -> 50615 B (+10039 B, ~2510 est. tokens, +24.7%), mostly `ui-design`.
 
 ### Added
 
@@ -29,6 +29,11 @@ Net `grimoire` size since 0.1.1: 40576 -> 50576 B (+10000 B, ~2500 est. tokens, 
 
 ### Fixed
 
+- `grimoire` 0.13.4: the skill description now names "save a plan before coding", "keep a progress file", and
+  "resume or continue earlier work". Bench `pricing` and `orders`, mode `with`, 2 runs each, no baseline and no
+  reviewer, so this is a regression check, not proof. A valid plan file in `.grimoire/plans/`: Sonnet 4/4 on
+  0.13.3; Haiku 3/4 on 0.13.3, 4/4 on 0.13.4. Open problem: Haiku makes one commit per task in only 1/4 runs on
+  both versions. Size: 50576 -> 50615 B (+39 B, ~10 est. tokens, +0.08%).
 - `grimoire` 0.13.3: agents often skipped the plan file, because no step told them to save it. `plan` now saves a
   `draft` file and shows its path before approval and before any code edit. An explicit `plan` call on Small work
   also writes a file. Task status lives only in the plan: `.grimoire/progress.md` gets `Plan` and `Next` lines, no
