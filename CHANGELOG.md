@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [0.2.0] - 2026-12-14
 
-Net `grimoire` size since 0.1.1: 40576 -> 54425 B (+13849 B, ~3462 est. tokens, +34.1%), mostly `ui-design` and
+Net `grimoire` size since 0.1.1: 40576 -> 54702 B (+14126 B, ~3531 est. tokens, +34.8%), mostly `ui-design` and
 grill mode.
 
 ### Added
@@ -56,6 +56,12 @@ grill mode.
 
 ### Fixed
 
+- `grimoire` 0.14.2: `debug` let a run reproduce with a command and add no regression test, and runs skipped
+  other places with the same bug. In the `rates` bench this cost the one with-run that failed (no test), and no
+  with-run named the same-pattern bug (0/3). Now, when the project has tests, step 2 keeps the reproduce test as a
+  regression test that fails before the fix and passes after it; a command alone is only for projects with no
+  tests. Step 5 searches the code for the faulty construct, and the report gets a `Same pattern:` label. Not
+  benchmarked yet. Size: 54425 -> 54702 B (+277 B, ~69 est. tokens, +0.51%).
 - `grimoire` 0.14.1: Claude Haiku often skipped the skill on planning requests. The description now puts planning and
   "grill me" first and adds "asks for a new feature" and "think a change through". Haiku without an explicit call, 5
   runs each, 0.14.0 -> 0.14.1: "Plan a feature" loaded the skill in 2/5 -> 5/5; "Grill me" 5/5 -> 5/5, and read
