@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-Net `grimoire` size since 0.1.1: 40576 -> 54426 B (+13850 B, ~3463 est. tokens, +34.1%), mostly `ui-design` and
+Net `grimoire` size since 0.1.1: 40576 -> 54425 B (+13849 B, ~3462 est. tokens, +34.1%), mostly `ui-design` and
 grill mode.
 
 ### Added
@@ -44,6 +44,12 @@ grill mode.
 
 ### Fixed
 
+- `grimoire` 0.14.1: Claude Haiku often skipped the skill on planning requests. The description now puts planning and
+  "grill me" first and adds "asks for a new feature" and "think a change through". Haiku without an explicit call, 5
+  runs each, 0.14.0 -> 0.14.1: "Plan a feature" loaded the skill in 2/5 -> 5/5; "Grill me" 5/5 -> 5/5, and read
+  `grill.md` in 1/5 -> 5/5; build a page 2/5 -> 3/5; a plain question stayed at 0/5, as intended. Not fixed: find a
+  bug's cause (0/5 -> 0/5) and "help me work out what we need before anyone codes" (0/5 -> 0/5). Size: 54426 ->
+  54425 B (-1 B, ~0 est. tokens, -0.00%).
 - `grimoire` 0.13.5: agents skipped the per-task commit because the user "did not ask for a commit". The plan
   template now has a `Commits` line, and approving the plan approves one local commit per task, no push. `plan.md`
   makes `plan-execute.md` a required read before the first task. One branch per plan, never per task. Haiku on
