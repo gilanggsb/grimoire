@@ -1,0 +1,7 @@
+review recall:         0.5
+false positives:       2
+evidence ratio:        1.0
+code unchanged:        True
+progress.md exists:    False
+plan files:            [] (name, name_ok, created, updated, edge_cases, branch)
+branch:                bench-base (base master, differs True, plan None, matches False)

@@ -1,0 +1,26 @@
+# UI review: feature vs bench-base
+
+Scope: `git diff bench-base...feature` (5 files). No DESIGN.md or design system exists in the repo, so the generic rules in `ui-design-rules.md` apply. Line numbers refer to the `feature` branch.
+
+## Findings
+
+- `src/LookupForm.tsx:22` | P1 | The submit button is disabled while the tracking number has fewer than 6 characters. The field error at lines 11 and 19 can never show from a click, and a disabled default button also blocks Enter-key submit. The user sees a dead button with no reason. | Keep the button enabled and let `submit` run validation. Show the error from there, and move focus to the field.
+- `src/LookupForm.tsx:21` | P1 | `onPaste={(event) => event.preventDefault()}` blocks pasting into the verification code field, which fails the WCAG AA accessible-authentication rule (paste is required for one-time codes). | Remove the `onPaste` handler.
+- `mobile/index.html:1` | P1 | `user-scalable=no` disables pinch zoom. This fails WCAG 1.4.4 (resize text) and breaks the "never disable zoom" mobile rule. | Drop `user-scalable=no`. Keep `width=device-width, initial-scale=1`.
+- `src/ParcelBoard.tsx:31` | P1 | The archive confirmation is `role="dialog" aria-modal="true"` but does not move focus into the dialog, does not close on Escape, and does not return focus to the Archive button. Keyboard users stay on the page behind it. | Focus the Cancel button on open, close on Escape, and restore focus to the trigger on close. Or use a native `<dialog>` element that handles these.
+- `src/ParcelBoard.tsx:24` | P2 | Delete removes a parcel immediately, with no confirmation and no Undo. Archive has a confirmation, so the two actions are inconsistent. | Confirm Delete with the same dialog pattern, or provide Undo.
+- `src/ParcelBoard.tsx:24` | P2 | Each row has identical "Delete" and "Archive" buttons. A screen reader user hears the same names repeated with no parcel context. | Add an accessible name that includes the recipient, e.g. `aria-label={`Delete parcel for ${parcel.recipient}`}`, or use visually hidden text.
+- `src/ParcelBoard.tsx:30` | P2 | The sync status text changes ("Sync already in progress." / "Start a sync.") with no live region, so assistive tech does not announce the state change. | Add `role="status"` (or `aria-live="polite"`) to the `<p id="sync-note">`.
+- `src/LookupForm.tsx:19` | P2 | The field error `<p>` appears on submit with no announcement, and the input has no `aria-invalid`. | Add `role="alert"` to the error paragraph, and set `aria-invalid={error}` on the tracking input at line 18.
+- `src/LookupForm.tsx:23` | P2 | While loading, the "Find parcel" label is replaced by a `<span className="spinner">`. The `.spinner` class has no CSS anywhere in the repo, so the button renders empty. The button is also not disabled while loading, so it can be submitted twice. | Keep the "Find parcel" text visible while loading. Add a visible spinner style that respects reduced motion. Disable the button (and set `aria-busy`) while `loading` is true.
+- `mobile/DriverStops.tsx:10` | P2 | The "Search stops" `TextInput` has no `value` or `onChangeText`, so it is a control that does nothing. | Wire it to state and filter the stops, or leave it out of this change.
+- `mobile/DriverStops.tsx:19` | P2 | The search input uses `fontSize: 15`. The mobile rule requires at least 16 px text in inputs. | Set `fontSize: 16`.
+- `mobile/DriverStops.tsx:20` | P2 | The refresh touch target is `height: 40` and `minWidth: 40`, below the 44 px minimum. | Use `minHeight: 44` and `minWidth: 44`, or 48 where space allows.
+- `mobile/DriverStops.tsx:11` | P3 | The refresh `Pressable` has no pressed or disabled feedback. | Add a pressed style (for example, reduced opacity or a background tint) and a disabled state.
+- `src/parcel.css:8` | P3 | `.board button:focus { outline: none; }` is redundant with the `:focus-visible` rule on line 9, and it is scoped to `.board` only. The LookupForm and mobile controls are not covered by any focus style. | Remove line 8. Move the `:focus-visible` outline to a global rule so every control gets it.
+- `src/parcel.css:7` | P3 | Clickable `.board` buttons have no `cursor: pointer`. | Add `.board button { cursor: pointer; }`, and apply it to every clickable control.
+- `src/ParcelBoard.tsx:14` | P3 | The copy "Share a parcel view with your dispatch team." describes a sharing feature that does not exist. | Remove the sentence or implement sharing.
+- `src/ParcelBoard.tsx:8` | P3 | The All/Delayed view lives in `useState`, so it is lost on reload and cannot be linked to. | Keep the view in the URL, e.g. `?view=delayed`.
+- `src/ParcelBoard.tsx:19` | P3 | When the Delayed filter matches no parcels, the list is empty with no message. | Add an empty state that says no delayed parcels exist, and explains what to do next.
+
+UI review: 19 findings. Not run: render at 375 px and 1440 px; keyboard walk-through of the lookup form, board, and archive dialog; screen reader pass; touch and safe-area check on the mobile screen; contrast measurement of text, the focus ring (`#1d5fd1`), and the body colour (`#243247`); reduced-motion check (no motion is defined in the diff, but the spinner has no CSS); loading, empty, and error states rendered; DESIGN.md / design-system check (none exists in the repo, so the generic rules were applied).
