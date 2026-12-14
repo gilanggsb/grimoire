@@ -16,6 +16,8 @@ No skill text changed: `grimoire` stays at 0.14.2, so there is no token delta. C
 
 ### Added
 
+- Benchmark fixture `learn-explicit`: the `learn` task with a phase 1 prompt that names the `self-learn`
+  sub-command. Phase 2 is unchanged. Runs in `with` mode only; compare against `learn` baseline runs.
 - `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
   `ui-audit2` baselines.
 - `evals/README.md`: results for `ui-audit2-explicit` (Sonnet PROVEN; Haiku PROVEN on 5 runs with a thin margin, not on 3).
