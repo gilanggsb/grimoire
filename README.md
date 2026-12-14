@@ -91,7 +91,7 @@ Each row links to a short guide with a flow chart.
 
 ## Does it work?
 
-So far, only `self-learn` has a proven gain, on OpenCode and Claude Sonnet. `debug`, `code-rules`, and the `ui-design` review scored higher in some tests, but one of three runs failed in each of their best results, so we do not call them proven. `plan` and `task-log` have no proven gain yet. "Not proven" means a result did not meet our bar, not that the skill causes harm.
+So far, three sub-commands have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. `debug` has one on Claude Sonnet and Haiku, but only when you call it by name: in the test, a prompt that did not name it never loaded the skill. The `ui-design` review has one on Claude Sonnet, also only when you call it by name; on Haiku the margin is thin. `code-rules` scored higher in one test, but one of its three runs failed. `plan` and `task-log` have no proven gain yet. "Not proven" means a result did not meet our bar, not that the skill causes harm.
 
 Our bar: all three runs with Grimoire pass, and the average score is at least 4 points higher than without it. The full table is in [evals/README.md](evals/README.md#current-status).
 

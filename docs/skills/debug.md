@@ -40,7 +40,7 @@ flowchart TD
     M -- Yes --> N[Propose a rollback or flag,<br/>ask first, call it a mitigation]
     M -- No --> B
     N --> B[Gather evidence:<br/>grep past cases by Signature,<br/>read error, trace, logs, changes]
-    B --> C[Reproduce: smallest failing<br/>test or command, see it fail]
+    B --> C[Reproduce: smallest failing<br/>test, see it fail]
     C --> D{Reproduced?}
     D -- No --> S[Stop: report evidence,<br/>propose logging or checks]
     D -- Yes --> H[Write one hypothesis:<br/>X causes it because Y]
@@ -70,8 +70,8 @@ flowchart TD
 
 - The agent never weakens, skips, or deletes a test to make it pass.
 - After 3 failed fixes it stops and asks you.
-- It lists other places with the same pattern but fixes them only if you ask.
-- Benchmark status: NOT PROVEN. The test found the root cause in every run, with or without the skill. The gain came from the regression test and the reproduce command, and one run fell short of the pass bar. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+- It searches the code for the same pattern and lists every match, but fixes them only if you ask.
+- Benchmark status: PROVEN when you call it by name. On the `rates-explicit` test (a bug that shows only in one test order), Claude Sonnet passed 3 of 3 runs, +8.0 points over runs without the skill, and Claude Haiku passed 3 of 3, +6.2. The gain came from the regression test and the reproduce command. When the prompt did not name the skill, it loaded in 0 of 6 runs, so starting on its own is not proven. OpenCode was tested only on an older version (+4.7, 2 of 3 runs passed). See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 

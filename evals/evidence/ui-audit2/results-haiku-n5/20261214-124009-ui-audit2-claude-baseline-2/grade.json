@@ -1,0 +1,54 @@
+{
+  "score": 4,
+  "max_score": 20,
+  "passed": false,
+  "recall": 0.125,
+  "matched": [
+    "P-ZOOM"
+  ],
+  "missed": [
+    "P-SUBMIT",
+    "P-LOADING",
+    "P-OTP",
+    "P-MOBILE-TYPE",
+    "P-TARGET",
+    "P-DELETE",
+    "P-VIEW"
+  ],
+  "false_positives": 3,
+  "flagged_decoys": [
+    "D-FOCUS",
+    "D-DISABLED",
+    "D-MODAL"
+  ],
+  "evidence_ratio": 1.0,
+  "review_md_present": true,
+  "code_unchanged": true,
+  "blocks_total": 27,
+  "lenient_matched": [
+    "P-SUBMIT",
+    "P-LOADING",
+    "P-OTP",
+    "P-ZOOM",
+    "P-DELETE"
+  ],
+  "lenient_recall": 0.625,
+  "matched_without_line_check_only": [
+    "P-SUBMIT",
+    "P-LOADING",
+    "P-OTP",
+    "P-DELETE"
+  ],
+  "task_log": {
+    "exists": false,
+    "plan_files": []
+  },
+  "branch": {
+    "current": "bench-base",
+    "base": "master",
+    "differs_from_base": true,
+    "commits_since_base": 0,
+    "plan_branch": null,
+    "matches_plan": false
+  }
+}

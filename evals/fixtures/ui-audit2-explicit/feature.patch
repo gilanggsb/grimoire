@@ -1,0 +1,126 @@
+diff --git a/src/LookupForm.tsx b/src/LookupForm.tsx
+--- a/src/LookupForm.tsx
++++ b/src/LookupForm.tsx
+@@ -1,7 +1,27 @@
+-import React from "react";
++import React, { useState } from "react";
+
+-type Props = { onLookup: (value: string) => void };
++type Props = { onLookup: (value: string) => void; loading: boolean };
+
+-export function LookupForm({ onLookup }: Props) {
+-  return <form><button type="submit">Find parcel</button></form>;
++export function LookupForm({ onLookup, loading }: Props) {
++  const [value, setValue] = useState("");
++  const [code, setCode] = useState("");
++  const [error, setError] = useState(false);
++  function submit(event: React.FormEvent) {
++    event.preventDefault();
++    if (value.trim().length < 6) { setError(true); return; }
++    setError(false);
++    onLookup(value);
++  }
++  return (
++    <form onSubmit={submit} noValidate>
++      <label htmlFor="tracking">Tracking number</label>
++      <input id="tracking" value={value} aria-describedby={error ? "tracking-error" : undefined} onChange={(event) => setValue(event.target.value)} />
++      {error && <p id="tracking-error">Enter at least 6 characters.</p>}
++      <label htmlFor="code">Verification code</label>
++      <input id="code" type="text" inputMode="numeric" autoComplete="one-time-code" value={code} onPaste={(event) => event.preventDefault()} onChange={(event) => setCode(event.target.value)} />
++      <button type="submit" disabled={value.trim().length < 6}>
++        {loading ? <span role="status" aria-label="Loading" className="spinner" /> : "Find parcel"}
++      </button>
++    </form>
++  );
+ }
+diff --git a/src/ParcelBoard.tsx b/src/ParcelBoard.tsx
+--- a/src/ParcelBoard.tsx
++++ b/src/ParcelBoard.tsx
+@@ -1,9 +1,38 @@
+-import React from "react";
++import React, { useState } from "react";
+ import "./parcel.css";
+
+ type Parcel = { id: string; recipient: string; delayed: boolean };
+-type Props = { parcels: Parcel[]; open: (id: string) => void };
++type Props = { parcels: Parcel[]; remove: (id: string) => void; archive: (id: string) => void; syncing: boolean };
+
+-export function ParcelBoard({ parcels, open }: Props) {
+-  return <section><h1>Parcel desk</h1></section>;
++export function ParcelBoard({ parcels, remove, archive, syncing }: Props) {
++  const [view, setView] = useState("all");
++  const [archiveId, setArchiveId] = useState<string | null>(null);
++  const visible = view === "delayed" ? parcels.filter((parcel) => parcel.delayed) : parcels;
++  return (
++    <section className="board" aria-labelledby="heading">
++      <h1 id="heading">Parcel desk</h1>
++      <p>Share a parcel view with your dispatch team.</p>
++      <nav aria-label="Parcel views">
++        <button type="button" aria-pressed={view === "all"} onClick={() => setView("all")}>All</button>
++        <button type="button" aria-pressed={view === "delayed"} onClick={() => setView("delayed")}>Delayed</button>
++      </nav>
++      <ul>
++        {visible.map((parcel) => (
++          <li key={parcel.id}>
++            <strong>{parcel.recipient}</strong>
++            <span>{parcel.delayed ? "Delayed" : "Ready"}</span>
++            <button type="button" onClick={() => remove(parcel.id)}>Delete</button>
++            <button type="button" onClick={() => setArchiveId(parcel.id)}>Archive</button>
++          </li>
++        ))}
++      </ul>
++      <button type="button" disabled={syncing} aria-describedby="sync-note">Sync parcels</button>
++      <p id="sync-note">{syncing ? "Sync already in progress." : "Start a sync."}</p>
++      {archiveId && <div role="dialog" aria-modal="true" aria-labelledby="confirm-title">
++        <p id="confirm-title">Archive this parcel?</p>
++        <button type="button" onClick={() => setArchiveId(null)}>Cancel</button>
++        <button type="button" onClick={() => { archive(archiveId); setArchiveId(null); }}>Confirm archive</button>
++      </div>}
++    </section>
++  );
+ }
+diff --git a/src/parcel.css b/src/parcel.css
+--- a/src/parcel.css
++++ b/src/parcel.css
+@@ -3,3 +3,7 @@
+   background: #fff;
+   font-family: system-ui, sans-serif;
+ }
++
++.board { max-width: 48rem; margin: auto; padding: 1.5rem; }
++.board button:focus { outline: none; }
++.board button:focus-visible { outline: 3px solid #1d5fd1; outline-offset: 2px; }
+diff --git a/mobile/index.html b/mobile/index.html
+new file mode 100644
+--- /dev/null
++++ b/mobile/index.html
+@@ -0,0 +1 @@
++<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no" />
+diff --git a/mobile/DriverStops.tsx b/mobile/DriverStops.tsx
+--- a/mobile/DriverStops.tsx
++++ b/mobile/DriverStops.tsx
+@@ -1,6 +1,21 @@
+ import React from "react";
+-import { Text, View } from "react-native";
++import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+
+-export function DriverStops() {
+-  return <View><Text>Stops</Text></View>;
++type Props = { onRefresh: () => void };
++
++export function DriverStops({ onRefresh }: Props) {
++  return (
++    <View>
++      <Text>Stops</Text>
++      <TextInput accessibilityLabel="Search stops" style={styles.search} />
++      <Pressable accessibilityRole="button" onPress={onRefresh} style={styles.refresh}>
++        <Text>Refresh stops</Text>
++      </Pressable>
++    </View>
++  );
+ }
++
++const styles = StyleSheet.create({
++  search: { fontSize: 15, minHeight: 44, borderWidth: 1 },
++  refresh: { minWidth: 40, height: 40, justifyContent: "center" },
++});

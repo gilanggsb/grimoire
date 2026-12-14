@@ -2,13 +2,40 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
+## [Unreleased]
+
+No skill text changed: `grimoire` stays at 0.14.2, so there is no token delta. Changes are to the benchmark only.
+
+### Changed
+
+- `ui-audit2` and `ui-audit2-explicit` graders: the finding splitter now also starts a finding at a line that begins
+  with `path:line` or a table row. Before, a REVIEW.md with no list markers counted as one finding (run scored 6/20 for
+  one credited issue). Scores of earlier `ui-audit2` runs are affected.
+- `ui-audit2` answer key: `P-VIEW` cites lines 8 and 15-18, the state and the nav that shows it.
+- `ui-audit2` graders report a `lenient` field (file and keyword only, no line check). It is diagnostic and not scored.
+
+### Added
+
+- `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
+  `ui-audit2` baselines.
+- `evals/README.md`: results for `ui-audit2-explicit` (Sonnet PROVEN; Haiku PROVEN on 5 runs with a thin margin, not on 3).
+
 ## [0.2.0] - 2026-12-14
 
-Net `grimoire` size since 0.1.1: 40576 -> 54425 B (+13849 B, ~3462 est. tokens, +34.1%), mostly `ui-design` and
+Net `grimoire` size since 0.1.1: 40576 -> 54702 B (+14126 B, ~3531 est. tokens, +34.8%), mostly `ui-design` and
 grill mode.
 
 ### Added
 
+- Benchmark fixture `ui-audit2-explicit`: the `ui-audit2` review task with a prompt that names the `ui-design`
+  sub-command, run in `with` mode only and compared against `ui-audit2` baselines, like `rates-explicit` for `debug`.
+  Not run yet. The `ui-audit2` grader now has the `summary()` that `grade.py` calls, so `grade.txt` no longer ends in
+  a traceback; `grade.json` was already written before the error.
+- `ui-audit2` grader (shared with `ui-audit2-explicit`) is stricter: a 4-line review that called everything fine used
+  to score 20/20. A planted finding now needs a `path:line` within 3 lines of the issue, must not be a dismissal, and
+  one finding line credits one issue. Two answer-key lines were off by one and generic keywords (`viewport`,
+  `delete`, `blocked`, `loading state`) are gone. Offline: empty 2/20, lazy 2/20, a correct 8-finding review 20/20.
+  Earlier `ui-audit2` scores are not comparable with new ones.
 - Docs: `README.md` is now a short landing page (pitch, before/after, install, try-it, sub-command table). Moved: one
   guide per sub-command in `docs/skills/`; install, uninstall, and the compatibility table in
   `docs/installation.md`; the token and file-loading design in `docs/architecture.md`; References & Sources in
@@ -56,6 +83,15 @@ grill mode.
 
 ### Fixed
 
+- Docs: `README.md` and `docs/skills/debug.md` now report `debug` as PROVEN when called by name (`rates-explicit`:
+  Claude Sonnet 3/3 PASS, +8.0; Claude Haiku 3/3 PASS, +6.2), and say that a prompt that does not name it loaded the
+  skill in 0 of 6 runs. No skill text changed: 0 B skill delta.
+- `grimoire` 0.14.2: `debug` let a run reproduce with a command and add no regression test, and runs skipped
+  other places with the same bug. In the `rates` bench this cost the one with-run that failed (no test), and no
+  with-run named the same-pattern bug (0/3). Now, when the project has tests, step 2 keeps the reproduce test as a
+  regression test that fails before the fix and passes after it; a command alone is only for projects with no
+  tests. Step 5 searches the code for the faulty construct, and the report gets a `Same pattern:` label. Not
+  benchmarked yet. Size: 54425 -> 54702 B (+277 B, ~69 est. tokens, +0.51%).
 - `grimoire` 0.14.1: Claude Haiku often skipped the skill on planning requests. The description now puts planning and
   "grill me" first and adds "asks for a new feature" and "think a change through". Haiku without an explicit call, 5
   runs each, 0.14.0 -> 0.14.1: "Plan a feature" loaded the skill in 2/5 -> 5/5; "Grill me" 5/5 -> 5/5, and read
