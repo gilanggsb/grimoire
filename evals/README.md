@@ -217,7 +217,7 @@ Correction: the Claude `rates` with-runs from the earlier batch (2026-12-14, aut
 
 Baseline batch 2 was rerun in the same session as the explicit runs, with the `rates` prompt. Batch 1 is from the earlier run of the same day. Haiku baseline varies widely (9 to 20), so the gain is noisy with 3 runs per condition.
 
-Raw transcripts are not in git. The gains above come from the review scores of each run.
+Raw transcripts are not in git. The gains above come from the review scores of each run, listed in `evals/evidence-rates.md`.
 
 ### `rates` (2026-12-11, OpenCode, 3 runs each)
 
