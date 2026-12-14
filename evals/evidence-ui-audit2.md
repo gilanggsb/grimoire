@@ -1,6 +1,6 @@
 # ui-audit2 and ui-audit2-explicit: per-run evidence
 
-Strict is the official score: `grade.json` `score`, which needs each planted finding to cite `path:line` within 3 lines of the answer key. Judge is the total in each run's `review.md` (reviewer Sonnet). They agree on every run. Lenient is a diagnostic from the same grader without the line check: it shows whether the finding is there but cites the wrong line. It is never scored. `Missed` and `Decoys` use the strict score. Raw transcripts are not committed.
+Strict is the official score: `grade.json` `score`, which needs each planted finding to cite `path:line` within 3 lines of the answer key. Judge is the total in each run's `verdict.md` (reviewer Sonnet). They agree on every run. Lenient is a diagnostic from the same grader without the line check: it shows whether the finding is there but cites the wrong line. It is never scored. `Missed` and `Decoys` use the strict score. Raw transcripts are not committed.
 
 Batch folders are named after `evals/results-*`. The baseline run 2 in `results-haiku-n5` scored 4 strict because its REVIEW.md cites diff line numbers (for example `src/LookupForm.tsx:66`, where the feature file has `onPaste` at line 21). Lenient gives it 12.
 
