@@ -131,6 +131,7 @@ Run it via CLI with `./install.sh --init [path]` (default `.`) or conversational
 - **Proportional sizing:** Trivial (no plan), Small (inline plan; a short plan file when you call `plan` yourself), Large (plan file), Split (one plan per phase; only the current phase is detailed, later phases stay one line each).
 - **Look before you ask:** reads the repo and `.grimoire/progress.md` first, asks only questions that change the plan, and states every assumed default. If the user cannot be reached, critical or hard-to-reverse decisions (a dirty working tree included) wait for approval; otherwise it decides after weighing all aspects and records the reason.
 - **Approaches first:** 2-3 options with one-line trade-offs and a recommendation, picked before the plan is written. If the user is unreachable, the agent picks one and records why.
+- **Grill mode (`references/grill.md`):** offered once when 2 or more open decisions could change the plan, or started with "grill me". The agent checks facts first, then sends up to 3 independent questions per message, each with a recommendation, and asks about effects instead of technology. It stops when nothing open can change the plan or you say "enough". High-risk decisions nobody could settle go on the plan's `Open` line and block their task.
 - **Decisions, not code:** each task has a stable ID (T1, never renumbered), a `[ ]` / `[x]` / `[!]` mark, `Waits on` dependencies, files, interface, test, edge cases (or `none: <reason>`), and a `verify: command -> expected result` check. No function bodies. Tasks run one at a time unless `Waits on` is empty, no file is shared, and the user allows several agents.
 - **Security when it matters:** if the change creates or alters a path for auth, sessions, tokens, money, uploads, permissions, crypto, trust-boundary input or an outside integration, the plan names up to 3 risks, each tied to the task and test that covers it, researched from the repo first and at most one web search round, with project names, paths, hosts and credentials kept out of queries.
 - **File first:** the plan is saved as `status: draft` and its path shown before approval. No code edit happens before that.
@@ -177,7 +178,7 @@ flowchart TD
 
 The chart leaves out two cases: an active task that does not match the request (the agent asks first), and a small re-plan (shown to you, no new approval needed).
 
-Loaded cost: `plan.md` 6,047 B (~1,512 tokens); `plan-template.md` 1,928 B (~482 tokens) only when writing a plan file; `plan-execute.md` 3,685 B (~921 tokens) only when executing one.
+Loaded cost: `plan.md` 6,379 B (~1,594 tokens); `plan-template.md` 2,003 B (~500 tokens) only when writing a plan file; `plan-execute.md` 3,750 B (~937 tokens) only when executing one; `grill.md` 3,057 B (~764 tokens) only when grill mode runs.
 
 ### 7. `clean`: Delete Old Plans
 
@@ -188,6 +189,7 @@ Loaded cost: `plan.md` 6,047 B (~1,512 tokens); `plan-template.md` 1,928 B (~482
 `ui-design` runs when an agent builds, styles, or reviews UI (web and generic mobile). Project and user instructions, the project design system, and `DESIGN.md` always win over its defaults.
 
 - **Build mode:** the agent first looks for `DESIGN.md` at the project root and for token sources (theme config, CSS variables, token files). If none exists, it asks what the product is and who it serves, checks current style trends when it has web search (generic terms only, never project details), offers three style options with one recommendation and its reason, and writes `DESIGN.md` after the user picks. If it cannot ask the user, it stops with NEEDS_CLARIFICATION.
+- **Grill mode (`references/grill.md`):** shared with `plan`. For UI it covers audience, content extremes, states, small screens, accessibility, and what must not change. It never re-asks what `DESIGN.md` settles, and review mode does not use it.
 - **Rules (`references/ui-design-rules.md`):** type, spacing, color, and motion; states (loading, empty, error); forms, focus, keyboard, and WCAG AA contrast; generic mobile (touch targets, safe areas, 16 px inputs); and anti-generic patterns, used only when the project has no design system.
 - **Review mode (`references/ui-design-review.md`):** P0-P3 findings as `path:line | severity | problem | fix`, no scores. `code-rules` review runs it when a diff changes UI files.
 - **`DESIGN.md` (`references/ui-design-template.md`):** fixed sections (Product, Audience, Style, Tokens, Component rules, Don'ts), about 4 KB max, updated in place.
@@ -222,7 +224,7 @@ Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversati
 ```text
 ┌──────────────────────────────────────────────────────────────┐
 │ Tier 1: Router (skills/grimoire/SKILL.md)                    │
-│ 4,747 bytes (~1,187 tokens) - loaded on invocation only      │
+│ 4,849 bytes (~1,212 tokens) - loaded on invocation only      │
 └──────────────────────────────────────────────────────────────┘
                    │ (routes on demand)
                    ▼
@@ -231,24 +233,26 @@ Each command reads its own file, plus sub-references only at their step:
               ├─ code-rules-edge-cases.md        0.9 KB  plan step only
               └─ code-rules-review-checklist.md  1.4 KB  review only
   debug      ───  debug.md                       4.1 KB
-  plan       ─┬─ plan.md                         6.0 KB
-              ├─ plan-template.md                1.9 KB  write plan
-              └─ plan-execute.md                 3.7 KB  execute plan
+  plan       ─┬─ plan.md                         6.4 KB
+              ├─ plan-template.md                2.0 KB  write plan
+              ├─ plan-execute.md                 3.8 KB  execute plan
+              └─ grill.md                        3.1 KB  grill mode only
   task-log   ─┬─ task-log.md                     2.9 KB
               ├─ task-log-template.md            1.5 KB  write only
               └─ task-log-maintenance.md         3.7 KB  create, locate, conflict, prune
   self-learn ─┬─ self-learn.md                   3.5 KB
               ├─ self-learn-template.md          1.3 KB  draft or edit entry
               └─ self-learn-maintenance.md       2.0 KB  stats, list, forget, review
-  ui-design  ─┬─ ui-design.md                    1.7 KB
+  ui-design  ─┬─ ui-design.md                    1.9 KB
               ├─ ui-design-rules.md              3.4 KB  build or review
               ├─ ui-design-review.md             1.9 KB  review only
-              └─ ui-design-template.md           0.7 KB  write DESIGN.md
+              ├─ ui-design-template.md           0.7 KB  write DESIGN.md
+              └─ grill.md (shared)               3.1 KB  grill mode only
   init       ───  settings.md                    0.4 KB
-  clean      ───  plan.md (shared)               6.0 KB  explicit call only
+  clean      ───  plan.md (shared)               6.4 KB  explicit call only
 ```
 
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,747 B / ~1,187 tokens).
+1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (4,849 B / ~1,212 tokens).
 2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
 
 #### Enforced Byte & Token Metrics
@@ -257,12 +261,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     4747 B    45848 B    50595 B        12648
+grimoire                     4849 B    49576 B    54425 B        13606
 ```
 
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **4,747 B**).
-- Every reference file is strictly capped at **8,000 B** (all currently at or below **6,047 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **9,469 B** (about **2,367 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **12,722 B** (about **3,180 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **8,432 B** (about **2,108 tokens**). A UI build run loads `SKILL.md` + `ui-design.md` + `ui-design-rules.md`: **9,883 B** (about **2,471 tokens**), plus `ui-design-template.md` (690 B) when it writes `DESIGN.md`. A UI review run loads `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md`: **9,989 B** (about **2,497 tokens**).
+- `SKILL.md` router is strictly capped at **10,000 B** (currently **4,849 B**).
+- Every reference file is strictly capped at **8,000 B** (all currently at or below **6,379 B**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **9,571 B** (about **2,393 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **13,231 B** (about **3,308 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **8,599 B** (about **2,150 tokens**). A UI build run loads `SKILL.md` + `ui-design.md` + `ui-design-rules.md`: **10,184 B** (about **2,546 tokens**), plus `ui-design-template.md` (690 B) when it writes `DESIGN.md`. A UI review run loads `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md`: **10,091 B** (about **2,523 tokens**).
 
 ### Tested Compatibility Matrix
 
@@ -415,9 +419,15 @@ Set branch protection on `main` and require the CI `check` job.
 Grimoire synthesizes battle-tested patterns from the AI engineering community:
 - **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at well under half the tokens per phase (planning ~2.8K vs ~6.4K, execution ~1.8K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
 - **`code-rules`** adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): addressing silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
+- **Grill mode** (`plan` and `ui-design`) combines and rewrites (no copied text) ideas from five interview skills. Grimoire adds the one-time offer, the plain-language rule for technical questions, and the `Open` line.
+  - [mattpocock/skills `grilling`](https://github.com/mattpocock/skills/blob/main/skills/productivity/grilling/SKILL.md) (MIT): walk the decision tree, recommend an answer to every question, the agent finds facts and the user decides.
+  - [obra/superpowers `brainstorming`](https://github.com/obra/superpowers/blob/main/skills/brainstorming/SKILL.md) (MIT): ask only what changes the result, open questions for purpose, play the decisions back.
+  - [github/spec-kit `clarify`](https://github.com/github/spec-kit/blob/main/templates/commands/clarify.md) (MIT): short replies that accept a recommendation, a list of unresolved items.
+  - [pbakaus/impeccable `shape`](https://github.com/pbakaus/impeccable/blob/main/.claude/skills/impeccable/reference/shape.md) (Apache-2.0): the UI decision list, small rounds, no questions about CSS values.
+  - [jasonku09/grill-with-ui](https://github.com/jasonku09/grill-with-ui) (MIT): up to 3 lettered questions per round, routine decisions apart from risky ones.
 - **`ui-design`** combines and rewrites (no copied text) ideas from four UI skills. Grimoire adds the `DESIGN.md` flow, the ask-first style gate with trend search, the stop rule when the agent cannot ask, generic mobile rules, and one review format. It drops scores, detector scripts, style databases, and remote rule fetches.
   - [anthropics/skills `frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (Apache-2.0): subject and audience first, a token set before code, a check against generic defaults, empty and error states.
-  - [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (MIT): mode by surface, keep identity on refinement, P0-P3 severity, persona walk, the "could fit any product" test, most anti-generic patterns.
+  - [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0): mode by surface, keep identity on refinement, P0-P3 severity, persona walk, the "could fit any product" test, most anti-generic patterns.
   - [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) (MIT): forms, focus, keyboard, touch targets, reduced motion, URL state, optimistic updates with Undo.
   - [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT): breakpoint checks, WCAG AA contrast, one SVG icon set, wrap instead of clip.
 

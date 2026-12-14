@@ -4,10 +4,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-Net `grimoire` size since 0.1.1: 40576 -> 50595 B (+10019 B, ~2505 est. tokens, +24.7%), mostly `ui-design`.
+Net `grimoire` size since 0.1.1: 40576 -> 54425 B (+13849 B, ~3462 est. tokens, +34.1%), mostly `ui-design` and
+grill mode.
 
 ### Added
 
+- `grimoire` 0.14.0: new grill mode for `plan` and `ui-design`. The agent offers once to interview the user when 2 or
+  more open decisions could change the result, or starts on "grill me". It checks facts first, sends up to 3
+  independent questions with a recommendation each, asks about effects instead of technology, and stops when no
+  decision is open or the user says "enough". High-risk decisions nobody could settle go on a new `Open` line in the
+  plan and block their task. New reference: `grill.md` (3057 B), read only when the mode runs. Rules are rewritten
+  from five interview skills (see README References & Sources). Size: 50595 -> 54426 B (+3831 B, ~958 est. tokens,
+  +7.57%); existing files +774 B.
+- Grill mode smoke check on 0.14.0 (no baseline, no reviewer, so not proof of a gain). `orders` on Claude Haiku, 2
+  runs: both loaded `plan.md`, made no offer (the user is unreachable), and finished; core hidden tests passed in
+  1/2. Explicit `/grimoire plan` and `/grimoire ui-design`, 3 prompts each on Haiku and Sonnet, first reply only:
+  "grill me" gave 1-3 questions per message with no file change (4/4), the UI runs did not re-ask `DESIGN.md`
+  (2/2), and a plain plan request got the offer (2/2). Open problem: without an explicit call Haiku often skips the
+  skill. "Grill me" loaded it in 2/4 runs (0/3 on 0.13.6); "Plan a feature" in 0/4 (1/3 on 0.13.6). Sonnet loaded
+  it in 1/1.
+- Grill mode full-conversation check on 0.14.1: one scripted non-technical user on Haiku and one on Sonnet, from
+  "grill me" to a saved draft plan, so a smoke check only. Both followed the rules for "you decide", "explain", and
+  "enough", played the decisions back, and edited no code before approval. Haiku refused "you decide" on a risky
+  choice and asked for a clear yes. After approval Haiku did 5 tasks, left the 3 tasks that `Open` blocks, and set
+  the plan to `blocked`. One slip: Haiku listed two unanswered questions as "you said you decide". A full UI grill
+  was not tested, nor were OpenCode, Codex, and Antigravity.
 - `grimoire` 0.13.0: new `ui-design` sub-command. Build mode finds `DESIGN.md` or token sources first; with none,
   it asks about the product, checks current style trends when web search exists, offers 3 options with one
   recommendation, and writes `DESIGN.md` at the project root. It stops with NEEDS_CLARIFICATION when it cannot
@@ -29,6 +50,12 @@ Net `grimoire` size since 0.1.1: 40576 -> 50595 B (+10019 B, ~2505 est. tokens, 
 
 ### Fixed
 
+- `grimoire` 0.14.1: Claude Haiku often skipped the skill on planning requests. The description now puts planning and
+  "grill me" first and adds "asks for a new feature" and "think a change through". Haiku without an explicit call, 5
+  runs each, 0.14.0 -> 0.14.1: "Plan a feature" loaded the skill in 2/5 -> 5/5; "Grill me" 5/5 -> 5/5, and read
+  `grill.md` in 1/5 -> 5/5; build a page 2/5 -> 3/5; a plain question stayed at 0/5, as intended. Not fixed: find a
+  bug's cause (0/5 -> 0/5) and "help me work out what we need before anyone codes" (0/5 -> 0/5). Size: 54426 ->
+  54425 B (-1 B, ~0 est. tokens, -0.00%).
 - `grimoire` 0.13.5: agents skipped the per-task commit because the user "did not ask for a commit". The plan
   template now has a `Commits` line, and approving the plan approves one local commit per task, no push. `plan.md`
   makes `plan-execute.md` a required read before the first task. One branch per plan, never per task. Haiku on

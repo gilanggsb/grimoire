@@ -18,6 +18,7 @@ Enter review mode inside code-rules review when the diff changes UI files.
 
 ## Reference routing
 
+- Build mode, 2 or more open UI decisions, user reachable and not told to decide alone: offer once, before the first edit, "Want me to grill you deeper on this?" On yes or "grill me", read grill.md.
 - Read ui-design-rules.md before you choose style options, edit UI, check a render, or report a review.
 - Read ui-design-template.md before you write or update DESIGN.md.
 - Read ui-design-review.md in review mode.

@@ -16,6 +16,7 @@ _Run or resume: read `references/plan-execute.md`._
 **Commits:** one per task on this branch (`T<n>: <summary>`), no push
 **Approach:** <chosen option> - <reason>. Rejected: <option> (<reason>)
 **Assumptions:** <default you filled in>; <decision made alone, with reason>
+**Open:** <high-risk decision nobody could settle>: blocks T<n> (optional)
 **Out of scope:** <what this plan will not do>
 **Security:** <risk>: covered by T<n> (or `none: <reason>`)
 **Previous phase:** <plan path> (optional)

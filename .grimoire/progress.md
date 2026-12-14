@@ -3,6 +3,12 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
+Latest plan: 20261214-01 (done)
+
+## Done: Grill mode for plan and ui-design
+
+**Completed:** 2026-12-14 14:11 WIB | **Started:** 2026-12-14 14:00 WIB
+**Summary:** Added opt-in grill mode (`grill.md`, `grimoire` 0.14.0) to `plan` and `ui-design`; smoke check passed on explicit calls, Haiku auto-trigger stays weak.
 
 ## Done: Fix findings from the full grimoire skill review
 
