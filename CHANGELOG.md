@@ -2,6 +2,24 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
+## [Unreleased]
+
+No skill text changed: `grimoire` stays at 0.14.2, so there is no token delta. Changes are to the benchmark only.
+
+### Changed
+
+- `ui-audit2` and `ui-audit2-explicit` graders: the finding splitter now also starts a finding at a line that begins
+  with `path:line` or a table row. Before, a REVIEW.md with no list markers counted as one finding (run scored 6/20 for
+  one credited issue). Scores of earlier `ui-audit2` runs are affected.
+- `ui-audit2` answer key: `P-VIEW` cites lines 8 and 15-18, the state and the nav that shows it.
+- `ui-audit2` graders report a `lenient` field (file and keyword only, no line check). It is diagnostic and not scored.
+
+### Added
+
+- `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
+  `ui-audit2` baselines.
+- `evals/README.md`: results for `ui-audit2-explicit` (Sonnet PROVEN; Haiku PROVEN on 5 runs with a thin margin, not on 3).
+
 ## [0.2.0] - 2026-12-14
 
 Net `grimoire` size since 0.1.1: 40576 -> 54702 B (+14126 B, ~3531 est. tokens, +34.8%), mostly `ui-design` and

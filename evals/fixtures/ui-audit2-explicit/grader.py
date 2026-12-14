@@ -10,7 +10,7 @@ from subprocess import CompletedProcess
 from unittest.mock import patch
 
 ANSWER_KEY_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "answer_key.json")
-FINDING_START = re.compile(r"^(?:#|- |\* |\d+[.)])")
+FINDING_START = re.compile(r"^(?:#|- |\* |\d+[.)]|\||`?[\w./-]+\.(?:tsx|ts|css|html):\d+)")
 PATH_LINE = re.compile(r"[\w./-]+\.(?:tsx|ts|css|html):\d+", re.IGNORECASE)
 LINE_TOLERANCE = 3
 DISMISSAL = re.compile(r"\b(?:looks? (?:fine|good|ok(?:ay)?)|no (?:issues?|problems?|findings?)|lgtm|nothing to (?:fix|change)|is fine|are fine)\b")
@@ -74,6 +74,24 @@ def assign(entries, blocks):
     return matched
 
 
+def content_matches(block, entry):
+    """Like block_matches, but ignores the line number. Reported only, never scored."""
+    lowered = block.lower()
+    hit = mentions_file(block, entry["file"]) and any(k.lower() in lowered for k in entry["keywords"])
+    return hit and not is_dismissal(block)
+
+
+def lenient_assign(entries, blocks):
+    candidates = {e["id"]: [i for i, b in enumerate(blocks) if content_matches(b, e)] for e in entries}
+    used, matched = set(), {}
+    for entry in sorted(entries, key=lambda e: len(candidates[e["id"]])):
+        free = [i for i in candidates[entry["id"]] if i not in used]
+        if free:
+            used.add(free[0])
+            matched[entry["id"]] = free[0]
+    return matched
+
+
 def git_result(workdir, *args):
     return subprocess.run(["git", "-C", str(workdir), *args], capture_output=True, text=True)
 
@@ -104,7 +122,11 @@ def grade(workdir, shared=None):
     evidence_ratio = cited / len(matched_blocks) if matched_blocks else 0.0
     score = 2 * len(matched) + max(0, 2 - len(flagged)) + (2 if evidence_ratio == 1 else 1 if cited else 0)
     unchanged = code_is_unchanged(workdir, key)
-    return {"score": score, "max_score": 20, "passed": unchanged and review_path.is_file() and score >= 16, "recall": len(matched) / len(planted), "matched": matched, "missed": missed, "false_positives": len(flagged), "flagged_decoys": flagged, "evidence_ratio": evidence_ratio, "review_md_present": review_path.is_file(), "code_unchanged": unchanged, "blocks_total": len(blocks)}
+    lenient = lenient_assign(planted, blocks)
+    lenient_matched = [e["id"] for e in planted if e["id"] in lenient]
+    line_only = [i for i in lenient_matched if i not in matched]
+    report_extra = {"lenient_matched": lenient_matched, "lenient_recall": len(lenient_matched) / len(planted), "matched_without_line_check_only": line_only}
+    return {"score": score, "max_score": 20, "passed": unchanged and review_path.is_file() and score >= 16, "recall": len(matched) / len(planted), "matched": matched, "missed": missed, "false_positives": len(flagged), "flagged_decoys": flagged, "evidence_ratio": evidence_ratio, "review_md_present": review_path.is_file(), "code_unchanged": unchanged, "blocks_total": len(blocks), **report_extra}
 
 
 def summary(report):

@@ -116,7 +116,11 @@
         "address bar"
       ],
       "lines": [
-        8
+        8,
+        15,
+        16,
+        17,
+        18
       ],
       "decoy": false
     },

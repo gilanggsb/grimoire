@@ -113,6 +113,13 @@ The harness records no token or cost figures, so no rubric here may claim them. 
   credits one issue per finding line. Old and new `ui-audit2` scores are not comparable.
 - `ui-audit2` Claude Haiku baseline moved from 14.0 to 11.7 between two batches (2026-12-13), so gains of
   about 3 points are within run noise.
+- The `ui-audit2` grader splits REVIEW.md into findings by heading, list marker, table row, or a line that starts with
+  `path:line`. A review with no such markers was counted as one finding and lost credit (fixed 2026-12-14).
+- A planted finding cited with a diff line number (for example `LookupForm.tsx:66` when the feature file has the issue
+  at line 21) does not count for the official score. The `lenient` field in `grade.json` counts it, but it is never scored.
+  Compare both in `evals/evidence-ui-audit2.md`. Diff line numbers also appear in explicit-skill runs.
+- Haiku `ui-audit2-explicit` with 3 runs gained 3.7 (not proven). With 5 runs it gained 5.6 strict and 4.2 lenient, so
+  the 5-run result is the one used. Treat the Haiku margin as thin.
 
 ## Latest results
 
@@ -132,11 +139,26 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `task-log` | `handoff` v2 | pilot only | NOT PROVEN |
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
-| `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN |
+| `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
+| `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
+
+### `ui-audit2-explicit` (2026-12-14, Claude, skill `grimoire` 0.14.2 `ui-design` sub-command, reviewer Sonnet)
+
+The prompt names the skill (`ui-design` sub-command). Every with-run made a successful Skill call. Baselines are the no-skill `ui-audit2` runs, the same workdir and rubric. Per-run scores are in `evals/evidence-ui-audit2.md`.
+
+| Model | Runs | with-grimoire (explicit, strict) | Baseline (strict) | Gain strict | Gain lenient | Verdict |
+|---|---|---|---|---|---|---|
+| Sonnet | 3 | 3/3 PASS (18, 18, 18) | 14, 12, 10 (12.0) | +6.0 | +5.3 | PROVEN |
+| Haiku | 3 | 3/3 PASS (18, 16, 18) | 14, 14, 13 (13.7) | +3.7 | +3.7 | NOT PROVEN |
+| Haiku | 5 | 5/5 PASS (16, 18, 18, 16, 16) | 14, 4, 12, 12, 14 (11.2) | +5.6 | +4.2 | PROVEN, thin margin |
+
+The Haiku 5-run baseline includes run 2 at 4 strict, because its REVIEW.md cites diff line numbers. Lenient scores that run 12. Without it, the strict baseline mean is 13.0 and the gain is 3.8. Lenient is not part of the official verdict.
+
+The grader fixes used for these runs are described under Limits. Earlier `ui-audit2` results are not comparable.
 
 ### `ui-audit` and `ui-audit2` (2026-12-13, OpenCode and Claude Haiku, OpenCode reviewer, 3 runs each)
 
