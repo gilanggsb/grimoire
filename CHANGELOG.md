@@ -2,7 +2,7 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-14
 
 Net `grimoire` size since 0.1.1: 40576 -> 54425 B (+13849 B, ~3462 est. tokens, +34.1%), mostly `ui-design` and
 grill mode.
