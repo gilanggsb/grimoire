@@ -9,6 +9,10 @@ grill mode.
 
 ### Added
 
+- Benchmark fixture `ui-audit2-explicit`: the `ui-audit2` review task with a prompt that names the `ui-design`
+  sub-command, run in `with` mode only and compared against `ui-audit2` baselines, like `rates-explicit` for `debug`.
+  Not run yet. The `ui-audit2` grader now has the `summary()` that `grade.py` calls, so `grade.txt` no longer ends in
+  a traceback; `grade.json` was already written before the error.
 - Docs: `README.md` is now a short landing page (pitch, before/after, install, try-it, sub-command table). Moved: one
   guide per sub-command in `docs/skills/`; install, uninstall, and the compatibility table in
   `docs/installation.md`; the token and file-loading design in `docs/architecture.md`; References & Sources in

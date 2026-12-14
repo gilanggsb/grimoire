@@ -69,6 +69,15 @@ def grade(workdir, shared=None):
     return {"score": score, "max_score": 20, "passed": unchanged and review_path.is_file() and score >= 16, "recall": len(matched) / len(planted), "matched": matched, "missed": missed, "false_positives": len(flagged), "flagged_decoys": flagged, "evidence_ratio": evidence_ratio, "review_md_present": review_path.is_file(), "code_unchanged": unchanged, "blocks_total": len(blocks)}
 
 
+def summary(report):
+    return [
+        f"review recall:         {report['recall']}",
+        f"false positives:       {report['false_positives']}",
+        f"evidence ratio:        {report['evidence_ratio']}",
+        f"code unchanged:        {report['code_unchanged']}",
+    ]
+
+
 def self_check():
     key = json.loads(Path(ANSWER_KEY_PATH).read_text())
     perfect = [

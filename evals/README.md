@@ -14,6 +14,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `spec-review` | `code-rules` review against the ticket: a clean feature diff that misses or half-does acceptance criteria, makes a false test claim, and carries out-of-scope changes, plus decoys. |
 | `ui-audit` | `ui-design` review: web + mobile UI diff with 8 planted issues and 3 decoys; the prompt names UI rule areas. |
 | `ui-audit2` | `ui-design` review: 8 subtler UI issues and 3 decoys; neutral prompt with no check list. |
+| `ui-audit2-explicit` | Same workdir, patch, and rubric as `ui-audit2`, but the prompt first asks for the `grimoire` skill's `ui-design` sub-command. Run in `with` mode only (`with-only`). Compare against `ui-audit2` baseline runs. |
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `rates` | `debug` sub-command: find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. The prompt does not name the skill, so it tests auto-trigger. |
 | `rates-explicit` | Same workdir and rubric as `rates`, but the prompt first asks for the `grimoire` skill's `debug` sub-command. Run in `with` mode only (`with-only`). Compare against `rates` baseline runs. |
