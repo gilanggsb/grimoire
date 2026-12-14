@@ -4,18 +4,17 @@ Apply `code-rules` to every task. Unreachable user: follow `references/plan.md`.
 
 ## Start or resume
 
-1. Read the plan file, then resume per `task-log` rule 1.
+1. Run `grep -nE '^### \[' <plan>` for task status, then read the plan's header (all above `## Tasks`) and only the task you run next. Read another task when you need its interface or result; read the whole plan only to re-plan or finish.
 2. If the plan is `draft`, show it and wait for approval.
-3. Branch, always: before the first task run `git switch -c <Branch from plan>` from the current branch; if the user chose a worktree, create it first and branch inside it. Dirty tree: stop and ask. Never push or merge. Skip branching only if the user says so. On resume, keep the existing branch and worktree.
+3. Branch, always: before the first task run `git switch -c <Branch from plan>` from the current branch; if the user chose a worktree, create it first and branch inside it. Dirty tree, not counting this plan and `.grimoire/progress.md`: stop and ask. Never push or merge. Skip branching only if the user says so. On resume, keep the existing branch and worktree.
 4. Set `status: in-progress` before the first task.
 
 ## Task loop
 
 1. Take the next task whose `Waits on` tasks are done. Implement only what it names. One task at a time unless the three conditions in `references/plan.md` hold. If `[ ]` tasks remain and none is runnable, stop, set `status: blocked`, and name the tasks waiting on each other.
 2. Test first: write the test, run it, and see it fail. Then implement, run it, and see it pass. Record the failing and passing runs as evidence. For a doc-only task with no fitting unit test, the Verify check command serves as the test.
-3. A task is done only when its Verify check passes, with evidence per `code-rules`. Then mark its heading `[x]` and commit only that task's files, subject `T<n>: <summary>`. A task you stopped gets `[!]`.
-4. Tick its Step per `task-log`.
-5. Go on. Do not check in between tasks unless a rule below says so.
+3. A task is done only when its Verify check passes, with evidence per `code-rules`. Then mark its heading `[x]` in the plan and make one commit with only that task's files plus the plan and progress files (unless git-ignored), subject `T<n>: <summary>`. A task you stopped gets `[!]`. Do not tick it anywhere else.
+4. Go on. Do not check in between tasks unless a rule below says so.
 
 ## Rulings
 

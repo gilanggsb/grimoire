@@ -9,8 +9,8 @@ Pick the smallest size that fits and say it; the user can override.
 
 | Size | When | Output |
 |---|---|---|
-| Trivial | One obvious change; the request holds everything. | No plan. Stop using this file. |
-| Small | One session, one area, about 5 steps or fewer. | Inline "step -> verify" list per `code-rules`. Stop using this file. |
+| Trivial | One obvious change; the request holds everything. | No plan, unless the user asks for one. Stop using this file. |
+| Small | One session, one area, about 5 steps or fewer. | User called `plan`: short plan file, skip step 3. Else: inline "step -> verify" list per `code-rules`; stop using this file. |
 | Large | Several sessions or areas, a design choice, or approval-gated work. | Plan file from `references/plan-template.md`. |
 | Split | Independent subsystems. | One plan per phase. Plan only the current phase in detail; list later phases in one line each. |
 
@@ -53,11 +53,13 @@ List 2 or 3 ways to build it, one line of trade-off each, and recommend one with
 
 Fix issues inline. Do not re-review.
 
-## 6. Approve and hand off
+## 6. Save, approve, hand off
 
+- Save first (MUST): write the plan file with `status: draft` and confirm it exists. A plan only in chat or in a tool's own plan mode does not count. Then show its path and a short summary. No code edit before this.
+- Read-only mode: show the plan, then save the file as your first write, before any code edit.
 - Approval covers only what the user saw. Wait for approval before you implement, then set `status: approved`.
 - Large and Split: ask approval and the worktree choice in one question - approve, and work in a separate worktree or on a branch here? Unreachable: use this checkout and say so in `Assumptions`.
-- Start a `task-log` entry with one Step per task (ID and title) and a `**Plan:**` line with the plan path. Do not copy plan text into `.grimoire/progress.md`.
+- Start a `task-log` entry with `**Plan:**` and `**Next:**` lines and no Steps: task status lives only in the plan. Do not copy plan text into `.grimoire/progress.md`.
 
 ## Plan files
 

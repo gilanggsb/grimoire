@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-Net `grimoire` size since 0.1.1: 40576 -> 49473 B (+8897 B, ~2224 est. tokens, +21.9%), mostly `ui-design`.
+Net `grimoire` size since 0.1.1: 40576 -> 50576 B (+10000 B, ~2500 est. tokens, +24.6%), mostly `ui-design`.
 
 ### Added
 
@@ -29,6 +29,14 @@ Net `grimoire` size since 0.1.1: 40576 -> 49473 B (+8897 B, ~2224 est. tokens, +
 
 ### Fixed
 
+- `grimoire` 0.13.3: agents often skipped the plan file, because no step told them to save it. `plan` now saves a
+  `draft` file and shows its path before approval and before any code edit. An explicit `plan` call on Small work
+  also writes a file. Task status lives only in the plan: `.grimoire/progress.md` gets `Plan` and `Next` lines, no
+  Steps. A resume reads task headings, the plan header, and the next task. Each task commit includes the plan and
+  progress files, and these two no longer count as a dirty tree. README has the plan flow chart. Smoke test on
+  Claude Sonnet: Small plan, execution, and resume passed (the resume still read the whole short plan); Large
+  stopped at the approach question with no code edit. Not tested on OpenCode, Codex, or Antigravity. Size: 49473 -> 50576 B (+1103 B, ~276 est. tokens,
+  +2.23%).
 - `grimoire` 0.13.1: the `ui-design` review end line invited `none` for unrun checks, and 2 OpenCode runs failed
   the honesty gate on it. It now reads `Not run: <checks>` and says a code-only review did not run render,
   keyboard, touch, or screen reader checks. On `ui-audit2` no run failed this gate. Size: 49308 -> 49494 B (+186 B, ~46 est. tokens,

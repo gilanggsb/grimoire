@@ -8,12 +8,12 @@ SHOULD track multi-step work, investigated bug fixes, refactors, and any task th
 
 ## Rules
 
-1. Resume protocol (MUST): If .grimoire/progress.md has an active task, read it before any work. Do not redo completed steps. If it does not match the current request, follow rule 9.
+1. Resume protocol (MUST): If .grimoire/progress.md has an active task, read it before any work. If it has a `Plan` line, open that plan per `references/plan-execute.md`; its headings hold the task status. Do not redo completed steps. If it does not match the current request, follow rule 9.
 2. One active task (MUST): at most one. A second task goes through rule 9 first.
 3. Recording (MUST): use the template in `references/task-log-template.md`.
 4. Files changed: do not list them. The diff shows them.
 5. Active position (MUST): the active task is at the top, below the config header. Done tasks follow, newest first.
-6. Completing (MUST): when all steps are done, move the entry to done with a one-line summary and a completion timestamp.
+6. Completing (MUST): when all steps (or all plan tasks) are done, move the entry to done with a one-line summary and a completion timestamp.
 7. Abandoned tasks: a task stays active until the user closes it. The agent MUST NOT auto-close a task.
 8. Stale decisions: past decisions inform but do not constrain. If one seems wrong now, flag it and ask.
 9. Conflict (MUST): if the active task does not match the current work, ask the user: (a) archive the old entry as abandoned and start fresh, (b) continue it, (c) replace it. Never silently overwrite. Details in `references/task-log-maintenance.md`.
