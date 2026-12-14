@@ -20,7 +20,7 @@ If the work grows mid-task, stop, say so, and step up a size.
 
 - Read the code, docs, and `.grimoire/progress.md` first. Never ask what the repo can answer.
 - If the goal or its reason is unclear, ask that first. The reason settles the small choices the user never mentions.
-- Ask only questions whose answer changes the plan. One question per message, specific to this project.
+- Ask only questions whose answer changes the plan. One question per message (grill mode: up to 3), specific to this project.
 - Unreachable user, or told to decide alone: wait for approval only when the call is critical, hard to reverse, still `draft`, or the tree is dirty; then set `status: blocked`, implement nothing, and report.
 - Otherwise decide, weighing all aspects, and record the reason in `Assumptions` (in the final report when there is no plan file).
 - Say every default you fill in. A default the user never saw is one they could not reject.
@@ -28,6 +28,8 @@ If the work grows mid-task, stop, say so, and step up a size.
 ## 3. Approaches
 
 List 2 or 3 ways to build it, one line of trade-off each, and recommend one with the reason. The user picks before you write the plan (unreachable: the rule above). If only one reasonable way exists, say so and skip this step.
+
+If 2 or more open decisions could still change the plan, add one line to that message, or send it alone if you skipped this step: "Want me to grill you deeper on this?" On yes, or when the user asks to be grilled, read `references/grill.md`. No offer when the user is unreachable or told you to decide alone.
 
 ## 4. Write tasks
 

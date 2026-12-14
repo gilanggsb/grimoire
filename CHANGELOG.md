@@ -4,10 +4,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-Net `grimoire` size since 0.1.1: 40576 -> 50595 B (+10019 B, ~2505 est. tokens, +24.7%), mostly `ui-design`.
+Net `grimoire` size since 0.1.1: 40576 -> 54426 B (+13850 B, ~3463 est. tokens, +34.1%), mostly `ui-design` and
+grill mode.
 
 ### Added
 
+- `grimoire` 0.14.0: new grill mode for `plan` and `ui-design`. The agent offers once to interview the user when 2 or
+  more open decisions could change the result, or starts on "grill me". It checks facts first, sends up to 3
+  independent questions with a recommendation each, asks about effects instead of technology, and stops when no
+  decision is open or the user says "enough". High-risk decisions nobody could settle go on a new `Open` line in the
+  plan and block their task. New reference: `grill.md` (3057 B), read only when the mode runs. Rules are rewritten
+  from five interview skills (see README References & Sources). Size: 50595 -> 54426 B (+3831 B, ~958 est. tokens,
+  +7.57%); existing files +774 B.
 - `grimoire` 0.13.0: new `ui-design` sub-command. Build mode finds `DESIGN.md` or token sources first; with none,
   it asks about the product, checks current style trends when web search exists, offers 3 options with one
   recommendation, and writes `DESIGN.md` at the project root. It stops with NEEDS_CLARIFICATION when it cannot

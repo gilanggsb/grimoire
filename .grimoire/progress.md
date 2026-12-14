@@ -3,6 +3,14 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
+Latest plan: 20261214-01 (in-progress)
+
+## Active: Grill mode for plan and ui-design
+
+**Started:** 2026-12-14 14:00 WIB
+**Goal:** Add an opt-in interview mode (`grill.md`) to `plan` and `ui-design`.
+**Plan:** .grimoire/plans/20261214-01-grill-mode.md
+**Next:** first open task in the plan
 
 ## Done: Fix findings from the full grimoire skill review
 

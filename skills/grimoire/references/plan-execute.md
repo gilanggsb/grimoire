@@ -11,7 +11,7 @@ Apply `code-rules` to every task. Unreachable user: follow `references/plan.md`.
 
 ## Task loop
 
-1. Take the next task whose `Waits on` tasks are done. Implement only what it names. One task at a time unless the three conditions in `references/plan.md` hold. If `[ ]` tasks remain and none is runnable, stop, set `status: blocked`, and name the tasks waiting on each other.
+1. Take the next task whose `Waits on` tasks are done and that no `Open` item blocks (ask the user to settle it first). Implement only what it names. One task at a time unless the three conditions in `references/plan.md` hold. If `[ ]` tasks remain and none is runnable, stop, set `status: blocked`, and name the tasks waiting on each other.
 2. Test first: write the test, run it, and see it fail. Then implement, run it, and see it pass. Record the failing and passing runs as evidence. For a doc-only task with no fitting unit test, the Verify check command serves as the test.
 3. A task is done only when its Verify check passes, with evidence per `code-rules`. Then mark its heading `[x]` in the plan and make one commit with only that task's files plus the plan and progress files (unless git-ignored), subject `T<n>: <summary>`. A task you stopped gets `[!]`. Do not tick it anywhere else.
 4. Go on. Do not check in between tasks unless a rule below says so.
