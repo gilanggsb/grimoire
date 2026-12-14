@@ -15,7 +15,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `ui-audit` | `ui-design` review: web + mobile UI diff with 8 planted issues and 3 decoys; the prompt names UI rule areas. |
 | `ui-audit2` | `ui-design` review: 8 subtler UI issues and 3 decoys; neutral prompt with no check list. |
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
-| `rates` | `debug` sub-command: find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. |
+| `rates` | `debug` sub-command: find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. The prompt does not name the skill, so it tests auto-trigger. |
+| `rates-explicit` | Same workdir and rubric as `rates`, but the prompt first asks for the `grimoire` skill's `debug` sub-command. Run in `with` mode only (`with-only`). Compare against `rates` baseline runs. |
 | `init` | Project initialization. This is a with-only fixture. |
 
 Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
@@ -120,7 +121,8 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | Sub-command | Fixture | Result | Verdict |
 |---|---|---|---|
 | `self-learn` | `learn` | OpenCode +7.7 (3/3 pass); Claude Sonnet +4.7 (3/3); Claude Haiku +2.3 (1/3) | USEFUL on OpenCode and Sonnet; not on Haiku |
-| `debug` | `rates` | OpenCode +4.7, with 2/3 pass | NOT PROVEN |
+| `debug` | `rates-explicit` (explicit invocation) | Claude Sonnet +8.0 (3/3 pass, 20 each); Claude Haiku +6.2 (3/3 pass, 20 each) | PROVEN, explicit invocation only |
+| `debug` | `rates` (auto-trigger) | Skill loaded in 0 of 6 with-runs; Claude Sonnet and Haiku both NOT PROVEN; OpenCode +4.7 with 2/3 pass (2026-12-11) | NOT PROVEN |
 | `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
 | `task-log` | `handoff` v2 | pilot only | NOT PROVEN |
@@ -197,6 +199,25 @@ Baseline phase 1 wrote no notes, so phase 2 had no spec. Every with-run wrote `.
 and recorded blocker OPS-412, but none recorded D1 (`;`, decimal comma), D2 (drop `void` rows), or the
 step 3 detail. Phase 2 then built a default CSV. Closed NOT PROVEN before the full run; both skill
 changes were dropped. The fixture stays as a valid harness: baseline clearly fails.
+
+### `rates-explicit` (2026-12-14, Claude, skill `debug` at grimoire 0.14.2, reviewer Sonnet, 3 runs each)
+
+The prompt names the skill (`Use the grimoire skill, its debug sub-command`). Every with-run made a successful Skill call. Baselines are the no-skill runs of `rates`, the same workdir and rubric.
+
+| Model | with-grimoire (explicit) | baseline batch 1 | baseline batch 2 | baseline, 6 runs | Gain | Verdict |
+|---|---|---|---|---|---|---|
+| Sonnet | 3/3 PASS (20, 20, 20) | 0/3 (10, 12, 12) | 0/3 (12, 12, 14) | 12.0 | +8.0 (batch 2 alone: +7.3) | PROVEN |
+| Haiku | 3/3 PASS (20, 20, 20) | 1/3 (20, 12, 9) | 1/3 (12, 18, 12) | 13.8 | +6.2 (batch 2 alone: +6.0) | PROVEN |
+
+K1 = 6 and K4 = 3 in all six with-runs (regression test that fails on the seeded code, and a command that shows the order dependence). Baseline runs get K1 = 0 in most runs, so the gain comes mostly from those two criteria.
+
+Scope of the claim: PROVEN here means explicit invocation only. Auto-trigger is not proven: the `rates` prompt, which does not name the skill, loaded it in 0 of 6 with-runs (see the status table).
+
+Correction: the Claude `rates` with-runs from the earlier batch (2026-12-14, auto-trigger) scored 12 and 11 to 14, but none loaded the skill. Their Skill calls were absent (Sonnet 0/3) or failed with `Unknown skill: grimoire:debug` (Haiku run 2), so they measure no-skill behavior, not the skill. `summary.py` now marks such runs `NOT-LOADED` and leaves them out of the means.
+
+Baseline batch 2 was rerun in the same session as the explicit runs, with the `rates` prompt. Batch 1 is from the earlier run of the same day. Haiku baseline varies widely (9 to 20), so the gain is noisy with 3 runs per condition.
+
+Raw transcripts are not in git. The gains above come from the review scores of each run.
 
 ### `rates` (2026-12-11, OpenCode, 3 runs each)
 
