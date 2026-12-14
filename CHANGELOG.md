@@ -16,6 +16,13 @@ grill mode.
   plan and block their task. New reference: `grill.md` (3057 B), read only when the mode runs. Rules are rewritten
   from five interview skills (see README References & Sources). Size: 50595 -> 54426 B (+3831 B, ~958 est. tokens,
   +7.57%); existing files +774 B.
+- Grill mode smoke check on 0.14.0 (no baseline, no reviewer, so not proof of a gain). `orders` on Claude Haiku, 2
+  runs: both loaded `plan.md`, made no offer (the user is unreachable), and finished; core hidden tests passed in
+  1/2. Explicit `/grimoire plan` and `/grimoire ui-design`, 3 prompts each on Haiku and Sonnet, first reply only:
+  "grill me" gave 1-3 questions per message with no file change (4/4), the UI runs did not re-ask `DESIGN.md`
+  (2/2), and a plain plan request got the offer (2/2). Open problem: without an explicit call Haiku often skips the
+  skill. "Grill me" loaded it in 2/4 runs (0/3 on 0.13.6); "Plan a feature" in 0/4 (1/3 on 0.13.6). Sonnet loaded
+  it in 1/1. The stop rule and the `Open` line were not tested.
 - `grimoire` 0.13.0: new `ui-design` sub-command. Build mode finds `DESIGN.md` or token sources first; with none,
   it asks about the product, checks current style trends when web search exists, offers 3 options with one
   recommendation, and writes `DESIGN.md` at the project root. It stops with NEEDS_CLARIFICATION when it cannot
