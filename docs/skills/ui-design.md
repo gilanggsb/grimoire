@@ -81,7 +81,7 @@ flowchart TD
 - The project design system and `DESIGN.md` always win over the generic rules.
 - With no way to render, the agent says "not visually verified".
 - The agent sends only generic terms in a trend search, never project names or details.
-- Benchmark status: the review path is NOT PROVEN. OpenCode showed gains on one fixture (+7.7) but passed only 2 of 3 runs. Claude Haiku showed no proven gain. The build path has no benchmark. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+- Benchmark status: the review path is PROVEN on Claude Sonnet when you call it by name. On the `ui-audit2-explicit` test (a UI diff with 8 planted problems and 3 decoys), Sonnet passed 3 of 3 runs, +6.0 points over runs without the skill. Claude Haiku is borderline: +3.7 over 3 runs, below the bar of 4, and +5.6 over 5 runs, with every run passing. A prompt that does not name the skill is not proven, and the build path has no benchmark. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 

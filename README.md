@@ -91,7 +91,7 @@ Each row links to a short guide with a flow chart.
 
 ## Does it work?
 
-So far, two sub-commands have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. `debug` has one on Claude Sonnet and Haiku, but only when you call it by name: in the test, a prompt that did not name it never loaded the skill. The other sub-commands are not proven yet. That means their results did not meet our bar, not that they cause harm. The full table is in [evals/README.md](evals/README.md#current-status).
+So far, two sub-commands have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. `debug` has one on Claude Sonnet and Haiku, but only when you call it by name: in the test, a prompt that did not name it never loaded the skill. `ui-design` review has one on Claude Sonnet when you call it by name; on Claude Haiku the gain is borderline. The other sub-commands are not proven yet. That means their results did not meet our bar, not that they cause harm. The full table is in [evals/README.md](evals/README.md#current-status).
 
 ## More
 
