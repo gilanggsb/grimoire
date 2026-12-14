@@ -56,6 +56,9 @@ Net `grimoire` size since 0.1.1: 40576 -> 50979 B (+10403 B, ~2601 est. tokens, 
 
 ### Changed
 
+- The token growth limit now covers only files that already exist (`SKILL.md` and current references). A new
+  reference file loads only at its own step, so it no longer fails the limit. The 8,000 B cap per file and the
+  total delta in this changelog still apply. No skill files changed, so no size delta.
 - CI: the PR label `allow-large-delta` raises the token growth limit from 10% to 25% for that PR. No skill files
   changed, so no size delta.
 - `grimoire` 0.13.2: description names UI design in its first clause and adds UI trigger terms ("UI changes",

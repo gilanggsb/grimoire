@@ -383,7 +383,7 @@ Enable hooks in a clone with `make hooks`; `install.sh` also enables them when r
 - **commit-msg:** requires a task or Conventional Commit subject, limits it to 72 characters, and requires a blank line before the body.
 - **pre-push:** runs all skill checks and verifies each skill version has a `CHANGELOG.md` entry.
 
-Token growth is limited by `GRIMOIRE_MAX_DELTA_PCT` (default: `10`). In CI, the PR label `allow-large-delta` raises the limit to 25% for an intentional increase. To allow an intentional hygiene match, put `hygiene:allow` on the same added line. Bypass local checks only when necessary with `git commit --no-verify` or `git push --no-verify`.
+Growth of existing skill files is limited by `GRIMOIRE_MAX_DELTA_PCT` (default: `10`, in percent). New reference files do not count toward it, because they load only at their own step; each one still has the 8,000 B cap, and the total delta must be in `CHANGELOG.md`. In CI, the PR label `allow-large-delta` raises the limit to 25% for an intentional increase. To allow an intentional hygiene match, put `hygiene:allow` on the same added line. Bypass local checks only when necessary with `git commit --no-verify` or `git push --no-verify`.
 
 Run hook tests with `make test-hooks`.
 
