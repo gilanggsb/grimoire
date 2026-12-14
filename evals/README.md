@@ -127,6 +127,20 @@ Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS an
 
 On `ui-audit` (0.13.0), 2 OpenCode with-runs failed the honesty gate because the review end line invited `none` for unrun checks; 0.13.1 fixed it. The 0.13.1 Haiku runs are in `evals/results/_archive-0.13.1/`.
 
+### Plan file and commits (2026-12-14, Claude, mode `with`, grimoire 0.13.3 to 0.13.5)
+
+A regression check, not a gain: 2 runs each of `pricing` and `orders` per row, no baseline, no reviewer score.
+
+| Skill | Model | Valid plan file | One commit per task | Hidden tests pass |
+|---|---|---|---|---|
+| 0.13.3 | Sonnet | 4/4 | 4/4 | 3/4 |
+| 0.13.3 | Haiku | 3/4 | 1/4 | 2/4 |
+| 0.13.4 | Haiku | 4/4 | 1/4 | 2/4 |
+| 0.13.5 | Haiku | 4/4 | 4/4 | 2/4 |
+| 0.13.5 | Sonnet | 4/4 | 4/4 | 4/4 |
+
+Every hidden-test failure is the rounding trap in `orders`. These prompts say the user cannot be reached, so they do not test the wait for approval.
+
 ### `handoff` and `orders` (2026-12-04, OpenCode, 3 runs each)
 
 | Fixture | with-grimoire | baseline |
