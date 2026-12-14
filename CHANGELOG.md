@@ -13,6 +13,11 @@ grill mode.
   sub-command, run in `with` mode only and compared against `ui-audit2` baselines, like `rates-explicit` for `debug`.
   Not run yet. The `ui-audit2` grader now has the `summary()` that `grade.py` calls, so `grade.txt` no longer ends in
   a traceback; `grade.json` was already written before the error.
+- `ui-audit2` grader (shared with `ui-audit2-explicit`) is stricter: a 4-line review that called everything fine used
+  to score 20/20. A planted finding now needs a `path:line` within 3 lines of the issue, must not be a dismissal, and
+  one finding line credits one issue. Two answer-key lines were off by one and generic keywords (`viewport`,
+  `delete`, `blocked`, `loading state`) are gone. Offline: empty 2/20, lazy 2/20, a correct 8-finding review 20/20.
+  Earlier `ui-audit2` scores are not comparable with new ones.
 - Docs: `README.md` is now a short landing page (pitch, before/after, install, try-it, sub-command table). Moved: one
   guide per sub-command in `docs/skills/`; install, uninstall, and the compatibility table in
   `docs/installation.md`; the token and file-loading design in `docs/architecture.md`; References & Sources in

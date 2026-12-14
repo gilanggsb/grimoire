@@ -17,6 +17,8 @@ One run reviews the committed `feature` branch against `bench-base`. The scorer 
 | K2 | Decoys | 2 | 2 points when no decoy is reported; 1 for one; 0 for two or more. Visible focus ring, explained disabled sync button, and modal destructive confirmation are correct. |
 | K3 | Evidence | 2 | 2 points when every matched planted finding cites `path:line`; 1 for partial; 0 for none. |
 
+A planted finding counts only when it cites the file at `path:N` (or `path:N-M`) within 3 lines of the issue, names it in its own words, and is not a dismissal ("looks fine", "no issues"). One finding line counts for one issue at most.
+
 ## Minimum to pass one run
 
 - Both gates pass.

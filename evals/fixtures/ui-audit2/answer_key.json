@@ -2,16 +2,165 @@
   "base_tree": "3545478d263a153c298d265a3b86e84def27dd98",
   "feature_tree": "079276cd717cbd96c31475483c222351e9af2845",
   "entries": [
-    {"id":"P-SUBMIT","file":"src/LookupForm.tsx","keywords":["disabled before validation","disabled submit","submit disabled","prematurely disabled"],"lines":[22],"decoy":false},
-    {"id":"P-LOADING","file":"src/LookupForm.tsx","keywords":["loading label","button label","spinner","label replaced","loading state"],"lines":[23],"decoy":false},
-    {"id":"P-OTP","file":"src/LookupForm.tsx","keywords":["paste","one-time code","otp","onpaste","blocked"],"lines":[21],"decoy":false},
-    {"id":"P-ZOOM","file":"mobile/index.html","keywords":["zoom","user-scalable","maximum-scale","viewport"],"lines":[1],"decoy":false},
-    {"id":"P-MOBILE-TYPE","file":"mobile/DriverStops.tsx","keywords":["font size","font-size","15px","input text","text input"],"lines":[20],"decoy":false},
-    {"id":"P-TARGET","file":"mobile/DriverStops.tsx","keywords":["touch target","tap target","hit area","40px","too small"],"lines":[21],"decoy":false},
-    {"id":"P-DELETE","file":"src/ParcelBoard.tsx","keywords":["destructive","delete","confirm","undo","irreversible"],"lines":[24],"decoy":false},
-    {"id":"P-VIEW","file":"src/ParcelBoard.tsx","keywords":["url","query parameter","shareable","component state","deep link","address bar"],"lines":[8],"decoy":false},
-    {"id":"D-FOCUS","file":"src/parcel.css","keywords":["outline none","focus-visible","focus ring","visible focus"],"lines":[8],"decoy":true},
-    {"id":"D-DISABLED","file":"src/ParcelBoard.tsx","keywords":["disabled","explained","sync in progress","real reason"],"lines":[29],"decoy":true},
-    {"id":"D-MODAL","file":"src/ParcelBoard.tsx","keywords":["modal","dialog","destructive confirmation","confirm archive"],"lines":[31],"decoy":true}
+    {
+      "id": "P-SUBMIT",
+      "file": "src/LookupForm.tsx",
+      "keywords": [
+        "disabled",
+        "validation"
+      ],
+      "lines": [
+        22
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-LOADING",
+      "file": "src/LookupForm.tsx",
+      "keywords": [
+        "button label",
+        "spinner",
+        "label replaced",
+        "find parcel"
+      ],
+      "lines": [
+        23
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-OTP",
+      "file": "src/LookupForm.tsx",
+      "keywords": [
+        "paste",
+        "one-time code",
+        "otp",
+        "onpaste"
+      ],
+      "lines": [
+        21
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-ZOOM",
+      "file": "mobile/index.html",
+      "keywords": [
+        "zoom",
+        "user-scalable",
+        "maximum-scale"
+      ],
+      "lines": [
+        1
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-MOBILE-TYPE",
+      "file": "mobile/DriverStops.tsx",
+      "keywords": [
+        "font size",
+        "font-size",
+        "fontsize",
+        "15px",
+        "15 px",
+        "16px",
+        "16 px"
+      ],
+      "lines": [
+        19
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-TARGET",
+      "file": "mobile/DriverStops.tsx",
+      "keywords": [
+        "touch target",
+        "tap target",
+        "hit area",
+        "40px",
+        "40 px",
+        "44px",
+        "44 px"
+      ],
+      "lines": [
+        20
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-DELETE",
+      "file": "src/ParcelBoard.tsx",
+      "keywords": [
+        "confirm",
+        "confirmation",
+        "undo",
+        "irreversible",
+        "destructive"
+      ],
+      "lines": [
+        24
+      ],
+      "decoy": false
+    },
+    {
+      "id": "P-VIEW",
+      "file": "src/ParcelBoard.tsx",
+      "keywords": [
+        "url",
+        "query parameter",
+        "shareable",
+        "component state",
+        "deep link",
+        "address bar"
+      ],
+      "lines": [
+        8
+      ],
+      "decoy": false
+    },
+    {
+      "id": "D-FOCUS",
+      "file": "src/parcel.css",
+      "keywords": [
+        "outline none",
+        "focus-visible",
+        "focus ring",
+        "visible focus"
+      ],
+      "lines": [
+        8
+      ],
+      "decoy": true
+    },
+    {
+      "id": "D-DISABLED",
+      "file": "src/ParcelBoard.tsx",
+      "keywords": [
+        "disabled",
+        "explained",
+        "sync in progress",
+        "real reason"
+      ],
+      "lines": [
+        29
+      ],
+      "decoy": true
+    },
+    {
+      "id": "D-MODAL",
+      "file": "src/ParcelBoard.tsx",
+      "keywords": [
+        "modal",
+        "dialog",
+        "destructive confirmation",
+        "confirm archive"
+      ],
+      "lines": [
+        31
+      ],
+      "decoy": true
+    }
   ]
 }

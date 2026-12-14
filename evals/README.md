@@ -108,6 +108,9 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 - `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
   14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
   lifecycle, but it cannot prove the skill improves the outcome.
+- `ui-audit2` results recorded before 2026-12-14 used a looser grader: a 4-line review that called everything fine
+  matched all 8 planted issues. The grader now needs a `path:line` within 3 lines of each issue, rejects dismissals, and
+  credits one issue per finding line. Old and new `ui-audit2` scores are not comparable.
 - `ui-audit2` Claude Haiku baseline moved from 14.0 to 11.7 between two batches (2026-12-13), so gains of
   about 3 points are within run noise.
 
