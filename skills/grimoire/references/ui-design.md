@@ -18,10 +18,6 @@ Enter review mode inside code-rules review when the diff changes UI files.
 
 ## Reference routing
 
-- Step 1: read this file only; use the project design source when one exists.
-- Step 2: read ui-design-rules.md before applying existing rules.
-- Step 3: read ui-design-template.md before writing DESIGN.md, and read ui-design-rules.md before choosing options.
-- Step 4: read no extra reference; stop and report.
-- Step 5: read ui-design-rules.md before the render check.
-- Step 6: read ui-design-rules.md before the UI edit and ui-design-template.md when updating DESIGN.md.
-- Review mode: read ui-design-review.md and ui-design-rules.md before reporting findings.
+- Read ui-design-rules.md before you choose style options, edit UI, check a render, or report a review.
+- Read ui-design-template.md before you write or update DESIGN.md.
+- Read ui-design-review.md in review mode.

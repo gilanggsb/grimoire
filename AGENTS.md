@@ -14,7 +14,7 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 
 ## Do
 
-- **One skill, one job.** One umbrella skill may hold sub-commands, each with one job and its own reference files. If the description needs "and also" for unrelated jobs, split the skill.
+- **One skill, one job.** One umbrella skill may hold sub-commands, each with one job and its own reference files. If the description needs "and also" for unrelated jobs, split the skill. Add a sub-command when the job is part of the same workflow and its trigger terms fit in the description; otherwise create a new skill folder.
 - **Tool-neutral content.** Write roles ("planner", "implementer", "reviewer"), not agent names from one tool. No tool-specific paths or commands.
 - **Frontmatter: only `name`, `description`, `license`, `metadata.version`.** These are the fields all three tools accept. **(checked)**
 - **`name` matches the folder name**, 1-64 chars, `a-z`, `0-9`, single hyphens. **(checked)**
@@ -27,6 +27,7 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
   - **Keep each reference file under 8,000 bytes.** Split a larger file by topic. **(checked)**
   - **Bound generated files:** if a skill tells agents to write a file (logs, progress, notes), it must keep entries short and define how the file stays small (limit, prune, or archive).
 - **Measure token cost before you add content.** Before you add or change text in a skill, measure the bytes of `SKILL.md` and its `references/` before and after (`scripts/check-skills.sh` prints them). State the delta in bytes, est. tokens (bytes / 4), and % in the `CHANGELOG.md` entry. If the delta is large, cut or move text to `references/` first.
+- **Keep existing files lean.** Files that already exist (`SKILL.md` and current references) may grow at most 10% per change, or per PR in CI. A new reference file does not count toward this limit, but it still has the 8,000 byte cap, and its bytes still go in the `CHANGELOG.md` entry. Don't move text to a new file that the same step always loads.
 - **Respect higher priority.** State near the top that project and user instructions override the skill.
 - **Set `metadata.version` to an `X.Y.Z` version**, bump it for every skill change, and add a `CHANGELOG.md` entry. **(checked: presence and format)**
 - **Run `scripts/check-skills.sh`** before you commit, then `./install.sh` to link a new skill.

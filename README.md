@@ -240,7 +240,7 @@ Each command reads its own file, plus sub-references only at their step:
   self-learn ─┬─ self-learn.md                   3.5 KB
               ├─ self-learn-template.md          1.3 KB  draft or edit entry
               └─ self-learn-maintenance.md       2.0 KB  stats, list, forget, review
-  ui-design  ─┬─ ui-design.md                    2.1 KB
+  ui-design  ─┬─ ui-design.md                    1.7 KB
               ├─ ui-design-rules.md              3.4 KB  build or review
               ├─ ui-design-review.md             1.9 KB  review only
               └─ ui-design-template.md           0.7 KB  write DESIGN.md
@@ -257,12 +257,12 @@ Every skill and reference file is checked against hard limits by `scripts/check-
 ```text
 Skill                      SKILL.md References      Total  Est. Tokens
 ------------------------ ---------- ---------- ---------- ------------
-grimoire                     4747 B    46232 B    50979 B        12744
+grimoire                     4747 B    45848 B    50595 B        12648
 ```
 
 - `SKILL.md` router is strictly capped at **10,000 B** (currently **4,747 B**).
 - Every reference file is strictly capped at **8,000 B** (all currently at or below **6,047 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **9,469 B** (about **2,367 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **12,722 B** (about **3,180 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **8,432 B** (about **2,108 tokens**). A UI build run loads `SKILL.md` + `ui-design.md` + `ui-design-rules.md`: **10,267 B** (about **2,567 tokens**), plus `ui-design-template.md` (690 B) when it writes `DESIGN.md`. A UI review run loads `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md`: **10,022 B** (about **2,506 tokens**).
+- A coding task loads `SKILL.md` + `code-rules.md`: **9,469 B** (about **2,367 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **12,722 B** (about **3,180 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **8,432 B** (about **2,108 tokens**). A UI build run loads `SKILL.md` + `ui-design.md` + `ui-design-rules.md`: **9,883 B** (about **2,471 tokens**), plus `ui-design-template.md` (690 B) when it writes `DESIGN.md`. A UI review run loads `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md`: **9,989 B** (about **2,497 tokens**).
 
 ### Tested Compatibility Matrix
 
@@ -383,7 +383,7 @@ Enable hooks in a clone with `make hooks`; `install.sh` also enables them when r
 - **commit-msg:** requires a task or Conventional Commit subject, limits it to 72 characters, and requires a blank line before the body.
 - **pre-push:** runs all skill checks and verifies each skill version has a `CHANGELOG.md` entry.
 
-Token growth is limited by `GRIMOIRE_MAX_DELTA_PCT` (default: `10`). In CI, the PR label `allow-large-delta` raises the limit to 25% for an intentional increase. To allow an intentional hygiene match, put `hygiene:allow` on the same added line. Bypass local checks only when necessary with `git commit --no-verify` or `git push --no-verify`.
+Growth of existing skill files is limited by `GRIMOIRE_MAX_DELTA_PCT` (default: `10`, in percent). New reference files do not count toward it, because they load only at their own step; each one still has the 8,000 B cap, and the total delta must be in `CHANGELOG.md`. In CI, the PR label `allow-large-delta` raises the limit to 25% for an intentional increase. To allow an intentional hygiene match, put `hygiene:allow` on the same added line. Bypass local checks only when necessary with `git commit --no-verify` or `git push --no-verify`.
 
 Run hook tests with `make test-hooks`.
 

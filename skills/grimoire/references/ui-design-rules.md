@@ -41,7 +41,7 @@
 - Warn before losing unsaved changes.
 - Allow pasting one-time codes.
 - Keep all flows keyboard-operable.
-- Provide a tap or keyboard alternative for drag and swipe.
+- Give every gesture, including drag and swipe, a tap or keyboard alternative.
 - Keep focus visible and clear of sticky or overlay content.
 - Keep tab order logical.
 - Meet WCAG AA contrast: 4.5:1 for normal text and 3:1 for large text.
@@ -55,7 +55,6 @@
 
 - Make touch targets at least 44 px; use 48 px where space allows.
 - Respect device safe areas.
-- Give every gesture a tap or keyboard alternative.
 - Use dynamic, scalable text.
 - Use at least 16 px text in inputs.
 - Never disable zoom or paste.

@@ -46,7 +46,9 @@ jobs:
       # Then a soft reset to the base ref stages the whole PR diff, so the
       # pre-commit hooks (version bump, CHANGELOG, token delta) run on it.
       # No skill change means the hooks pass.
-      # The PR label `allow-large-delta` raises the token growth limit to 25%.
+      # The token limit covers files that already exist in the base ref. New
+      # reference files do not count. The PR label `allow-large-delta` raises the
+      # limit from 10% to 25%.
       - name: Check version bump, CHANGELOG, token delta
         if: github.event_name == 'pull_request'
         env:

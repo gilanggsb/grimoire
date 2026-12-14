@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-Net `grimoire` size since 0.1.1: 40576 -> 50979 B (+10403 B, ~2601 est. tokens, +25.6%), mostly `ui-design`.
+Net `grimoire` size since 0.1.1: 40576 -> 50595 B (+10019 B, ~2505 est. tokens, +24.7%), mostly `ui-design`.
 
 ### Added
 
@@ -56,6 +56,12 @@ Net `grimoire` size since 0.1.1: 40576 -> 50979 B (+10403 B, ~2601 est. tokens, 
 
 ### Changed
 
+- `grimoire` 0.13.6: cut repeated text in `ui-design`. The reference routing in `ui-design.md` is three lines, and
+  the gesture rule appears once in `ui-design-rules.md`. No rule was removed. Not benchmarked again. Size: 50979 ->
+  50595 B (-384 B, ~-96 est. tokens, -0.75%).
+- The token growth limit now covers only files that already exist (`SKILL.md` and current references). A new
+  reference file loads only at its own step, so it no longer fails the limit. The 8,000 B cap per file and the
+  total delta in this changelog still apply. No skill files changed, so no size delta.
 - CI: the PR label `allow-large-delta` raises the token growth limit from 10% to 25% for that PR. No skill files
   changed, so no size delta.
 - `grimoire` 0.13.2: description names UI design in its first clause and adds UI trigger terms ("UI changes",
