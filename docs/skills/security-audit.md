@@ -53,7 +53,7 @@ Not reported by default, because they are mostly noise: rate limiting, denial of
 - It reads code; it does not run the app or send requests. Dynamic tests are always listed under `Not run`.
 - It uses a dependency scanner only if one is already installed, and installs nothing without your yes. Otherwise it asks once per audit before it sends package names and versions to the OSV database. Advisory IDs come only from a scanner or OSV.
 - To fix findings, ask for it. The agent then works under [code-rules](code-rules.md), one finding per change.
-- Benchmark status: not proven yet. The `secaudit` and `secaudit-explicit` fixtures exist, but no runs are recorded. The fixture has no container, CI, or infrastructure flaws, so that part is untested. See [the benchmark results](../../evals/README.md).
+- Benchmark status: not proven. On `secaudit` (Claude Sonnet, 3 runs each) the skill and the no-skill baseline both found all 8 flaws: 20.0 against 19.7, a gain of +0.3, so that fixture is too easy. The harder `secaudit2` adds CI workflows, a Dockerfile, an install script, Terraform, cross-file flaws, variants, and convincing decoys; it has no runs yet. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 

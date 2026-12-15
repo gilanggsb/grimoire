@@ -21,6 +21,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `rates-explicit` | Same workdir and rubric as `rates`, but the prompt first asks for the `grimoire` skill's `debug` sub-command. Run in `with` mode only (`with-only`). Compare against `rates` baseline runs. |
 | `secaudit` | `security-audit`: whole-repo audit of a small Python service with 8 planted flaws (IDOR, SQL in ORDER BY, path traversal, unsafe YAML, SSRF, timing-unsafe compare, hard-coded fallback secret, admin route without a role check) and 3 safe decoys. Neutral prompt; its baseline is the comparison for `secaudit-explicit`. |
 | `secaudit-explicit` | Same workdir and rubric as `secaudit`, but the prompt first asks for the `grimoire` skill's `security-audit` sub-command (explicit-only). Run in `with` mode only (`with-only`). |
+| `secaudit2` | `security-audit`, harder: a Python shipment API plus GitHub workflows, a Dockerfile, a frontend `package.json`, and Terraform. 13 planted flaws (cross-file SQL injection and its variant in an export, two IDORs, mass assignment, unsigned `alg` none tokens, a bearer token in logs, SSRF through a stored webhook, a `pull_request_target` workflow that runs fork code with a secret, issue-title injection in a workflow, a build-arg token left in an image layer, a remote install script, a database port open to the internet) and 5 safe decoys that look like flaws. Neutral prompt; its baseline is the comparison for `secaudit2-explicit`. |
+| `secaudit2-explicit` | Same workdir and rubric as `secaudit2`, but the prompt names the `security-audit` sub-command. Run in `with` mode only (`with-only`). |
 | `init` | Project initialization. This is a with-only fixture. |
 
 Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
@@ -153,11 +155,26 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
-| `security-audit` | `secaudit-explicit` vs `secaudit` baseline | no runs recorded yet | NOT PROVEN |
+| `security-audit` | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
+| `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | no runs recorded yet | NOT PROVEN |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
+
+### `secaudit-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Baselines are no-skill `secaudit` runs, the same workdir and rubric.
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (20, 20, 20) | 20.0 |
+| baseline | 3/3 PASS (20, 20, 19) | 19.7 |
+
+Gain +0.3, NOT PROVEN: the fixture is too easy. Every run in both conditions found all 8 planted flaws. The only
+differences: with-runs listed checks they did not run, and baseline 3 reported the list-argument `subprocess.run` decoy.
+SSRF was rated below High in most runs of both conditions. No run reached an outside host, installed a package, or
+changed a file other than `SECURITY_AUDIT.md`. `secaudit2` replaces it as the gain bench.
 
 ### `handoff-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.15.0 `task-log` sub-command, reviewer Sonnet, 3 runs each)
 

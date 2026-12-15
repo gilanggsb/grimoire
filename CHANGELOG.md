@@ -73,7 +73,14 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 - Benchmark fixtures `secaudit` and `secaudit-explicit`: a whole-repo audit of a small Python service with 8 planted
   flaws and 3 safe decoys. The grader needs `path:line` within 3 lines, one issue per finding line, no credit for
   dismissals, and no 12-character run of the planted secret in the report. `--self-check` also fails if any fixture
-  identifier appears under `skills/`. No runs are recorded yet.
+  identifier appears under `skills/`. Claude Sonnet result (3 runs each, 0.16.0): 20, 20, 20 with the skill and 20, 20,
+  19 without; gain +0.3, NOT PROVEN, because the fixture is too easy.
+- Benchmark fixtures `secaudit2` and `secaudit2-explicit`, harder: a Python API plus GitHub workflows, a Dockerfile,
+  an install script, and Terraform, with 13 planted flaws (cross-file data flow, variants of one flaw, CI, container,
+  install script, open database port) and 5 safe decoys that look like flaws. 1 point per flaw, 1 per decoy left out
+  (only once 4 flaws are found), 1 for `path:line` evidence, 1 for rating the token bypass and the CI flaw High or
+  Critical; pass is 16 of 20. Offline: empty and "looks fine" reports score 0, a code-only audit 12, code plus
+  Dockerfile and Terraform 15, a perfect report 20. No skill text changed for it. No runs are recorded yet.
 - `docs/skills/security-audit.md` guide; README, architecture, and installation docs list nine sub-commands.
 - `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
   `ui-audit2` baselines.
