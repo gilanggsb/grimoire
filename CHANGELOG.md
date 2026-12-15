@@ -4,7 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-No skill text changed: `grimoire` stays at 0.14.2, so there is no token delta. Changes are to the benchmark only.
+No skill text changed: `grimoire` stays at 0.14.2. Skill token delta: 0 B (0 est. tokens, 0%).
+
+### Fixed
+
+- `install.sh` copies each skill into `~/.gemini/config/skills` for Antigravity instead of linking it. `agy` 1.5.30
+  cannot read through symlinks. A marker file `.grimoire-source` names the source. The installer refreshes, replaces,
+  or removes a copy only when the marker names this repo, and builds the new copy in a temp folder before it swaps.
+  Run `./install.sh` again after an update. Other tools keep symlinks. Checked on macOS: `agy` 1.5.30, run outside
+  the repo, read `SKILL.md` and the three `ui-design` reference files from the copy with no permission error.
 
 ### Changed
 
@@ -13,8 +21,7 @@ No skill text changed: `grimoire` stays at 0.14.2, so there is no token delta. C
   one credited issue). Scores of earlier `ui-audit2` runs are affected.
 - `ui-audit2` answer key: `P-VIEW` cites lines 8 and 15-18, the state and the nav that shows it.
 - `ui-audit2` graders report a `lenient` field (file and keyword only, no line check). It is diagnostic and not scored.
-- Docs: `README.md` and `docs/skills/ui-design.md` now report the `ui-design` review path as PROVEN on Claude
-  Sonnet when called by name (`ui-audit2-explicit`: 3/3 PASS, +6.0) and borderline on Claude Haiku (+3.7 on 3 runs,
+- Docs: `docs/skills/ui-design.md` now reports the `ui-design` review path as PROVEN on Claude Sonnet when called by name (`ui-audit2-explicit`: 3/3 PASS, +6.0) and borderline on Claude Haiku (+3.7 on 3 runs,
   +5.6 on 5 runs). No skill text changed: 0 B skill delta.
 
 ### Added

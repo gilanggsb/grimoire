@@ -50,6 +50,8 @@ To clean up the links later:
 ./install.sh --uninstall
 ```
 
+Antigravity gets a real copy, not a link. `agy` 1.5.30 cannot read files through a symlink, so a link fails. The copy has a marker file, `.grimoire-source`, that names the source folder in this clone. Run `./install.sh` again after you pull an update, or the copy stays old. The installer replaces or removes a copy only when its marker names this clone. It prints `SKIP` for any other entry.
+
 The installer runs `scripts/check-skills.sh` before it links anything. It never overwrites a file or link that points somewhere else. It prints `SKIP` and leaves it. Remove that entry first if you want this clone's skill. Stale links that point into this clone are cleaned up.
 
 ## Manual copy (no symlink)
@@ -58,18 +60,18 @@ You can also install without symlinks and without a local git repository. Copy t
 
 - Claude Code: `cp -r skills/grimoire ~/.claude/skills/`
 - Codex and OpenCode: `cp -r skills/grimoire ~/.agents/skills/`
-- Antigravity: `cp -r skills/grimoire ~/.gemini/config/skills/`
+- Antigravity: `cp -r skills/grimoire ~/.gemini/config/skills/` (a real copy, never a link)
 
 ## Tested compatibility
 
-Symlink discovery and command routing were checked on macOS:
+Symlink discovery and command routing were checked on macOS. Antigravity is the exception: `agy` 1.5.30 cannot read through symlinks, so `./install.sh` copies the skill for it. The copy install was verified with `agy` 1.5.30.
 
 | Tool | Skill path | Explicit call | Auto-trigger | Status |
 |---|---|---|---|---|
 | **Claude Code** (v2.1+) | `~/.claude/skills/grimoire` | `/grimoire <sub-command>` | Yes (via description) | Verified |
 | **OpenCode** (v2.3+) | `~/.agents/skills/grimoire`<br>`~/.claude/skills/grimoire` | `/grimoire <sub-command>`<br>`@grimoire <sub-command>` | Yes (via description) | Verified |
 | **Codex** (v0.163+) | `~/.agents/skills/grimoire` | `$grimoire <sub-command>`<br>`/skills` | Yes (via description) | Verified |
-| **Antigravity** (v1.5.17+) | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | Auto-trigger only | Yes (via description) | Verified |
+| **Antigravity** (v1.5.17+) | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | Auto-trigger only | Yes (via description) | Verified with a copy (1.5.30); a symlink is not readable |
 
 In OpenCode, the installer also links the command file `opencode/commands/grimoire.md` into `~/.config/opencode/commands/`. This gives you slash command completion.
 
