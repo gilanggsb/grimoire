@@ -86,7 +86,19 @@ copy_skill() {
   echo "/${1%%/*}/" >> "$wd/.git/info/exclude"
 }
 
-points_here() { [ "$(realpath "$1" 2>/dev/null)" = "$repo/skills/grimoire" ]; }
+skill_src="$(realpath "$repo/skills/grimoire")"
+# True for a link to this repo's skill, or for a real copy (install.sh makes one
+# for Antigravity) whose .grimoire-source marker names this repo's skill and
+# whose files match it now. A stale or foreign copy is rejected.
+points_here() {
+  if [ -L "$1" ]; then
+    [ "$(realpath "$1" 2>/dev/null)" = "$skill_src" ]
+  else
+    [ -d "$1" ] && [ -f "$1/.grimoire-source" ] && [ ! -L "$1/.grimoire-source" ] \
+      && [ "$(head -n 1 "$1/.grimoire-source")" = "$skill_src" ] \
+      && diff -rq -x .grimoire-source "$skill_src" "$1" >/dev/null 2>&1
+  fi
+}
 
 was_installed=false
 for link in "${skill_links[@]}"; do points_here "$link" && was_installed=true; done

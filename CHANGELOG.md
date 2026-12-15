@@ -17,6 +17,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   counts the Spec as part of a continue request, and rule 11 adds task start as a write point. Size: `task-log.md`
   2924 -> 3581 B (+657 B), `task-log-template.md` 1536 -> 1657 B (+121 B), +778 B total (~194 est. tokens, +1.4%).
   A `task-log` run now loads 10087 B (was 9309 B).
+- `evals/run.sh`: `bench-with` failed on every machine where `install.sh` makes the Antigravity copy in
+  `~/.gemini/config/skills/grimoire`, because the skill check accepted only a symlink to this repo. It now also accepts
+  a real copy whose `.grimoire-source` marker names this repo's skill and whose files match it; a stale, unmarked, or
+  foreign copy still stops the run. Checked with a temp HOME: fresh install passes, baseline removes and restores the
+  copy, a foreign copy stops the run, an edited copy is rejected.
 - `handoff` grader: `d1` and the `s3` default-text test no longer require an exact header or layout the prompt never
   gave (an extra `status` column or padded amounts failed before), and gate G2 ignores comment lines, which the rubric
   allows as notes. Checked: the reference passes all 11 hidden tests, the mutant fails `d1` and `d2`, a `,`
