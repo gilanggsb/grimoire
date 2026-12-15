@@ -68,7 +68,7 @@ Security audit: <n> findings (<c> critical, <h> high). Not confirmed: <n>. Not r
 | File referensi < 8 KB | `security-audit.md` (~4.5 KB), `security-audit-checklist.md` (~6 KB), `security-audit-report.md` (~2.5 KB). |
 | Token delta | Perkiraan +13 KB (~3.3k est. tokens, +24% total). File baru tidak dihitung di batas 10% hook; `SKILL.md` naik ~9%. Hanya dibaca saat sub-command jalan. |
 | File yang ditulis | Default: laporan di chat. File `SECURITY_AUDIT.md` hanya bila user minta, ditimpa tiap audit, tanpa riwayat. |
-| Versi | `grimoire` 0.14.2 -> 0.15.0. Entri `CHANGELOG.md` dengan delta byte. |
+| Versi | `grimoire` 0.15.0 -> 0.16.0. Entri `CHANGELOG.md` dengan delta byte. |
 | Dokumen | `docs/skills/security-audit.md` (format sama dengan `ui-design.md`), baris di tabel README, baris fixture di `evals/README.md`. |
 
 ## 6. Benchmark yang jujur

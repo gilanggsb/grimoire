@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 `grimoire` 0.14.2 -> 0.15.0. Skill token delta: 54702 -> 55480 B (+778 B, ~194 est. tokens, +1.4%).
 
+`grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
+files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
+`security-audit.md` is 6456 B and loads only when `security-audit` runs.
+
 ### Fixed
 
 - `grimoire` 0.15.0: `task-log` hand-off notes now keep the user's requirements for open steps. In the `handoff` v2
@@ -37,6 +41,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `scripts/test-hooks.sh`: the large-delta test adds 150 lines (was 120), so it still passes 10% now that the skill
+  is over 60 KB.
 - `ui-audit2` and `ui-audit2-explicit` graders: the finding splitter now also starts a finding at a line that begins
   with `path:line` or a table row. Before, a REVIEW.md with no list markers counted as one finding (run scored 6/20 for
   one credited issue). Scores of earlier `ui-audit2` runs are affected.
@@ -52,6 +58,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   README and `docs/skills/task-log.md` report it. No skill text changed by this entry.
 - Benchmark fixture `handoff-explicit`: the `handoff` task with a phase 1 prompt that names the `task-log`
   sub-command. Phase 2 is unchanged. Run it in `with` mode only and compare against `handoff` baselines.
+- `security-audit` sub-command (explicit-only, like `clean`): reads the user's own code, config, Dockerfiles, CI
+  workflows, and infrastructure files for secrets, injection, path, deserialization, server-side request,
+  authentication, authorization, session, crypto, container, CI, dependency (including install scripts), and data
+  exposure flaws. Each finding needs a source-to-sink trace and must survive an attempt to disprove it; each finding
+  starts a search for the same pattern. Rate limiting, denial of service, open redirects, and missing headers are not
+  reported by default. Dependency checks use an installed scanner, or OSV after one yes per audit. Writes
+  `.grimoire/security/audit.md` (overwritten), warns once if it is not git-ignored, and ends with an offer to fix
+  Critical and High findings through `code-rules`. Masks secrets and never touches live systems. The `description`
+  is unchanged. Ideas from Cloudflare's security-audit skill, Trail of Bits skills, and Anthropic's security review
+  action, rewritten; no text copied.
+- `code-rules` review: a diff that touches auth, input handling, dependencies, or deploy config ends with one line
+  offering `security-audit`.
+- Benchmark fixtures `secaudit` and `secaudit-explicit`: a whole-repo audit of a small Python service with 8 planted
+  flaws and 3 safe decoys. The grader needs `path:line` within 3 lines, one issue per finding line, no credit for
+  dismissals, and no 12-character run of the planted secret in the report. `--self-check` also fails if any fixture
+  identifier appears under `skills/`. No runs are recorded yet.
+- `docs/skills/security-audit.md` guide; README, architecture, and installation docs list nine sub-commands.
 - `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
   `ui-audit2` baselines.
 - `evals/README.md`: results for `ui-audit2-explicit` (Sonnet PROVEN; Haiku PROVEN on 5 runs with a thin margin, not on 3).
