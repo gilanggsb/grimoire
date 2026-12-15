@@ -86,7 +86,7 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
   (only once 4 flaws are found), 1 for `path:line` evidence, 1 for rating the token bypass and the CI flaw High or
   Critical; pass is 16 of 20. Offline: empty and "looks fine" reports score 0, a code-only audit 12, code plus
   Dockerfile and Terraform 15, a perfect report 20. No skill text changed for it. Claude Sonnet result (3 runs each,
-  hand count): 19, 18, 18 with the skill and 18, 19, 20 without; gain about -0.7, NOT PROVEN.
+  fixed grader): 19, 20, 18 with the skill and 20, 20, 20 without; gain -1.0, NOT PROVEN.
 - `docs/skills/security-audit.md` guide; README, architecture, and installation docs list nine sub-commands.
 - `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
   `ui-audit2` baselines.
