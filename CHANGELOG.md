@@ -21,6 +21,8 @@ No skill text changed: `grimoire` stays at 0.14.2. Skill token delta: 0 B (0 est
   one credited issue). Scores of earlier `ui-audit2` runs are affected.
 - `ui-audit2` answer key: `P-VIEW` cites lines 8 and 15-18, the state and the nav that shows it.
 - `ui-audit2` graders report a `lenient` field (file and keyword only, no line check). It is diagnostic and not scored.
+- Docs: `docs/skills/ui-design.md` now reports the `ui-design` review path as PROVEN on Claude Sonnet when called by name (`ui-audit2-explicit`: 3/3 PASS, +6.0) and borderline on Claude Haiku (+3.7 on 3 runs,
+  +5.6 on 5 runs). No skill text changed: 0 B skill delta.
 
 ### Added
 
