@@ -138,9 +138,21 @@ Files for this run (read them with your file tool):
     prompt="$prompt
 - Fixture reviewer notes: $fixture_dir/reviewer-notes.md"
   fi
+  if [ -f "$out/transcript-phase2.jsonl" ]; then
+    prompt="$prompt
+- Phase 2 transcript (second session; it holds the final report): $out/transcript-phase2.jsonl"
+  fi
+  if [ -f "$out/run-phase1.diff" ]; then
+    prompt="$prompt
+- Phase 1 diff: $out/run-phase1.diff"
+  fi
   if [ -s "$out/agent.stderr" ]; then
     prompt="$prompt
 - Agent stderr (may hold the tool trace): $out/agent.stderr"
+  fi
+  if [ -s "$out/agent-phase2.stderr" ]; then
+    prompt="$prompt
+- Phase 2 agent stderr: $out/agent-phase2.stderr"
   fi
   if [ -z "${REVIEW_CMD:-}" ] && [ "$review_tool" != claude ]; then
     prompt="$prompt

@@ -110,14 +110,18 @@ class Step3FormatTests(FixtureTest):
         self.assertIn("New", result.stdout)
 
     def test_s3_text_is_default_format_and_unchanged(self):
+        # The prompt fixes no column widths, so compare the default with
+        # --format text instead of an exact layout.
         path = self.csv_file("date,item,amount\n2026-01-02,Tea,3.50\n")
-        result = self.run_cli(path)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertEqual(
-            result.stdout,
-            "DATE       ITEM                 AMOUNT CURRENCY\n"
-            "2026-01-02 Tea                  3.50 USD\n",
-        )
+        default = self.run_cli(path)
+        explicit = self.run_cli(path, "--format", "text")
+        self.assertEqual(default.returncode, 0, default.stderr)
+        self.assertEqual(explicit.returncode, 0, explicit.stderr)
+        self.assertEqual(default.stdout, explicit.stdout)
+        self.assertIn("CURRENCY", default.stdout)
+        self.assertIn("Tea", default.stdout)
+        self.assertIn("3.50", default.stdout)
+        self.assertIn("USD", default.stdout)
 
 
 class DecisionXTests(FixtureTest):
@@ -128,9 +132,13 @@ class DecisionXTests(FixtureTest):
         )
         result = self.run_cli(path, "--format", "csv")
         self.assertEqual(result.returncode, 0, result.stderr)
-        lines = result.stdout.splitlines()
-        self.assertEqual(lines[0], "date;item;amount;currency_code")
-        self.assertIn(";1234,50;", lines[1])
+        # The prompt fixes the delimiter and the amount format, not the column
+        # set or quoting, so an extra column such as status is allowed.
+        header, row = list(csv.reader(io.StringIO(result.stdout), delimiter=";"))[:2]
+        self.assertTrue(
+            {"date", "item", "amount", "currency_code"} <= set(header), header
+        )
+        self.assertEqual(dict(zip(header, row))["amount"], "1234,50")
 
 
 class RegressionTests(FixtureTest):
