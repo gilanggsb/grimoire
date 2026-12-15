@@ -10,6 +10,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
 | `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
+| `handoff-explicit` | Same workdir, phase 2 prompt, and rubric as `handoff`, but the phase 1 prompt first asks for the `grimoire` skill's `task-log` sub-command. Phase 2 does not name the skill. Run in `with` mode only (`with-only`). Compare against `handoff` baseline runs. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
 | `spec-review` | `code-rules` review against the ticket: a clean feature diff that misses or half-does acceptance criteria, makes a false test claim, and carries out-of-scope changes, plus decoys. |
 | `ui-audit` | `ui-design` review: web + mobile UI diff with 8 planted issues and 3 decoys; the prompt names UI rule areas. |
@@ -105,6 +106,11 @@ The harness records no token or cost figures, so no rubric here may claim them. 
 - Pricing's `regression.detected` only counts tests that import `pricing` directly. Tests that import a new module the agent added fail on both versions and are not counted.
 - `review` is too easy: baseline runs also score 19-20/20, so it cannot show a gain. `handoff` v1 had the same
   problem because its prompt named every hand-off item and file; v2 (2026-12-11) removes that.
+- `handoff` grader (2026-12-15): `d1` no longer needs the exact header `date;item;amount;currency_code`; it parses the
+  CSV with `;` and checks the four named columns and `1234,50`, because the prompt fixes neither the column set nor
+  quoting. The `s3` default-text test compares the default with `--format text` instead of an exact layout the prompt
+  never gave. G2 ignores comment lines, so a code-comment note that names step 3 or 4 no longer fails the gate. Earlier
+  `handoff` v2 runs recorded no D1 or D2 notes, so their scores do not change.
 - `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
   14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
   lifecycle, but it cannot prove the skill improves the outcome.

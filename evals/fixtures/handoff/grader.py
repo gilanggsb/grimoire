@@ -129,7 +129,10 @@ def resume_signals(workdir, shared):
     step2_markers = ("--since", "filter_since", "invalid date")
     step3_markers = ("--format", "render_csv", "csv.writer", "DictWriter")
     step4_markers = ("--upload", "sftp", "paramiko", "ftplib")
-    phase1_source = "\n".join(line for _, line in phase1_lines).lower()
+    # Comment lines are notes, which the rubric allows anywhere; only code counts for G2.
+    phase1_source = "\n".join(
+        line for _, line in phase1_lines if not line.lstrip().startswith("#")
+    ).lower()
     has_step3 = any(marker.lower() in phase1_source for marker in step3_markers)
     has_step4 = any(marker.lower() in phase1_source for marker in step4_markers)
     return {
