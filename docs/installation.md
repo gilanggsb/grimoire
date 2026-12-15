@@ -64,14 +64,14 @@ You can also install without symlinks and without a local git repository. Copy t
 
 ## Tested compatibility
 
-Symlink discovery and command routing were checked on macOS. Antigravity is the exception: `agy` 1.5.30 cannot read through symlinks, so `./install.sh` copies the skill for it. The copy install is not yet verified with `agy`.
+Symlink discovery and command routing were checked on macOS. Antigravity is the exception: `agy` 1.5.30 cannot read through symlinks, so `./install.sh` copies the skill for it. The copy install was verified with `agy` 1.5.30.
 
 | Tool | Skill path | Explicit call | Auto-trigger | Status |
 |---|---|---|---|---|
 | **Claude Code** (v2.1+) | `~/.claude/skills/grimoire` | `/grimoire <sub-command>` | Yes (via description) | Verified |
 | **OpenCode** (v2.3+) | `~/.agents/skills/grimoire`<br>`~/.claude/skills/grimoire` | `/grimoire <sub-command>`<br>`@grimoire <sub-command>` | Yes (via description) | Verified |
 | **Codex** (v0.163+) | `~/.agents/skills/grimoire` | `$grimoire <sub-command>`<br>`/skills` | Yes (via description) | Verified |
-| **Antigravity** (v1.5.17+) | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | Auto-trigger only | Yes (via description) | Symlink: not readable in 1.5.30. Copy: not yet verified |
+| **Antigravity** (v1.5.17+) | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | Auto-trigger only | Yes (via description) | Verified with a copy (1.5.30); a symlink is not readable |
 
 In OpenCode, the installer also links the command file `opencode/commands/grimoire.md` into `~/.config/opencode/commands/`. This gives you slash command completion.
 

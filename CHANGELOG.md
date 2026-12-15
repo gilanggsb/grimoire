@@ -11,7 +11,8 @@ No skill text changed: `grimoire` stays at 0.14.2. Skill token delta: 0 B (0 est
 - `install.sh` copies each skill into `~/.gemini/config/skills` for Antigravity instead of linking it. `agy` 1.5.30
   cannot read through symlinks. A marker file `.grimoire-source` names the source. The installer refreshes, replaces,
   or removes a copy only when the marker names this repo, and builds the new copy in a temp folder before it swaps.
-  Run `./install.sh` again after an update. Other tools keep symlinks.
+  Run `./install.sh` again after an update. Other tools keep symlinks. Checked on macOS: `agy` 1.5.30, run outside
+  the repo, read `SKILL.md` and the three `ui-design` reference files from the copy with no permission error.
 
 ### Changed
 
