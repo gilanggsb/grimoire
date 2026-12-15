@@ -33,6 +33,10 @@ One per file. Place it directly below the config header.
 - [ ] Step 2: <description> (current)
 - [ ] Step 3: <description>
 
+### Spec (open steps; omit when a plan file holds it)
+
+- Step <n>: <user requirement, exact values in the user's words>
+
 ### Decisions
 
 - <decision>: <rationale> (<YYYY-MM-DD>)

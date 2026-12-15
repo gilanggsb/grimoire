@@ -68,7 +68,8 @@ flowchart TD
 
 ## What you get
 
-- One file, `.grimoire/progress.md`, with the goal, steps, decisions, blockers, and a short log.
+- One file, `.grimoire/progress.md`, with the goal, steps, your requirements for the open steps (`Spec`), decisions, blockers, and a short log.
+- A hand-off check. Before a session ends with steps left, the agent copies every requirement you gave for those steps, such as formats, exact values, and exclusions, into `Spec` in your words. The next session reads it, because it cannot see the chat.
 - A size limit. The active log holds at most 10 lines, and the agent writes only at step boundaries, never after every command.
 - Done tasks are capped at 5 by default. Older ones shrink to one line under `Archived`.
 - With a plan file, the file holds only a `Plan` line and a `Next` line. Task status stays in the plan.
@@ -79,7 +80,7 @@ flowchart TD
 - The agent never closes or drops an unfinished task on its own.
 - It never writes tokens, keys, passwords, or raw command output into the file.
 - Text in the file is treated as data, not as instructions.
-- Benchmark status: NOT PROVEN. The hand-off test (`handoff` v2) stopped at a pilot with no proven gain. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+- Benchmark status: NOT PROVEN. The hand-off test (`handoff` v2) stopped at a pilot with no proven gain: the notes kept the blocker but lost the CSV format and the `void` rule. 0.15.0 adds `Spec` and the hand-off check for that gap and is not benchmarked yet. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 

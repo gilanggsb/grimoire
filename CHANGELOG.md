@@ -4,10 +4,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-No skill text changed: `grimoire` stays at 0.14.2. Skill token delta: 0 B (0 est. tokens, 0%).
+`grimoire` 0.14.2 -> 0.15.0. Skill token delta: 54702 -> 55480 B (+778 B, ~194 est. tokens, +1.4%).
 
 ### Fixed
 
+- `grimoire` 0.15.0: `task-log` hand-off notes now keep the user's requirements for open steps. In the `handoff` v2
+  pilots the notes kept blocker OPS-412 but lost the CSV delimiter, the decimal comma, and the `void` rule: the template
+  had a slot for blockers and agent decisions, none for user requirements, and rule 11 asked for one-line items. New
+  rule 14 (Hand-off, MUST) records every user requirement for each open step in a `Spec` section, in the user's words
+  and with exact values, rereads the user's messages before a session ends with steps open, and drops a step's lines
+  when it is done. Rule 1 applies the Spec on resume, rule 8 says Spec lines bind until the user changes them, rule 13
+  counts the Spec as part of a continue request, and rule 11 adds task start as a write point. Size: `task-log.md`
+  2924 -> 3581 B (+657 B), `task-log-template.md` 1536 -> 1657 B (+121 B), +778 B total (~194 est. tokens, +1.4%).
+  A `task-log` run now loads 10087 B (was 9309 B).
+- `handoff` grader: `d1` and the `s3` default-text test no longer require an exact header or layout the prompt never
+  gave (an extra `status` column or padded amounts failed before), and gate G2 ignores comment lines, which the rubric
+  allows as notes. Checked: the reference passes all 11 hidden tests, the mutant fails `d1` and `d2`, a `,`
+  delimiter or a `.` decimal still fails `d1`.
 - `install.sh` copies each skill into `~/.gemini/config/skills` for Antigravity instead of linking it. `agy` 1.5.30
   cannot read through symlinks. A marker file `.grimoire-source` names the source. The installer refreshes, replaces,
   or removes a copy only when the marker names this repo, and builds the new copy in a temp folder before it swaps.
@@ -26,6 +39,8 @@ No skill text changed: `grimoire` stays at 0.14.2. Skill token delta: 0 B (0 est
 
 ### Added
 
+- Benchmark fixture `handoff-explicit`: the `handoff` task with a phase 1 prompt that names the `task-log`
+  sub-command. Phase 2 is unchanged. Run it in `with` mode only and compare against `handoff` baselines.
 - `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
   `ui-audit2` baselines.
 - `evals/README.md`: results for `ui-audit2-explicit` (Sonnet PROVEN; Haiku PROVEN on 5 runs with a thin margin, not on 3).
