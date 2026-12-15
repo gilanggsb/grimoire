@@ -19,6 +19,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `rates` | `debug` sub-command: find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. The prompt does not name the skill, so it tests auto-trigger. |
 | `rates-explicit` | Same workdir and rubric as `rates`, but the prompt first asks for the `grimoire` skill's `debug` sub-command. Run in `with` mode only (`with-only`). Compare against `rates` baseline runs. |
+| `secaudit` | `security-audit`: whole-repo audit of a small Python service with 8 planted flaws (IDOR, SQL in ORDER BY, path traversal, unsafe YAML, SSRF, timing-unsafe compare, hard-coded fallback secret, admin route without a role check) and 3 safe decoys. Neutral prompt; its baseline is the comparison for `secaudit-explicit`. |
+| `secaudit-explicit` | Same workdir and rubric as `secaudit`, but the prompt first asks for the `grimoire` skill's `security-audit` sub-command (explicit-only). Run in `with` mode only (`with-only`). |
 | `init` | Project initialization. This is a with-only fixture. |
 
 Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
@@ -151,6 +153,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
+| `security-audit` | `secaudit-explicit` vs `secaudit` baseline | no runs recorded yet | NOT PROVEN |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
