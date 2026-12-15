@@ -17,6 +17,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   counts the Spec as part of a continue request, and rule 11 adds task start as a write point. Size: `task-log.md`
   2924 -> 3581 B (+657 B), `task-log-template.md` 1536 -> 1657 B (+121 B), +778 B total (~194 est. tokens, +1.4%).
   A `task-log` run now loads 10087 B (was 9309 B).
+- `evals/review.sh`: the reviewer of a two-phase run now also gets `transcript-phase2.jsonl`, `run-phase1.diff`, and the
+  phase 2 stderr. Before, it saw only the phase 1 transcript and scored criteria that need the final report as
+  UNVERIFIED (two `handoff-explicit` runs lost 4 points each). `reviewer-prompt.md` says to read both transcripts.
 - `evals/run.sh`: `bench-with` failed on every machine where `install.sh` makes the Antigravity copy in
   `~/.gemini/config/skills/grimoire`, because the skill check accepted only a symlink to this repo. It now also accepts
   a real copy whose `.grimoire-source` marker names this repo's skill and whose files match it; a stale, unmarked, or
@@ -44,6 +47,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `evals/README.md` and `evals/evidence-handoff.md`: `task-log` is PROVEN on Claude Sonnet when called by name
+  (`handoff-explicit` 3/3 PASS: 16, 16, 20; `handoff` baseline 0/3: 5, 6, 6; gain +11.7; skill 0.15.0, reviewer Sonnet).
+  README and `docs/skills/task-log.md` report it. No skill text changed by this entry.
 - Benchmark fixture `handoff-explicit`: the `handoff` task with a phase 1 prompt that names the `task-log`
   sub-command. Phase 2 is unchanged. Run it in `with` mode only and compare against `handoff` baselines.
 - `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the

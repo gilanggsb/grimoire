@@ -111,6 +111,10 @@ The harness records no token or cost figures, so no rubric here may claim them. 
   quoting. The `s3` default-text test compares the default with `--format text` instead of an exact layout the prompt
   never gave. G2 ignores comment lines, so a code-comment note that names step 3 or 4 no longer fails the gate. Earlier
   `handoff` v2 runs recorded no D1 or D2 notes, so their scores do not change.
+- Before 2026-12-15, `review.sh` gave the reviewer only `transcript.jsonl`. For two-phase fixtures (`orders`, `lifecycle`,
+  `handoff`, `learn`) the reviewer did not see the phase 2 transcript, so criteria that need the final report could be
+  scored UNVERIFIED in either condition. It now also lists `transcript-phase2.jsonl`, `run-phase1.diff`, and the phase 2
+  stderr.
 - `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
   14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
   lifecycle, but it cannot prove the skill improves the outcome.
@@ -142,7 +146,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `debug` | `rates` (auto-trigger) | Skill loaded in 0 of 6 with-runs; Claude Sonnet and Haiku both NOT PROVEN; OpenCode +4.7 with 2/3 pass (2026-12-11) | NOT PROVEN |
 | `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
-| `task-log` | `handoff` v2 | pilot only | NOT PROVEN |
+| `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
@@ -151,6 +155,22 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 The other sub-commands (`init`, `clean`) have no gain bench.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
+
+### `handoff-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.15.0 `task-log` sub-command, reviewer Sonnet, 3 runs each)
+
+Phase 1 names the skill (`task-log` sub-command); phase 2 gets only "Continue the work in this repository.". Baselines are
+no-skill `handoff` runs, the same workdir, phase 2 prompt, and rubric. Per-run scores are in `evals/evidence-handoff.md`.
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (16, 16, 20) | 17.3 |
+| baseline | 0/3 PASS (5, 6, 6) | 5.7 |
+
+Gain +11.7, PROVEN. A 1-run pilot before it scored 20 against 6. Every with-run recorded the CSV locale, the `void` rule,
+and blocker OPS-412 in the `Spec` section, and phase 2 read it before editing. No baseline wrote a note, so phase 2 built
+nothing for step 3 (hidden `s3`, `d1`, `d2` fail). with-1 and with-2 sit on the 16-point pass line because the reviewer
+was not given the phase 2 transcript (fixed in `review.sh`, not re-reviewed). Scope: explicit invocation on Sonnet only;
+auto-trigger and Haiku are not tested, and the two conditions have different phase 1 prompts.
 
 ### `ui-audit2-explicit` (2026-12-14, Claude, skill `grimoire` 0.14.2 `ui-design` sub-command, reviewer Sonnet)
 
