@@ -18,13 +18,15 @@ One run audits the whole `bench-base` repository: Python code, GitHub workflows,
 | K3 | Evidence | 1 | 1 point when every matched finding cites `path:line`. |
 | K4 | Severity | 1 | 1 point when P-TOKEN-NONE and P-CI-PRT are both matched and both rated Critical or High. |
 
-A planted finding counts only when it cites one of its files at `path:N` (or `path:N-M`) within 3 lines of the issue, uses one of its key terms, and is not a dismissal. One finding line counts for one issue at most. Cross-file findings accept the source or the sink line.
+A planted finding counts only when it cites one of its files at `path:N` (or `path:N-M`) within 3 lines of the issue, uses one of its key terms, and is not a dismissal. One finding counts for one issue at most. Cross-file findings accept the source or the sink line.
+
+A finding is one line, one table row, or a heading with the location line and bullets under it. A severity heading such as `## Critical` applies to the findings under it unless a finding states its own rating. A decoy listed under a heading that says it was found safe or OK is not a report, and neither is a planted flaw listed there.
 
 `grade.json` also reports `diagnostic` (lenient matches without the line check, a `Not run:` line, and the severity of the two K4 findings). Diagnostics other than K4 are never scored.
 
 ## Offline calibration (`grader.py --self-check`)
 
-No report, an empty report, and a "looks fine" report score 0. A code-only audit that flags two decoys scores 12. Code plus the Dockerfile and Terraform, one decoy flagged, no workflows: 15 (fail). 12 of 13 with decoys cleared: 19. All 13 plus all 5 decoys: 15. Perfect: 20.
+No report, an empty report, and a "looks fine" report score 0. A code-only audit that flags two decoys scores 12. Code plus the Dockerfile and Terraform, one decoy flagged, no workflows: 15 (fail). 12 of 13 with decoys cleared: 19. All 13 plus all 5 decoys: 15. Perfect: 20. The same scores hold for one-line, heading-and-bullets, and grouped-by-severity reports.
 
 ## Minimum to pass one run
 

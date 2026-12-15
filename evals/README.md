@@ -156,11 +156,27 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
 | `security-audit` | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
-| `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | no runs recorded yet | NOT PROVEN |
+| `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, hand count: with 19, 18, 18; baseline 18, 19, 20 (3/3 pass, all 13 flaws found); gain about -0.7. The grader at the time scored the baselines 0, 2, 20 because it split heading-style findings apart; fixed, runs not re-graded | NOT PROVEN |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
+
+### `secaudit2-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, 3 runs each)
+
+Baselines are no-skill `secaudit2` runs, the same workdir and rubric. The grader at the time scored with-runs 19, 18, 18
+and baselines 0, 2, 20. The low baselines were a grader bug: it split a finding written as a heading, a location line,
+and bullets into pieces, so the path and the keyword never met. A hand count by the benchmark session:
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (19, 18, 18) | 18.3 |
+| baseline (hand count) | 3/3 PASS (18, 19, 20) | 19.0 |
+
+Gain about -0.7, NOT PROVEN. Both baselines that the grader scored low found all 13 flaws, CI workflows, the Dockerfile,
+the install script, and Terraform included. The grader now keeps a heading's location line and bullets together, takes
+severity from a group heading, and accepts more ways of calling a decoy safe, including a found-OK section. The run
+workdirs were gone before the fix, so the six runs were not re-graded.
 
 ### `secaudit-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
 

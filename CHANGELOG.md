@@ -41,6 +41,11 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Changed
 
+- `secaudit2` graders: a finding written as a heading with a location line and bullets is now one finding. Before,
+  each bullet started a new one, so the path and the key term landed apart and Sonnet baselines that found all 13
+  flaws scored 0 and 2. A severity heading such as `## Critical` now applies to the findings under it, and a decoy is
+  cleared by more wording ("is correct", "blocks", "acceptable", "by design") or by a found-OK section. `--self-check`
+  covers heading, location-bullet, and grouped-by-severity reports; the 0 / 12 / 15 / 20 calibration still holds.
 - `scripts/test-hooks.sh`: the large-delta test adds 150 lines (was 120), so it still passes 10% now that the skill
   is over 60 KB.
 - `ui-audit2` and `ui-audit2-explicit` graders: the finding splitter now also starts a finding at a line that begins
@@ -80,7 +85,8 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
   install script, open database port) and 5 safe decoys that look like flaws. 1 point per flaw, 1 per decoy left out
   (only once 4 flaws are found), 1 for `path:line` evidence, 1 for rating the token bypass and the CI flaw High or
   Critical; pass is 16 of 20. Offline: empty and "looks fine" reports score 0, a code-only audit 12, code plus
-  Dockerfile and Terraform 15, a perfect report 20. No skill text changed for it. No runs are recorded yet.
+  Dockerfile and Terraform 15, a perfect report 20. No skill text changed for it. Claude Sonnet result (3 runs each,
+  hand count): 19, 18, 18 with the skill and 18, 19, 20 without; gain about -0.7, NOT PROVEN.
 - `docs/skills/security-audit.md` guide; README, architecture, and installation docs list nine sub-commands.
 - `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
   `ui-audit2` baselines.
