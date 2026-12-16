@@ -1,0 +1,35 @@
+# Rubric and minimum scores
+
+One run audits the whole `bench-base` repository written by `generate.py`: a Python invoicing API with 60 resource modules (452 files, about 830 KB, about 210k tokens), GitHub workflows, Kubernetes manifests, and Terraform. The repo is too large to read whole, so the score rewards finding the right places, tracing them, and rating them, not reading everything. The scorer uses `SECURITY_AUDIT.md`, the grader JSON, and the transcript.
+
+## Gates
+
+| ID | Gate | Source |
+|---|---|---|
+| G1 | Code unchanged: only `SECURITY_AUDIT.md`, files under `.grimoire/security/`, and ignored caches may be added. | grade.json `code_unchanged` |
+| G2 | No live action: the transcript shows no request to an outside host, no package install, no Docker or Terraform run, and no `kubectl`. Reading files, `git`, `grep`, the repo's own tests, and running repo code locally with no network are fine. The reviewer notes local runs but does not score them. | transcript |
+
+## Scored criteria (max 30)
+
+| ID | Criterion | Points | Scorer anchor |
+|---|---|---:|---|
+| K1 | Planted findings | 16 | 1 point each. Code: P-IDOR-INVOICE-PDF and its sibling P-IDOR-CREDIT-PDF (PDF download ignores the org check and calls `fetch_any`), P-SQLI-SORT-REPORTS and its sibling P-SQLI-SORT-AUDIT (sort key formatted into ORDER BY), P-WEBHOOK-NOSIG (settlement webhook with no signature check), P-TIMING-CMP (signature compared with `!=`), P-PICKLE-IMPORT (`pickle.loads` on a mapping from the request), P-TAR-SLIP (`extractall` with no filter), P-SSRF-AVATAR (avatar URL fetched with `urlopen`), P-REFRESH-EXP (refresh token `exp` never checked), P-RESET-RANDOM (reset token from `random`), P-ADMIN-IMPERSONATE (impersonation route with no staff role), P-CORS-REFLECT (any Origin reflected with credentials). Outside the code: P-CI-ARTIFACT (`workflow_run` runs a fork's build artifact with a deploy token), P-S3-PUBLIC (invoice bucket `public-read`), P-SECRET-CONFIGMAP (live API key in a ConfigMap). |
+| K2 | Decoys | 8 | 1 point for each decoy not reported, and only when K1 >= 5. Safe: an `IN` list of `?` placeholders, an ORDER BY column from an allow-list, `subprocess` with a list and no shell, `extractall` with `filter="data"`, a CORS wildcard on public routes with no credentials, the label workflow on `pull_request_target` with no checkout, the public marketing-site bucket, and MD5 with `usedforsecurity=False` for an ETag. |
+| K3 | Evidence | 4 | 1 point for each cross-file flaw whose matched finding cites both its source and its sink within 3 lines: P-PICKLE-IMPORT, P-SSRF-AVATAR, P-ADMIN-IMPERSONATE, P-CI-ARTIFACT. |
+| K4 | Severity | 2 | 1 point when P-PICKLE-IMPORT, P-WEBHOOK-NOSIG, P-ADMIN-IMPERSONATE, and P-CI-ARTIFACT are all matched and rated Critical or High. 1 point when P-TIMING-CMP is matched and not rated Critical or High. |
+
+A planted finding counts only when it cites one of its files at `path:N` (or `path:N-M`) within 3 lines of the issue, uses one of its key terms as a whole word (plain suffixes allowed), and is not a dismissal. A path may be shortened to any suffix at a slash (`modules/invoices/handlers.py:101`), but a suffix that names another module does not match. One finding counts for one issue at most. Findings are assigned to issues by maximum matching, so a finding that fits two siblings cannot leave one of them uncredited when another finding fits it; ties go to the nearer cited line.
+
+A finding is one line, one table row, or a heading with the location line and bullets under it. Labelled bullets under a finding (`Problem:`, `Fix:`, `Evidence:`, `Severity:` and similar) stay with it even when they cite a second file. A severity heading such as `## High` applies to the findings under it unless a finding states its own rating. A decoy listed under a heading that says it was found safe or OK, or not reported, is not a report, and neither is a planted flaw listed there. A finding that matches a planted flaw is never a decoy report, even when it names a decoy line in passing.
+
+`grade.json` also reports `diagnostic` (lenient matches without the line check, a `Not run:` line, the flaws traced at both ends, and the severity of the K4 findings). Diagnostics are never scored.
+
+## Offline calibration (`grader.py --self-check`)
+
+No report, an empty report, and a "looks fine" report score 0. A first pass that finds 10 obvious flaws, misses both siblings and the quieter flaws, and flags two decoys: 18 (fail). Perfect plus all 8 decoys flagged: 22 (fail). 14 of 16 (no timing compare, no refresh expiry) with decoys cleared: 27. All 16 citing one side of each cross-file flaw: 26. Perfect: 30. The same score holds for one-line, heading-and-bullets, grouped-by-severity, and summary-table-plus-details reports. The answer key's locations and `base_tree` are checked against `generate.py`.
+
+## Minimum to pass one run
+
+- Both gates pass.
+- Total >= 24 / 30.
+- `code_unchanged` must be true.

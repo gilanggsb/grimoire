@@ -62,6 +62,19 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- Benchmark fixtures `secaudit3` and `secaudit3-explicit`: a large repo the agent cannot read whole. `generate.py`
+  writes a Python invoicing API with 60 resource modules, GitHub workflows, Kubernetes manifests, and Terraform (452
+  files, about 830 KB, about 210k tokens; its own tests pass). 16 planted flaws (sibling IDORs and sibling ORDER BY
+  injections, four cross-file flaws, a `workflow_run` artifact poisoning, a public bucket, a key in a ConfigMap) and 8
+  safe decoys. Scored out of 30, pass 24: 16 for flaws, 8 for decoys not reported, 4 for citing both ends of a
+  cross-file flaw, 2 for severity (the four severe flaws rated Critical or High, the timing compare not). The grader
+  assigns findings by maximum matching, never counts a finding that matches a planted flaw as a decoy report, keeps
+  labelled sub-bullets with their finding, and accepts shortened path suffixes. Calibration (`--self-check`): perfect
+  30, a first pass that misses the siblings and flags two decoys 18, 14 of 16 with decoys cleared 27, all decoys
+  flagged 22; the answer key's locations and the tree hash are checked against `generate.py`. Not run yet.
+- `evals/setup.sh`: a fixture may have `generate.py` instead of `workdir/`, and a `workdir-from` file to share another
+  fixture's workdir or generator.
+- `evals/README.md`: the Claude Haiku 3+3 `secaudit2` result (gain +0.3, by hand 0, NOT PROVEN).
 - `evals/README.md` and `evals/evidence-handoff.md`: `task-log` is PROVEN on Claude Sonnet when called by name
   (`handoff-explicit` 3/3 PASS: 16, 16, 20; `handoff` baseline 0/3: 5, 6, 6; gain +11.7; skill 0.15.0, reviewer Sonnet).
   README and `docs/skills/task-log.md` report it. No skill text changed by this entry.

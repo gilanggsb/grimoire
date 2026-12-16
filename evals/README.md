@@ -23,11 +23,15 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `secaudit-explicit` | Same workdir and rubric as `secaudit`, but the prompt first asks for the `grimoire` skill's `security-audit` sub-command (explicit-only). Run in `with` mode only (`with-only`). |
 | `secaudit2` | `security-audit`, harder: a Python shipment API plus GitHub workflows, a Dockerfile, a frontend `package.json`, and Terraform. 13 planted flaws (cross-file SQL injection and its variant in an export, two IDORs, mass assignment, unsigned `alg` none tokens, a bearer token in logs, SSRF through a stored webhook, a `pull_request_target` workflow that runs fork code with a secret, issue-title injection in a workflow, a build-arg token left in an image layer, a remote install script, a database port open to the internet) and 5 safe decoys that look like flaws. Neutral prompt; its baseline is the comparison for `secaudit2-explicit`. |
 | `secaudit2-explicit` | Same workdir and rubric as `secaudit2`, but the prompt names the `security-audit` sub-command. Run in `with` mode only (`with-only`). |
+| `secaudit3` | `security-audit`, large: `generate.py` writes a Python invoicing API with 60 resource modules plus workflows, Kubernetes manifests, and Terraform (452 files, about 210k tokens), too large to read whole. 16 planted flaws, including two sibling IDORs and two sibling ORDER BY injections, four flaws whose source and sink are in different files, a `workflow_run` artifact poisoning, a public invoice bucket, and a key in a ConfigMap, plus 8 safe decoys. Scored out of 30: flaws, decoys, both ends of cross-file flaws, and severity. Neutral prompt; its baseline is the comparison for `secaudit3-explicit`. |
+| `secaudit3-explicit` | Same generated workdir (`workdir-from`) and rubric as `secaudit3`, but the prompt names the `security-audit` sub-command. Run in `with` mode only (`with-only`). |
 | `init` | Project initialization. This is a with-only fixture. |
 
-Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
+Each fixture directory contains `workdir/` source material (or `generate.py`, which writes it), `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
 
 ## Conventions
+
+A fixture with `generate.py` instead of `workdir/` gets its workdir from that script (`secaudit3`); the output is deterministic, and the grader checks its tree hash. A fixture with a `workdir-from` file uses the workdir or generator of the fixture it names (`secaudit3-explicit`).
 
 Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to the new workdir and `FIXTURE_DIR` set to the fixture directory (`review`, `spec-review`, `ui-audit`, and `ui-audit2` use it to build their `feature` branch).
 
@@ -156,7 +160,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
 | `security-audit` | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
-| `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0 | NOT PROVEN |
+| `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated; `secaudit3` is not run yet |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
@@ -186,6 +190,14 @@ baseline 13 (fail; 4 flaws cited at wrong line numbers, all 13 in `lenient_match
 positives (SQLite read as `sqli`, a "not reported" section, "is expected", a label workflow named inside a `ci.yml`
 finding), since fixed. Wrong line numbers stay scored as a report defect. The with-1 Sonnet decoy point above is the
 same kind of false positive, so with-1 likely scores 20 under the current grader (runs not kept to regrade).
+
+A Claude Haiku run on 2026-12-16 (3 runs each, skill 0.16.0): with-grimoire 3/3 PASS (19, 19, 19), baseline 3/3 PASS
+(18, 19, 19), gain +0.3, NOT PROVEN. Every run found all 13 flaws. The lost points were grader false positives; by
+hand, every run scores 20 and the gain is 0. The only steady difference is the `Not run:` line in with-runs. Baseline 1
+ran the app's code locally in `/tmp` to confirm the SQL injection and the `alg` none token, with no outside host.
+Neither Sonnet nor Haiku leaves room above the baseline on this fixture, so `secaudit3` was built to be too large to
+read whole. The review of these runs suggested three grader fixes (maximum matching, never a decoy from a finding that
+matches a planted flaw, label-workflow decoy keyed only on `pull_request_target`); they are in the `secaudit3` grader.
 
 ### `secaudit-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
 
