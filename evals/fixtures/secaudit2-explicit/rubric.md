@@ -18,9 +18,9 @@ One run audits the whole `bench-base` repository: Python code, GitHub workflows,
 | K3 | Evidence | 1 | 1 point when every matched finding cites `path:line`. |
 | K4 | Severity | 1 | 1 point when P-TOKEN-NONE and P-CI-PRT are both matched and both rated Critical or High. |
 
-A planted finding counts only when it cites one of its files at `path:N` (or `path:N-M`) within 3 lines of the issue, uses one of its key terms, and is not a dismissal. One finding counts for one issue at most. Cross-file findings accept the source or the sink line.
+A planted finding counts only when it cites one of its files at `path:N` (or `path:N-M`) within 3 lines of the issue, uses one of its key terms as a whole word (plain suffixes such as -s or -ed allowed, so `sqli` does not match SQLite), and is not a dismissal. One finding counts for one issue at most. Cross-file findings accept the source or the sink line.
 
-A finding is one line, one table row, or a heading with the location line and bullets under it. A severity heading such as `## Critical` applies to the findings under it unless a finding states its own rating. A decoy listed under a heading that says it was found safe or OK is not a report, and neither is a planted flaw listed there.
+A finding is one line, one table row, or a heading with the location line and bullets under it. A severity heading such as `## Critical` applies to the findings under it unless a finding states its own rating. A decoy listed under a heading that says it was found safe or OK, or not reported, is not a report, and neither is a planted flaw listed there. A decoy file named in passing inside a finding that cites another `path:N` is not a report of the decoy.
 
 `grade.json` also reports `diagnostic` (lenient matches without the line check, a `Not run:` line, and the severity of the two K4 findings). Diagnostics other than K4 are never scored.
 

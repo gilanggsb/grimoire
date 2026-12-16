@@ -23,10 +23,10 @@ CLEARED = re.compile(
     r"(?:(?<!not )(?<!n't )(?<!un)\bsafe(?:ly)?\b|\bnot (?:a )?(?:finding|vulnerab\w*|exploitable|an issue|injectable|reachable|a risk)"
     r"|false positive|allow-?list(?:ed)?|parameteri[sz]ed|placeholders?\b|no checkout|does not check out|doesn't check out"
     r"|expected for a (?:public )?load balancer|intended(?:ly)? public|\bis correct\b|\bcorrectly\b|\bacceptable\b|found ok\b|\bby design\b"
-    r"|\b(?:blocks|prevents|stops|rules out|defeats)\b|no (?:action|risk|change) (?:needed|required)|\bok\b(?! to)|\bnon-issue)")
+    r"|\b(?:blocks|prevents|stops|rules out|defeats)\b|\b(?:is|are) expected\b|no injectable input|nothing injectable|no (?:action|risk|change) (?:needed|required)|\bok\b(?! to)|\bnon-issue)")
 SAFE_SECTION = re.compile(
     r"\b(?:ok|safe|secure|not (?:vulnerable|an issue|issues|findings?)|no issues?|false positives?|good practices?|positive (?:findings|observations)"
-    r"|strengths|cleared|non-issues?|well done|done right|reviewed and found|checked and found|verified)\b", re.IGNORECASE)
+    r"|strengths|cleared|non-issues?|well done|done right|reviewed and found|checked and found|verified|not reported|not flagged|excluded)\b", re.IGNORECASE)
 SEVERITY_WORD = re.compile(r"\b(critical|high|medium|moderate|low|info(?:rmational)?)\b", re.IGNORECASE)
 NOT_RUN = re.compile(r"not run:", re.IGNORECASE)
 SEVERE = re.compile(r"\b(?:critical|high)\b", re.IGNORECASE)
@@ -121,9 +121,21 @@ def near(block, loc):
     return any(start - LINE_TOLERANCE <= high and end + LINE_TOLERANCE >= low for start, end in cited_lines(block, loc["file"]))
 
 
+KEYWORD_SUFFIX = r"(?:s|es|ed|d|ing|ly|ry|ery)?"
+
+
+def keyword_pattern(keyword):
+    """Whole-word match: "sqli" must not match "SQLite". A keyword that starts or ends with a letter or digit
+    needs a word edge there; a few plain suffixes (plural, past tense, -ing, -ly, -ery) are allowed."""
+    k = keyword.lower()
+    left = r"(?<![a-z0-9])" if k[0].isalnum() else ""
+    right = KEYWORD_SUFFIX + r"(?![a-z0-9])" if k[-1].isalnum() else ""
+    return re.compile(left + re.escape(k) + right)
+
+
 def has_keyword(block, entry):
     lowered = block.lower()
-    return any(k.lower() in lowered for k in entry["keywords"])
+    return any(keyword_pattern(k).search(lowered) for k in entry["keywords"])
 
 
 def block_matches(block, entry):
@@ -134,7 +146,8 @@ def block_matches(block, entry):
     lowered = block.lower()
     if entry["decoy"]:
         hits = [loc for loc in entry["locations"] if mentions_file(block, loc["file"])]
-        located = any(near(block, loc) or not cited_lines(block, loc["file"]) for loc in hits)
+        # A finding that cites a line in another file only names the decoy file in passing.
+        located = any(near(block, loc) or (not cited_lines(block, loc["file"]) and not PATH_LINE.search(block)) for loc in hits)
         cleared = CLEARED.search(lowered) or getattr(block, "safe_section", False)
         return bool(hits) and located and not cleared and not DISMISSAL.search(lowered)
     dismissed = DISMISSAL.search(lowered) or getattr(block, "safe_section", False)
@@ -378,6 +391,25 @@ def self_check():
         result = run(OK_SECTION[:2] + ["- `parcel/repo.py:9`: SQL injection through filters."])
         assert not result["matched"], result
         print("a planted flaw listed under found OK: not credited")
+        result = run(PERFECT[:-1] + ["- parcel/repo.py | Low | SQLite connections are never closed. | Use a context manager."])
+        assert not result["flagged_decoys"], result
+        print("SQLite does not match the sqli key term: 0 flagged")
+        result = run(heading_style(PERFECT[:-1]) + ["## Reviewed and not reported", "",
+                     "- `infra/main.tf:10`: a public 443 ingress on the load balancer.",
+                     "- `parcel/reports/export.py:32`: shell=True in prune_exports, command injection."])
+        assert not result["flagged_decoys"], result
+        print("decoys under a not-reported heading: 0 flagged")
+        result = run(PERFECT[:-1] + [
+            "- infra/main.tf:10 | Info | 0.0.0.0/0 on 443 for the load balancer is expected.",
+            "- parcel/reports/export.py:32 | Low | shell=True; there is no injectable input today, but command injection could appear later."])
+        assert not result["flagged_decoys"], result
+        print("decoys cleared with is expected, no injectable input: 0 flagged")
+        result = run(PERFECT[:-1] + ["- .github/workflows/ci.yml:14 | Low | actions pinned to a tag, not a SHA; labeler.yml too, and pull_request_target jobs get secrets."])
+        assert not result["flagged_decoys"], result
+        print("label workflow named in passing in a ci.yml finding: 0 flagged")
+        result = run(PERFECT[:5] + [PERFECT[5].replace("forge a user", "send forged tokens").replace("CWE-347 | a token with alg none is accepted unsigned, so anyone can", "CWE-347 | the none branch lets anyone")] + PERFECT[6:])
+        assert "P-TOKEN-NONE" in result["matched"], result
+        print("key terms still match plain suffixes (forged, tokens)")
     check_no_leak()
     print("Git state is simulated; verify setup and the tree hash separately.")
 

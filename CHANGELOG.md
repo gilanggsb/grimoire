@@ -46,6 +46,10 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
   flaws scored 0 and 2. A severity heading such as `## Critical` now applies to the findings under it, and a decoy is
   cleared by more wording ("is correct", "blocks", "acceptable", "by design") or by a found-OK section. `--self-check`
   covers heading, location-bullet, and grouped-by-severity reports; the 0 / 12 / 15 / 20 calibration still holds.
+- `secaudit2` graders, after a Claude Haiku smoke test: key terms match whole words only (plain suffixes allowed), so
+  `sqli` no longer matches SQLite. A decoy file named in passing inside a finding that cites another `path:N` is not a
+  decoy report. A "not reported" section, "is expected", and "no injectable input" clear a decoy. `--self-check`
+  covers each case; the existing calibration still holds.
 - `scripts/test-hooks.sh`: the large-delta test adds 150 lines (was 120), so it still passes 10% now that the skill
   is over 60 KB.
 - `ui-audit2` and `ui-audit2-explicit` graders: the finding splitter now also starts a finding at a line that begins

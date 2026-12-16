@@ -181,6 +181,12 @@ installed a package, ran Docker or curl, or changed a file other than `SECURITY_
 A first run the same day scored baselines 0, 2, 20 because the grader split a finding written as a heading, a location
 line, and bullets into pieces; a hand count then gave about -0.7. The grader was fixed and all six runs were redone.
 
+A Claude Haiku smoke test on 2026-12-16 (1 run each, not proof): with-grimoire 18 (pass, 13 flaws, 2 decoys flagged),
+baseline 13 (fail; 4 flaws cited at wrong line numbers, all 13 in `lenient_matched`). It found four grader false
+positives (SQLite read as `sqli`, a "not reported" section, "is expected", a label workflow named inside a `ci.yml`
+finding), since fixed. Wrong line numbers stay scored as a report defect. The with-1 Sonnet decoy point above is the
+same kind of false positive, so with-1 likely scores 20 under the current grader (runs not kept to regrade).
+
 ### `secaudit-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
 
 Baselines are no-skill `secaudit` runs, the same workdir and rubric.
