@@ -31,7 +31,7 @@ _Run or resume: read `references/plan-execute.md`._
 - Waits on: <task IDs, or none>
 - Files: <path> (new | edit)
 - Interface: <signature, endpoint, or contract>
-- Reuses: <existing function>: <edge it must survive> (or `none`)
+- Reuses: <path>:<function>: <edge it must survive> (or `none`)
 - Test: <test name>: <assertion>
 - Edge cases: <case>: <expected outcome> (or `none: <reason>`)
 - Verify: <command> -> <expected result>

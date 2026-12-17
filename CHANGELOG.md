@@ -4,10 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.15.1. Skill token delta: 54702 -> 56276 B (+1574 B, ~393 est. tokens, +2.9%).
+`grimoire` 0.14.2 -> 0.15.2. Skill token delta: 54702 -> 57074 B (+2372 B, ~593 est. tokens, +4.3%).
 
 ### Fixed
 
+- `grimoire` 0.15.2: guards for a plan written by one model and run by a weaker one. Contract (MUST) in
+  `plan-execute.md`: a task's Interface, Reuses, Test, and Verify lines bind the implementer; no test or Verify
+  expected result is deleted, weakened, or rewritten to pass, in the loop, a Ruling, or a Re-plan, without the user's
+  approval (unreachable: mark `[!]`, `blocked`). New task-loop step 2: grep every existing path and `path:symbol` the
+  task names before coding; a missing one is never invented, the task stops. Plans name existing code as
+  `path:symbol` (task rule, self-review Names, template `Reuses`). Finish step 1 reruns the Verify command of every
+  `[x]` task and reopens any mismatch; a separate reviewer runs it when there is one. Per-ticket files were
+  considered, not built: the loop already reads only the header and one task, and one file keeps task status in one
+  place. Size: `plan-execute.md` 3758 -> 4473 B (+715 B), `plan.md` 7101 -> 7186 B (+85 B), `plan-template.md` 2069
+  -> 2067 B (-2 B), +798 B total (~199 est. tokens, +1.4%). Not benchmarked yet.
 - `grimoire` 0.15.1: `plan` is easier for weaker models to follow. Steps 1-6 run in order and each ends with a fixed
   `Output` line (`Size:`, `Reuses:` or `Assumptions:`, `Approach:`, the tasks, `Self-review:`, `Plan:`). Sizing uses
   concrete rules, checked from Split down to Trivial: Large is more than 3 files or 5 steps, a later session, 2 or more

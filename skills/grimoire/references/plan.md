@@ -40,7 +40,7 @@ Output: `Approach: <choice> - <reason>`.
 ## 4. Write tasks
 
 - A task is the smallest unit with its own test and a deliverable a reviewer could reject on its own. Fold setup, config, and docs into the task that needs them.
-- Each task names its files, its interface (signature or contract), the test that proves it, and its check: "task -> verify: command -> expected result".
+- Each task names its files, its interface (signature or contract), the test that proves it, and its check: "task -> verify: command -> expected result". Name existing code as `path:symbol`.
 - Write decisions (signatures, test names, assertions), not function bodies.
 - Give each task a stable ID (T1, T2, ...). Never renumber; a new task takes the next unused ID.
 - Set Created and Updated to the current time.
@@ -59,7 +59,7 @@ Fix each failed item inline. Do not re-review.
 
 1. Coverage: every requirement maps to a task. Add a task for each gap.
 2. Decisions: the implementer can write each task without choosing a name, type, or behavior you left open.
-3. Names: types, signatures, and paths match across tasks.
+3. Names: types, signatures, and paths match across tasks, and each existing `path:symbol` is in the repo.
 4. Risks: each function in `Reuses`, and each failure most likely to bite, has a test in some task.
 5. Length: each task about 8 lines or less; cut the rest.
 6. Dependencies: every `Waits on` ID exists, and no two tasks wait on each other.

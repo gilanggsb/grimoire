@@ -12,9 +12,12 @@ Apply `code-rules` to every task. Unreachable user: follow `references/plan.md`.
 ## Task loop
 
 1. Take the next task whose `Waits on` tasks are done and that no `Open` item blocks (ask the user to settle it first). Implement only what it names. One task at a time unless all hold: `Waits on: none`, no shared file, and the user allows several agents. If `[ ]` tasks remain and none is runnable, stop, set `status: blocked`, and name the tasks waiting on each other.
-2. Test first: write the test, run it, and see it fail. Then implement, run it, and see it pass. Record the failing and passing runs as evidence. For a doc-only task with no fitting unit test, the Verify check command serves as the test.
-3. A task is done only when its Verify check passes, with the command and its output as evidence. Then mark its heading `[x]` in the plan and make one commit with only that task's files plus the plan and progress files (unless git-ignored), subject `T<n>: <summary>`. A task you stopped gets `[!]`. Do not tick it anywhere else.
-4. Go on. Do not check in between tasks unless a rule below says so.
+2. Check names: search the repo (grep) for every existing path and `path:symbol` the task names. Missing: never invent it; mark `[!]`, set `status: blocked`, and report.
+3. Test first: write the test, run it, and see it fail. Then implement, run it, and see it pass. Record the failing and passing runs as evidence. For a doc-only task with no fitting unit test, the Verify check command serves as the test.
+4. A task is done only when its Verify check passes, with the command and its output as evidence. Then mark its heading `[x]` in the plan and make one commit with only that task's files plus the plan and progress files (unless git-ignored), subject `T<n>: <summary>`. A task you stopped gets `[!]`. Do not tick it anywhere else.
+5. Go on. Do not check in between tasks unless a rule below says so.
+
+Contract (MUST): a task's Interface, Reuses, Test, and Verify lines bind you. Never delete, weaken, or rewrite a test or a Verify expected result to make it pass, in the loop, a Ruling, or a Re-plan, without the user's approval. Unreachable user: mark the task `[!]`, set `status: blocked`, and report.
 
 ## Rulings
 
@@ -24,7 +27,7 @@ Decide a plan gap, conflict, or ambiguity yourself when the choice is reversible
 - Ruling: <what you decided> - <why> - <cost if wrong> (<YYYY-MM-DD>)
 ```
 
-Stop and ask instead when the choice changes the goal or scope, needs an approval-gated change from `code-rules` (dependency, public API, migration), or cannot be undone.
+Stop and ask instead when the choice changes a contract line, the goal, or the scope, needs an approval-gated change from `code-rules` (dependency, public API, migration), or cannot be undone.
 
 ## Abort
 
@@ -38,11 +41,11 @@ Stop and revise the plan when any of these happens:
 - A discovered fact breaks an assumption in the plan.
 - The work grows a size (see `references/plan.md`).
 
-Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new task takes the next unused ID. Show the user the change. Large changes: wait for approval again. Set Updated to the current time on every plan change.
+Edit only the affected tasks and mark them `(revised)`; the Contract rule still holds. Keep task IDs; a new task takes the next unused ID. Show the user the change. Large changes: wait for approval again. Set Updated to the current time on every plan change.
 
 ## Finish
 
-1. Run the project's full checks and the review in `code-rules`.
+1. Rerun the Verify command of every `[x]` task and compare with its expected result; a mismatch sets it back to `[ ]` and resumes the loop. A separate reviewer, if any, runs this step. Then run the project's full checks and the review in `code-rules`.
 2. Learn: if the work taught something non-obvious, durable, and costly to forget, add a test that fails on that mistake. If no test can hold it, propose one line for the project's agent instructions file and wait for approval. Otherwise write nothing.
 3. Set `status: done`; auto-prune per `references/plan.md`.
 4. Move the `task-log` entry to Done. If the plan names a `Previous phase`, write `**Next phase:** <this plan path>` into that plan.
