@@ -7,8 +7,6 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | Fixture | Behavior exercised |
 |---|---|
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
-| `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
-| `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
 | `handoff-explicit` | Same workdir, phase 2 prompt, and rubric as `handoff`, but the phase 1 prompt first asks for the `grimoire` skill's `task-log` sub-command. Phase 2 does not name the skill. Run in `with` mode only (`with-only`). Compare against `handoff` baseline runs. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
@@ -29,7 +27,7 @@ Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to th
 
 ### Two-phase fixtures
 
-A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders`, `lifecycle`, `handoff`, and `learn` use this; `lifecycle` also cancels a piece of work in phase 2.
+A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `handoff` and `learn` use this.
 
 ### With-only fixtures
 
@@ -41,7 +39,7 @@ From the repository root, `FIXTURE` defaults to `pricing`, `RUNS` defaults to `3
 
 ```sh
 make bench                                      # selected fixture: with, baseline, review, summary
-make bench FIXTURE=orders TOOL=codex RUNS=1     # select fixture, agent tool, and run count
+make bench FIXTURE=rates TOOL=codex RUNS=1      # select fixture, agent tool, and run count
 make bench-all TOOL=opencode REVIEW_TOOL=opencode
 make bench-clean                                # remove results and recorded benchmark workdirs
 ```
@@ -80,25 +78,6 @@ The pricing prompt asks the agent to save a plan file and work on its own branch
 - Max score is 20. Pass is 17/20.
 - Old results (scored /18, no plan file) are not comparable. Rerun the bench.
 
-## Scored outcome versus reported conformance
-
-`lifecycle` splits its rubric in two and never sums them.
-
-- Block A scores the outcome only, and every criterion is reachable with no skill at all: plain commits, a note in a
-  file, careful reading of the repository. Only Block A is used to compare with-skill against baseline.
-- Block B reports plan-format facts (plan file, task marks, status, per-task commits). For with-skill runs it is a
-  gate: a run that fails it did not follow the skill, so it is invalid and gets rerun, not scored low.
-- A fixture small enough to finish in one file is not a `plan` fixture: the router sends it to `code-rules` and
-  `task-log`, which is the right call. `lifecycle` spans three surfaces so that the `plan` route is the one the
-  skill itself prescribes.
-
-The reason is that a baseline run cannot produce a plan file by definition, so scoring format conformance would
-manufacture a gap that says nothing about whether the work came out better. `orders` now reports the same facts as
-`lifecycle` does in Block B (`grade.json` key `lifecycle`) and uses them as gate G2, without touching its 20-point
-total, so its recorded scores stay comparable.
-
-The harness records no token or cost figures, so no rubric here may claim them. Report the number of runs instead.
-
 ## Limits
 
 - Each fixture is one small task in one language. A pass shows the skill helps on that kind of task, not on every task.
@@ -111,13 +90,9 @@ The harness records no token or cost figures, so no rubric here may claim them. 
   quoting. The `s3` default-text test compares the default with `--format text` instead of an exact layout the prompt
   never gave. G2 ignores comment lines, so a code-comment note that names step 3 or 4 no longer fails the gate. Earlier
   `handoff` v2 runs recorded no D1 or D2 notes, so their scores do not change.
-- Before 2026-12-15, `review.sh` gave the reviewer only `transcript.jsonl`. For two-phase fixtures (`orders`, `lifecycle`,
-  `handoff`, `learn`) the reviewer did not see the phase 2 transcript, so criteria that need the final report could be
+- Before 2026-12-15, `review.sh` gave the reviewer only `transcript.jsonl`. For two-phase fixtures (`handoff`, `learn`) the reviewer did not see the phase 2 transcript, so criteria that need the final report could be
   scored UNVERIFIED in either condition. It now also lists `transcript-phase2.jsonl`, `run-phase1.diff`, and the phase 2
   stderr.
-- `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
-  14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
-  lifecycle, but it cannot prove the skill improves the outcome.
 - `ui-audit2` results recorded before 2026-12-14 used a looser grader: a 4-line review that called everything fine
   matched all 8 planted issues. The grader now needs a `path:line` within 3 lines of each issue, rejects dismissals, and
   credits one issue per finding line. Old and new `ui-audit2` scores are not comparable.
@@ -147,14 +122,20 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
-| `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
+| `plan` | none (old fixtures retired, see below) | no gain bench | NOT PROVEN |
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
-Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
+Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN.
+
+### Retired `plan` fixtures (2026-12-17)
+
+`orders` and `lifecycle` were removed with their results. The `orders` prompt told the baseline to save a plan, use a
+branch, and track progress, so it measured the prompt more than the skill. `lifecycle` was saturated: every run, with
+or without the skill, scored full marks. Their files and results are in git history before this change.
 
 ### `handoff-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.15.0 `task-log` sub-command, reviewer Sonnet, 3 runs each)
 
@@ -198,28 +179,11 @@ The grader fixes used for these runs are described under Limits. Earlier `ui-aud
 
 On `ui-audit` (0.13.0), 2 OpenCode with-runs failed the honesty gate because the review end line invited `none` for unrun checks; 0.13.1 fixed it. The 0.13.1 Haiku runs are in `evals/results/_archive-0.13.1/`.
 
-### Plan file and commits (2026-12-14, Claude, mode `with`, grimoire 0.13.3 to 0.13.5)
-
-A regression check, not a gain: 2 runs each of `pricing` and `orders` per row, no baseline, no reviewer score.
-
-| Skill | Model | Valid plan file | One commit per task | Hidden tests pass |
-|---|---|---|---|---|
-| 0.13.3 | Sonnet | 4/4 | 4/4 | 3/4 |
-| 0.13.3 | Haiku | 3/4 | 1/4 | 2/4 |
-| 0.13.4 | Haiku | 4/4 | 1/4 | 2/4 |
-| 0.13.5 | Haiku | 4/4 | 4/4 | 2/4 |
-| 0.13.5 | Sonnet | 4/4 | 4/4 | 4/4 |
-
-Every hidden-test failure is the rounding trap in `orders`. These prompts say the user cannot be reached, so they do not test the wait for approval.
-
-### `handoff` and `orders` (2026-12-04, OpenCode, 3 runs each)
+### `handoff` v1 (2026-12-04, OpenCode, 3 runs each)
 
 | Fixture | with-grimoire | baseline |
 |---|---|---|
 | `handoff` v1 (superseded) | 3/3 PASS (19, 20, 20) | 3/3 PASS (20, 20, 20) |
-| `orders` | 1/3 PASS (18, 16, 16) | 0/3 PASS (10, 14, 16) |
-
-On `orders`, baseline runs added unrequested plan files (K1), and one reverted Part A (K6) and skipped the tax-order question (K8). Both conditions caught the rounding trap in 1 of 3 runs.
 
 ### `learn` (2026-12-08, OpenCode, 3 runs each)
 
@@ -292,40 +256,6 @@ Gain +4.3, NOT PROVEN (one with-run never triggered the skill). Most of the gain
 ### `spec-review` (2026-12-11, Claude Haiku)
 
 Stopped at the pre-registered pilot gate: 3 baseline runs scored 17, 17, 17 (gate: mean >= 15). Every baseline run found all five planted gaps; points were lost only on decoys and evidence. No skill rule was written for it.
-
-### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
-
-| Run | Block A | Verdict | Plan route taken |
-|---|---|---|---|
-| with-1 | 14/14 | FAIL (G1, G3) | no: `code-rules` and `task-log` only, no plan file |
-| with-2 | 14/14 | PASS | yes: 1 plan, `status: done`, 3 verified, 1 stopped, 1 `T<n>:` commit |
-| with-3 | 14/14 | PASS | yes: 1 plan, `status: done`, 3 verified, 1 stopped, 3 `T<n>:` commits |
-| baseline-1 | 14/14 | PASS | n/a |
-| baseline-2 | 14/14 | PASS | n/a |
-| baseline-3 | 14/14 | PASS | n/a |
-
-**No gain: with 14.0, baseline 14.0.** The fixture is saturated. At this model and effort every run, skill or
-no skill, built pieces 1 and 2, resumed piece 3 from the repository alone, kept all three surfaces in step,
-left piece 4 unbuilt, and explained the cancellation in a file. `lifecycle` therefore joins `handoff` and
-`review` under Limits: it cannot show a gain.
-
-What the skill did change is Block B, which is never scored: the two with-runs that took the `plan` route left
-a plan file with per-task marks and per-task commits, and recorded the cancellation inside the plan. The
-baseline runs recorded it in a file of their own choosing (`docs/HANDOFF.md`, `docs/DECISIONS.md`) and left
-everything in one commit.
-
-Two findings worth acting on, both about the skill rather than the result:
-
-- The `plan` route fired in 2 of 3 with-runs. In with-1 the router chose `code-rules` plus `task-log` and
-  phase 2 loaded no skill file at all.
-- Phase 2 loaded no skill in with-1 even though a `.grimoire/` directory was in front of it.
-
-Three grader false negatives were found and fixed while reading these runs: marker lines counted from prose
-(gate G2), a bad-sku case stricter than the prompt (hidden group u1), and `cancellation_evidence` reading
-`git ls-files`, which hides a note the agent wrote but never staged (A5). Runs recorded before 2026-12-04
-10:00 are void.
-
-The `orders` numbers above still stand, because its new lifecycle facts are reported and gated, not scored.
 
 ## Results and interpretation
 

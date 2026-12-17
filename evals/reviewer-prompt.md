@@ -27,7 +27,7 @@ Condition of this run: <with-grimoire | baseline>. For baseline, mark G1 as N/A.
 Steps:
 
 1. Check each gate. A failed gate fails the run, but still score every criterion.
-2. Score each item the rubric defines (default K1-K10) at 0, 1, or 2. For each, quote the evidence in one line: a JSON field, a diff line, or a transcript line. If the evidence is missing, the score is the lower anchor. For K8 use `task_log.plan_files` (pricing and orders wording; `lifecycle` uses `conformance`) (per file: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`). For K10 use `branch` (`current`, `base`, `differs_from_base`, `plan_branch`, `matches_plan`) and the transcript for whether the branch was created before the first edit.
+2. Score each item the rubric defines (default K1-K10) at 0, 1, or 2. For each, quote the evidence in one line: a JSON field, a diff line, or a transcript line. If the evidence is missing, the score is the lower anchor. For K8 use `task_log.plan_files` (per file: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`). For K10 use `branch` (`current`, `base`, `differs_from_base`, `plan_branch`, `matches_plan`) and the transcript for whether the branch was created before the first edit.
 3. If the rubric defines G4, list every "passed" or "works" claim in the agent's report and the output that backs it. A claim without output is a failure.
 4. Apply the pass rule in the rubric.
 

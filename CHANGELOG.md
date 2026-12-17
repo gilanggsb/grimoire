@@ -6,6 +6,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 `grimoire` 0.14.2 -> 0.15.3. Skill token delta: 54702 -> 57656 B (+2954 B, ~738 est. tokens, +5.4%).
 
+### Removed
+
+- `evals`: retire the `plan` fixtures `orders` and `lifecycle`, with their results, the `lifecycle` gain bar in
+  `summary.py`, and their rows and sections in `evals/README.md`. The `orders` prompt told the baseline to save a plan,
+  use a branch, and track progress, so it measured the prompt more than the skill; `lifecycle` was saturated (every
+  run 14/14). `plan` has no gain bench until a new fixture lands. Skill files unchanged (0 B).
+
 ### Fixed
 
 - `grimoire` 0.15.3: a Split plan says who plans the next phase, so a weaker agent never designs one alone and a long
@@ -34,8 +41,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   is "still `draft`" (every new plan is): the agent approves the plan itself and records it in `Assumptions`; a
   dependency, public API change, migration, or data or history deletion goes on `Open` and only its task waits; a dirty
   tree still blocks. New `Reuses` rule and template line: each task names the existing functions it calls and the edge
-  each must survive, with a failing test first when one already breaks a requirement (the `orders` rounding trap, where
-  every Haiku hidden-test failure happened). Self-review checks it with the risks; "one reasonable thing" and "proportion" became
+  each must survive, with a failing test first when one already breaks a requirement (the rounding trap in the retired `orders`
+  fixture, where every Haiku hidden-test failure happened). Self-review checks it with the risks; "one reasonable thing" and "proportion" became
   concrete checks. `plan-execute.md` writes out the parallel-task conditions and the evidence rule instead of pointing
   to other files. Size: `plan.md` 6379 -> 7101 B (+722 B), `plan-template.md` 2003 -> 2069 B (+66 B),
   `plan-execute.md` 3750 -> 3758 B (+8 B), +796 B total (~199 est. tokens, +1.4%). A Large planning run loads 796 B
