@@ -6,6 +6,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 `grimoire` 0.14.2 -> 0.15.3. Skill token delta: 54702 -> 57656 B (+2954 B, ~738 est. tokens, +5.4%).
 
+### Added
+
+- `evals`: new `plan` fixture `tickets`. The agent adds partial refunds to a small ticketing CLI: a new command, fee
+  rules, seats back on sale, and two report lines, across five modules and the README. The prompt is neutral (no
+  plan, branch, or progress request). Three traps sit in code the change reuses: `money.pct` truncates (the fee must
+  round half up), a group discount means a ticket is not worth the list price (`money.split` shares), and the report
+  sums bookings by date (a refund must not change past sales). Hidden tests drive the CLI only, so any design passes.
+  Gates G1-G2 and K1-K7 (18 points) are objective, K8 (edge tests) is scored by the reviewer; pass >= 17/20. Plan
+  format is reported, never scored. `grader.py --self-check`: reference 18/18, fee or share mutant 15, past-sales
+  mutant 12, all three 8, seeded 0. Not run on a model yet. Skill files unchanged (0 B).
+
 ### Removed
 
 - `evals`: retire the `plan` fixtures `orders` and `lifecycle`, with their results, the `lifecycle` gain bar in
