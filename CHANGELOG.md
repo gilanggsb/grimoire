@@ -65,6 +65,11 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
   for both; K3 for P-CI-ARTIFACT accepts `scripts/build-preview.sh` as the build side. `summary.py` scores both
   fixtures out of 30 with a gain bar of 4. Self-check calibration is unchanged (perfect 30, first pass 18, all decoys
   22). The run outputs were not kept, so the runs are not regraded.
+- Docs: `security-audit` is recorded as passing with-only on `secaudit3`, gain NOT PROVEN: Claude Sonnet with 27,
+  28, 28 against baseline 23, 25, 26 (+3.0; +2.3 by hand), Claude Haiku with 25, 24, 27 against 21, 25, 20 (+3.3).
+  Every with-run passed (6 of 6); the bar for PROVEN is +4. `evals/README.md`, `README.md`, and
+  `docs/skills/security-audit.md` report it. Two grader mistakes the Sonnet review found are noted, not fixed. No skill
+  text changed: 0 B skill delta.
 
 ### Added
 

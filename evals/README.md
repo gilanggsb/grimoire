@@ -161,11 +161,29 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
 | `security-audit` | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
 | `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
-| `security-audit` | `secaudit3-explicit` vs `secaudit3` baseline | Claude Haiku, grader at c5578bc: with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | NOT PROVEN, close; grader fixed since, runs not kept here to regrade |
+| `security-audit` | `secaudit3-explicit` vs `secaudit3` baseline | Claude Sonnet (grader 94707a1): with 27, 28, 28 (3/3 pass); baseline 23, 25, 26 (2/3 pass); gain +3.0. Claude Haiku (grader c5578bc): with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | PASSES with-only (6/6 with-runs pass); gain below +4, NOT PROVEN |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
+
+### `secaudit3-explicit` (2026-12-17, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Baselines are no-skill `secaudit3` runs. Graded with the grader at commit 94707a1.
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (27, 28, 28) | 27.7 |
+| baseline | 2/3 PASS (23, 25, 26) | 24.7 |
+
+Gain +3.0 by the grader and +2.3 by hand: NOT PROVEN. With Haiku as well, every with-run on both models passes (6 of
+6), so `security-audit` is recorded as passing with-only, like `init`: it does the job when called, but a gain over
+no-skill runs of +4 or more is not shown. The steady with-run differences: both ends cited for all four cross-file
+flaws, a `Not run:` line, and correct line numbers (two baselines gave wrong numbers after reading several files with
+`cat -n` at once). No run flagged a decoy. Unlike the Haiku with-runs, every Sonnet with-run missed both ORDER BY
+injections. The review found two grader mistakes, not fixed yet: "is fine" inside an aside about another item
+dismisses the whole finding (with-1 lost a K1 point, base-3 a K3 point), and K3 checks only the block that got credit,
+so a detail block citing both ends does not count when a summary-table row wins (base-2 lost two K3 points).
 
 ### `secaudit3-explicit` (2026-12-16, Claude Haiku, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
 
