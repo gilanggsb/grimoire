@@ -94,6 +94,8 @@ Grill mode is a short interview. The agent offers it once when two or more open 
 
 - A plan file in `.grimoire/plans/`, named `YYYYMMDD-NN-<slug>.md`, under about 150 lines. At most 5 finished plans are kept.
 - One branch per plan, and one local commit per task, named `T<n>: <summary>`. The agent never pushes or merges.
+- Each task names the existing functions it reuses and the edge case its test covers.
+- If you can't be reached, the agent approves the plan itself and writes down why. A new dependency, public API change, migration, or deletion waits for you.
 - A final report with the commands run and their results, what was not run and why, and decisions the agent made alone.
 
 ## Limits

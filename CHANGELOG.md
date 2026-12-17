@@ -4,10 +4,23 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.15.0. Skill token delta: 54702 -> 55480 B (+778 B, ~194 est. tokens, +1.4%).
+`grimoire` 0.14.2 -> 0.15.1. Skill token delta: 54702 -> 56276 B (+1574 B, ~393 est. tokens, +2.9%).
 
 ### Fixed
 
+- `grimoire` 0.15.1: `plan` is easier for weaker models to follow. Steps 1-6 run in order and each ends with a fixed
+  `Output` line (`Size:`, `Reuses:` or `Assumptions:`, `Approach:`, the tasks, `Self-review:`, `Plan:`). Sizing uses
+  concrete rules, checked from Split down to Trivial: Large is more than 3 files or 5 steps, a later session, 2 or more
+  designs, or a dependency, public API change, or migration. The unreachable-user rule no longer blocks on a plan that
+  is "still `draft`" (every new plan is): the agent approves the plan itself and records it in `Assumptions`; a
+  dependency, public API change, migration, or data or history deletion goes on `Open` and only its task waits; a dirty
+  tree still blocks. New `Reuses` rule and template line: each task names the existing functions it calls and the edge
+  each must survive, with a failing test first when one already breaks a requirement (the `orders` rounding trap, where
+  every Haiku hidden-test failure happened). Self-review checks it with the risks; "one reasonable thing" and "proportion" became
+  concrete checks. `plan-execute.md` writes out the parallel-task conditions and the evidence rule instead of pointing
+  to other files. Size: `plan.md` 6379 -> 7101 B (+722 B), `plan-template.md` 2003 -> 2069 B (+66 B),
+  `plan-execute.md` 3750 -> 3758 B (+8 B), +796 B total (~199 est. tokens, +1.4%). A Large planning run loads 796 B
+  more. Not benchmarked yet.
 - `grimoire` 0.15.0: `task-log` hand-off notes now keep the user's requirements for open steps. In the `handoff` v2
   pilots the notes kept blocker OPS-412 but lost the CSV delimiter, the decimal comma, and the `void` rule: the template
   had a slot for blockers and agent decisions, none for user requirements, and rule 11 asked for one-line items. New
