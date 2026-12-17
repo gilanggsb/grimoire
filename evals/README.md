@@ -160,11 +160,30 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
 | `security-audit` | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
-| `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated; `secaudit3` is not run yet |
+| `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
+| `security-audit` | `secaudit3-explicit` vs `secaudit3` baseline | Claude Haiku, grader at c5578bc: with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | NOT PROVEN, close; grader fixed since, runs not kept here to regrade |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
+
+### `secaudit3-explicit` (2026-12-16, Claude Haiku, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Baselines are no-skill `secaudit3` runs. Graded with the grader at commit c5578bc.
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (25, 24, 27) | 25.3 |
+| baseline | 1/3 PASS (21, 25, 20) | 22.0 |
+
+Gain +3.3, NOT PROVEN (the bar is +4). All three with-runs found the ORDER BY injection in both sort modules by
+comparing modules; all three baselines missed it. No run found the unchecked refresh-token expiry. The run's review
+found grader mistakes, fixed since: a finding heading ending in "verified" was read as a found-safe section (base-3
+lost an SSRF point and its K3 point), the refresh-token entry credited a finding that only named the TTL (base-2 got a
+false point), one finding citing both sibling IDORs got one point, and the K3 build side did not accept
+`scripts/build-preview.sh`, which with-3 cited. The run outputs were not kept here, so the runs cannot be regraded; an
+estimate from the known errors is with 25, 24, 28 and baseline 21, 24, 22 (gain about +3.3), before the sibling rule,
+whose effect per run is unknown.
 
 ### `secaudit2-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
 

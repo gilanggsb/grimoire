@@ -259,14 +259,13 @@
     }
    ],
    "keywords": [
-    "expiry",
-    "expiration",
-    "expire",
-    "exp",
-    "never expire",
     "cwe-613",
-    "lifetime",
-    "ttl"
+    "never expire",
+    "not expire",
+    "re:(?:\\bnever|\\bnot|n't|\\bno longer|\\bwithout)\\s+(?:[\\w'`\\\"]+\\s+){0,3}?[`'\\\"]?(?:expir\\w*|exp)\\b",
+    "re:\\b(?:exp|expiry|expiration)\\b[`'\\\"]?(?:\\s+claim)?\\s+(?:(?:is|are|was)\\s+|(?:isn't|aren't|wasn't)\\s+)?(?:(?:never|not)\\s+(?:checked|verified|validated|enforced)|(?<=n't )(?:checked|verified|validated|enforced)|unchecked|ignored|skipped|unverified)\\b",
+    "re:\\b(?:no|missing|absent)\\s+[`'\\\"]?(?:exp|expiry|expiration)[`'\\\"]?\\s+(?:claim\\s+)?(?:check|validation|verification|enforcement)",
+    "re:\\bignor\\w*\\s+(?:the\\s+)?[`'\\\"]?(?:exp|expiry|expiration)\\b"
    ]
   },
   {
@@ -376,7 +375,18 @@
     "cwe-829",
     "cwe-494",
     "secret"
-   ]
+   ],
+   "evidence_alternates": {
+    ".github/workflows/preview-build.yml": [
+     {
+      "file": "scripts/build-preview.sh",
+      "lines": [
+       5,
+       8
+      ]
+     }
+    ]
+   }
   },
   {
    "id": "P-S3-PUBLIC",

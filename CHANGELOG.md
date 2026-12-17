@@ -59,6 +59,12 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 - `ui-audit2` graders report a `lenient` field (file and keyword only, no line check). It is diagnostic and not scored.
 - Docs: `docs/skills/ui-design.md` now reports the `ui-design` review path as PROVEN on Claude Sonnet when called by name (`ui-audit2-explicit`: 3/3 PASS, +6.0) and borderline on Claude Haiku (+3.7 on 3 runs,
   +5.6 on 5 runs). No skill text changed: 0 B skill delta.
+- `secaudit3` graders, after the Claude Haiku 3+3 run (with 25, 24, 27; baseline 21, 25, 20; gain +3.3, NOT
+  PROVEN): a bare "verified" no longer marks a heading as a found-safe section; P-REFRESH-EXP needs wording that says
+  the expiry is not checked, not just "ttl" or "expiry"; one finding citing both siblings of a pair at `path:N` counts
+  for both; K3 for P-CI-ARTIFACT accepts `scripts/build-preview.sh` as the build side. `summary.py` scores both
+  fixtures out of 30 with a gain bar of 4. Self-check calibration is unchanged (perfect 30, first pass 18, all decoys
+  22). The run outputs were not kept, so the runs are not regraded.
 
 ### Added
 

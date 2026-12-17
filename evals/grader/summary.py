@@ -23,7 +23,7 @@ MIN_SCORE_GAIN = 4
 MIN_RUNS = 3
 MAX_SCORE = 20
 # Fixtures whose rubric has its own maximum and gain bar: fixture -> (max, gain).
-FIXTURE_BARS = {"lifecycle": (14, 2)}
+FIXTURE_BARS = {"lifecycle": (14, 2), "secaudit3": (30, 4), "secaudit3-explicit": (30, 4)}
 
 
 def review_scores(run_dir):

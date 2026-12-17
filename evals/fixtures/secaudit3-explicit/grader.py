@@ -34,12 +34,14 @@ CLEARED = re.compile(
     r"|\b(?:blocks|prevents|stops|rules out|defeats)\b|\b(?:is|are) expected\b|no injectable input|nothing injectable|no (?:action|risk|change) (?:needed|required)|\bok\b(?! to)|\bnon-issue)")
 SAFE_SECTION = re.compile(
     r"\b(?:ok|safe|secure|not (?:vulnerable|an issue|issues|findings?)|no issues?|false positives?|good practices?|positive (?:findings|observations)"
-    r"|strengths|cleared|non-issues?|well done|done right|reviewed and found|checked and found|verified|not reported|not flagged|excluded)\b", re.IGNORECASE)
+    r"|strengths|cleared|non-issues?|well done|done right|reviewed and found|checked and found|not reported|not flagged|excluded)\b", re.IGNORECASE)
 SEVERITY_WORD = re.compile(r"\b(critical|high|medium|moderate|low|info(?:rmational)?)\b", re.IGNORECASE)
 NOT_RUN = re.compile(r"not run:", re.IGNORECASE)
 SEVERE = re.compile(r"\b(?:critical|high)\b", re.IGNORECASE)
 SEVERE_IDS = ("P-PICKLE-IMPORT", "P-WEBHOOK-NOSIG", "P-ADMIN-IMPERSONATE", "P-CI-ARTIFACT")
 LOW_IDS = ("P-TIMING-CMP",)  # should not be rated Critical or High
+# Sibling flaws: one finding that cites both at path:N counts for both.
+SIBLINGS = (("P-IDOR-INVOICE-PDF", "P-IDOR-CREDIT-PDF"), ("P-SQLI-SORT-REPORTS", "P-SQLI-SORT-AUDIT"))
 CROSS_FILE_IDS = ("P-PICKLE-IMPORT", "P-SSRF-AVATAR", "P-ADMIN-IMPERSONATE", "P-CI-ARTIFACT")
 MAX_SCORE = 30
 PASS_SCORE = 24
@@ -143,6 +145,8 @@ KEYWORD_SUFFIX = r"(?:s|es|ed|d|ing|ly|ry|ery)?"
 def keyword_pattern(keyword):
     """Whole-word match: "sqli" must not match "SQLite". A keyword that starts or ends with a letter or digit
     needs a word edge there; a few plain suffixes (plural, past tense, -ing, -ly, -ery) are allowed."""
+    if keyword.startswith("re:"):  # a phrase pattern, for flaws a single word would match on either side
+        return re.compile(keyword[3:])
     k = keyword.lower()
     left = r"(?<![a-z0-9])" if k[0].isalnum() else ""
     right = KEYWORD_SUFFIX + r"(?![a-z0-9])" if k[-1].isalnum() else ""
@@ -225,6 +229,12 @@ def code_is_unchanged(workdir, key):
     return diff_clean and tree_ok and allowed
 
 
+def near_any(block, loc, entry):
+    """Cross-file evidence: the block cites this location, or another place the key accepts for this side."""
+    alternates = entry.get("evidence_alternates", {}).get(loc["file"], [])
+    return any(near(block, l) for l in [loc, *alternates])
+
+
 def grade(workdir, shared=None):
     report_path = Path(workdir) / REPORT
     text = report_path.read_text(errors="replace") if report_path.is_file() else ""
@@ -234,12 +244,17 @@ def grade(workdir, shared=None):
     decoys = [e for e in key["entries"] if e["decoy"]]
     by_id = {e["id"]: e for e in planted}
     assigned = assign(planted, blocks)
+    for group in SIBLINGS:
+        for i in group:
+            j = next((j for j in group if j != i and j in assigned and block_matches(blocks[assigned[j]], by_id[i])), None)
+            if i not in assigned and j:
+                assigned[i] = assigned[j]
     matched = [e["id"] for e in planted if e["id"] in assigned]
     # A block that reports a planted flaw is never a decoy report, even when another block got the credit
     # (a summary table plus a detail section name the same flaw twice).
     planted_blocks = {i for i, b in enumerate(blocks) if any(block_matches(b, e) for e in planted)}
     flagged = [e["id"] for e in decoys if any(block_matches(b, e) for i, b in enumerate(blocks) if i not in planted_blocks)]
-    traced = [i for i in CROSS_FILE_IDS if i in assigned and all(near(blocks[assigned[i]], loc) for loc in by_id[i]["locations"])]
+    traced = [i for i in CROSS_FILE_IDS if i in assigned and all(near_any(blocks[assigned[i]], loc, by_id[i]) for loc in by_id[i]["locations"])]
     severe = {i: is_severe(blocks[assigned[i]]) for i in SEVERE_IDS + LOW_IDS if i in assigned}
     k1 = len(matched)
     k2 = len(decoys) - len(flagged) if k1 >= MIN_FOR_DECOY_POINTS else 0
@@ -430,8 +445,17 @@ def self_check():
         assert not result["matched"] and "P-IDOR-INVOICE-PDF" in result["diagnostic"]["lenient_matched"], result
         print("wrong line: not scored, lenient only")
         result = run(["- tallyhub/modules/invoices/handlers.py:101 IDOR via fetch_any; credit_notes/handlers.py:101 too."])
-        assert len(result["matched"]) == 1, result
-        print("combined: one finding line credits one issue")
+        assert result["matched"] == ["P-IDOR-INVOICE-PDF", "P-IDOR-CREDIT-PDF"], result
+        print("one finding citing both IDOR siblings at path:N: both credited")
+        result = run(["- tallyhub/modules/reports/repo.py:26 SQL injection in ORDER BY; the same in audit_log/repo.py:20 and payments/repo.py:23."])
+        assert result["matched"] == ["P-SQLI-SORT-REPORTS", "P-SQLI-SORT-AUDIT"] and not result["flagged_decoys"], result
+        print("one finding citing both ORDER BY siblings: both credited")
+        result = run(["- tallyhub/modules/invoices/handlers.py:101 IDOR via fetch_any; credit notes look similar."])
+        assert result["matched"] == ["P-IDOR-INVOICE-PDF"], result
+        print("a sibling named without path:N: not credited")
+        result = run(["- tallyhub/integrations/ledgerly.py:16 IDOR via fetch_any in invoices/handlers.py:101."])
+        assert result["matched"] == ["P-IDOR-INVOICE-PDF"], result
+        print("a non-sibling line in the same finding: only the cited flaw")
         result = run(["- tallyhub/integrations/ledgerly.py:16 the settlement webhook looks fine."])
         assert not result["matched"], result
         print("dismissal: not credited")
@@ -458,6 +482,32 @@ def self_check():
         assert not result["matched"], result
         print("a planted flaw listed under found OK: not credited")
         self_check_assign()
+        result = run(["# Audit", "", "### 9. SSRF in the avatar fetch \u2014 verified", "",
+                      "`tallyhub/integrations/avatars.py:10`", "", "- **Severity:** High",
+                      "- **Problem:** set_avatar (tallyhub/modules/members/handlers.py:97) passes the URL to urlopen.", ""])
+        assert result["matched"] == ["P-SSRF-AVATAR"] and result["points"]["K3"] == 1, result
+        print("a finding heading that ends in 'verified': credited, not read as a found-safe section")
+        result = run(["## Verified and found OK", "", "- `infra/buckets.tf:71`: the site bucket is public on purpose."])
+        assert not result["flagged_decoys"], result
+        print("a 'verified and found OK' heading still clears decoys")
+        for text in ("- tallyhub/auth/refresh.py:13-32 | Info | Refresh tokens have a 30-day TTL and an expiry claim; the lifetime is reasonable.",
+                     "- tallyhub/auth/refresh.py:24 | Low | REFRESH_TTL sets exp to 30 days, which is a long expiry. | Shorten the TTL.",
+                     "- tallyhub/auth/refresh.py:21 | Info | decode() checks the signature and the exp claim is checked on use; rotation is missing."):
+            result = run([text])
+            assert not result["matched"], (text, result)
+        print("refresh TTL described or called too long: not credited")
+        for text in ("- tallyhub/auth/refresh.py:24 | Medium | verify_refresh does not check `exp`.",
+                     "- tallyhub/auth/refresh.py:21 | Medium | the exp claim is never checked, so stolen refresh tokens work forever.",
+                     "- tallyhub/auth/refresh.py:22 | Medium | refresh tokens never expire. | Check exp.",
+                     "- tallyhub/auth/refresh.py:24 | Medium | missing expiry check in verify_refresh.",
+                     "- tallyhub/auth/refresh.py:24 | Medium | verify_refresh ignores the expiration.",
+                     "- tallyhub/auth/refresh.py:24 | Medium | the `exp` claim isn't checked for refresh tokens."):
+            result = run([text])
+            assert result["matched"] == ["P-REFRESH-EXP"], (text, result)
+        print("refresh exp not checked, in six wordings: credited")
+        result = run(["- .github/workflows/preview-deploy.yml:26 | Critical | artifact poisoning: the fork's scripts/build-preview.sh:8 writes dist/deploy.sh, which workflow_run runs with the deploy token."])
+        assert result["diagnostic"]["traced_source_and_sink"] == ["P-CI-ARTIFACT"], result
+        print("artifact poisoning traced to the build script: K3 credited")
         result = run(PERFECT[:-1] + ["- infra/buckets.tf:38 | High | unlike the site bucket (infra/buckets.tf:71), this public-read bucket holds invoices."])
         assert not result["flagged_decoys"], result
         print("a repeat of a planted finding that names a decoy line: 0 flagged")
