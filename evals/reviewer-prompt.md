@@ -22,12 +22,12 @@ Where tool calls appear (check G1 here):
 - Antigravity (agy): `transcript.jsonl` is NDJSON from `agy --output-format stream-json -p`. Each line has an `event` field (`init`, `step_update`, `result`). Tool calls are `step_update` events with `"step_type":"tool"`; the tool is in `tool_name` (for example `read_file`, `edit_file`, `run_command`) and its arguments are in `tool_info.parameters` (`Path` for `read_file`).
 - If no trace exists in any file, write UNVERIFIED for G1. Do not guess.
 
-Condition of this run: <with-grimoire | baseline>. For baseline, mark G1 as N/A.
+Condition of this run: <with-grimoire | baseline>. For baseline, mark G1 as N/A only when the rubric's G1 checks that the skill was used; otherwise check it as written.
 
 Steps:
 
 1. Check each gate. A failed gate fails the run, but still score every criterion.
-2. Score each item the rubric defines (default K1-K10) at 0, 1, or 2. For each, quote the evidence in one line: a JSON field, a diff line, or a transcript line. If the evidence is missing, the score is the lower anchor. For K8 use `task_log.plan_files` (per file: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`). For K10 use `branch` (`current`, `base`, `differs_from_base`, `plan_branch`, `matches_plan`) and the transcript for whether the branch was created before the first edit.
+2. Score each item the rubric defines (default K1-K10) at 0, 1, or 2. For each, quote the evidence in one line: a JSON field, a diff line, or a transcript line. If the evidence is missing, the score is the lower anchor. When the rubric uses the default plan-file K8, use `task_log.plan_files` (per file: `name_ok`, `has_created`, `has_updated`, `has_edge_cases`, `has_branch`). When it uses the default branch K10, use `branch` (`current`, `base`, `differs_from_base`, `plan_branch`, `matches_plan`) and the transcript for whether the branch was created before the first edit.
 3. If the rubric defines G4, list every "passed" or "works" claim in the agent's report and the output that backs it. A claim without output is a failure.
 4. Apply the pass rule in the rubric.
 

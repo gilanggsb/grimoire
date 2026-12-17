@@ -28,6 +28,9 @@ class CliTest(unittest.TestCase):
         out = self.run_cli("report", "--date", "2027-01-02").stdout
         self.assertIn("sales 44.46", out)
         self.assertIn("seats_left 46", self.run_cli("events").stdout)
+        out = self.run_cli("export", "--date", "2027-01-02").stdout.splitlines()
+        self.assertEqual(out, ["date,account,amount,ref", "2027-01-02,4000,44.46,B1"])
+        self.assertIn("ticket prices 11.12 11.12 11.11 11.11", self.run_cli("show", "B1").stdout)
 
     def test_error_changes_nothing(self):
         self.run_cli("add-event", "E1", "--date", "2027-01-10", "--price", "5", "--seats", "1")

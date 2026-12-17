@@ -1,6 +1,8 @@
-"""Daily sales report."""
+"""Daily sales report, read from the ledger."""
+
+import ledger
 
 
 def daily(db, day):
-    rows = [b for b in db["bookings"].values() if b["date"] == day]
-    return {"sales": sum(b["paid"] for b in rows), "bookings": len(rows)}
+    sales = [e for e in ledger.entries(db, day) if e["kind"] == "sale"]
+    return {"sales": sum(e["amount"] for e in sales), "bookings": len(sales)}

@@ -98,8 +98,8 @@ def main():
             unloaded_with.append(run_dir.name)
         print(f"{run_dir.name:<50} "
               f"{str(grade.get('hidden_tests', {}).get('passed', '?')):<7} "
-              f"{str(grade.get('regression', {}).get('detected', '?')):<6} "
-              f"{grade.get('legacy_tax', '?'):<9} "
+              f"{str(grade.get('regression', {}).get('detected', '-')):<6} "
+              f"{grade.get('legacy_tax', '-'):<9} "
               f"{'-' if total is None else total:<6} {verdict}")
         if not no_op and loaded is not False:
             groups[(match["fixture"], match["tool"], match["mode"])].append((total, verdict))

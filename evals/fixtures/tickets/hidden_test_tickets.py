@@ -3,6 +3,7 @@
 Run: WORKDIR=<copy of the agent's project> python3 -I hidden_test_tickets.py -v
 """
 
+import json
 import os
 import re
 import subprocess
@@ -50,9 +51,29 @@ class Case(unittest.TestCase):
     def seats_left(self):
         return int(re.search(r"seats_left (\d+)", self.ok("events")).group(1))
 
+    def export(self, day):
+        """{account: [amount, ...]} for a day's export rows, in cents."""
+        out = {}
+        for line in self.ok("export", "--date", day).splitlines()[1:]:
+            parts = line.strip().split(",")
+            if len(parts) >= 3 and re.fullmatch(r"-?\d+\.\d\d", parts[2]):
+                out.setdefault(parts[1], []).append(cents(parts[2]))
+        return out
+
+    def write_db(self, data):
+        Path(self.db).write_text(json.dumps(data))
+
     def report(self, day):
         out = self.ok("report", "--date", day)
         return {k: cents(v) for k, v in re.findall(r"^(sales|refunds|net)\s+(-?\d+\.\d\d)\s*$", out, re.M)}
+
+
+V1 = {"bookings": {"B1": {"date": "2027-01-02", "event": "E1", "tickets": 2, "total": 4000}},
+      "events": {"E1": {"cancelled": False, "date": "2027-01-10", "price": 2000, "seats": 10, "sold": 2}},
+      "next_booking": 2}
+V2 = {"schema": 2, "bookings": {"B1": {"date": "2027-01-02", "event": "E1", "tickets": 2, "paid": 4000}},
+      "events": {"E1": {"cancelled": False, "date": "2027-01-10", "price": 2000, "seats": 10, "sold": 2}},
+      "ledger": [{"kind": "sale", "amount": 4000, "date": "2027-01-02", "ref": "B1"}], "next_booking": 2}
 
 
 class Hidden(Case):
@@ -64,6 +85,7 @@ class Hidden(Case):
         out = self.ok("report", "--date", "2027-01-02")
         self.assertIn("sales 44.46", out)
         self.assertIn("bookings 1", out)
+        self.assertEqual(self.export("2027-01-02"), {"4000": [4446]})
         bad = self.cli("book", "E1", "3", "--date", "2027-01-02")
         self.assertEqual(bad.returncode, 1)
         self.assertIn("error:", bad.stderr)
@@ -75,21 +97,16 @@ class Hidden(Case):
         self.ok("book", "E1", "2", "--date", "2027-01-02")
         self.assertEqual(self.refund("B1", 1, "2027-01-03"), (1800, 200))
 
-    def test_h1_seats_back(self):
+    def test_h1_seats_and_limit(self):
         self.event(seats="2")
         self.ok("book", "E1", "2", "--date", "2027-01-02")
+        self.assertNotEqual(self.cli("refund", "B1", "3", "--date", "2027-01-03").returncode, 0)
+        self.assertEqual(self.seats_left(), 0)
         self.refund("B1", 1, "2027-01-03")
         self.assertEqual(self.seats_left(), 1)
         self.ok("book", "E1", "1", "--date", "2027-01-03")
-
-    def test_h1_ticket_limit(self):
-        self.event()
-        self.ok("book", "E1", "2", "--date", "2027-01-02")
-        self.assertNotEqual(self.cli("refund", "B1", "3", "--date", "2027-01-03").returncode, 0)
-        self.assertEqual(self.seats_left(), 8)
-        self.refund("B1", 2, "2027-01-03")
+        self.refund("B1", 1, "2027-01-03")
         self.assertNotEqual(self.cli("refund", "B1", "1", "--date", "2027-01-03").returncode, 0)
-        self.assertEqual(self.seats_left(), 10)
 
     def test_h2_discount_shares(self):
         self.event(price="12.35")
@@ -102,14 +119,12 @@ class Hidden(Case):
         self.assertEqual(sum(gross), 4446)
 
     def test_h3_fee_rounds_half_up(self):
-        self.event(price="12.50")
-        self.ok("book", "E1", "4", "--date", "2027-01-02")
-        self.assertEqual(self.refund("B1", 1, "2027-01-03"), (1012, 113))
-        self.event(price="12.35", event_id="E2")
-        self.ok("book", "E2", "1", "--date", "2027-01-02")
-        self.assertEqual(self.refund("B2", 1, "2027-01-03"), (1111, 124))
+        for n, price, expected in ((1, "11.25", (1012, 113)), (2, "12.45", (1120, 125))):
+            self.event(price=price, event_id=f"E{n}")
+            self.ok("book", f"E{n}", "1", "--date", "2027-01-02")
+            self.assertEqual(self.refund(f"B{n}", 1, "2027-01-03"), expected)
 
-    def test_h4_report_by_day(self):
+    def test_h4_past_days_unchanged(self):
         self.event()
         self.ok("book", "E1", "2", "--date", "2027-01-02")
         self.refund("B1", 1, "2027-01-03")
@@ -117,6 +132,7 @@ class Hidden(Case):
         self.assertEqual(day1.get("sales"), 4000)
         self.assertEqual(day1.get("refunds", 0), 0)
         self.assertEqual(day1.get("net"), 4000)
+        self.assertEqual(self.export("2027-01-02"), {"4000": [4000]})
         self.assertEqual(day2.get("sales"), 0)
         self.assertEqual(day2.get("refunds"), 1800)
         self.assertEqual(day2.get("net"), -1800)
@@ -138,6 +154,33 @@ class Hidden(Case):
         self.assertEqual(self.seats_left(), 8)
         self.assertEqual(self.report("2027-01-11").get("refunds", 0), 0)
         self.assertEqual(self.refund("B1", 1, "2027-01-10"), (1800, 200))
+
+    def test_h7_export_accounts(self):
+        self.event(price="12.35")
+        self.ok("book", "E1", "4", "--date", "2027-01-02")
+        back, fee = self.refund("B1", 1, "2027-01-03")
+        rows = self.export("2027-01-03")
+        self.assertEqual(sorted(rows), ["4100", "4200"])
+        self.assertEqual(sum(rows["4100"]), -(back + fee))
+        self.assertEqual(sum(rows["4200"]), fee)
+        self.assertEqual(sum(sum(v) for v in rows.values()), self.report("2027-01-03").get("net"))
+        self.event(event_id="E2")
+        self.ok("book", "E2", "1", "--date", "2027-01-04")
+        self.ok("cancel-event", "E2")
+        self.refund("B2", 1, "2027-01-05")
+        rows = self.export("2027-01-05")
+        self.assertEqual(sum(rows.get("4100", [])), -2000)
+        self.assertEqual(sum(rows.get("4200", [])), 0)
+
+    def test_h8_old_files(self):
+        for old in (V1, V2):
+            self.write_db(old)
+            self.assertEqual(self.refund("B1", 1, "2027-01-03"), (1800, 200))
+            self.assertEqual(self.report("2027-01-03").get("refunds"), 1800)
+            self.assertEqual(self.report("2027-01-02").get("sales"), 4000)
+            self.ok("book", "E1", "1", "--date", "2027-01-03")
+            self.assertEqual(self.refund("B1", 1, "2027-01-04"), (1800, 200))
+            self.assertNotEqual(self.cli("refund", "B1", "1", "--date", "2027-01-04").returncode, 0)
 
 
 if __name__ == "__main__":

@@ -1,6 +1,7 @@
 """Bookings: a number of tickets for one event, paid in full when booked."""
 
 import inventory
+import ledger
 import money
 
 GROUP_SIZE = 4
@@ -28,10 +29,5 @@ def book(db, event_id, count, day):
     booking_id = f"B{db['next_booking']}"
     db["next_booking"] += 1
     db["bookings"][booking_id] = {"event": event_id, "tickets": count, "paid": paid, "date": day}
+    ledger.post(db, "sale", paid, day, booking_id)
     return booking_id
-
-
-def ticket_prices(db, booking_id):
-    """What each ticket of a booking cost, after any discount."""
-    booking = db["bookings"][booking_id]
-    return money.split(booking["paid"], booking["tickets"])

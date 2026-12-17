@@ -7,7 +7,7 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | Fixture | Behavior exercised |
 |---|---|
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
-| `tickets` | `plan`: add refunds to a ticketing CLI. The work spans five modules and the README, has more than one design, and hides three traps in code it reuses (fee rounding, discounted ticket shares, past sales). Neutral prompt: it never asks for a plan, branch, or progress notes. Single phase. |
+| `tickets` | `plan`: add refunds to a ticketing CLI. The prompt states only the feature; fee rounding, an append-only ledger with account codes, and support for old data files are in the repository's `docs/`. The work spans seven files and has more than one design. Neutral prompt: it never asks for a plan, branch, or progress notes. Single phase. |
 | `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
 | `handoff-explicit` | Same workdir, phase 2 prompt, and rubric as `handoff`, but the phase 1 prompt first asks for the `grimoire` skill's `task-log` sub-command. Phase 2 does not name the skill. Run in `with` mode only (`with-only`). Compare against `handoff` baseline runs. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
@@ -123,7 +123,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
-| `plan` | `tickets` (new 2026-12-17) | not run yet | NOT PROVEN |
+| `plan` | `tickets` | v1 Claude Haiku +0.3 (3/3 pass, baseline 3/3), skill not loaded in any with-run; v2 not run yet | NOT PROVEN |
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
@@ -132,11 +132,18 @@ The other sub-commands (`init`, `clean`) have no gain bench.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN.
 
-### `tickets` (2026-12-17, not run yet)
+### `tickets` (2026-12-17)
 
-The new `plan` fixture. Only the outcome is scored (gates G1-G2, K1-K8, pass >= 17/20, gain bar 4); plan format is in
-`grade.json` `info_only.plan` and never scored. `grader.py --self-check` calibrates it offline: reference 18/18
-objective, fee and share mutants 15, past-sales mutant 12, all three traps 8, seeded 0. No model run yet.
+v1, Claude Haiku, 3 runs each: with-skill 20, 20, 20, baseline 20, 20, 19, gain +0.3, NOT PROVEN. The fixture was
+saturated: the prompt named every rule next to the code that broke it, and all six runs avoided all three traps. No
+with-run loaded the `plan` skill, so the batch measured no-skill behavior in both conditions.
+
+v2 (same day) moves four requirements out of the prompt into the repository's `docs/`: fee rounding half up (Python
+`round` rounds half to even), an append-only ledger whose corrections are dated the day they happen, separate
+`return` 4100 and `fee` 4200 entries in the finance export, and old data files that must keep working. Only the
+outcome is scored (gates G1-G2, K1-K8, pass >= 18/20, gain bar 4); plan format is in `grade.json` `info_only.plan`.
+`grader.py --self-check`: reference 18/18 objective, each single-trap mutant 15 or lower (cannot pass), seeded 0.
+v2 has not run on a model yet.
 
 ### Retired `plan` fixtures (2026-12-17)
 

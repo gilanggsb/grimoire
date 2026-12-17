@@ -104,7 +104,7 @@ Grill mode is a short interview. The agent offers it once when two or more open 
 
 - No plan is saved for trivial work.
 - The plan holds decisions, not code.
-- Benchmark status: NOT PROVEN. The old tests were retired: one told the agent without the skill to plan anyway, and the other was too easy for any run to fail. The new `tickets` test has not run yet. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+- Benchmark status: NOT PROVEN. The old tests were retired: one told the agent without the skill to plan anyway, and the other was too easy for any run to fail. On the new `tickets` test, Claude Haiku passed with and without the skill and never loaded `plan`, so the test was made harder; the harder version has not run yet. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 

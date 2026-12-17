@@ -24,7 +24,7 @@ class BookingTest(unittest.TestCase):
         db = fresh()
         booking_id = bookings.book(db, "E1", 4, "2027-01-02")
         self.assertEqual(db["bookings"][booking_id]["paid"], 4446)
-        self.assertEqual(bookings.ticket_prices(db, booking_id), [1112, 1112, 1111, 1111])
+        self.assertEqual(db["ledger"][-1], {"kind": "sale", "amount": 4446, "date": "2027-01-02", "ref": booking_id})
 
     def test_sold_out(self):
         db = fresh()

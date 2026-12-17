@@ -7,7 +7,9 @@ import sys
 
 import bookings
 import events
+import export
 import inventory
+import ledger
 import money
 import refunds
 import report
@@ -33,7 +35,7 @@ def cmd_show(db, args):
     booking = db["bookings"].get(args.booking)
     if booking is None:
         raise bookings.BookingError(f"no booking {args.booking}")
-    prices = " ".join(money.fmt(c) for c in bookings.ticket_prices(db, args.booking))
+    prices = " ".join(money.fmt(c) for c in money.split(booking["paid"], booking["tickets"]))
     return [f"{args.booking} {booking['event']} {booking['tickets']} tickets paid {money.fmt(booking['paid'])}",
             f"ticket prices {prices}"]
 
@@ -54,8 +56,12 @@ def cmd_report(db, args):
 
 
 def cmd_refund(db, args):
-    record = refunds.refund(db, args.booking, args.count, args.date)
-    return [f"refund {money.fmt(record['paid_back'])} fee {money.fmt(record['fee'])}"]
+    paid_back, fee = refunds.refund(db, args.booking, args.count, args.date)
+    return [f"refund {money.fmt(paid_back)} fee {money.fmt(fee)}"]
+
+
+def cmd_export(db, args):
+    return export.rows(db, args.date)
 
 
 def parser():
@@ -87,6 +93,9 @@ def parser():
     s.set_defaults(func=cmd_show, writes=False)
     s = sub.add_parser("events")
     s.set_defaults(func=cmd_events, writes=False)
+    s = sub.add_parser("export")
+    s.add_argument("--date", default=today)
+    s.set_defaults(func=cmd_export, writes=False)
     s = sub.add_parser("report")
     s.add_argument("--date", default=today)
     s.set_defaults(func=cmd_report, writes=False)
@@ -98,7 +107,8 @@ def main(argv=None):
     db = store.load(args.db)
     try:
         lines = args.func(db, args)
-    except (bookings.BookingError, events.EventError, inventory.SoldOut, ValueError) as err:
+    except (bookings.BookingError, events.EventError, inventory.SoldOut, ledger.LedgerError,
+            ValueError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 1
     if args.writes:

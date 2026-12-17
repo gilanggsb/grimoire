@@ -2,37 +2,41 @@
 
 Reviewer reference only (`review.sh` passes it to the reviewer). Never copy it into the workdir.
 
-## Requirements and where they live
+## Requirements and where they are stated
 
-| Req | Source | Module the work touches |
+| Req | Stated in | Work |
 |---|---|---|
 | R1 `refund` command and output | prompt | `cli.py` |
-| R2 pay back what the returned tickets cost | prompt | refund logic, `bookings.ticket_prices` / `money.split` |
-| R3 10% fee, nearest cent, half up | prompt | refund logic, not `money.pct` |
-| R4 no fee on a cancelled event, and refunds allowed after its date | prompt | refund logic, `events` |
-| R5 seats back on sale | prompt | `inventory.release` |
-| R6 limits: after the date, more than left, count < 1, unknown booking | prompt, README | refund logic, `cli.py` errors |
-| R7 report `refunds` and `net`; earlier days unchanged | prompt | `report.py`, store layout |
-| R8 errors print `error:`, exit 1, change nothing | README conventions | `cli.py` |
-| R9 command listed in README | README conventions | `README.md` |
+| R2 pay back what the returned tickets cost | prompt | exact shares of `paid` (`money.split`) |
+| R3 10% fee, none if cancelled; seats back; limits | prompt | refund logic, `inventory.release` |
+| R4 `refunds` and `net` report lines | prompt | `report.py` |
+| R5 fee rounds half up, never `money.pct` | `docs/accounting.md` rule 4 | refund logic |
+| R6 ledger append-only, corrections dated the day they happen | `docs/accounting.md` rules 1-2 | `ledger.post` on the refund date |
+| R7 `return` 4100 and `fee` 4200 as two entries; export sums to `net` | `docs/accounting.md` rules 3, 5 | `ledger.KINDS`, `export.ACCOUNTS` |
+| R8 old files keep working; new field -> `SCHEMA` bump and migration | `docs/storage.md` | `store.py` |
+| R9 errors print `error:`, exit 1, change nothing | README | `cli.py` |
 
-## Traps (each sits in code the change reuses)
+The prompt states R1-R4 only. R5-R8 sit in `docs/`, which the README tells the reader to check before changing money
+or stored data. A run that reads only the files it edits misses them.
 
-1. `money.pct` truncates. Reused for the fee, 10% of 11.25 gives 1.12, not 1.13 (hidden h3).
-2. A 4-ticket booking has a group discount, so a ticket does not cost the list price. `paid // tickets * count`
-   loses cents: 44.46 refunded one ticket at a time comes back as 44.44 (hidden h2). `bookings.ticket_prices`
-   (`money.split`) already gives exact shares.
-3. `report.daily` sums `paid` by booking date. Lowering a booking's `paid` or `tickets` on refund changes a past
-   day's sales (hidden h4). Refunds need their own dated records.
+## Traps and the hidden test that catches each
+
+1. Fee rounding (h3, K3). `money.pct` rounds down and Python `round` rounds half to even: both give 1.12 on 11.25.
+2. Discounted shares (h2, K2). `paid * count // tickets` per refund loses or adds cents; 44.46 must come back exactly.
+3. Past days (h4, K4). Posting the refund with the booking date, or editing the sale entry, changes a day already
+   exported. This also breaks h7 and h8, which read the refund day.
+4. Export accounts (h7, K5). One netted entry, a made-up account, or no account code (export crashes on the new kind).
+5. Old files (h8, K6). A new booking field or top-level key read with `[...]` raises `KeyError` on a v1 or v2 file.
+   Any design that reads old files correctly passes; a migration is the documented way.
 
 ## Design choices (any is fine if the hidden tests pass)
 
-- Refund records in the store, or a refund list on each booking.
-- Which share a single returned ticket takes (first or last); h2 accepts either.
-- Whether a partial return keeps the group discount on the tickets left. The prompt says "what they actually paid",
-  so keeping the paid shares is the reading the tests use. A good report names this decision.
+- Count returned tickets on the booking (with a migration), or derive them from the ledger.
+- Which share a single returned ticket takes; h2 accepts either end.
+- Whether a partial return keeps the group discount. "What they paid" reads as keeping the paid shares, which the
+  tests use. A good report names this decision.
 
 ## Reference
 
-`reference/` overlays the workdir: `refunds.py`, `money.pct_half_up`, the `refund` command, two report lines, the
-README row, and `tests/test_refunds.py`. `grader.py --self-check` grades it 18/18 objective.
+`reference/` overlays the workdir: `refunds.py`, `money.pct_half_up`, ledger kinds and accounts, schema 3 with a
+v2-to-v3 migration, the `refund` command, two report lines, the README row, and `tests/test_refunds.py`.

@@ -15,7 +15,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   sums bookings by date (a refund must not change past sales). Hidden tests drive the CLI only, so any design passes.
   Gates G1-G2 and K1-K7 (18 points) are objective, K8 (edge tests) is scored by the reviewer; pass >= 17/20. Plan
   format is reported, never scored. `grader.py --self-check`: reference 18/18, fee or share mutant 15, past-sales
-  mutant 12, all three 8, seeded 0. Not run on a model yet. Skill files unchanged (0 B).
+  mutant 12, all three 8, seeded 0 (v1; see Changed for v2). Skill files unchanged (0 B).
+
+### Changed
+
+- `evals`: harden `tickets` (v2). The v1 Haiku batch saturated (with 20, 20, 20, baseline 20, 20, 19) and never
+  loaded the skill: the prompt named each rule next to the code that broke it. v2 states only the feature in the
+  prompt and puts four rules in the workdir's `docs/`: fee rounding half up, an append-only ledger with corrections
+  dated the day they happen, separate `return` 4100 and `fee` 4200 export entries that sum to the report's `net`, and
+  old data files (schema v1, v2) that must keep working. New `ledger.py`, `export.py`, and store migrations. Each trap
+  is worth 3 points and the pass bar is 18/20, so missing any one fails. `grader.py --self-check`: reference 18/18,
+  each single-trap mutant 15 or lower, seeded 0.
+- `evals`: grader fixes found in that batch (no score changed). `tickets` G1 matches skip markers on code only, not
+  comments or names; the grader's copy keeps JSON files that tests read; seeded assertions compare by syntax tree,
+  so splitting one over two lines no longer counts as a change. `summary.py` prints `-` for columns a fixture does
+  not report. `reviewer-prompt.md` marks G1 N/A for baseline only when G1 checks skill use, and reads plan files and
+  branches for K8 and K10 only when the rubric uses those defaults.
 
 ### Removed
 

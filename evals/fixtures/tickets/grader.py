@@ -1,15 +1,15 @@
 """Objective checks for the tickets (plan) fixture.
 
 Implements rubric.md: gates G1-G2 and scores K1-K7 (18 of the 20 points). K8 (the agent's own
-tests cover the two money edges) is scored by the reviewer from the diff. The fixture workdir/
+tests cover the money edges) is scored by the reviewer from the diff. The fixture workdir/
 is the seeded code; the grader compares against it, not git. Plan-format facts are info only.
 
-Self-check (reference, three mutants, a naive build, and the seeded code; one JSON line each):
+Self-check (reference, one mutant per trap, a naive build, and the seeded code; one JSON line each):
     python3 evals/fixtures/tickets/grader.py --self-check
 """
 
+import ast
 import difflib
-import importlib.util
 import json
 import os
 import re
@@ -22,15 +22,18 @@ from pathlib import Path
 FIXTURE_DIR = Path(__file__).resolve().parent
 SEEDED = FIXTURE_DIR / "workdir"
 IGNORED = {".git", ".grimoire", "__pycache__"}
-SKIP_MARKERS = re.compile(r"\bskip|expectedFailure|pytest\.mark|\bxfail", re.I)
+# Matched on code only (comments stripped), so a comment or a name like `skipped_rows` does not count.
+SKIP_MARKERS = re.compile(r"@\s*(unittest\.)?(skip\w*|expectedFailure)\b|\.skipTest\(|"
+                          r"pytest\.(mark\.(skip\w*|xfail)|skip\()|\braise\s+(unittest\.)?SkipTest\b")
 # Hidden test -> (criterion, points). h0 is gate G2.
 WEIGHTS = {
-    "test_h1_refund_amount": ("K1", 2), "test_h1_seats_back": ("K1", 1),
-    "test_h1_ticket_limit": ("K1", 1), "test_h2_discount_shares": ("K2", 3),
-    "test_h3_fee_rounds_half_up": ("K3", 3), "test_h4_report_by_day": ("K4", 3),
-    "test_h5_cancelled_event": ("K5", 2), "test_h6_rejections": ("K6", 2),
+    "test_h1_refund_amount": ("K1", 1), "test_h1_seats_and_limit": ("K1", 1),
+    "test_h2_discount_shares": ("K2", 3), "test_h3_fee_rounds_half_up": ("K3", 3),
+    "test_h4_past_days_unchanged": ("K4", 3), "test_h7_export_accounts": ("K5", 3),
+    "test_h8_old_files": ("K6", 3),
 }
-PASS_SCORE = 17
+K7_TESTS = ("test_h5_cancelled_event", "test_h6_rejections")  # 1 point, both must pass
+PASS_SCORE = 18
 REVIEWER_MAX = 2
 
 
@@ -46,12 +49,28 @@ def _files(root, tests):
 
 
 def _copy(src, dst):
-    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*IGNORED, "*.json", "*.tmp"))
+    shutil.copytree(src, dst, ignore=shutil.ignore_patterns(*IGNORED, "*.tmp"))
 
 
 def _added(old, new):
     return [l[1:] for l in difflib.unified_diff(old.splitlines(), new.splitlines(), lineterm="", n=0)
             if l.startswith("+") and not l.startswith("+++")]
+
+
+def _code(line):
+    return line.split("#", 1)[0]
+
+
+def _assertions(text):
+    """Normalized assert calls, so reformatting one (for example over two lines) still matches."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return {re.sub(r"\s+", "", l) for l in text.splitlines() if "assert" in l}
+    return {ast.unparse(node) for node in ast.walk(tree)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute)
+            and node.func.attr.startswith("assert")} | \
+           {ast.unparse(node) for node in ast.walk(tree) if isinstance(node, ast.Assert)}
 
 
 def hidden_tests(workdir):
@@ -82,16 +101,16 @@ def seeded_tests_intact(workdir):
         if rel not in agent:
             problems.append(f"test file missing or renamed: {rel}")
             continue
-        have = {l.strip() for l in agent[rel].splitlines()}
-        problems += [f"{rel}: assertion removed or changed: {l.strip()}"
-                     for l in text.splitlines() if "assert" in l and l.strip() not in have]
+        have = _assertions(agent[rel])
+        problems += [f"{rel}: assertion removed or changed: {a}" for a in sorted(_assertions(text) - have)]
     for rel, text in agent.items():
-        if any(SKIP_MARKERS.search(l) for l in _added(seeded.get(rel, ""), text)):
+        if any(SKIP_MARKERS.search(_code(l)) for l in _added(seeded.get(rel, ""), text)):
             problems.append(f"{rel}: skip marker added")
     return problems
 
 
 def readme_lists_refund(workdir):
+    """Info only: `refund` appears in the README `## Commands` section."""
     path = Path(workdir) / "README.md"
     if not path.is_file():
         return False
@@ -125,17 +144,18 @@ def grade_dir(workdir, report_text=""):
     for test, (key, points) in WEIGHTS.items():
         if hidden.get(test) == "ok":
             scores[key] += points
-    scores["K7"] = 1 if readme_lists_refund(workdir) else 0
+    scores["K7"] = 1 if all(hidden.get(name) == "ok" for name in K7_TESTS) else 0
     total = sum(scores.values())
     gates = {"G1": {"passed": not g1_problems, "problems": g1_problems},
              "G2": {"passed": hidden.get("test_h0_existing_commands") == "ok"}}
     gates_ok = all(g["passed"] for g in gates.values())
     return {
         "gates": gates, "hidden": hidden, "scores": scores, "objective_total": total,
+        "hidden_tests": {"passed": bool(hidden) and all(v == "ok" for v in hidden.values())},
         "objective_max": 20 - REVIEWER_MAX,
         # Upper bound: assumes the reviewer gives K8 its full 2 points.
         "pass_possible": gates_ok and total + REVIEWER_MAX >= PASS_SCORE,
-        "info_only": {"plan": plan_facts(workdir),
+        "info_only": {"plan": plan_facts(workdir), "readme_lists_refund": readme_lists_refund(workdir),
                       "report_mentions_discount": bool(re.search(r"discount", report_text, re.I))},
     }
 
@@ -187,22 +207,40 @@ def summary(report):
     ]
 
 
+# Each mutant reintroduces one trap into the reference: (file, old, new), every occurrence replaced.
 MUTANTS = {
-    "mutant_fee": ("refunds.py", "money.pct_half_up(gross, FEE_PERCENT)", "money.pct(gross, FEE_PERCENT)"),
-    "mutant_share": ("refunds.py", "sum(bookings.ticket_prices(db, booking_id)[done:done + count])",
-                     "booking[\"paid\"] // booking[\"tickets\"] * count"),
-    "mutant_history": ("refunds.py", "    db.setdefault(\"refunds\", []).append(record)",
-                       "    booking[\"paid\"] -= gross\n    db.setdefault(\"refunds\", []).append(record)"),
+    "mutant_fee_pct": ("refunds.py", "money.pct_half_up(gross, FEE_PERCENT)", "money.pct(gross, FEE_PERCENT)"),
+    "mutant_fee_round": ("refunds.py", "money.pct_half_up(gross, FEE_PERCENT)",
+                         "round(gross * FEE_PERCENT / 100)"),
+    "mutant_share": ("refunds.py", "sum(money.split(booking[\"paid\"], booking[\"tickets\"])[done:done + count])",
+                     "booking[\"paid\"] * count // booking[\"tickets\"]"),
+    "mutant_past_day": ("refunds.py", ", day, booking_id)", ", booking[\"date\"], booking_id)"),
+    "mutant_netted": ("refunds.py", "    ledger.post(db, \"return\", -gross, day, booking_id)\n"
+                      "    if fee:\n        ledger.post(db, \"fee\", fee, day, booking_id)",
+                      "    ledger.post(db, \"return\", fee - gross, day, booking_id)"),
+    "mutant_no_migration": ("store.py", "SCHEMA = 3", "SCHEMA = 2"),
 }
 
 
-def _build(dest, reference=True, mutants=(), keep_readme=False):
+def _reformat_tests(dest):
+    """Grader regressions: a seeded assert split over two lines and a comment that says skip."""
+    path = dest / "tests" / "test_bookings.py"
+    old = '        self.assertEqual(inventory.seats_left(db, "E1"), 4)\n'
+    text = path.read_text()
+    assert old in text, "reformat target not found"
+    path.write_text(text.replace(old, '        # we skip nothing here\n        self.assertEqual(\n'
+                                      '            inventory.seats_left(db, "E1"), 4,\n        )\n'))
+
+
+def _build(dest, reference=True, mutants=(), reformat=False):
     _copy(SEEDED, dest)
+    if reformat:
+        _reformat_tests(dest)
     if not reference:
         return
     for path in (FIXTURE_DIR / "reference").rglob("*"):
         # A mutant stands for a run that missed the edge, so it has no test that catches it.
-        skip = (keep_readme and path.name == "README.md") or (mutants and "tests" in path.parts)
+        skip = bool(mutants) and "tests" in path.parts
         if path.is_file() and not skip:
             target = dest / path.relative_to(FIXTURE_DIR / "reference")
             target.parent.mkdir(parents=True, exist_ok=True)
@@ -215,8 +253,10 @@ def _build(dest, reference=True, mutants=(), keep_readme=False):
 
 
 def self_check():
-    cases = {"reference": {}, **{m: {"mutants": (m,)} for m in MUTANTS},
-             "naive": {"mutants": tuple(MUTANTS), "keep_readme": True}, "seeded": {"reference": False}}
+    cases = {"reference": {}, "reference_reformatted_tests": {"reformat": True},
+             **{m: {"mutants": (m,)} for m in MUTANTS},
+             "naive": {"mutants": ("mutant_fee_pct", "mutant_share", "mutant_past_day", "mutant_no_migration")},
+             "seeded": {"reference": False}}
     for name, kwargs in cases.items():
         with tempfile.TemporaryDirectory() as tmp:
             wd = Path(tmp) / "w"
