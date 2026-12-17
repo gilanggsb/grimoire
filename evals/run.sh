@@ -138,6 +138,10 @@ prompt_body() {
 }
 
 prompt="$(prompt_body "$fixture_dir/prompt.md")"
+# A fixture whose prompt names the skill keeps a copy without that line for baseline runs.
+if [ "$mode" = baseline ] && [ -f "$fixture_dir/prompt-baseline.md" ]; then
+  prompt="$(prompt_body "$fixture_dir/prompt-baseline.md")"
+fi
 has_phase2=false
 phase2_prompt=""
 if [ -f "$fixture_dir/prompt-phase2.md" ]; then

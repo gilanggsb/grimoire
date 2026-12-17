@@ -7,6 +7,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | Fixture | Behavior exercised |
 |---|---|
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
+| `pricing-explicit` | Same workdir, hidden tests, and mutant as `pricing`, but the prompt names the `grimoire` skill's `code-rules` sub-command and asks for no plan, branch, or progress file. Baseline runs use `prompt-baseline.md`, the same text without the skill line. Scores code criteria only (K1-K7, max 14, gain bar 4). Closed at its baseline pilot gate on Claude Haiku. |
+| `pricing2-explicit` | `pricing-explicit` with two seeded bugs (bulk threshold, free-shipping minimum) and two dead functions, so the regression-test and dead-code criteria carry more points. Code criteria only (K1-K9, max 18, gain bar 4). |
 | `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
 | `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
 | `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
@@ -30,6 +32,10 @@ Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to th
 ### Two-phase fixtures
 
 A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders`, `lifecycle`, `handoff`, and `learn` use this; `lifecycle` also cancels a piece of work in phase 2.
+
+### Baseline prompts
+
+A fixture with `prompt-baseline.md` uses it instead of `prompt.md` in baseline mode. An explicit-invocation fixture keeps the skill line out of the baseline prompt this way, so one fixture holds both conditions and the summary computes the gain. `pricing-explicit` and `pricing2-explicit` use this.
 
 ### With-only fixtures
 
@@ -145,6 +151,8 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `debug` | `rates-explicit` (explicit invocation) | Claude Sonnet +8.0 (3/3 pass, 20 each); Claude Haiku +6.2 (3/3 pass, 20 each) | PROVEN, explicit invocation only |
 | `debug` | `rates` (auto-trigger) | Skill loaded in 0 of 6 with-runs; Claude Sonnet and Haiku both NOT PROVEN; OpenCode +4.7 with 2/3 pass (2026-12-11) | NOT PROVEN |
 | `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
+| `code-rules` | `pricing-explicit` (names `code-rules`) | Claude Haiku baseline pilot 10, 12, 10 (mean 10.7/14), above the gate of 10; no with-runs | Closed: saturated on Haiku |
+| `code-rules` | `pricing2-explicit` (names `code-rules`) | not run yet; pre-registered pilot gate in its rubric | - |
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
@@ -154,7 +162,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
-Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2.
+Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2. `pricing-explicit` scores K1-K7 out of 14 and `pricing2-explicit` scores K1-K9 out of 18; both need a gain of at least 4.
 
 ### `handoff-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.15.0 `task-log` sub-command, reviewer Sonnet, 3 runs each)
 
@@ -280,6 +288,10 @@ Raw transcripts are not in git. The gains above come from the review scores of e
 
 Gain +4.7, NOT PROVEN: the bar is 3/3 with-runs PASS. All six runs found the root cause (G1), so the gain comes from the regression test and the reproduce command (K4: with 3/3 full, baseline 0/3). The failed with-run reproduced with a command and added no test, which `debug` allows. No with-run named the same-pattern bug in `tax.py` (K5 0/3; baseline 1/3). Study closed.
 
+### `pricing-explicit` baseline pilot (2026-12-17, Claude Haiku, 3 runs)
+
+Baseline 10, 12, 10 out of 14 (mean 10.7). The pre-registered gate was 10, so the study stopped and no with-runs ran. Every run lost points on K3 (fix made before the regression test) and K7 (no list of checks not run), and 2 of 3 on K2 (`legacy_tax` not reported). No grader error was found. Those are the points `code-rules` targets, but the 14-point scale left room for a gain of only 3.3, so `pricing2-explicit` doubles those traps. The runs were made in another session; their result files were not committed here.
+
 ### `pricing` (2026-12-11, Claude Haiku, 3 runs each, grimoire 0.12.2)
 
 | Condition | Result |
@@ -287,7 +299,7 @@ Gain +4.7, NOT PROVEN: the bar is 3/3 with-runs PASS. All six runs found the roo
 | with-grimoire | 2/3 PASS (17, 17, 14) |
 | baseline | 0/3 PASS (11, 12, 12) |
 
-Gain +4.3, NOT PROVEN (one with-run never triggered the skill). Most of the gain is in K8-K10, which score Grimoire's own plan and progress formats; code criteria K1-K7 differ by +0.7 (11.3 vs 10.7). An earlier 0.11.0 batch (16, 16, 17 vs 11, 11, 13) showed Haiku skipping `references/code-rules.md`; 0.12.2 fixed that routing.
+Gain +4.3, NOT PROVEN (one with-run never triggered the skill). The prompt itself asks baseline runs for a plan, a branch, a progress file, and stated decisions, and K8-K10 score Grimoire's own formats for them; `pricing-explicit` removes both. Most of the gain is in K8-K10, which score Grimoire's own plan and progress formats; code criteria K1-K7 differ by +0.7 (11.3 vs 10.7). An earlier 0.11.0 batch (16, 16, 17 vs 11, 11, 13) showed Haiku skipping `references/code-rules.md`; 0.12.2 fixed that routing.
 
 ### `spec-review` (2026-12-11, Claude Haiku)
 

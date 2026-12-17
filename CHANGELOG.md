@@ -59,6 +59,21 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
   reads tests first and adds a UI-layers item to the MUST 12 group. Size: `code-rules.md` 4722 -> 5716 B (+994 B),
   `code-rules-review-checklist.md` 1377 -> 1901 B (+524 B), 55480 -> 56998 B total (+1518 B, ~379 est. tokens,
   +2.7%). A coding task now loads `SKILL.md` + `code-rules.md` = 10565 B (was 9571 B).
+- Benchmark fixture `pricing2-explicit` for `code-rules`. The `pricing-explicit` baseline pilot on Claude Haiku scored
+  10, 12, 10 out of 14 (mean 10.7, gate 10), so that study closed with no with-runs. Its baselines lost points on the
+  regression test, the evidence list, and the dead-code report, but the 14-point scale left room for a gain of only
+  3.3. `pricing2-explicit` seeds two bugs (bulk threshold, free-shipping minimum) and two dead functions, scores
+  K1-K9 out of 18 (pass 15, gain bar 4), and pre-registers a 3-run baseline pilot (continue only if the mean is 13 or
+  less). Its grader runs the agent's tests against one mutant per bug and reports each dead function's state.
+  `summary.py` scores it out of 18. Not run yet. No skill text changed: 0 B skill delta.
+- Benchmark fixture `pricing-explicit`: the `pricing` task with a prompt that names the `code-rules` sub-command and
+  no longer asks for a plan, a branch, a progress file, or stated decisions. `pricing` gave baseline runs those asks,
+  and most of its +4.3 Haiku gain came from K8-K10, which score Grimoire's plan and progress formats (code criteria
+  K1-K7: +0.7). The new rubric scores K1-K7 only (max 14, pass 12, gain bar 4) and pre-registers a 3-run baseline
+  pilot: the study continues only if the baseline mean is 10/14 or less. Same workdir, hidden tests, and mutant as
+  `pricing`; its grader reuses `pricing`'s. Not run yet. No skill text changed: 0 B skill delta.
+- `evals/run.sh`: baseline runs use a fixture's `prompt-baseline.md` when it exists, so an explicit-invocation fixture
+  can hold both conditions and `summary.py` computes its gain. `summary.py` scores `pricing-explicit` out of 14.
 - `evals/README.md` and `evals/evidence-handoff.md`: `task-log` is PROVEN on Claude Sonnet when called by name
   (`handoff-explicit` 3/3 PASS: 16, 16, 20; `handoff` baseline 0/3: 5, 6, 6; gain +11.7; skill 0.15.0, reviewer Sonnet).
   README and `docs/skills/task-log.md` report it. No skill text changed by this entry.
