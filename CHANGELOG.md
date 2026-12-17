@@ -47,6 +47,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- Benchmark fixture `pricing2-explicit` for `code-rules`. The `pricing-explicit` baseline pilot on Claude Haiku scored
+  10, 12, 10 out of 14 (mean 10.7, gate 10), so that study closed with no with-runs. Its baselines lost points on the
+  regression test, the evidence list, and the dead-code report, but the 14-point scale left room for a gain of only
+  3.3. `pricing2-explicit` seeds two bugs (bulk threshold, free-shipping minimum) and two dead functions, scores
+  K1-K9 out of 18 (pass 15, gain bar 4), and pre-registers a 3-run baseline pilot (continue only if the mean is 13 or
+  less). Its grader runs the agent's tests against one mutant per bug and reports each dead function's state.
+  `summary.py` scores it out of 18. Not run yet. No skill text changed: 0 B skill delta.
 - Benchmark fixture `pricing-explicit`: the `pricing` task with a prompt that names the `code-rules` sub-command and
   no longer asks for a plan, a branch, a progress file, or stated decisions. `pricing` gave baseline runs those asks,
   and most of its +4.3 Haiku gain came from K8-K10, which score Grimoire's plan and progress formats (code criteria
