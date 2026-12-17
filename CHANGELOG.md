@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.15.0. Skill token delta: 54702 -> 55480 B (+778 B, ~194 est. tokens, +1.4%).
+`grimoire` 0.14.2 -> 0.16.0. Skill token delta: 54702 -> 56998 B (+2296 B, ~574 est. tokens, +4.2%).
 
 ### Fixed
 
@@ -47,6 +47,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Added
 
+- `grimoire` 0.16.0: `code-rules` closes gaps found by comparing it with popular coding-rule skills (obra/superpowers,
+  addyosmani/agent-skills, DietrichGebert/ponytail). MUST 8 bans making a check pass by weakening it (skipped,
+  deleted, or loosened tests, lowered thresholds, new lint or type suppressions, `--no-verify`) without approval.
+  MUST 4 keeps the agent out of `.env`, key, and credential files unless the task needs them and never shows a secret
+  value. MUST 6 requires a test that fails when its behavior breaks, and Evidence shows the bug fix's failing run.
+  MUST 12 keeps UI components to rendering and user events: data fetching, business rules, and side effects go in
+  the project's existing service, hook, or store layer, with no new layer invented. MUST 3 prefers existing code,
+  the standard library, then an installed dependency before a new one. The Planner lists what a change reaches
+  before the first edit; the Coordinator checks the diff and output instead of trusting "done". The review checklist
+  reads tests first and adds a UI-layers item to the MUST 12 group. Size: `code-rules.md` 4722 -> 5716 B (+994 B),
+  `code-rules-review-checklist.md` 1377 -> 1901 B (+524 B), 55480 -> 56998 B total (+1518 B, ~379 est. tokens,
+  +2.7%). A coding task now loads `SKILL.md` + `code-rules.md` = 10565 B (was 9571 B).
 - `evals/README.md` and `evals/evidence-handoff.md`: `task-log` is PROVEN on Claude Sonnet when called by name
   (`handoff-explicit` 3/3 PASS: 16, 16, 20; `handoff` baseline 0/3: 5, 6, 6; gain +11.7; skill 0.15.0, reviewer Sonnet).
   README and `docs/skills/task-log.md` report it. No skill text changed by this entry.

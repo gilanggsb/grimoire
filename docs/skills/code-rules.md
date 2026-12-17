@@ -66,6 +66,9 @@ Also left out: after 3 failed attempts at one goal, the agent stops, shows the o
 - Small diffs: every changed line traces to your request. No side refactors, no reformatting.
 - A test for changed behavior. A bug fix has a test that fails before the fix.
 - No new dependency, public API change, or migration without your approval.
+- No check made to pass by weakening it: no skipped tests, lowered thresholds, new suppressions, or `--no-verify` without your approval.
+- The agent stays out of `.env` and credential files unless the task needs them, and never shows a secret value.
+- UI components only render and handle events; data fetching and business rules stay in your service, hook, or store layer.
 - A closing report with `Commands run`, `Results`, and `Not run` with a reason. The agent never claims a check passed without its output.
 - In a review: changes requested for any broken MUST rule, and notes only for SHOULD issues.
 

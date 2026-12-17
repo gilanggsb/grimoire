@@ -12,6 +12,8 @@ It adds stable task IDs, dependencies, the "considered, not built" test, and tes
 
 `code-rules` adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)). It addresses silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
 
+The 0.16.0 additions take ideas, not text, from [obra/superpowers](https://github.com/obra/superpowers) `verification-before-completion` and `test-driven-development` (show the failing run, do not trust a "done" report), [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (never weaken a check to pass, review tests first, keep logic in its owning layer, secret scans that list file names only), and [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (list what a change reaches, reuse before a new dependency). All MIT.
+
 ## Grill mode (`plan` and `ui-design`)
 
 Grill mode combines and rewrites (no copied text) ideas from five interview skills. Grimoire adds the one-time offer, the plain-language rule for technical questions, and the `Open` line.
