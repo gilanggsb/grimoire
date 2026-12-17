@@ -11,7 +11,7 @@ Take the first row that matches; the user can override.
 
 | Size | Rule | Output |
 |---|---|---|
-| Split | Two or more parts that each ship and test alone, and each is Large. | One plan per phase; detail only the current one, later phases one line each. |
+| Split | Two or more parts that each ship and test alone, and each is Large. | One plan file per phase, linked by `Previous phase` and `Next phase`. `Next phase by: self`: detail only the current phase, later phases one line each. `planner` (default): write every phase file now; one approval sets them all to `approved`. |
 | Large | Any of: more than 3 files or 5 steps; work continues in a later session; 2 or more reasonable designs; a new dependency, public API change, or migration. | Plan file from `references/plan-template.md`. |
 | Small | One session, up to 3 files and 5 steps, one obvious design. | User called `plan`: short plan file, skip step 3. Else: inline "step -> verify: check" lines before the first edit; stop using this file. |
 | Trivial | One file, and the request states the exact change. | No plan, unless the user asks for one. Stop using this file. |

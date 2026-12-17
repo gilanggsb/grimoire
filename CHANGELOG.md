@@ -4,10 +4,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.15.2. Skill token delta: 54702 -> 57074 B (+2372 B, ~593 est. tokens, +4.3%).
+`grimoire` 0.14.2 -> 0.15.3. Skill token delta: 54702 -> 57656 B (+2954 B, ~738 est. tokens, +5.4%).
 
 ### Fixed
 
+- `grimoire` 0.15.3: a Split plan says who plans the next phase, so a weaker agent never designs one alone and a long
+  run still goes end to end. New template line `Next phase by: planner | self`. With `planner` (the default), the
+  planner writes every phase file up front, linked by `Previous phase` and `Next phase`, and one approval sets them all
+  to `approved`. With `self`, the agent that planned runs every phase and plans each when the one before it ships. New
+  Finish step 6 in `plan-execute.md`: run the `Next phase` file if it exists; else plan the next phase only with
+  `self`, otherwise stop and report `Next: plan phase <n>`. Lets an unattended loop (such as a tool's goal mode)
+  finish every phase without a stop per phase. Size: `plan-execute.md` 4473 -> 4791 B (+318 B), `plan.md` 7186 ->
+  7352 B (+166 B), `plan-template.md` 2067 -> 2165 B (+98 B), +582 B total (~146 est. tokens, +1.0%). Not
+  benchmarked yet.
 - `grimoire` 0.15.2: guards for a plan written by one model and run by a weaker one. Contract (MUST) in
   `plan-execute.md`: a task's Interface, Reuses, Test, and Verify lines bind the implementer; no test or Verify
   expected result is deleted, weakened, or rewritten to pass, in the loop, a Ruling, or a Re-plan, without the user's

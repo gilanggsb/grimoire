@@ -50,3 +50,4 @@ Edit only the affected tasks and mark them `(revised)`; the Contract rule still 
 3. Set `status: done`; auto-prune per `references/plan.md`.
 4. Move the `task-log` entry to Done. If the plan names a `Previous phase`, write `**Next phase:** <this plan path>` into that plan.
 5. Final report has the `code-rules` evidence and the decisions made alone with reasons (the Rulings).
+6. Next phase: if `Next phase` names a plan file, start a `task-log` entry for it and run it from Start or resume. Else, if `Later phases` remain: with `Next phase by: self`, plan the next phase per `references/plan.md` and go on; otherwise stop and report `Next: plan phase <n>`, and never write that phase yourself.

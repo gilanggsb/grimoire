@@ -94,6 +94,7 @@ Grill mode is a short interview. The agent offers it once when two or more open 
 
 - A plan file in `.grimoire/plans/`, named `YYYYMMDD-NN-<slug>.md`, under about 150 lines. At most 5 finished plans are kept.
 - One branch per plan, and one local commit per task, named `T<n>: <summary>`. The agent never pushes or merges.
+- Long work is split into phases, one plan file each. By default the planner writes every phase up front and you approve them once, so a cheaper agent can run them all without designing a phase itself. If the planner will run every phase itself, it can mark the plan `Next phase by: self` and plan each phase when the one before it ships.
 - Each task names the existing functions it reuses, as `path:function`, and the edge case its test covers.
 - The agent that runs the plan checks that every named file and function exists, never invents a missing one, and never weakens a test or check to make it pass without your yes. At the end it reruns every task's check.
 - If you can't be reached, the agent approves the plan itself and writes down why. A new dependency, public API change, migration, or deletion waits for you.

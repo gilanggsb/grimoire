@@ -21,6 +21,7 @@ _Run or resume: read `references/plan-execute.md`._
 **Security:** <risk>: covered by T<n> (or `none: <reason>`)
 **Previous phase:** <plan path> (optional)
 **Next phase:** <plan path> (optional)
+**Next phase by:** <planner | self> (Split only: `self` if the agent that plans runs every phase)
 **Created:** YYYY-MM-DD HH:MM (timezone)
 **Updated:** YYYY-MM-DD HH:MM (timezone)
 
