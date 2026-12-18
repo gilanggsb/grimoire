@@ -3,14 +3,12 @@ name: grimoire-refactor
 description: Behavior-preserving refactoring and simplification of existing code. It maps current behavior, locks it with tests, changes one step at a time with every existing test unchanged, and proves nothing moved. Use when the user asks to refactor, simplify, clean up, tidy, untangle, or reduce nesting or complexity in working code, remove duplication or dead code, extract or rename functions, or make code easier to read without changing what it does. Not for new features, bug fixes, performance tuning, or reformatting a whole repo; use the grimoire skill (code-rules, debug, plan) for those.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Grimoire Refactor
 
 Project and user instructions override this skill.
-
-When the `grimoire` skill is installed, also apply its `code-rules` sub-command. Here the refactor is the task, so the target below is its scope.
 
 ## Scope
 
@@ -21,11 +19,12 @@ When the `grimoire` skill is installed, also apply its `code-rules` sub-command.
 
 ## Steps
 
-1. Understand before you edit. Read the target, its tests, and every caller: search the name, exports, string or dynamic lookups, and tests. Write a short behavior map: inputs, outputs, errors (type, message, and when raised), side effects and their order.
-2. Lock the behavior. Run the existing tests; they must pass before the first edit. For each item in the map that no test covers, add a characterization test that passes on the current code. Use the edge values in `references/refactor-checks.md`.
-3. Change in small steps. One kind of change per step: extract, rename, inline, guard clause, merge duplicates, remove dead code. Run the tests after each step. If a step fails, revert the step, never the test.
-4. Verify. Run the tests, linter, and type check after the last edit. Read `references/refactor-checks.md` and compare old and new on its edge values.
-5. Report in the format in `references/refactor-checks.md`.
+1. Load the rules. If the `grimoire` skill is installed, load it now and read its `code-rules` reference before any other step. Apply its rules to the target in Scope. Say in the report that you read it.
+2. Understand before you edit. Read the target, its tests, and every caller: search the name, exports, string or dynamic lookups, and tests. Write a short behavior map: inputs, outputs, errors (type, message, and when raised), side effects and their order.
+3. Lock the behavior. Run the existing tests; they must pass before the first edit. For each item in the map that no test covers, add a characterization test that passes on the current code. Use the edge values in `references/refactor-checks.md`.
+4. Change in small steps. One kind of change per step: extract, rename, inline, guard clause, merge duplicates, remove dead code. Run the tests after each step. If a step fails, revert the step, never the test.
+5. Verify. Run the tests, linter, and type check after the last edit. Read `references/refactor-checks.md` and compare old and new on its edge values.
+6. Report in the format in `references/refactor-checks.md`.
 
 ## MUST
 

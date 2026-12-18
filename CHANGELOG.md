@@ -79,6 +79,12 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Changed
 
+- `grimoire-refactor` 0.1.1 (was 0.1.0): loading `grimoire` `code-rules` is now step 1, an explicit action, not a
+  passive line under the title. Probe (1 run each, Claude Code): before, 0/3 runs loaded `code-rules`; after, both
+  runs where `grimoire-refactor` triggered (Sonnet, Haiku with the skill named) loaded `grimoire` and read
+  `code-rules.md`. Haiku with a plain "refactor" prompt still does not trigger the skill. Size: `SKILL.md` 4087 ->
+  4144 B (+57 B, ~14 est. tokens, +1.4%); skill 5893 -> 5950 B (+1.0%).
+
 - Docs: `docs/design/security-audit.md` is translated from Indonesian to English, like the rest of the repo. Content
   is unchanged. No skill text changed: 0 B skill delta.
 - `secaudit2` graders: a finding written as a heading with a location line and bullets is now one finding. Before,
