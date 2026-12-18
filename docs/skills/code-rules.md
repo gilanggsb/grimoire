@@ -69,7 +69,8 @@ Also left out: after 3 failed attempts at one goal, the agent stops, shows the o
 - No check made to pass by weakening it: no skipped tests, lowered thresholds, new suppressions, or `--no-verify` without your approval.
 - The agent stays out of `.env` and credential files unless the task needs them, and never shows a secret value.
 - UI components only render and handle events; data fetching and business rules stay in your service, hook, or store layer.
-- A closing report with `Commands run`, `Results`, and `Not run` with a reason. The agent never claims a check passed without its output.
+- No added debug code, dead code, or commented-out code. Unused names the agent finds in touched files stay in place and are listed.
+- A closing report with `Commands run`, `Results`, `Not run` with a reason, and `Dead code`. The agent never claims a check passed without its output.
 - In a review: changes requested for any broken MUST rule, and notes only for SHOULD issues.
 
 ## Limits

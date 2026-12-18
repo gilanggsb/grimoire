@@ -84,7 +84,7 @@ Left out of this chart: an active task that does not match your request (the age
 Grill mode is a short interview. The agent offers it once when two or more open decisions could change the plan. Say "grill me" to start it at once.
 
 - The agent checks the repo first and never asks what it can look up.
-- It sends up to 3 independent questions at a time, each with a recommended answer.
+- It sends up to 3 independent questions at a time. Choice questions come with a recommended answer.
 - It asks about effects in everyday words, not technology.
 - "yes" accepts every recommendation. "1c, rest yes" changes one.
 - It stops when nothing open can change the plan, or when you say "enough".
