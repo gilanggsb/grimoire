@@ -3,7 +3,7 @@ name: grimoire
 description: Feature planning, "grill me" interviews, coding rules, UI design rules, root-cause debugging, and task tracking. Use when the user says plan or "grill me", asks for a new feature, wants to think a change through or save a plan before coding, or executes a saved plan (plan); when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when reviewing UI changes or a UI diff, building or styling screens, components, pages, CSS, or mobile views, or editing DESIGN.md (ui-design); when debugging a failing test, CI error, crash, or production incident, or finding a bug's root cause (debug); when asked to keep a progress file, track progress, resume or continue earlier work, or hand off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when editing .grimoire settings or running grimoire init (init). Not for explaining code, general questions, or non-code writing.
 license: MIT
 metadata:
-  version: "0.16.1"
+  version: "0.17.1"
 ---
 
 # Grimoire
@@ -22,12 +22,13 @@ Project and user instructions override this skill.
 | `self-learn` | Capture project lessons in .grimoire/learnings.md and apply them in later tasks. |
 | `init` | Create the settings file in the project root's `.grimoire` directory. |
 | `clean` | List plans and delete only after confirmation. |
+| `security-audit` | Audit the user's own code, config, CI, and infrastructure files for security flaws; no live attacks. |
 
 ## Routing
 
 - When the user invokes grimoire with no argument: list the commands and their purpose. Run none of them.
 - When the user invokes grimoire <sub-command>: run that sub-command.
-- Explicit-only: `clean` runs only when the user invokes it explicitly.
+- Explicit-only: `clean` and `security-audit` run only when the user invokes them explicitly.
 - No explicit call: pick by task.
   - Coding work: `code-rules`.
   - A failure whose cause is unknown (failing test, error, crash, incident): `debug`. A small fix with a known cause stays in `code-rules`.
@@ -61,3 +62,4 @@ Load a file only at its step.
 - Read `references/self-learn-template.md` when you draft, edit, or validate a lesson entry.
 - Read `references/self-learn-maintenance.md` when you write lesson stats, run list, forget, or review, or learnings.md passes 30 entries.
 - Read `references/settings.md` when you run `init`.
+- Read `references/security-audit.md` when you run `security-audit`.

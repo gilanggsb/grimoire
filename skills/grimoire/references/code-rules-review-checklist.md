@@ -26,6 +26,10 @@ The first five items check MUST 12 on added or changed code: a fail is a MUST fa
 
 If the diff changes UI files, also run the `ui-design` review and add its findings.
 
+## Security
+
+If the diff touches authentication, authorization, input handling, dependencies, or deploy config, end the review with one line offering the `security-audit` sub-command. Do not run it unasked.
+
 ## MUST rules
 
 Check each MUST rule in code-rules.md. The report names each unused function in touched files, or says none; a missing Dead code line is a MUST 11 fail.

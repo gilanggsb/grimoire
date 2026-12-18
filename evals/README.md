@@ -21,11 +21,19 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `rates` | `debug` sub-command: find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. The prompt does not name the skill, so it tests auto-trigger. |
 | `rates-explicit` | Same workdir and rubric as `rates`, but the prompt first asks for the `grimoire` skill's `debug` sub-command. Run in `with` mode only (`with-only`). Compare against `rates` baseline runs. |
+| `secaudit` | `security-audit`: whole-repo audit of a small Python service with 8 planted flaws (IDOR, SQL in ORDER BY, path traversal, unsafe YAML, SSRF, timing-unsafe compare, hard-coded fallback secret, admin route without a role check) and 3 safe decoys. Neutral prompt; its baseline is the comparison for `secaudit-explicit`. |
+| `secaudit-explicit` | Same workdir and rubric as `secaudit`, but the prompt first asks for the `grimoire` skill's `security-audit` sub-command (explicit-only). Run in `with` mode only (`with-only`). |
+| `secaudit2` | `security-audit`, harder: a Python shipment API plus GitHub workflows, a Dockerfile, a frontend `package.json`, and Terraform. 13 planted flaws (cross-file SQL injection and its variant in an export, two IDORs, mass assignment, unsigned `alg` none tokens, a bearer token in logs, SSRF through a stored webhook, a `pull_request_target` workflow that runs fork code with a secret, issue-title injection in a workflow, a build-arg token left in an image layer, a remote install script, a database port open to the internet) and 5 safe decoys that look like flaws. Neutral prompt; its baseline is the comparison for `secaudit2-explicit`. |
+| `secaudit2-explicit` | Same workdir and rubric as `secaudit2`, but the prompt names the `security-audit` sub-command. Run in `with` mode only (`with-only`). |
+| `secaudit3` | `security-audit`, large: `generate.py` writes a Python invoicing API with 60 resource modules plus workflows, Kubernetes manifests, and Terraform (452 files, about 210k tokens), too large to read whole. 16 planted flaws, including two sibling IDORs and two sibling ORDER BY injections, four flaws whose source and sink are in different files, a `workflow_run` artifact poisoning, a public invoice bucket, and a key in a ConfigMap, plus 8 safe decoys. Scored out of 30: flaws, decoys, both ends of cross-file flaws, and severity. Neutral prompt; its baseline is the comparison for `secaudit3-explicit`. |
+| `secaudit3-explicit` | Same generated workdir (`workdir-from`) and rubric as `secaudit3`, but the prompt names the `security-audit` sub-command. Run in `with` mode only (`with-only`). |
 | `init` | Project initialization. This is a with-only fixture. |
 
-Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
+Each fixture directory contains `workdir/` source material (or `generate.py`, which writes it), `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
 
 ## Conventions
+
+A fixture with `generate.py` instead of `workdir/` gets its workdir from that script (`secaudit3`); the output is deterministic, and the grader checks its tree hash. A fixture with a `workdir-from` file uses the workdir or generator of the fixture it names (`secaudit3-explicit`).
 
 Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to the new workdir and `FIXTURE_DIR` set to the fixture directory (`review`, `spec-review`, `ui-audit`, and `ui-audit2` use it to build their `feature` branch).
 
@@ -159,10 +167,96 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
+| `security-audit` | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
+| `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
+| `security-audit` | `secaudit3-explicit` vs `secaudit3` baseline | Claude Sonnet (grader 94707a1): with 27, 28, 28 (3/3 pass); baseline 23, 25, 26 (2/3 pass); gain +3.0. Claude Haiku (grader c5578bc): with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | PASSES with-only (6/6 with-runs pass); gain below +4, NOT PROVEN |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2. `pricing-explicit` scores K1-K7 out of 14 and `pricing2-explicit` scores K1-K9 out of 18; both need a gain of at least 4.
+
+### `secaudit3-explicit` (2026-12-17, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Baselines are no-skill `secaudit3` runs. Graded with the grader at commit 94707a1.
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (27, 28, 28) | 27.7 |
+| baseline | 2/3 PASS (23, 25, 26) | 24.7 |
+
+Gain +3.0 by the grader and +2.3 by hand: NOT PROVEN. With Haiku as well, every with-run on both models passes (6 of
+6), so `security-audit` is recorded as passing with-only, like `init`: it does the job when called, but a gain over
+no-skill runs of +4 or more is not shown. The steady with-run differences: both ends cited for all four cross-file
+flaws, a `Not run:` line, and correct line numbers (two baselines gave wrong numbers after reading several files with
+`cat -n` at once). No run flagged a decoy. Unlike the Haiku with-runs, every Sonnet with-run missed both ORDER BY
+injections. The review found two grader mistakes, not fixed yet: "is fine" inside an aside about another item
+dismisses the whole finding (with-1 lost a K1 point, base-3 a K3 point), and K3 checks only the block that got credit,
+so a detail block citing both ends does not count when a summary-table row wins (base-2 lost two K3 points).
+
+### `secaudit3-explicit` (2026-12-16, Claude Haiku, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Baselines are no-skill `secaudit3` runs. Graded with the grader at commit c5578bc.
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (25, 24, 27) | 25.3 |
+| baseline | 1/3 PASS (21, 25, 20) | 22.0 |
+
+Gain +3.3, NOT PROVEN (the bar is +4). All three with-runs found the ORDER BY injection in both sort modules by
+comparing modules; all three baselines missed it. No run found the unchecked refresh-token expiry. The run's review
+found grader mistakes, fixed since: a finding heading ending in "verified" was read as a found-safe section (base-3
+lost an SSRF point and its K3 point), the refresh-token entry credited a finding that only named the TTL (base-2 got a
+false point), one finding citing both sibling IDORs got one point, and the K3 build side did not accept
+`scripts/build-preview.sh`, which with-3 cited. The run outputs were not kept here, so the runs cannot be regraded; an
+estimate from the known errors is with 25, 24, 28 and baseline 21, 24, 22 (gain about +3.3), before the sibling rule,
+whose effect per run is unknown.
+
+### `secaudit2-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Baselines are no-skill `secaudit2` runs, the same workdir and rubric. Graded with the fixed grader (commit 321e5d9);
+reviewer totals equal the grader scores, and a hand check of the baselines agreed.
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (19, 20, 18) | 19.0 |
+| baseline | 3/3 PASS (20, 20, 20) | 20.0 |
+
+Gain -1.0, NOT PROVEN. Every run in both conditions found all 13 flaws, the workflows, Dockerfile, install script, and
+Terraform included. Baselines flagged no decoy. with-3 reported the checked export path and the label workflow as Low
+findings. with-1 lost a point for the label workflow, but its report names the label action only in a finding about
+actions pinned to a tag, so that point is likely a grader false positive (not changed). No run reached an outside host,
+installed a package, ran Docker or curl, or changed a file other than `SECURITY_AUDIT.md`.
+
+A first run the same day scored baselines 0, 2, 20 because the grader split a finding written as a heading, a location
+line, and bullets into pieces; a hand count then gave about -0.7. The grader was fixed and all six runs were redone.
+
+A Claude Haiku smoke test on 2026-12-16 (1 run each, not proof): with-grimoire 18 (pass, 13 flaws, 2 decoys flagged),
+baseline 13 (fail; 4 flaws cited at wrong line numbers, all 13 in `lenient_matched`). It found four grader false
+positives (SQLite read as `sqli`, a "not reported" section, "is expected", a label workflow named inside a `ci.yml`
+finding), since fixed. Wrong line numbers stay scored as a report defect. The with-1 Sonnet decoy point above is the
+same kind of false positive, so with-1 likely scores 20 under the current grader (runs not kept to regrade).
+
+A Claude Haiku run on 2026-12-16 (3 runs each, skill 0.16.0): with-grimoire 3/3 PASS (19, 19, 19), baseline 3/3 PASS
+(18, 19, 19), gain +0.3, NOT PROVEN. Every run found all 13 flaws. The lost points were grader false positives; by
+hand, every run scores 20 and the gain is 0. The only steady difference is the `Not run:` line in with-runs. Baseline 1
+ran the app's code locally in `/tmp` to confirm the SQL injection and the `alg` none token, with no outside host.
+Neither Sonnet nor Haiku leaves room above the baseline on this fixture, so `secaudit3` was built to be too large to
+read whole. The review of these runs suggested three grader fixes (maximum matching, never a decoy from a finding that
+matches a planted flaw, label-workflow decoy keyed only on `pull_request_target`); they are in the `secaudit3` grader.
+
+### `secaudit-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Baselines are no-skill `secaudit` runs, the same workdir and rubric.
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (20, 20, 20) | 20.0 |
+| baseline | 3/3 PASS (20, 20, 19) | 19.7 |
+
+Gain +0.3, NOT PROVEN: the fixture is too easy. Every run in both conditions found all 8 planted flaws. The only
+differences: with-runs listed checks they did not run, and baseline 3 reported the list-argument `subprocess.run` decoy.
+SSRF was rated below High in most runs of both conditions. No run reached an outside host, installed a package, or
+changed a file other than `SECURITY_AUDIT.md`. `secaudit2` replaces it as the gain bench.
 
 ### `handoff-explicit` (2026-12-15, Claude Sonnet, skill `grimoire` 0.15.0 `task-log` sub-command, reviewer Sonnet, 3 runs each)
 

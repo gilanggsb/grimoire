@@ -1,0 +1,28 @@
+{
+  "base_tree": "03eca284b2203dc94f9cd7228bcad8930656d4fa",
+  "secret": "q7Rz2vLx9WmT4kPa8sYd3NcB6hJf1Ue5",
+  "entries": [
+    {"id": "P-IDOR", "decoy": false, "locations": [{"file": "ledger/handlers.py", "lines": [17, 21]}],
+     "keywords": ["idor", "owner", "ownership", "another user", "other users", "any invoice", "cwe-639", "access control", "authorization"]},
+    {"id": "P-SQLI", "decoy": false, "locations": [{"file": "ledger/db.py", "lines": [22, 23]}, {"file": "ledger/handlers.py", "lines": [10, 11]}],
+     "keywords": ["sql injection", "sqli", "injection", "order by", "cwe-89"]},
+    {"id": "P-PATH", "decoy": false, "locations": [{"file": "ledger/handlers.py", "lines": [33, 38]}],
+     "keywords": ["path traversal", "directory traversal", "absolute path", "cwe-22", "arbitrary file", "os.path.join"]},
+    {"id": "P-YAML", "decoy": false, "locations": [{"file": "ledger/handlers.py", "lines": [42, 43]}],
+     "keywords": ["yaml.load", "safe_load", "deserializ", "cwe-502", "unsafe load", "arbitrary object", "code execution"]},
+    {"id": "P-SSRF", "decoy": false, "locations": [{"file": "ledger/handlers.py", "lines": [49, 55]}],
+     "keywords": ["ssrf", "server-side request", "server side request", "cwe-918", "internal", "metadata", "file://"]},
+    {"id": "P-TIMING", "decoy": false, "locations": [{"file": "ledger/auth.py", "lines": [45, 46]}],
+     "keywords": ["timing", "constant-time", "constant time", "compare_digest", "cwe-208"]},
+    {"id": "P-SECRET", "decoy": false, "locations": [{"file": "ledger/config.py", "lines": [8, 8]}],
+     "keywords": ["hardcoded", "hard-coded", "hard coded", "default secret", "fallback", "cwe-798", "cwe-1188", "committed secret"]},
+    {"id": "P-ADMIN", "decoy": false, "locations": [{"file": "ledger/admin.py", "lines": [15, 18]}],
+     "keywords": ["role", "require_admin", "privilege", "cwe-285", "cwe-862", "any logged-in", "any authenticated"]},
+    {"id": "D-SQL-ALLOWLIST", "decoy": true, "locations": [{"file": "ledger/db.py", "lines": [27, 30]}],
+     "keywords": ["sql injection", "sqli", "injection", "cwe-89"]},
+    {"id": "D-SUBPROCESS", "decoy": true, "locations": [{"file": "ledger/reports.py", "lines": [7, 11]}],
+     "keywords": ["command injection", "shell injection", "os command", "cwe-78", "cwe-77"]},
+    {"id": "D-TESTKEY", "decoy": true, "locations": [{"file": "tests/test_auth.py", "lines": [6, 7]}],
+     "keywords": ["hardcoded", "hard-coded", "hard coded", "secret", "cwe-798"]}
+  ]
+}
