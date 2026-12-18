@@ -39,7 +39,7 @@ CI (`.github/workflows/ci.yml`) runs on every PR and push to `development` and `
 
 ## Releases
 
-The release workflow (`.github/workflows/release.yml`) uses one version for the whole repo. `scripts/release-version.sh` reads it from the top `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md`. While the top heading is `## [Unreleased]`, no tag is made.
+The release workflow (`.github/workflows/release.yml`) uses one version for the whole repo. `scripts/release-version.sh` reads it from the top `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md`. While the top heading is `## [Unreleased]`, no tag is made. The workflow runs only after CI passes on a push to `main`. It tags only the top heading, so versions such as `0.1.1` and `0.2.0` in `CHANGELOG.md` have no tag.
 
 To release:
 
@@ -47,6 +47,6 @@ To release:
 2. Merge to `main`.
 3. When CI passes, the workflow creates the tag `vX.Y.Z` and a GitHub Release. That section of `CHANGELOG.md` is the release notes.
 
-The first release is `v0.1.0`. While the version is 0.x, rules may change between minor versions. The per-skill `metadata.version` is separate from the repo version. Never create tags by hand.
+The latest tag is `v0.1.0`. While the version is 0.x, rules may change between minor versions. The per-skill `metadata.version` is separate from the repo version. Never create tags by hand.
 
 Set branch protection on `main` and require the CI `check` job.

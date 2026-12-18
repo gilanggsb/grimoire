@@ -18,10 +18,10 @@ curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/inst
 
 A remote install finds the latest `vX.Y.Z` release and puts it in `~/.local/share/grimoire`. Then it links its skills into the agent folders.
 
-- With git, the installer clones the repo and checks out the ref in detached mode. Until the first release exists, it uses the default branch and prints a warning.
+- With git, the installer clones the repo and checks out the ref in detached mode. If no release tag exists, it uses the default branch and prints a warning.
 - Without git, it downloads a tarball (needs `curl` and `tar`). With no release, it uses `development`.
 
-To pin another tag or branch, pass `--ref` to Bash (or set `GRIMOIRE_REF`):
+The latest release is `v0.1.0`. It is older than `development`: it has an older `grimoire` skill and no `grimoire-refactor`. To install the current `development` branch, use `--ref development`. To pin another tag or branch, pass `--ref` to Bash (or set `GRIMOIRE_REF`):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash -s -- --ref development
