@@ -76,7 +76,7 @@ Also left out: after 3 failed attempts at one goal, the agent stops, shows the o
 ## Limits
 
 - The rules lean toward caution over speed. For a trivial task the agent uses judgment.
-- Benchmark status: NOT PROVEN. The `pricing` test showed a small gain on Claude Haiku, not proven. Most of it came from Grimoire's own plan and progress formats, not from better code. The review tests showed no proven gain. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+- Benchmark status: PROVEN on Claude Haiku when you call it by name. On `pricing2-explicit` (two seeded bugs, two unused functions, scored out of 18), every run with the skill passed: 17.7 against 11.0 without it, a gain of +6.7 over 3 runs each. With the skill the agent wrote a failing test before each fix and named the unused functions without deleting them. The runs without the skill come from an earlier session and their files are not in git. Without naming the skill, the `pricing` test showed a small gain on Claude Haiku, not proven. Most of it came from Grimoire's own plan and progress formats, not from better code. The review tests showed no proven gain. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 

@@ -171,7 +171,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `debug` | `rates` (auto-trigger) | Skill loaded in 0 of 6 with-runs; Claude Sonnet and Haiku both NOT PROVEN; OpenCode +4.7 with 2/3 pass (2026-12-11) | NOT PROVEN |
 | `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
 | `code-rules` | `pricing-explicit` (names `code-rules`) | Claude Haiku baseline pilot 10, 12, 10 (mean 10.7/14), above the gate of 10; no with-runs | Closed: saturated on Haiku |
-| `code-rules` | `pricing2-explicit` (names `code-rules`) | Claude Haiku pilot: 2 of 3 with-runs scored 14/18 and failed only on K2 and K3 (dead code never named); `code-rules` 0.17.1 added a Dead code report line. Raw runs not in `evals/evidence`; no baseline or rerun recorded | Pilot only, no verdict |
+| `code-rules` | `pricing2-explicit` (names `code-rules`) | Claude Haiku, skill 0.16.1 (same `code-rules.md` as 0.17.1): with 18, 18, 17 (3/3 pass, skill loaded 3/3); baseline 11, 11, 11; gain +6.7. The 0.16.0 pilot had 2 of 3 with-runs at 14/18 (dead code never named). Baseline runs come from an earlier session and are not in git ([per-run evidence](evidence-pricing2.md)) | PROVEN on Haiku, explicit invocation only; baseline not in git |
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
 | `task-log` | `handoff` v2 (auto-trigger, 2026-12-11) | OpenCode pilot, n=1: with FAIL 9 on skill 0.11.0, 0.14.0, and 0.14.1; baseline FAIL 6 | NOT PROVEN, closed before the full run |
@@ -406,6 +406,10 @@ Raw transcripts are not in git. The gains above come from the review scores of e
 | baseline | 0/3 PASS (8, 12, 9) | 0/3 |
 
 Gain +4.7, NOT PROVEN: the bar is 3/3 with-runs PASS. All six runs found the root cause (G1), so the gain comes from the regression test and the reproduce command (K4: with 3/3 full, baseline 0/3). The failed with-run reproduced with a command and added no test, which `debug` allows. No with-run named the same-pattern bug in `tax.py` (K5 0/3; baseline 1/3). Study closed.
+
+### `pricing2-explicit` (2026-12-18, Claude Haiku, skill `grimoire` 0.16.1, 3 with-runs)
+
+With 18, 18, 17 (mean 17.7/18), baseline 11, 11, 11 (mean 11.0, from an earlier session, not in git). Gain +6.7, 3/3 PASS: PROVEN. Every with-run named `legacy_tax` and `oldShippingZone` as unused and left them (K2, K3 2/2 each), the points the 0.16.0 with-runs lost. Run 3 lost one point on K9 (no evidence list). Per-run scores are in `evals/evidence-pricing2.md`.
 
 ### `pricing-explicit` baseline pilot (2026-12-17, Claude Haiku, 3 runs)
 
