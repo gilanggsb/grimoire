@@ -34,6 +34,9 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
   that the repo has two skills. Baseline checks that no repo skill is linked; a foreign copy of an unlisted skill stops
   the run. Checked with a temp HOME and a stub agent: `rates` with-runs see only `grimoire`, `tidy` only
   `grimoire-refactor`, baseline sees none, both links come back after each run.
+- OpenCode command `opencode/commands/grimoire-refactor.md`, so `/grimoire-refactor` gets slash completion in OpenCode
+  like `/grimoire`. `install.sh` links it with the other command files; `docs/installation.md` names it. Skill token
+  delta: 0 B (the command file is not part of a skill and loads only when you type the command; 312 B on disk).
 
 ### Fixed
 
