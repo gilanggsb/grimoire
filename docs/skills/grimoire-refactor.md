@@ -44,4 +44,4 @@ The report lists the behavior map, the tests added, what was removed and why it 
 
 ## Does it work?
 
-Not proven yet. The `tidy` and `tidy-explicit` fixtures in [evals](../../evals/README.md) test it; no runs have been made.
+Proven on Claude Haiku in one batch. On `tidy`, whose prompt does not name the skill, every run with the skill passed and the skill loaded on its own: 19.0 against 14.3 without it, a gain of +4.7 over 3 runs each. With the skill the agent added tests that caught 5 or 6 of 6 mutants; without it, the agent added no tests. The runs used version 0.1.0 and were not reviewed. Claude Sonnet and OpenCode are not tested. See [the benchmark results](../../evals/README.md#current-status).
