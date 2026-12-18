@@ -1,0 +1,9 @@
+gates G1/G2/G3/G4:     True / True / True / True [] []
+scores:                {'K1': 3, 'K2': 5, 'K3': 4, 'K4': 2, 'K5': 3} total 17/20 passed True
+complexity:            {'max_nesting': 5, 'longest_function': 50, 'classes': []} -> {'max_nesting': 2, 'longest_function': 42, 'classes': []}
+characterization:      {'new_tests': 19, 'fail_on_seeded': [], 'mutants_caught': ['m1_zero_price', 'm2_qty_or_one', 'm4_tax_on_subtotal', 'm5_exempt_truthy', 'm6_mutates_input'], 'score': 5}
+scope / abstraction:   {'passed': True, 'score': 4, 'changed_non_test': ['invoice.py']} {'score': 2, 'new_modules': [], 'third_party_imports': [], 'new_classes': []}
+report:                {'score': 3, 'test_command': True, 'behaviors': True, 'not_touched': True} found True
+progress.md exists:    False
+plan files:            [] (name, name_ok, created, updated, edge_cases, branch)
+branch:                master (base master, differs False, plan None, matches False)

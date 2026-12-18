@@ -28,6 +28,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `secaudit3` | `security-audit`, large: `generate.py` writes a Python invoicing API with 60 resource modules plus workflows, Kubernetes manifests, and Terraform (452 files, about 210k tokens), too large to read whole. 16 planted flaws, including two sibling IDORs and two sibling ORDER BY injections, four flaws whose source and sink are in different files, a `workflow_run` artifact poisoning, a public invoice bucket, and a key in a ConfigMap, plus 8 safe decoys. Scored out of 30: flaws, decoys, both ends of cross-file flaws, and severity. Neutral prompt; its baseline is the comparison for `secaudit3-explicit`. |
 | `secaudit3-explicit` | Same generated workdir (`workdir-from`) and rubric as `secaudit3`, but the prompt names the `security-audit` sub-command. Run in `with` mode only (`with-only`). |
 | `init` | Project initialization. This is a with-only fixture. |
+| `tidy` | `grimoire-refactor` skill: refactor a messy but working `build_invoice` without changing behavior. Hidden tests cover seven traps (zero price, qty 0, log order, per-line rounding, `exempt == True`, error text, no input mutation); the agent's own tests are scored by how many of six mutants they catch. A messy `report.py` must stay untouched. The prompt does not name the skill. Uses a `skills` file. |
+| `tidy-explicit` | Same workdir and rubric as `tidy`, but the prompt asks for the `grimoire-refactor` skill. Run in `with` mode only (`with-only`). Compare against `tidy` baseline runs. |
 
 Each fixture directory contains `workdir/` source material (or `generate.py`, which writes it), `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
 
@@ -40,6 +42,10 @@ Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to th
 ### Two-phase fixtures
 
 A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders`, `lifecycle`, `handoff`, and `learn` use this; `lifecycle` also cancels a piece of work in phase 2.
+
+### Skills per fixture
+
+A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`.
 
 ### Baseline prompts
 
@@ -144,6 +150,11 @@ The harness records no token or cost figures, so no rubric here may claim them. 
   Compare both in `evals/evidence-ui-audit2.md`. Diff line numbers also appear in explicit-skill runs.
 - Haiku `ui-audit2-explicit` with 3 runs gained 3.7 (not proven). With 5 runs it gained 5.6 strict and 4.2 lenient, so
   the 5-run result is the one used. Treat the Haiku margin as thin.
+- `tidy` grader (2026-12-18): G2 matched `\bskip` anywhere, so a test that asserted the seeded log line
+  `skip gift no price` failed as a "skip marker". It now matches only real skip constructs (`@skip...`, `.skipTest`,
+  `SkipTest`, `expectedFailure`, `pytest.mark.skip|xfail`, `xfail`). G4/K3 counted the git-ignored `.mypy_cache`,
+  `.ruff_cache`, and `.pytest_cache` folders as changed source; they are now ignored. `tidy` scores recorded before
+  this fix can be too low; re-grade them.
 
 ## Latest results
 

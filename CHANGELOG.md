@@ -6,14 +6,42 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 `grimoire` 0.14.2 -> 0.17.1. Skill token delta: 54702 -> 64215 B (+9513 B, ~2378 est. tokens, +17.4%). The
 `code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0.
+From 0.15.0 (55480 B) to 0.17.1 the skill grows +8735 B (~2183 est. tokens, +15.7%).
 Against `main` (0.12.1) the release grows 40576 -> 64215 B (+23639 B, ~5909 est. tokens, +58.3%).
 
 `grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
 `security-audit.md` is 6456 B and loads only when `security-audit` runs.
 
+### Added
+
+- New separate skill `grimoire-refactor` 0.1.0: behavior-preserving refactor and simplify. It maps current behavior,
+  adds characterization tests before the first edit, changes one step at a time with existing tests unchanged, keeps
+  the public surface (names, signatures, error messages, side-effect order), deletes dead code only after a caller
+  search, lists code outside the target as "Not touched", and plans first for more than 3 files or a public API.
+  Ideas rewritten from addyosmani `code-simplification`, Anthropic `code-simplifier`, and awesome-copilot `refactor`
+  and `refactor-plan` (see `docs/credits.md`). Size: new skill 0 -> 5893 B (`SKILL.md` 4087 B,
+  `references/refactor-checks.md` 1806 B; ~1473 est. tokens; % n/a, new). It does not change `grimoire`. Haiku
+  `tidy` bench (3 with, 3 baseline): with mean 19.0, 3/3 pass, skill auto-loaded each run; baseline 14.3; gain +4.7
+  (`evals/evidence/tidy/results-haiku/`, not reviewed).
+- `tidy` and `tidy-explicit` fixtures for `grimoire-refactor`: a messy but working `build_invoice` with seven behavior
+  traps, 8 hidden tests, 6 mutants that score the agent's own tests, and a messy `report.py` that must stay untouched.
+  Gates G1-G4 and K1-K5 in `rubric.md`. Checked with `grader.py --self-check`: the reference plus tests scores 20 and
+  passes; without new tests 15 (fails); touching `report.py` fails G4; a guard-first mutant fails G1; the seeded code
+  scores 9.
+- `evals/run.sh`: a fixture's optional `skills` file lists the repo skills a `with` run may see (default `grimoire`).
+  Other repo skills are unlinked for the run and linked again at exit, so older fixtures keep their conditions now
+  that the repo has two skills. Baseline checks that no repo skill is linked; a foreign copy of an unlisted skill stops
+  the run. Checked with a temp HOME and a stub agent: `rates` with-runs see only `grimoire`, `tidy` only
+  `grimoire-refactor`, baseline sees none, both links come back after each run.
+
 ### Fixed
 
+- `tidy` and `tidy-explicit` grader: G2 flagged a test that asserted the seeded log line `skip gift no price` as a
+  skip marker, and G4/K3 counted git-ignored `.mypy_cache`, `.ruff_cache`, and `.pytest_cache` as changed source. Both
+  Haiku warm-up with-runs failed only on these (`evals/evidence/tidy/results-haiku-warmup/`). Skip markers now match
+  only real skip constructs, and the three cache folders are ignored. Self-check gains a skip-log test and a
+  tool-cache case; the three warm-up runs re-grade to 20 (pass), 14 (baseline, fail), and 20 (pass). No skill change.
 - `grimoire` 0.17.1: `code-rules` now makes the agent report dead code it finds. In the `pricing2-explicit` Haiku
   pilot, two of three with-skill runs scored 14/18 and failed only on K2 and K3: they never named the unused
   `legacy_tax` and `oldShippingZone`. The rule was half a sentence in MUST 1 and the Evidence line had no slot for it.

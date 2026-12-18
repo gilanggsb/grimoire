@@ -5,7 +5,7 @@ Grimoire gives your AI coding agent good working habits: plan first, change only
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex%20%7C%20Antigravity-success.svg)](docs/installation.md#tested-compatibility)
 
-A skill is a folder of written rules that your agent reads when a task needs them. You install it once. Grimoire is one skill with nine sub-commands, and it works in Claude Code, OpenCode, Codex, and Antigravity.
+A skill is a folder of written rules that your agent reads when a task needs them. You install it once. Grimoire is one skill with nine sub-commands, plus a separate `grimoire-refactor` skill. Both work in Claude Code, OpenCode, Codex, and Antigravity.
 
 ## What problems does it fix?
 
@@ -89,6 +89,12 @@ Each row links to a short guide with a flow chart.
 | [`init`](docs/skills/init.md) | Creates the settings file for your project. |
 | [`clean`](docs/skills/clean.md) | Lists old plans and deletes only the ones you confirm. |
 | [`security-audit`](docs/skills/security-audit.md) | Reads your code and config for security flaws and lists them with fixes. Runs only by name. |
+
+## Separate skill
+
+| Skill | What it does for you |
+|---|---|
+| [`grimoire-refactor`](docs/skills/grimoire-refactor.md) | Refactors or simplifies working code, locks its behavior with tests first, and proves nothing changed. Not proven yet. |
 
 ## Does it work?
 

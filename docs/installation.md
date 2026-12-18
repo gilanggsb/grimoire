@@ -1,6 +1,6 @@
 # Installation
 
-Grimoire is one folder of files (`skills/grimoire`). You link or copy it into the folder where your agent looks for skills. Pick one of the three ways below.
+Grimoire is one folder of files per skill (`skills/grimoire`, and the separate `skills/grimoire-refactor`). You link or copy each one into the folder where your agent looks for skills. Pick one of the three ways below.
 
 ## 1-liner quick install
 
@@ -61,6 +61,8 @@ You can also install without symlinks and without a local git repository. Copy t
 - Claude Code: `cp -r skills/grimoire ~/.claude/skills/`
 - Codex and OpenCode: `cp -r skills/grimoire ~/.agents/skills/`
 - Antigravity: `cp -r skills/grimoire ~/.gemini/config/skills/` (a real copy, never a link)
+
+Copy `skills/grimoire-refactor` the same way if you want it.
 
 ## Tested compatibility
 
