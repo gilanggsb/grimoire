@@ -51,6 +51,8 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Changed
 
+- Docs: `docs/design/security-audit.md` is translated from Indonesian to English, like the rest of the repo. Content
+  is unchanged. No skill text changed: 0 B skill delta.
 - `secaudit2` graders: a finding written as a heading with a location line and bullets is now one finding. Before,
   each bullet started a new one, so the path and the key term landed apart and Sonnet baselines that found all 13
   flaws scored 0 and 2. A severity heading such as `## Critical` now applies to the findings under it, and a decoy is
