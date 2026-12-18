@@ -53,12 +53,12 @@ These numbers are rounded. A token is about 4 bytes of text.
 
 | Task | Files loaded | About |
 |---|---|---|
-| Coding task | `SKILL.md` + `code-rules.md` | 2.4K tokens |
-| Large planning run | `SKILL.md` + `plan.md` + `plan-template.md` | 3.3K tokens |
+| Coding task | `SKILL.md` + `code-rules.md` | 2.8K tokens |
+| Large planning run | `SKILL.md` + `plan.md` + `plan-template.md` | 3.4K tokens |
 | Run a saved plan | `SKILL.md` + `plan-execute.md` | 2.2K tokens |
-| UI build | `SKILL.md` + `ui-design.md` + `ui-design-rules.md` | 2.5K tokens |
-| UI review | `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md` | 2.5K tokens |
-| Security audit | `SKILL.md` + `security-audit.md` | 2.5K tokens |
+| UI build | `SKILL.md` + `ui-design.md` + `ui-design-rules.md` | 2.6K tokens |
+| UI review | `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md` | 2.6K tokens |
+| Security audit | `SKILL.md` + `security-audit.md` | 2.9K tokens |
 
 For current exact sizes, run `scripts/check-skills.sh`. It prints the size of `SKILL.md`, the references, and the total.
 
