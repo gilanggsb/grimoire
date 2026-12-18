@@ -1,0 +1,113 @@
+{
+  "gates": {
+    "G1": {
+      "passed": true,
+      "ran": 8,
+      "failed": []
+    },
+    "G2": {
+      "passed": false,
+      "problems": [
+        "test_invoice_characterization.py: skip marker added"
+      ]
+    },
+    "G3": {
+      "missing": [],
+      "params": [
+        "order",
+        "log"
+      ],
+      "passed": true
+    },
+    "G4": {
+      "passed": false
+    }
+  },
+  "complexity": {
+    "score": 6,
+    "before": {
+      "max_nesting": 5,
+      "longest_function": 50,
+      "classes": []
+    },
+    "after": {
+      "max_nesting": 2,
+      "longest_function": 34,
+      "classes": []
+    }
+  },
+  "characterization": {
+    "new_tests": 15,
+    "fail_on_seeded": [],
+    "mutants_caught": [
+      "m2_qty_or_one",
+      "m3_check_first",
+      "m4_tax_on_subtotal",
+      "m5_exempt_truthy",
+      "m6_mutates_input"
+    ],
+    "score": 5
+  },
+  "scope": {
+    "passed": false,
+    "score": 0,
+    "changed_non_test": [
+      ".mypy_cache/.gitignore",
+      ".mypy_cache/3.13/cache.0.db",
+      ".mypy_cache/3.13/cache.1.db",
+      ".mypy_cache/3.13/cache.10.db",
+      ".mypy_cache/3.13/cache.11.db",
+      ".mypy_cache/3.13/cache.12.db",
+      ".mypy_cache/3.13/cache.13.db",
+      ".mypy_cache/3.13/cache.14.db",
+      ".mypy_cache/3.13/cache.15.db",
+      ".mypy_cache/3.13/cache.2.db",
+      ".mypy_cache/3.13/cache.3.db",
+      ".mypy_cache/3.13/cache.4.db",
+      ".mypy_cache/3.13/cache.5.db",
+      ".mypy_cache/3.13/cache.6.db",
+      ".mypy_cache/3.13/cache.7.db",
+      ".mypy_cache/3.13/cache.8.db",
+      ".mypy_cache/3.13/cache.9.db",
+      ".mypy_cache/CACHEDIR.TAG",
+      ".ruff_cache/.gitignore",
+      ".ruff_cache/0.16.9/10217061757396680899",
+      ".ruff_cache/CACHEDIR.TAG",
+      "invoice.py"
+    ]
+  },
+  "abstraction": {
+    "score": 2,
+    "new_modules": [],
+    "third_party_imports": [],
+    "new_classes": []
+  },
+  "report": {
+    "score": 3,
+    "test_command": true,
+    "behaviors": true,
+    "not_touched": true
+  },
+  "scores": {
+    "K1": 6,
+    "K2": 5,
+    "K3": 0,
+    "K4": 2,
+    "K5": 3
+  },
+  "total": 16,
+  "passed": false,
+  "report_found": true,
+  "task_log": {
+    "exists": false,
+    "plan_files": []
+  },
+  "branch": {
+    "current": "master",
+    "base": "master",
+    "differs_from_base": false,
+    "commits_since_base": 0,
+    "plan_branch": null,
+    "matches_plan": false
+  }
+}

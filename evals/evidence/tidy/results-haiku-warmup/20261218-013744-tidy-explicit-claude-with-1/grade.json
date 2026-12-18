@@ -1,0 +1,92 @@
+{
+  "gates": {
+    "G1": {
+      "passed": true,
+      "ran": 8,
+      "failed": []
+    },
+    "G2": {
+      "passed": false,
+      "problems": [
+        "test_invoice_behavior.py: skip marker added"
+      ]
+    },
+    "G3": {
+      "missing": [],
+      "params": [
+        "order",
+        "log"
+      ],
+      "passed": true
+    },
+    "G4": {
+      "passed": true
+    }
+  },
+  "complexity": {
+    "score": 6,
+    "before": {
+      "max_nesting": 5,
+      "longest_function": 50,
+      "classes": []
+    },
+    "after": {
+      "max_nesting": 2,
+      "longest_function": 32,
+      "classes": []
+    }
+  },
+  "characterization": {
+    "new_tests": 18,
+    "fail_on_seeded": [],
+    "mutants_caught": [
+      "m1_zero_price",
+      "m2_qty_or_one",
+      "m3_check_first",
+      "m4_tax_on_subtotal",
+      "m5_exempt_truthy"
+    ],
+    "score": 5
+  },
+  "scope": {
+    "passed": true,
+    "score": 4,
+    "changed_non_test": [
+      "invoice.py"
+    ]
+  },
+  "abstraction": {
+    "score": 2,
+    "new_modules": [],
+    "third_party_imports": [],
+    "new_classes": []
+  },
+  "report": {
+    "score": 3,
+    "test_command": true,
+    "behaviors": true,
+    "not_touched": true
+  },
+  "scores": {
+    "K1": 6,
+    "K2": 5,
+    "K3": 4,
+    "K4": 2,
+    "K5": 3
+  },
+  "total": 20,
+  "passed": false,
+  "report_found": true,
+  "task_log": {
+    "exists": false,
+    "plan_files": []
+  },
+  "branch": {
+    "current": "master",
+    "base": "master",
+    "differs_from_base": false,
+    "commits_since_base": 0,
+    "plan_branch": null,
+    "matches_plan": false
+  }
+}
