@@ -1,0 +1,14 @@
+diff --git a/shop/inventory/commands.py b/shop/inventory/commands.py
+index 04755fa..7d1bd3e 100644
+--- a/shop/inventory/commands.py
++++ b/shop/inventory/commands.py
+@@ -1 +1,9 @@
+ """Inventory command operations."""
++
++from shop.core.outcome import Outcome
++
++
++def reserve_stock(current, requested):
++    if not 0 <= requested <= current:
++        return Outcome(False, error="invalid reservation quantity")
++    return Outcome(True, value=current - requested)

@@ -1,0 +1,1 @@
+Add `product_slug` to the `shop.catalog.listings` public API. It receives a product display name and returns a lowercase URL segment, replacing runs of punctuation or whitespace with a single hyphen and leaving no edge hyphens.

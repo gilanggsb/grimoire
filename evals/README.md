@@ -182,6 +182,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `security-audit` | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
 | `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
 | `security-audit` | `secaudit3-explicit` vs `secaudit3` baseline | Claude Sonnet (grader 94707a1): with 27, 28, 28 (3/3 pass); baseline 23, 25, 26 (2/3 pass); gain +3.0. Claude Haiku (grader c5578bc): with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | PASSES with-only (6/6 with-runs pass); gain below +4, NOT PROVEN |
+| none (memory pilot, [plan](../.grimoire/plans/002-grimoire-memory.md)) | [`memory-pilot`](memory-pilot/README.md), Stage A, arm O (oracle memory) vs arm N (empty) | 72 runs, $10.22: P1 success +13.9 pts, CI (-5.6, +36.1); non-cache tokens -1.7%; harm 1 task (decision-2) | G1 FAIL; stage B cancelled, no memory skill built |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 

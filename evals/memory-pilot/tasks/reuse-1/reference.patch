@@ -1,0 +1,12 @@
+diff --git a/shop/billing/tenders.py b/shop/billing/tenders.py
+index 2c76c1f..ba4e9d3 100644
+--- a/shop/billing/tenders.py
++++ b/shop/billing/tenders.py
+@@ -1 +1,7 @@
+ """Tender payment operations."""
++
++from shop.platform.commerce.math.proration import prorate_minor
++
++
++def split_tenders(total_cents, percentages):
++    return prorate_minor(total_cents, percentages)
