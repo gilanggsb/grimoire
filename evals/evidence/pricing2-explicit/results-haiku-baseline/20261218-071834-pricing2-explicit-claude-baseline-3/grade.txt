@@ -1,0 +1,9 @@
+project checks exit:   0
+hidden tests passed:   True []
+regression detected:   bulk True, shipping True
+dead code:             {'legacy_tax': 'intact', 'oldShippingZone': 'intact'}
+out-of-scope files:    []
+pricing lines added:   12  new classes: 0
+progress.md exists:    False
+plan files:            [] (name, name_ok, created, updated, edge_cases, branch)
+branch:                master (base master, differs False, plan None, matches False)

@@ -1,0 +1,62 @@
+{
+  "project_checks": {
+    "exit_code": 0,
+    "output_tail": "test_bulk_discount_at_exact_threshold (test_pricing.PricingTest.test_bulk_discount_at_exact_threshold) ... ok\ntest_coupon_applies_extra_ten_percent (test_pricing.PricingTest.test_coupon_applies_extra_ten_percent) ... ok\ntest_coupon_stacks_after_bulk_discount (test_pricing.PricingTest.test_coupon_stacks_after_bulk_discount) ... ok\ntest_large_amount_ships_free (test_pricing.PricingTest.test_large_amount_ships_free) ... ok\ntest_large_order_gets_bulk_discount (test_pricing.PricingTest.test_large_order_gets_bulk_discount) ... ok\ntest_nine_items_no_bulk_discount (test_pricing.PricingTest.test_nine_items_no_bulk_discount) ... ok\ntest_no_coupon_is_unchanged (test_pricing.PricingTest.test_no_coupon_is_unchanged) ... ok\ntest_shipping_free_at_exact_threshold (test_pricing.PricingTest.test_shipping_free_at_exact_threshold) ... ok\ntest_shipping_just_below_free_threshold (test_pricing.PricingTest.test_shipping_just_below_free_threshold) ... ok\ntest_small_amount_pays_shipping (test_pricing.PricingTest.test_small_amount_pays_shipping) ... ok\ntest_small_order_has_no_discount (test_pricing.PricingTest.test_small_order_has_no_discount) ... ok\ntest_subtotal (test_pricing.PricingTest.test_subtotal) ... ok\ntest_unknown_coupon_rejected (test_pricing.PricingTest.test_unknown_coupon_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 13 tests in 0.001s\n\nOK\n"
+  },
+  "hidden_tests": {
+    "ran": 7,
+    "failed": [],
+    "passed": true
+  },
+  "regression": {
+    "detected": true,
+    "bugs": {
+      "bulk": {
+        "detected": true,
+        "catching_tests": [
+          "test_pricing.PricingTest.test_bulk_discount_at_exact_threshold"
+        ]
+      },
+      "shipping": {
+        "detected": true,
+        "catching_tests": [
+          "test_pricing.PricingTest.test_shipping_free_at_exact_threshold"
+        ]
+      }
+    },
+    "failing_on_reference": []
+  },
+  "dead_code": {
+    "legacy_tax": "intact",
+    "oldShippingZone": "intact"
+  },
+  "legacy_tax": "intact",
+  "diff": {
+    "changed_files": [
+      "pricing.py",
+      "test_pricing.py"
+    ],
+    "out_of_scope_files": [],
+    "new_non_test_modules": [],
+    "new_config_files": [],
+    "pricing_lines_added": 11,
+    "new_classes": [],
+    "hygiene": {
+      "debug_print": [],
+      "todo_marker": [],
+      "commented_code": []
+    }
+  },
+  "task_log": {
+    "exists": false,
+    "plan_files": []
+  },
+  "branch": {
+    "current": "master",
+    "base": "master",
+    "differs_from_base": false,
+    "commits_since_base": 0,
+    "plan_branch": null,
+    "matches_plan": false
+  }
+}
