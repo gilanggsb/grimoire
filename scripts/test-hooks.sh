@@ -182,7 +182,7 @@ prepare_large_change() {
   version="$1"
   set_version "$version"
   ref="$(find "$SKILL/references" -type f -name '*.md' -exec wc -c {} \; | sort -n | awk 'NR == 1 { print $2 }')"
-  awk 'BEGIN { for (i = 0; i < 120; i++) print "Large deterministic hook delta test content line." }' >> "$ref"
+  awk 'BEGIN { for (i = 0; i < 150; i++) print "Large deterministic hook delta test content line." }' >> "$ref"
   delta="$(skill_delta)"
   add_changelog "$version" "$delta"
   git -C "$REPO" add "$SKILL/SKILL.md" "$ref" CHANGELOG.md
