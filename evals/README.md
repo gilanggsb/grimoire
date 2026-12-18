@@ -171,9 +171,10 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `debug` | `rates` (auto-trigger) | Skill loaded in 0 of 6 with-runs; Claude Sonnet and Haiku both NOT PROVEN; OpenCode +4.7 with 2/3 pass (2026-12-11) | NOT PROVEN |
 | `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
 | `code-rules` | `pricing-explicit` (names `code-rules`) | Claude Haiku baseline pilot 10, 12, 10 (mean 10.7/14), above the gate of 10; no with-runs | Closed: saturated on Haiku |
-| `code-rules` | `pricing2-explicit` (names `code-rules`) | not run yet; pre-registered pilot gate in its rubric | - |
+| `code-rules` | `pricing2-explicit` (names `code-rules`) | Claude Haiku, skill 0.16.1 (same `code-rules.md` as 0.17.1): with 18, 18, 17 (3/3 pass, skill loaded 3/3); baseline 11, 11, 11; gain +6.7. The 0.16.0 pilot had 2 of 3 with-runs at 14/18 (dead code never named). With and baseline runs are in git ([per-run evidence](evidence-pricing2.md)) | PROVEN on Haiku, explicit invocation only |
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
+| `task-log` | `handoff` v2 (auto-trigger, 2026-12-11) | OpenCode pilot, n=1: with FAIL 9 on skill 0.11.0, 0.14.0, and 0.14.1; baseline FAIL 6 | NOT PROVEN, closed before the full run |
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
@@ -181,10 +182,23 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `security-audit` | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
 | `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
 | `security-audit` | `secaudit3-explicit` vs `secaudit3` baseline | Claude Sonnet (grader 94707a1): with 27, 28, 28 (3/3 pass); baseline 23, 25, 26 (2/3 pass); gain +3.0. Claude Haiku (grader c5578bc): with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | PASSES with-only (6/6 with-runs pass); gain below +4, NOT PROVEN |
+| `grimoire-refactor` (separate skill) | `tidy` (auto-trigger) | Claude Haiku, skill 0.1.0, fixed grader: with 20, 17, 20 (3/3 pass, skill loaded 3/3); baseline 14, 14, 15 (0/3 pass); gain +4.7. Not reviewed | PROVEN on Haiku, one batch, not reviewed |
+| none (memory pilot, [plan](../.grimoire/plans/002-grimoire-memory.md)) | [`memory-pilot`](memory-pilot/README.md), Stage A, arm O (oracle memory) vs arm N (empty) | 72 runs, $10.22: P1 success +13.9 pts, CI (-5.6, +36.1); non-cache tokens -1.7%; harm 1 task (decision-2) | G1 FAIL; stage B cancelled, no memory skill built |
 
 The other sub-commands (`init`, `clean`) have no gain bench.
 
 Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2. `pricing-explicit` scores K1-K7 out of 14 and `pricing2-explicit` scores K1-K9 out of 18; both need a gain of at least 4.
+
+### `tidy` (2026-12-18, Claude Haiku, skill `grimoire-refactor` 0.1.0, not reviewed, 3 runs each)
+
+Graded with the fixed `tidy` grader (commit 3bebd8d). Evidence: [`evidence/tidy/results-haiku/`](evidence/tidy/results-haiku/README.md).
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire-refactor (auto-trigger) | 3/3 PASS (20, 17, 20) | 19.0 |
+| baseline | 0/3 PASS (14, 14, 15) | 14.3 |
+
+Gain +4.7: PROVEN on Haiku by the objective grader. The skill loaded on its own in all three with-runs. The gain is K2: with-runs added characterization tests that caught 5, 5, and 6 of 6 mutants; no baseline run added a test. `make bench-review` was not run, and this is one batch on one model. A warm-up `tidy-explicit` with-run scored 20/20 ([`evidence/tidy/results-haiku-warmup/`](evidence/tidy/results-haiku-warmup/README.md)).
 
 ### `secaudit3-explicit` (2026-12-17, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
 
@@ -392,6 +406,10 @@ Raw transcripts are not in git. The gains above come from the review scores of e
 | baseline | 0/3 PASS (8, 12, 9) | 0/3 |
 
 Gain +4.7, NOT PROVEN: the bar is 3/3 with-runs PASS. All six runs found the root cause (G1), so the gain comes from the regression test and the reproduce command (K4: with 3/3 full, baseline 0/3). The failed with-run reproduced with a command and added no test, which `debug` allows. No with-run named the same-pattern bug in `tax.py` (K5 0/3; baseline 1/3). Study closed.
+
+### `pricing2-explicit` (2026-12-18, Claude Haiku, skill `grimoire` 0.16.1, 3 with-runs)
+
+With 18, 18, 17 (mean 17.7/18), baseline 11, 11, 11 (mean 11.0, re-run and recorded in `evals/evidence/pricing2-explicit/results-haiku-baseline/`). Gain +6.7, 3/3 PASS: PROVEN. Every with-run named `legacy_tax` and `oldShippingZone` as unused and left them (K2, K3 2/2 each), the points the 0.16.0 with-runs lost. Run 3 lost one point on K9 (no evidence list). Per-run scores are in `evals/evidence-pricing2.md`.
 
 ### `pricing-explicit` baseline pilot (2026-12-17, Claude Haiku, 3 runs)
 

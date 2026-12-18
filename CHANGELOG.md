@@ -79,6 +79,16 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Changed
 
+- Docs synced with the repo and evals (no skill change, skill token delta 0 B). `evals/README.md` status table:
+  `pricing2-explicit` pilot, handoff v2 (closed), and the memory pilot (Stage A, G1 FAIL, no memory skill); the
+  `evals/memory-pilot/` study is now tracked. Install docs say the latest tag `v0.1.0` lags `development` and show
+  `--ref development`; `CONTRIBUTING.md` explains why `[0.1.1]` and `[0.2.0]` have no tag. Skill guides match their
+  references (debug, plan, security-audit, self-learn, code-rules). `docs/architecture.md` token estimates
+  recomputed; `docs/credits.md` adds `security-audit`. OpenCode `/grimoire` lists `security-audit`. The `tidy` Haiku
+  result for `grimoire-refactor` (+4.7, 3/3 pass, not reviewed) is now in its guide, `README.md`, and the status table.
+  `code-rules` `pricing2-explicit` on Haiku is PROVEN when named (with 18, 18, 17; baseline 11, 11, 11; +6.7), with
+  per-run evidence for with and baseline runs in `evals/evidence/pricing2-explicit/`. The baseline was re-run on
+  Haiku with no Grimoire skill linked (11, 11, 11, same as before) and its transcripts and verdicts are now in git.
 - `grimoire-refactor` 0.1.1 (was 0.1.0): loading `grimoire` `code-rules` is now step 1, an explicit action, not a
   passive line under the title. Probe (1 run each, Claude Code): before, 0/3 runs loaded `code-rules`; after, both
   runs where `grimoire-refactor` triggered (Sonnet, Haiku with the skill named) loaded `grimoire` and read

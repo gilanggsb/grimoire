@@ -41,6 +41,14 @@ Grill mode combines and rewrites (no copied text) ideas from five interview skil
 - [anthropics/claude-plugins-official `code-simplifier`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier) (Apache-2.0): keep behavior exact, default to recently changed code, no nested ternaries or dense one-liners.
 - [github/awesome-copilot `refactor` and `refactor-plan`](https://github.com/github/awesome-copilot/tree/main/skills/refactor-plan) (MIT): small steps with a test run after each, add tests first when there are none, a phased plan with checks and rollback for large refactors.
 
+## `security-audit`
+
+`security-audit` takes ideas, not text, from three sources and rewrites them in its own words. Grimoire adds the explicit-only trigger, the source-to-sink trace with an attempt to disprove each finding, the same-pattern search, the single overwritten report file, and a benchmark fixture.
+
+- Cloudflare's security-audit skill.
+- Trail of Bits skills.
+- Anthropic's security review action.
+
 ## License
 
 Grimoire is MIT. See [`LICENSE`](../LICENSE).

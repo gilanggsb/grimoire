@@ -69,13 +69,14 @@ Also left out: after 3 failed attempts at one goal, the agent stops, shows the o
 - No check made to pass by weakening it: no skipped tests, lowered thresholds, new suppressions, or `--no-verify` without your approval.
 - The agent stays out of `.env` and credential files unless the task needs them, and never shows a secret value.
 - UI components only render and handle events; data fetching and business rules stay in your service, hook, or store layer.
-- A closing report with `Commands run`, `Results`, and `Not run` with a reason. The agent never claims a check passed without its output.
+- No added debug code, dead code, or commented-out code. Unused names the agent finds in touched files stay in place and are listed.
+- A closing report with `Commands run`, `Results`, `Not run` with a reason, and `Dead code`. The agent never claims a check passed without its output.
 - In a review: changes requested for any broken MUST rule, and notes only for SHOULD issues.
 
 ## Limits
 
 - The rules lean toward caution over speed. For a trivial task the agent uses judgment.
-- Benchmark status: NOT PROVEN. The `pricing` test showed a small gain on Claude Haiku, not proven. Most of it came from Grimoire's own plan and progress formats, not from better code. The review tests showed no proven gain. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+- Benchmark status: PROVEN on Claude Haiku when you call it by name. On `pricing2-explicit` (two seeded bugs, two unused functions, scored out of 18), every run with the skill passed: 17.7 against 11.0 without it, a gain of +6.7 over 3 runs each. With the skill the agent wrote a failing test before each fix and named the unused functions without deleting them. Without naming the skill, the `pricing` test showed a small gain on Claude Haiku, not proven. Most of it came from Grimoire's own plan and progress formats, not from better code. The review tests showed no proven gain. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 

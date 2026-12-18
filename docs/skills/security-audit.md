@@ -13,7 +13,7 @@ Skip it if you want a penetration test of a running server, URL, or account. Tha
 - "Run grimoire security-audit on this repo."
 - "Use grimoire security-audit on the changes in this branch."
 
-Call it by name: `/grimoire security-audit` in Claude Code and OpenCode, `$grimoire security-audit` in Codex. It never auto-triggers. A normal diff review that touches login, input handling, dependencies, or deploy config ends with a one-line offer to run it.
+Call it by name: `/grimoire security-audit` in Claude Code and OpenCode, `$grimoire security-audit` in Codex. It never auto-triggers. A normal diff review that touches authentication, authorization, input handling, dependencies, or deploy config ends with a one-line offer to run it.
 
 ## How it works
 

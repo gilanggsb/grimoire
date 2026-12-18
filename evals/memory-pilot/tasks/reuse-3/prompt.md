@@ -1,0 +1,1 @@
+Add `delivery_due_date` to the `shop.shipping.due_dates` public API. It receives a starting date, a non-negative number of working days, and an optional set of closed dates. Return the due date after skipping Saturdays, Sundays, and closed dates.

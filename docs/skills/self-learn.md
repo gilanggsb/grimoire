@@ -63,7 +63,7 @@ flowchart TD
 
 - `.grimoire/learnings.md`: the lessons, in ID order (`L01`, `L02`, ...). Each has a short title, `scope`, `rule`, `why`, and an optional `check` command. At most 5 lines per entry and 30 entries.
 - `.grimoire/learnings-stats.md`: how often each lesson was used. Personal, so it is added to `.gitignore`. At most 30 lines.
-- Commands: `list` (one line per lesson), `forget <ID>` (asks once, then deletes), `review` (finds stale, duplicate, and old entries, and proposes moving stable ones into `AGENTS.md`). `review` changes nothing without your yes.
+- Commands: `add` (drafts an entry from your words), `list` (one line per lesson), `forget <ID>` (asks once, then deletes), `review` (finds stale, duplicate, and old entries, and proposes moving stable ones into `AGENTS.md`). `review` changes nothing without your yes.
 
 ## Limits
 

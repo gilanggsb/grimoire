@@ -61,7 +61,7 @@ flowchart TD
 
 ## What you get
 
-- A report with these labels: Symptom, Reproduce, Cause, Fix, Evidence. Production bugs also get Impact. A case file also lists Files.
+- A report with these labels: Symptom, Reproduce, Cause, Fix, Same pattern, Evidence. Production bugs also get Impact. A case file also lists Files.
 - Reproduce steps you can run without the agent, with real commands. For a UI bug it gives the click path too.
 - A case file in `.grimoire/debug/YYYY-MM-DD-<slug>.md`, at most 15 lines, for flaky, order-dependent, cross-module, and production bugs. At most 20 are kept. A trivial bug needs only its regression test.
 - A fix for the root cause. If only a symptom fix is possible, it is labeled a workaround and the real cause is named.
