@@ -4,7 +4,7 @@
 
 A skill is a folder of plain text files that tells an AI agent how to do one kind of job. The agent first sees only a short description. It reads the full rules only when your request matches that description.
 
-Grimoire is one skill, `grimoire`, with eight sub-commands. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
+Grimoire is one skill, `grimoire`, with eight sub-commands, plus a separate `grimoire-refactor` skill. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
 
 ## The two-tier router
 

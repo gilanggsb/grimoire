@@ -13,19 +13,22 @@
 # last argument), e.g. AGENT_CMD="claude -p --model sonnet".
 # Claude runs ignore user config (--setting-sources project, auto memory off)
 # and use BENCH_MODEL (default: sonnet) and BENCH_EFFORT (default: the
-# model's own, i.e. no --effort flag), e.g. BENCH_EFFORT=high. In mode "with", the skill is copied
-# into the workdir (.claude/skills/grimoire) and git-excluded from the diff.
+# model's own, i.e. no --effort flag), e.g. BENCH_EFFORT=high. In mode "with", the skills are copied
+# into the workdir (.claude/skills/<skill>) and git-excluded from the diff.
 # OpenCode runs ignore user config: XDG_CONFIG_HOME points to a temp dir
 # (auth stays in XDG_DATA_HOME), OPENCODE_DISABLE_CLAUDE_CODE=1, and --standalone
 # (the background service would keep the real config). The temp config keeps
 # only the "provider"/"providers" block of ~/.config/opencode/opencode.json[c] (override:
 # OPENCODE_BENCH_PROVIDERS_FROM=<path>), so custom providers work. Provider env
 # vars such as API keys ("{env:NAME}") must be set in the environment. Model: OPENCODE_MODEL
-# (default: opencode's default). In mode "with", the skill is copied into
-# .opencode/skills/grimoire and git-excluded from the diff.
+# (default: opencode's default). In mode "with", the skills are copied into
+# .opencode/skills/<skill> and git-excluded from the diff.
 # Antigravity runs (tool "agy", alias "antigravity") skip permission prompts (temp workdir) and use AGY_MODEL (default: agy's default), e.g. AGY_MODEL=gemini-2.5-pro.
-# In mode "with", the skill is copied into .agents/skills/grimoire and git-excluded
+# In mode "with", the skills are copied into .agents/skills/<skill> and git-excluded
 # from the diff.
+# Skills: a fixture's optional `skills` file lists the repo skills a "with" run
+# may see, one per line (default: grimoire). Other repo skills are unlinked for
+# the run and linked again at exit, so each fixture keeps its own conditions.
 set -euo pipefail
 
 repo="$(cd "$(dirname "$0")/.." && pwd)"
@@ -40,7 +43,17 @@ if [ "$mode" = baseline ] && [ -f "$fixture_dir/with-only" ]; then
   echo "Skipping baseline: fixture '$fixture' is marked with-only; run it in 'with' mode." >&2
   exit 0
 fi
-skill_links=("$HOME/.claude/skills/grimoire" "$HOME/.agents/skills/grimoire" "$HOME/.gemini/config/skills/grimoire")
+skill_dirs=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.gemini/config/skills")
+bench_skills=(grimoire)
+if [ -f "$fixture_dir/skills" ]; then
+  mapfile -t bench_skills < <(grep -v '^[[:space:]]*\(#\|$\)' "$fixture_dir/skills" | tr -d '[:space:]')
+fi
+repo_skills=()
+for dir in "$repo"/skills/*/; do repo_skills+=("$(basename "$dir")"); done
+for name in "${bench_skills[@]}"; do
+  [ -f "$repo/skills/$name/SKILL.md" ] || { echo "Unknown skill in $fixture_dir/skills: $name" >&2; exit 2; }
+done
+listed() { local name; for name in "${bench_skills[@]}"; do [ "$name" = "$1" ] && return 0; done; return 1; }
 
 bench_model="${BENCH_MODEL:-sonnet}"
 bench_effort="${BENCH_EFFORT:-}"
@@ -79,51 +92,69 @@ if [ "$tool" = agy ] && [ -z "${AGENT_CMD:-}" ]; then
   fi
 fi
 
-# copy_skill <dest-subdir>: real copy of the skill into the workdir, git-excluded.
+# copy_skill <dest-subdir>: real copy of the fixture's skills into the workdir, git-excluded.
 copy_skill() {
+  local name
   mkdir -p "$wd/$1"
-  cp -R "$repo/skills/grimoire" "$wd/$1/grimoire"
+  for name in "${bench_skills[@]}"; do cp -R "$repo/skills/$name" "$wd/$1/$name"; done
   echo "/${1%%/*}/" >> "$wd/.git/info/exclude"
 }
 
-skill_src="$(realpath "$repo/skills/grimoire")"
-# True for a link to this repo's skill, or for a real copy (install.sh makes one
-# for Antigravity) whose .grimoire-source marker names this repo's skill and
-# whose files match it now. A stale or foreign copy is rejected.
+# points_here <path> <skill>: true for a link to this repo's skill, or for a real
+# copy (install.sh makes one for Antigravity) whose .grimoire-source marker names
+# this repo's skill and whose files match it now. A stale or foreign copy is rejected.
 points_here() {
+  local src
+  src="$(realpath "$repo/skills/$2")"
   if [ -L "$1" ]; then
-    [ "$(realpath "$1" 2>/dev/null)" = "$skill_src" ]
+    [ "$(realpath "$1" 2>/dev/null)" = "$src" ]
   else
     [ -d "$1" ] && [ -f "$1/.grimoire-source" ] && [ ! -L "$1/.grimoire-source" ] \
-      && [ "$(head -n 1 "$1/.grimoire-source")" = "$skill_src" ] \
-      && diff -rq -x .grimoire-source "$skill_src" "$1" >/dev/null 2>&1
+      && [ "$(head -n 1 "$1/.grimoire-source")" = "$src" ] \
+      && diff -rq -x .grimoire-source "$src" "$1" >/dev/null 2>&1
   fi
 }
 
 was_installed=false
-for link in "${skill_links[@]}"; do points_here "$link" && was_installed=true; done
+for dir in "${skill_dirs[@]}"; do
+  for name in "${repo_skills[@]}"; do points_here "$dir/$name" "$name" && was_installed=true; done
+done
 
 case "$mode" in
   with)
     "$repo/install.sh" >/dev/null
-    for link in "${skill_links[@]}"; do
-      if ! points_here "$link"; then
-        echo "Error: $link is not this repo's skill, so the run would not test this version." >&2
-        echo "Remove it (or install from this clone) and retry." >&2
-        exit 1
-      fi
+    trap '"$repo/install.sh" >/dev/null' EXIT
+    for dir in "${skill_dirs[@]}"; do
+      for name in "${repo_skills[@]}"; do
+        path="$dir/$name"
+        if listed "$name"; then
+          if ! points_here "$path" "$name"; then
+            echo "Error: $path is not this repo's skill, so the run would not test this version." >&2
+            echo "Remove it (or install from this clone) and retry." >&2
+            exit 1
+          fi
+        elif points_here "$path" "$name"; then
+          rm -rf "$path"
+        elif [ -e "$path" ] || [ -L "$path" ]; then
+          echo "Error: $path exists (installed from another place), but fixture '$fixture' must not see it." >&2
+          echo "Move it out of the way and retry." >&2
+          exit 1
+        fi
+      done
     done
     ;;
   baseline)
     "$repo/install.sh" --uninstall >/dev/null
     # Put this repo's links back afterwards if they were there before.
     if $was_installed; then trap '"$repo/install.sh" >/dev/null' EXIT; fi
-    for link in "${skill_links[@]}"; do
-      if [ -e "$link" ] || [ -L "$link" ]; then
-        echo "Error: $link still exists (installed from another place), so baseline would still use Grimoire." >&2
-        echo "Move it out of the way for the baseline runs and retry." >&2
-        exit 1
-      fi
+    for dir in "${skill_dirs[@]}"; do
+      for name in "${repo_skills[@]}"; do
+        if [ -e "$dir/$name" ] || [ -L "$dir/$name" ]; then
+          echo "Error: $dir/$name still exists (installed from another place), so baseline would still see it." >&2
+          echo "Move it out of the way for the baseline runs and retry." >&2
+          exit 1
+        fi
+      done
     done
     ;;
   *) echo "Unknown mode: $mode (with, baseline)" >&2; exit 2 ;;

@@ -6,6 +6,27 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 `grimoire` 0.14.2 -> 0.15.0. Skill token delta: 54702 -> 55480 B (+778 B, ~194 est. tokens, +1.4%).
 
+### Added
+
+- New separate skill `grimoire-refactor` 0.1.0: behavior-preserving refactor and simplify. It maps current behavior,
+  adds characterization tests before the first edit, changes one step at a time with existing tests unchanged, keeps
+  the public surface (names, signatures, error messages, side-effect order), deletes dead code only after a caller
+  search, lists code outside the target as "Not touched", and plans first for more than 3 files or a public API.
+  Ideas rewritten from addyosmani `code-simplification`, Anthropic `code-simplifier`, and awesome-copilot `refactor`
+  and `refactor-plan` (see `docs/credits.md`). Size: new skill 0 -> 5893 B (`SKILL.md` 4087 B,
+  `references/refactor-checks.md` 1806 B; ~1473 est. tokens; % n/a, new). `grimoire` is unchanged (55480 B), so its
+  results stay valid. Not benchmarked yet.
+- `tidy` and `tidy-explicit` fixtures for `grimoire-refactor`: a messy but working `build_invoice` with seven behavior
+  traps, 8 hidden tests, 6 mutants that score the agent's own tests, and a messy `report.py` that must stay untouched.
+  Gates G1-G4 and K1-K5 in `rubric.md`. Checked with `grader.py --self-check`: the reference plus tests scores 20 and
+  passes; without new tests 15 (fails); touching `report.py` fails G4; a guard-first mutant fails G1; the seeded code
+  scores 9.
+- `evals/run.sh`: a fixture's optional `skills` file lists the repo skills a `with` run may see (default `grimoire`).
+  Other repo skills are unlinked for the run and linked again at exit, so older fixtures keep their conditions now
+  that the repo has two skills. Baseline checks that no repo skill is linked; a foreign copy of an unlisted skill stops
+  the run. Checked with a temp HOME and a stub agent: `rates` with-runs see only `grimoire`, `tidy` only
+  `grimoire-refactor`, baseline sees none, both links come back after each run.
+
 ### Fixed
 
 - `grimoire` 0.15.0: `task-log` hand-off notes now keep the user's requirements for open steps. In the `handoff` v2

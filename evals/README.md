@@ -20,6 +20,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `rates` | `debug` sub-command: find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. The prompt does not name the skill, so it tests auto-trigger. |
 | `rates-explicit` | Same workdir and rubric as `rates`, but the prompt first asks for the `grimoire` skill's `debug` sub-command. Run in `with` mode only (`with-only`). Compare against `rates` baseline runs. |
 | `init` | Project initialization. This is a with-only fixture. |
+| `tidy` | `grimoire-refactor` skill: refactor a messy but working `build_invoice` without changing behavior. Hidden tests cover seven traps (zero price, qty 0, log order, per-line rounding, `exempt == True`, error text, no input mutation); the agent's own tests are scored by how many of six mutants they catch. A messy `report.py` must stay untouched. The prompt does not name the skill. Uses a `skills` file. |
+| `tidy-explicit` | Same workdir and rubric as `tidy`, but the prompt asks for the `grimoire-refactor` skill. Run in `with` mode only (`with-only`). Compare against `tidy` baseline runs. |
 
 Each fixture directory contains `workdir/` source material, `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
 
@@ -30,6 +32,10 @@ Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to th
 ### Two-phase fixtures
 
 A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders`, `lifecycle`, `handoff`, and `learn` use this; `lifecycle` also cancels a piece of work in phase 2.
+
+### Skills per fixture
+
+A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`.
 
 ### With-only fixtures
 

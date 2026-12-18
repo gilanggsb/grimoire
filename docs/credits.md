@@ -31,6 +31,14 @@ Grill mode combines and rewrites (no copied text) ideas from five interview skil
 - [vercel-labs/web-interface-guidelines](https://github.com/vercel-labs/web-interface-guidelines) (MIT): forms, focus, keyboard, touch targets, reduced motion, URL state, optimistic updates with Undo.
 - [nextlevelbuilder/ui-ux-pro-max-skill](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) (MIT): breakpoint checks, WCAG AA contrast, one SVG icon set, wrap instead of clip.
 
+## `grimoire-refactor`
+
+`grimoire-refactor` combines and rewrites (no copied text) ideas from three refactor skills. Grimoire adds the behavior map, characterization tests before the first edit, the rule that existing tests stay unchanged, the dead-code caller search, the "Not touched" list, and a benchmark fixture.
+
+- [addyosmani/agent-skills `code-simplification`](https://github.com/addyosmani/agent-skills/blob/main/skills/code-simplification/SKILL.md) (MIT): understand before you touch code, readability over fewer lines, keep comments that say why, one change at a time.
+- [anthropics/claude-plugins-official `code-simplifier`](https://github.com/anthropics/claude-plugins-official/tree/main/plugins/code-simplifier) (Apache-2.0): keep behavior exact, default to recently changed code, no nested ternaries or dense one-liners.
+- [github/awesome-copilot `refactor` and `refactor-plan`](https://github.com/github/awesome-copilot/tree/main/skills/refactor-plan) (MIT): small steps with a test run after each, add tests first when there are none, a phased plan with checks and rollback for large refactors.
+
 ## License
 
 Grimoire is MIT. See [`LICENSE`](../LICENSE).
