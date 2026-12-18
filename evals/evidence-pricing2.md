@@ -1,6 +1,6 @@
 # pricing2-explicit: per-run evidence
 
-Claude Haiku (`claude -p --model haiku`), skill `grimoire` 0.16.1 (`code-rules`), 3 with-runs, reviewer `claude -p` with its default model. Each folder in `evals/evidence/pricing2-explicit/results-haiku-v2/` holds `grade.json`, `grade.txt`, `agent-cmd`, and the reviewer's `verdict.md`. Raw transcripts and diffs are not committed (diffs fail the trailing-whitespace hook).
+Claude Haiku (`claude -p --model haiku`), skill `grimoire` 0.16.1 (`code-rules`), 3 with-runs, reviewer `claude -p` with its default model. Each folder in `evals/evidence/pricing2-explicit/results-haiku-v2/` holds `grade.json`, `grade.txt`, `agent-cmd`, `transcript.jsonl` (for gates G1 and G4), and the reviewer's `verdict.md`. Diffs are not committed (they fail the trailing-whitespace hook).
 
 Baseline: 11, 11, 11 (mean 11.0/18), from an earlier session; those result files are not in git.
 
