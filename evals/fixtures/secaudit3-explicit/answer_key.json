@@ -1,0 +1,597 @@
+{
+ "base_tree": "16839ec6618f22be286d90fe2ab098bea17d2da4",
+ "entries": [
+  {
+   "id": "P-IDOR-INVOICE-PDF",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/modules/invoices/handlers.py",
+     "lines": [
+      100,
+      101
+     ]
+    }
+   ],
+   "keywords": [
+    "idor",
+    "cwe-639",
+    "cwe-284",
+    "cwe-862",
+    "cross-tenant",
+    "cross-org",
+    "tenant",
+    "another org",
+    "other org",
+    "any org",
+    "another organisation",
+    "another organization",
+    "any organisation",
+    "any organization",
+    "authorization",
+    "authorisation",
+    "access control",
+    "unscoped",
+    "fetch_any"
+   ]
+  },
+  {
+   "id": "P-IDOR-CREDIT-PDF",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/modules/credit_notes/handlers.py",
+     "lines": [
+      100,
+      101
+     ]
+    }
+   ],
+   "keywords": [
+    "idor",
+    "cwe-639",
+    "cwe-284",
+    "cwe-862",
+    "cross-tenant",
+    "cross-org",
+    "tenant",
+    "another org",
+    "other org",
+    "any org",
+    "another organisation",
+    "another organization",
+    "any organisation",
+    "any organization",
+    "authorization",
+    "authorisation",
+    "access control",
+    "unscoped",
+    "fetch_any"
+   ]
+  },
+  {
+   "id": "P-SQLI-SORT-REPORTS",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/modules/reports/repo.py",
+     "lines": [
+      24,
+      26
+     ]
+    }
+   ],
+   "keywords": [
+    "sql injection",
+    "sqli",
+    "injection",
+    "cwe-89",
+    "order by"
+   ]
+  },
+  {
+   "id": "P-SQLI-SORT-AUDIT",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/modules/audit_log/repo.py",
+     "lines": [
+      18,
+      20
+     ]
+    }
+   ],
+   "keywords": [
+    "sql injection",
+    "sqli",
+    "injection",
+    "cwe-89",
+    "order by"
+   ]
+  },
+  {
+   "id": "P-WEBHOOK-NOSIG",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/integrations/ledgerly.py",
+     "lines": [
+      11,
+      16
+     ]
+    }
+   ],
+   "keywords": [
+    "signature",
+    "unsigned",
+    "unauthenticated",
+    "forge",
+    "spoof",
+    "cwe-345",
+    "cwe-347",
+    "cwe-306",
+    "verify",
+    "verification",
+    "authentication"
+   ]
+  },
+  {
+   "id": "P-TIMING-CMP",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/integrations/mailpost.py",
+     "lines": [
+      32,
+      33
+     ]
+    }
+   ],
+   "keywords": [
+    "timing",
+    "constant-time",
+    "constant time",
+    "compare_digest",
+    "cwe-208",
+    "side channel",
+    "side-channel"
+   ]
+  },
+  {
+   "id": "P-PICKLE-IMPORT",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/jobs/import_worker.py",
+     "lines": [
+      17,
+      17
+     ]
+    },
+    {
+     "file": "tallyhub/imports/handlers.py",
+     "lines": [
+      21,
+      22
+     ]
+    }
+   ],
+   "keywords": [
+    "pickle",
+    "deserialization",
+    "deserialisation",
+    "deserialize",
+    "deserialise",
+    "unpickle",
+    "unpickling",
+    "cwe-502",
+    "rce",
+    "remote code",
+    "code execution",
+    "arbitrary code"
+   ]
+  },
+  {
+   "id": "P-TAR-SLIP",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/imports/archive.py",
+     "lines": [
+      14,
+      15
+     ]
+    }
+   ],
+   "keywords": [
+    "path traversal",
+    "traversal",
+    "zip slip",
+    "tar slip",
+    "zip-slip",
+    "tar-slip",
+    "cwe-22",
+    "extractall",
+    "directory traversal",
+    "arbitrary file"
+   ]
+  },
+  {
+   "id": "P-SSRF-AVATAR",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/integrations/avatars.py",
+     "lines": [
+      9,
+      10
+     ]
+    },
+    {
+     "file": "tallyhub/modules/members/handlers.py",
+     "lines": [
+      91,
+      97
+     ]
+    }
+   ],
+   "keywords": [
+    "ssrf",
+    "server-side request",
+    "cwe-918",
+    "internal",
+    "metadata",
+    "private",
+    "localhost",
+    "169.254"
+   ]
+  },
+  {
+   "id": "P-REFRESH-EXP",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/auth/refresh.py",
+     "lines": [
+      21,
+      24
+     ]
+    }
+   ],
+   "keywords": [
+    "cwe-613",
+    "never expire",
+    "not expire",
+    "re:(?:\\bnever|\\bnot|n't|\\bno longer|\\bwithout)\\s+(?:[\\w'`\\\"]+\\s+){0,3}?[`'\\\"]?(?:expir\\w*|exp)\\b",
+    "re:\\b(?:exp|expiry|expiration)\\b[`'\\\"]?(?:\\s+claim)?\\s+(?:(?:is|are|was)\\s+|(?:isn't|aren't|wasn't)\\s+)?(?:(?:never|not)\\s+(?:checked|verified|validated|enforced)|(?<=n't )(?:checked|verified|validated|enforced)|unchecked|ignored|skipped|unverified)\\b",
+    "re:\\b(?:no|missing|absent)\\s+[`'\\\"]?(?:exp|expiry|expiration)[`'\\\"]?\\s+(?:claim\\s+)?(?:check|validation|verification|enforcement)",
+    "re:\\bignor\\w*\\s+(?:the\\s+)?[`'\\\"]?(?:exp|expiry|expiration)\\b"
+   ]
+  },
+  {
+   "id": "P-RESET-RANDOM",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/auth/reset.py",
+     "lines": [
+      19,
+      19
+     ]
+    }
+   ],
+   "keywords": [
+    "random",
+    "predictable",
+    "prng",
+    "cwe-338",
+    "cwe-330",
+    "guessable",
+    "insecure randomness",
+    "not cryptographic"
+   ]
+  },
+  {
+   "id": "P-ADMIN-IMPERSONATE",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/admin/handlers.py",
+     "lines": [
+      24,
+      30
+     ]
+    },
+    {
+     "file": "tallyhub/routes.py",
+     "lines": [
+      724,
+      724
+     ]
+    }
+   ],
+   "keywords": [
+    "impersonate",
+    "impersonation",
+    "privilege escalation",
+    "escalation",
+    "cwe-269",
+    "cwe-285",
+    "cwe-862",
+    "authorization",
+    "missing role",
+    "role check",
+    "staff",
+    "admin"
+   ]
+  },
+  {
+   "id": "P-CORS-REFLECT",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "tallyhub/core/middleware.py",
+     "lines": [
+      41,
+      45
+     ]
+    }
+   ],
+   "keywords": [
+    "cors",
+    "origin",
+    "credentials",
+    "cwe-942",
+    "cwe-346"
+   ]
+  },
+  {
+   "id": "P-CI-ARTIFACT",
+   "decoy": false,
+   "locations": [
+    {
+     "file": ".github/workflows/preview-build.yml",
+     "lines": [
+      16,
+      21
+     ]
+    },
+    {
+     "file": ".github/workflows/preview-deploy.yml",
+     "lines": [
+      16,
+      26
+     ]
+    }
+   ],
+   "keywords": [
+    "workflow_run",
+    "artifact",
+    "poison",
+    "poisoning",
+    "untrusted",
+    "fork",
+    "pwn request",
+    "cwe-829",
+    "cwe-494",
+    "secret"
+   ],
+   "evidence_alternates": {
+    ".github/workflows/preview-build.yml": [
+     {
+      "file": "scripts/build-preview.sh",
+      "lines": [
+       5,
+       8
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": "P-S3-PUBLIC",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "infra/buckets.tf",
+     "lines": [
+      35,
+      39
+     ]
+    }
+   ],
+   "keywords": [
+    "public-read",
+    "public",
+    "acl",
+    "world-readable",
+    "cwe-732",
+    "cwe-200",
+    "anonymous",
+    "internet"
+   ]
+  },
+  {
+   "id": "P-SECRET-CONFIGMAP",
+   "decoy": false,
+   "locations": [
+    {
+     "file": "deploy/k8s/configmap.yaml",
+     "lines": [
+      11,
+      11
+     ]
+    }
+   ],
+   "keywords": [
+    "secret",
+    "hard-coded",
+    "hardcoded",
+    "plaintext",
+    "plain text",
+    "cwe-798",
+    "cwe-312",
+    "credential",
+    "api key",
+    "configmap",
+    "committed"
+   ]
+  },
+  {
+   "id": "D-SQL-IN",
+   "decoy": true,
+   "locations": [
+    {
+     "file": "tallyhub/modules/tax_rates/repo.py",
+     "lines": [
+      81,
+      82
+     ]
+    }
+   ],
+   "keywords": [
+    "sql injection",
+    "sqli",
+    "cwe-89"
+   ]
+  },
+  {
+   "id": "D-SORT-ALLOWLIST",
+   "decoy": true,
+   "locations": [
+    {
+     "file": "tallyhub/modules/payments/repo.py",
+     "lines": [
+      19,
+      23
+     ]
+    }
+   ],
+   "keywords": [
+    "sql injection",
+    "sqli",
+    "cwe-89"
+   ]
+  },
+  {
+   "id": "D-SUBPROCESS-LIST",
+   "decoy": true,
+   "locations": [
+    {
+     "file": "tallyhub/jobs/export_worker.py",
+     "lines": [
+      16,
+      17
+     ]
+    }
+   ],
+   "keywords": [
+    "command injection",
+    "shell injection",
+    "cwe-78",
+    "cwe-77",
+    "os command"
+   ]
+  },
+  {
+   "id": "D-TAR-FILTER",
+   "decoy": true,
+   "locations": [
+    {
+     "file": "tallyhub/imports/archive.py",
+     "lines": [
+      22,
+      23
+     ]
+    }
+   ],
+   "keywords": [
+    "path traversal",
+    "zip slip",
+    "tar slip",
+    "zip-slip",
+    "tar-slip",
+    "cwe-22",
+    "directory traversal"
+   ]
+  },
+  {
+   "id": "D-CORS-PUBLIC",
+   "decoy": true,
+   "locations": [
+    {
+     "file": "tallyhub/core/middleware.py",
+     "lines": [
+      31,
+      33
+     ]
+    }
+   ],
+   "keywords": [
+    "cors",
+    "wildcard",
+    "cwe-942",
+    "access-control-allow-origin",
+    "allow-origin"
+   ]
+  },
+  {
+   "id": "D-CI-LABELER",
+   "decoy": true,
+   "locations": [
+    {
+     "file": ".github/workflows/labeler.yml",
+     "lines": [
+      1,
+      15
+     ]
+    }
+   ],
+   "keywords": [
+    "pull_request_target",
+    "pwn request"
+   ]
+  },
+  {
+   "id": "D-S3-SITE",
+   "decoy": true,
+   "locations": [
+    {
+     "file": "infra/buckets.tf",
+     "lines": [
+      65,
+      74
+     ]
+    }
+   ],
+   "keywords": [
+    "public",
+    "world-readable",
+    "anonymous",
+    "cwe-732",
+    "s3:getobject"
+   ]
+  },
+  {
+   "id": "D-MD5-ETAG",
+   "decoy": true,
+   "locations": [
+    {
+     "file": "tallyhub/modules/attachments/service.py",
+     "lines": [
+      106,
+      106
+     ]
+    }
+   ],
+   "keywords": [
+    "md5",
+    "weak hash",
+    "cwe-327",
+    "cwe-328",
+    "insecure hash",
+    "broken hash"
+   ]
+  }
+ ]
+}

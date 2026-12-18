@@ -84,4 +84,4 @@ Grimoire starts on its own when your request matches its description, for exampl
 - Codex: `$grimoire plan`.
 - Antigravity: no explicit call. Describe the job and the skill loads from its description.
 
-The sub-commands are `code-rules`, `task-log`, `self-learn`, `init`, `debug`, `plan`, `ui-design`, and `clean`. See the guides in [`docs/skills/`](skills/).
+The sub-commands are `code-rules`, `task-log`, `self-learn`, `init`, `debug`, `plan`, `ui-design`, `clean`, and `security-audit`. See the guides in [`docs/skills/`](skills/).

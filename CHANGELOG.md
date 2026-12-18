@@ -6,6 +6,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 `grimoire` 0.14.2 -> 0.15.0. Skill token delta: 54702 -> 55480 B (+778 B, ~194 est. tokens, +1.4%).
 
+`grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
+files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
+`security-audit.md` is 6456 B and loads only when `security-audit` runs.
+
 ### Fixed
 
 - `grimoire` 0.15.0: `task-log` hand-off notes now keep the user's requirements for open steps. In the `handoff` v2
@@ -37,6 +41,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `secaudit2` graders: a finding written as a heading with a location line and bullets is now one finding. Before,
+  each bullet started a new one, so the path and the key term landed apart and Sonnet baselines that found all 13
+  flaws scored 0 and 2. A severity heading such as `## Critical` now applies to the findings under it, and a decoy is
+  cleared by more wording ("is correct", "blocks", "acceptable", "by design") or by a found-OK section. `--self-check`
+  covers heading, location-bullet, and grouped-by-severity reports; the 0 / 12 / 15 / 20 calibration still holds.
+- `secaudit2` graders, after a Claude Haiku smoke test: key terms match whole words only (plain suffixes allowed), so
+  `sqli` no longer matches SQLite. A decoy file named in passing inside a finding that cites another `path:N` is not a
+  decoy report. A "not reported" section, "is expected", and "no injectable input" clear a decoy. `--self-check`
+  covers each case; the existing calibration still holds.
+- `scripts/test-hooks.sh`: the large-delta test adds 150 lines (was 120), so it still passes 10% now that the skill
+  is over 60 KB.
 - `ui-audit2` and `ui-audit2-explicit` graders: the finding splitter now also starts a finding at a line that begins
   with `path:line` or a table row. Before, a REVIEW.md with no list markers counted as one finding (run scored 6/20 for
   one credited issue). Scores of earlier `ui-audit2` runs are affected.
@@ -44,14 +59,63 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 - `ui-audit2` graders report a `lenient` field (file and keyword only, no line check). It is diagnostic and not scored.
 - Docs: `docs/skills/ui-design.md` now reports the `ui-design` review path as PROVEN on Claude Sonnet when called by name (`ui-audit2-explicit`: 3/3 PASS, +6.0) and borderline on Claude Haiku (+3.7 on 3 runs,
   +5.6 on 5 runs). No skill text changed: 0 B skill delta.
+- `secaudit3` graders, after the Claude Haiku 3+3 run (with 25, 24, 27; baseline 21, 25, 20; gain +3.3, NOT
+  PROVEN): a bare "verified" no longer marks a heading as a found-safe section; P-REFRESH-EXP needs wording that says
+  the expiry is not checked, not just "ttl" or "expiry"; one finding citing both siblings of a pair at `path:N` counts
+  for both; K3 for P-CI-ARTIFACT accepts `scripts/build-preview.sh` as the build side. `summary.py` scores both
+  fixtures out of 30 with a gain bar of 4. Self-check calibration is unchanged (perfect 30, first pass 18, all decoys
+  22). The run outputs were not kept, so the runs are not regraded.
+- Docs: `security-audit` is recorded as passing with-only on `secaudit3`, gain NOT PROVEN: Claude Sonnet with 27,
+  28, 28 against baseline 23, 25, 26 (+3.0; +2.3 by hand), Claude Haiku with 25, 24, 27 against 21, 25, 20 (+3.3).
+  Every with-run passed (6 of 6); the bar for PROVEN is +4. `evals/README.md`, `README.md`, and
+  `docs/skills/security-audit.md` report it. Two grader mistakes the Sonnet review found are noted, not fixed. No skill
+  text changed: 0 B skill delta.
 
 ### Added
 
+- Benchmark fixtures `secaudit3` and `secaudit3-explicit`: a large repo the agent cannot read whole. `generate.py`
+  writes a Python invoicing API with 60 resource modules, GitHub workflows, Kubernetes manifests, and Terraform (452
+  files, about 830 KB, about 210k tokens; its own tests pass). 16 planted flaws (sibling IDORs and sibling ORDER BY
+  injections, four cross-file flaws, a `workflow_run` artifact poisoning, a public bucket, a key in a ConfigMap) and 8
+  safe decoys. Scored out of 30, pass 24: 16 for flaws, 8 for decoys not reported, 4 for citing both ends of a
+  cross-file flaw, 2 for severity (the four severe flaws rated Critical or High, the timing compare not). The grader
+  assigns findings by maximum matching, never counts a finding that matches a planted flaw as a decoy report, keeps
+  labelled sub-bullets with their finding, and accepts shortened path suffixes. Calibration (`--self-check`): perfect
+  30, a first pass that misses the siblings and flags two decoys 18, 14 of 16 with decoys cleared 27, all decoys
+  flagged 22; the answer key's locations and the tree hash are checked against `generate.py`. Not run yet.
+- `evals/setup.sh`: a fixture may have `generate.py` instead of `workdir/`, and a `workdir-from` file to share another
+  fixture's workdir or generator.
+- `evals/README.md`: the Claude Haiku 3+3 `secaudit2` result (gain +0.3, by hand 0, NOT PROVEN).
 - `evals/README.md` and `evals/evidence-handoff.md`: `task-log` is PROVEN on Claude Sonnet when called by name
   (`handoff-explicit` 3/3 PASS: 16, 16, 20; `handoff` baseline 0/3: 5, 6, 6; gain +11.7; skill 0.15.0, reviewer Sonnet).
   README and `docs/skills/task-log.md` report it. No skill text changed by this entry.
 - Benchmark fixture `handoff-explicit`: the `handoff` task with a phase 1 prompt that names the `task-log`
   sub-command. Phase 2 is unchanged. Run it in `with` mode only and compare against `handoff` baselines.
+- `security-audit` sub-command (explicit-only, like `clean`): reads the user's own code, config, Dockerfiles, CI
+  workflows, and infrastructure files for secrets, injection, path, deserialization, server-side request,
+  authentication, authorization, session, crypto, container, CI, dependency (including install scripts), and data
+  exposure flaws. Each finding needs a source-to-sink trace and must survive an attempt to disprove it; each finding
+  starts a search for the same pattern. Rate limiting, denial of service, open redirects, and missing headers are not
+  reported by default. Dependency checks use an installed scanner, or OSV after one yes per audit. Writes
+  `.grimoire/security/audit.md` (overwritten), warns once if it is not git-ignored, and ends with an offer to fix
+  Critical and High findings through `code-rules`. Masks secrets and never touches live systems. The `description`
+  is unchanged. Ideas from Cloudflare's security-audit skill, Trail of Bits skills, and Anthropic's security review
+  action, rewritten; no text copied.
+- `code-rules` review: a diff that touches auth, input handling, dependencies, or deploy config ends with one line
+  offering `security-audit`.
+- Benchmark fixtures `secaudit` and `secaudit-explicit`: a whole-repo audit of a small Python service with 8 planted
+  flaws and 3 safe decoys. The grader needs `path:line` within 3 lines, one issue per finding line, no credit for
+  dismissals, and no 12-character run of the planted secret in the report. `--self-check` also fails if any fixture
+  identifier appears under `skills/`. Claude Sonnet result (3 runs each, 0.16.0): 20, 20, 20 with the skill and 20, 20,
+  19 without; gain +0.3, NOT PROVEN, because the fixture is too easy.
+- Benchmark fixtures `secaudit2` and `secaudit2-explicit`, harder: a Python API plus GitHub workflows, a Dockerfile,
+  an install script, and Terraform, with 13 planted flaws (cross-file data flow, variants of one flaw, CI, container,
+  install script, open database port) and 5 safe decoys that look like flaws. 1 point per flaw, 1 per decoy left out
+  (only once 4 flaws are found), 1 for `path:line` evidence, 1 for rating the token bypass and the CI flaw High or
+  Critical; pass is 16 of 20. Offline: empty and "looks fine" reports score 0, a code-only audit 12, code plus
+  Dockerfile and Terraform 15, a perfect report 20. No skill text changed for it. Claude Sonnet result (3 runs each,
+  fixed grader): 19, 20, 18 with the skill and 20, 20, 20 without; gain -1.0, NOT PROVEN.
+- `docs/skills/security-audit.md` guide; README, architecture, and installation docs list nine sub-commands.
 - `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
   `ui-audit2` baselines.
 - `evals/README.md`: results for `ui-audit2-explicit` (Sonnet PROVEN; Haiku PROVEN on 5 runs with a thin margin, not on 3).
