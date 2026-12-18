@@ -28,7 +28,7 @@ If the diff changes UI files, also run the `ui-design` review and add its findin
 
 ## MUST rules
 
-Check each MUST rule in code-rules.md.
+Check each MUST rule in code-rules.md. The report names each unused function in touched files, or says none; a missing Dead code line is a MUST 11 fail.
 
 ## Verdict
 

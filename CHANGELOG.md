@@ -4,10 +4,18 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.16.0. Skill token delta: 54702 -> 56998 B (+2296 B, ~574 est. tokens, +4.2%).
+`grimoire` 0.14.2 -> 0.16.1. Skill token delta: 54702 -> 57336 B (+2634 B, ~659 est. tokens, +4.8%).
 
 ### Fixed
 
+- `grimoire` 0.16.1: `code-rules` now makes the agent report dead code it finds. In the `pricing2-explicit` Haiku
+  pilot, two of three with-skill runs scored 14/18 and failed only on K2 and K3: they never named the unused
+  `legacy_tax` and `oldShippingZone`. The rule was half a sentence in MUST 1 and the Evidence line had no slot for it.
+  MUST 11 Evidence gains "Dead code: <unused names in touched files, each left in place, or none>", the Implementer
+  scans touched files for names with no caller before the report, MUST 1 points to that line, and the review
+  checklist fails a report without it. Size: `code-rules.md` 5716 -> 5940 B (+224 B, +3.9%),
+  `code-rules-review-checklist.md` 1901 -> 2015 B (+114 B, +6.0%), 56998 -> 57336 B total (+338 B, ~85 est.
+  tokens, +0.6%).
 - `grimoire` 0.15.0: `task-log` hand-off notes now keep the user's requirements for open steps. In the `handoff` v2
   pilots the notes kept blocker OPS-412 but lost the CSV delimiter, the decimal comma, and the `void` rule: the template
   had a slot for blockers and agent decisions, none for user requirements, and rule 11 asked for one-line items. New
