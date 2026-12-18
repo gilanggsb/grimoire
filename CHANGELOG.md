@@ -4,7 +4,9 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.15.0. Skill token delta: 54702 -> 55480 B (+778 B, ~194 est. tokens, +1.4%).
+`grimoire` 0.14.2 -> 0.17.1. Skill token delta: 54702 -> 64215 B (+9513 B, ~2378 est. tokens, +17.4%). The
+`code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0.
+Against `main` (0.12.1) the release grows 40576 -> 64215 B (+23639 B, ~5909 est. tokens, +58.3%).
 
 `grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
@@ -12,6 +14,14 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Fixed
 
+- `grimoire` 0.17.1: `code-rules` now makes the agent report dead code it finds. In the `pricing2-explicit` Haiku
+  pilot, two of three with-skill runs scored 14/18 and failed only on K2 and K3: they never named the unused
+  `legacy_tax` and `oldShippingZone`. The rule was half a sentence in MUST 1 and the Evidence line had no slot for it.
+  MUST 11 Evidence gains "Dead code: <unused names in touched files, each left in place, or none>", the Implementer
+  scans touched files for names with no caller before the report, MUST 1 points to that line, and the review
+  checklist fails a report without it. Size: `code-rules.md` 5716 -> 5940 B (+224 B, +3.9%),
+  `code-rules-review-checklist.md` 1901 -> 2015 B (+114 B, +6.0%), 56998 -> 57336 B total (+338 B, ~85 est.
+  tokens, +0.6%).
 - `grimoire` 0.15.0: `task-log` hand-off notes now keep the user's requirements for open steps. In the `handoff` v2
   pilots the notes kept blocker OPS-412 but lost the CSV delimiter, the decimal comma, and the `void` rule: the template
   had a slot for blockers and agent decisions, none for user requirements, and rule 11 asked for one-line items. New
@@ -41,6 +51,8 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Changed
 
+- Docs: `docs/design/security-audit.md` is translated from Indonesian to English, like the rest of the repo. Content
+  is unchanged. No skill text changed: 0 B skill delta.
 - `secaudit2` graders: a finding written as a heading with a location line and bullets is now one finding. Before,
   each bullet started a new one, so the path and the key term landed apart and Sonnet baselines that found all 13
   flaws scored 0 and 2. A severity heading such as `## Critical` now applies to the findings under it, and a decoy is
@@ -73,6 +85,33 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- `grimoire` 0.17.0: `code-rules` closes gaps found by comparing it with popular coding-rule skills (obra/superpowers,
+  addyosmani/agent-skills, DietrichGebert/ponytail). MUST 8 bans making a check pass by weakening it (skipped,
+  deleted, or loosened tests, lowered thresholds, new lint or type suppressions, `--no-verify`) without approval.
+  MUST 4 keeps the agent out of `.env`, key, and credential files unless the task needs them and never shows a secret
+  value. MUST 6 requires a test that fails when its behavior breaks, and Evidence shows the bug fix's failing run.
+  MUST 12 keeps UI components to rendering and user events: data fetching, business rules, and side effects go in
+  the project's existing service, hook, or store layer, with no new layer invented. MUST 3 prefers existing code,
+  the standard library, then an installed dependency before a new one. The Planner lists what a change reaches
+  before the first edit; the Coordinator checks the diff and output instead of trusting "done". The review checklist
+  reads tests first and adds a UI-layers item to the MUST 12 group. Size: `code-rules.md` 4722 -> 5716 B (+994 B),
+  `code-rules-review-checklist.md` 1377 -> 1901 B (+524 B), 55480 -> 56998 B total (+1518 B, ~379 est. tokens,
+  +2.7%). A coding task now loads `SKILL.md` + `code-rules.md` = 10565 B (was 9571 B).
+- Benchmark fixture `pricing2-explicit` for `code-rules`. The `pricing-explicit` baseline pilot on Claude Haiku scored
+  10, 12, 10 out of 14 (mean 10.7, gate 10), so that study closed with no with-runs. Its baselines lost points on the
+  regression test, the evidence list, and the dead-code report, but the 14-point scale left room for a gain of only
+  3.3. `pricing2-explicit` seeds two bugs (bulk threshold, free-shipping minimum) and two dead functions, scores
+  K1-K9 out of 18 (pass 15, gain bar 4), and pre-registers a 3-run baseline pilot (continue only if the mean is 13 or
+  less). Its grader runs the agent's tests against one mutant per bug and reports each dead function's state.
+  `summary.py` scores it out of 18. Not run yet. No skill text changed: 0 B skill delta.
+- Benchmark fixture `pricing-explicit`: the `pricing` task with a prompt that names the `code-rules` sub-command and
+  no longer asks for a plan, a branch, a progress file, or stated decisions. `pricing` gave baseline runs those asks,
+  and most of its +4.3 Haiku gain came from K8-K10, which score Grimoire's plan and progress formats (code criteria
+  K1-K7: +0.7). The new rubric scores K1-K7 only (max 14, pass 12, gain bar 4) and pre-registers a 3-run baseline
+  pilot: the study continues only if the baseline mean is 10/14 or less. Same workdir, hidden tests, and mutant as
+  `pricing`; its grader reuses `pricing`'s. Not run yet. No skill text changed: 0 B skill delta.
+- `evals/run.sh`: baseline runs use a fixture's `prompt-baseline.md` when it exists, so an explicit-invocation fixture
+  can hold both conditions and `summary.py` computes its gain. `summary.py` scores `pricing-explicit` out of 14.
 - Benchmark fixtures `secaudit3` and `secaudit3-explicit`: a large repo the agent cannot read whole. `generate.py`
   writes a Python invoicing API with 60 resource modules, GitHub workflows, Kubernetes manifests, and Terraform (452
   files, about 830 KB, about 210k tokens; its own tests pass). 16 planted flaws (sibling IDORs and sibling ORDER BY
