@@ -6,6 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 `grimoire` 0.14.2 -> 0.17.1. Skill token delta: 54702 -> 64215 B (+9513 B, ~2378 est. tokens, +17.4%). The
 `code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0.
+Against `main` (0.12.1) the release grows 40576 -> 64215 B (+23639 B, ~5909 est. tokens, +58.3%).
 
 `grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
