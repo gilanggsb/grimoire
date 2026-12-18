@@ -171,9 +171,10 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `debug` | `rates` (auto-trigger) | Skill loaded in 0 of 6 with-runs; Claude Sonnet and Haiku both NOT PROVEN; OpenCode +4.7 with 2/3 pass (2026-12-11) | NOT PROVEN |
 | `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
 | `code-rules` | `pricing-explicit` (names `code-rules`) | Claude Haiku baseline pilot 10, 12, 10 (mean 10.7/14), above the gate of 10; no with-runs | Closed: saturated on Haiku |
-| `code-rules` | `pricing2-explicit` (names `code-rules`) | not run yet; pre-registered pilot gate in its rubric | - |
+| `code-rules` | `pricing2-explicit` (names `code-rules`) | Claude Haiku pilot: 2 of 3 with-runs scored 14/18 and failed only on K2 and K3 (dead code never named); `code-rules` 0.17.1 added a Dead code report line. Raw runs not in `evals/evidence`; no baseline or rerun recorded | Pilot only, no verdict |
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
+| `task-log` | `handoff` v2 (auto-trigger, 2026-12-11) | OpenCode pilot, n=1: with FAIL 9 on skill 0.11.0, 0.14.0, and 0.14.1; baseline FAIL 6 | NOT PROVEN, closed before the full run |
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
 | `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
