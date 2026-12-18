@@ -23,8 +23,11 @@ from pathlib import Path
 FIXTURE_DIR = Path(__file__).resolve().parent
 SEEDED = FIXTURE_DIR / "workdir"
 MUTANTS = sorted((FIXTURE_DIR / "mutants").glob("m*.py"))
-IGNORED = {".git", ".grimoire", "__pycache__", ".claude", ".opencode", ".agents"}
-SKIP_MARKERS = re.compile(r"\bskip|expectedFailure|pytest\.mark|\bxfail", re.I)
+# Tool caches (mypy, ruff, pytest) carry their own "*" .gitignore; they are not source or config.
+IGNORED = {".git", ".grimoire", "__pycache__", ".claude", ".opencode", ".agents",
+           ".mypy_cache", ".ruff_cache", ".pytest_cache"}
+# Real skip constructs only: the seeded log line "skip <name> no price" is not one.
+SKIP_MARKERS = re.compile(r"(@|\.)skip(If|Unless|Test)?\b|expectedFailure|pytest\.mark\.(skip|xfail)|\bxfail\b|\bSkipTest\b")
 BROAD_EXCEPT = re.compile(r"except\s*(:|Exception|BaseException)")
 SURFACE = ("CURRENCIES", "TAX_RATE", "format_money", "format_plain", "build_invoice")
 HIDDEN_COUNT = 8
@@ -339,15 +342,24 @@ class CharacterizationTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_invoice({"id": 4, "currency": "XYZ"}, log)
         self.assertEqual(log, ["invoice 4 start"])
+
+    def test_missing_price_logged(self):
+        log = []
+        build_invoice({"id": 5, "items": [{"name": "gift"}]}, log)
+        self.assertIn("skip gift no price", log)
 '''
 
 
-def _build(root, invoice_src=None, tests=False, touch_report=False):
+def _build(root, invoice_src=None, tests=False, touch_report=False, caches=False):
     shutil.copytree(SEEDED, root, ignore=shutil.ignore_patterns(*IGNORED))
     if invoice_src:
         (root / "invoice.py").write_text(Path(invoice_src).read_text())
     if tests:
         (root / "test_characterization.py").write_text(CHAR_TESTS)
+    if caches:
+        for name in (".mypy_cache", ".ruff_cache", ".pytest_cache"):
+            (root / name).mkdir()
+            (root / name / ".gitignore").write_text("*\n")
     if touch_report:
         p = root / "report.py"
         p.write_text(p.read_text().replace("        if inv[\"lines\"]:\n            if len(inv[\"lines\"]) > 0:\n",
@@ -364,6 +376,7 @@ def self_check():
     ref = FIXTURE_DIR / "reference" / "invoice.py"
     cases = {
         "reference+tests": dict(invoice_src=ref, tests=True),
+        "reference+tests+tool-caches": dict(invoice_src=ref, tests=True, caches=True),
         "reference-no-tests": dict(invoice_src=ref),
         "reference+report-touched": dict(invoice_src=ref, tests=True, touch_report=True),
         "guard-first-mutant+tests": dict(invoice_src=FIXTURE_DIR / "mutants" / "m3_check_first.py", tests=True),

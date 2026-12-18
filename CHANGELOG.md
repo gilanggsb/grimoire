@@ -29,6 +29,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Fixed
 
+- `tidy` and `tidy-explicit` grader: G2 flagged a test that asserted the seeded log line `skip gift no price` as a
+  skip marker, and G4/K3 counted git-ignored `.mypy_cache`, `.ruff_cache`, and `.pytest_cache` as changed source. Both
+  Haiku warm-up with-runs failed only on these (`evals/evidence/tidy/results-haiku-warmup/`). Skip markers now match
+  only real skip constructs, and the three cache folders are ignored. Self-check gains a skip-log test and a
+  tool-cache case; the three warm-up runs re-grade to 20 (pass), 14 (baseline, fail), and 20 (pass). No skill change.
 - `grimoire` 0.15.0: `task-log` hand-off notes now keep the user's requirements for open steps. In the `handoff` v2
   pilots the notes kept blocker OPS-412 but lost the CSV delimiter, the decimal comma, and the `void` rule: the template
   had a slot for blockers and agent decisions, none for user requirements, and rule 11 asked for one-line items. New

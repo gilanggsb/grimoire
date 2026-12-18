@@ -15,7 +15,7 @@ Skill loaded = the transcript's init event lists `grimoire-refactor` and a Skill
 1. G2 false positive on the skip log. `SKIP_MARKERS` (`\bskip`) matches the string `"skip gift no price"`, which is the seeded code's own log line. Any characterization test that asserts the skip log fails G2. Both with-runs hit this. The self-check misses it because `CHAR_TESTS` never asserts that line (`test_qty_zero_skipped` does not match: `_` is a word character).
 2. G4/K3 count git-ignored tool caches. `scope()` walks the file system and `IGNORED` lacks `.mypy_cache`, `.ruff_cache`, `.pytest_cache`. The tidy with-run ran mypy and ruff, so their caches (which carry their own `*` `.gitignore` and are absent from `run.diff`) failed G4 and set K3 to 0.
 
-"Total with grader fixes" re-grades the same workdirs with both fixes applied in memory: skip markers matched only as `unittest.skip*`, `@skip`, `.skipTest`, `expectedFailure`, `pytest.mark.skip|xfail`, `xfail`; the three cache folders added to `IGNORED`. The grader files are unchanged.
+"Total with grader fixes" re-grades the same workdirs with both fixes applied in memory: skip markers matched only as `unittest.skip*`, `@skip`, `.skipTest`, `expectedFailure`, `pytest.mark.skip|xfail`, `xfail`; the three cache folders added to `IGNORED`. Both fixes have since landed in `evals/fixtures/tidy*/grader.py`; the fixed grader on disk gives the same totals for these three runs. The committed `grade.json` and `grade.txt` are the original output, before the fix.
 
 ## Harness note
 

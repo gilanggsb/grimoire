@@ -136,6 +136,11 @@ The harness records no token or cost figures, so no rubric here may claim them. 
   Compare both in `evals/evidence-ui-audit2.md`. Diff line numbers also appear in explicit-skill runs.
 - Haiku `ui-audit2-explicit` with 3 runs gained 3.7 (not proven). With 5 runs it gained 5.6 strict and 4.2 lenient, so
   the 5-run result is the one used. Treat the Haiku margin as thin.
+- `tidy` grader (2026-12-18): G2 matched `\bskip` anywhere, so a test that asserted the seeded log line
+  `skip gift no price` failed as a "skip marker". It now matches only real skip constructs (`@skip...`, `.skipTest`,
+  `SkipTest`, `expectedFailure`, `pytest.mark.skip|xfail`, `xfail`). G4/K3 counted the git-ignored `.mypy_cache`,
+  `.ruff_cache`, and `.pytest_cache` folders as changed source; they are now ignored. `tidy` scores recorded before
+  this fix can be too low; re-grade them.
 
 ## Latest results
 
