@@ -75,7 +75,7 @@ Symlink discovery and command routing were checked on macOS. Antigravity is the 
 | **Codex** (v0.163+) | `~/.agents/skills/grimoire` | `$grimoire <sub-command>`<br>`/skills` | Yes (via description) | Verified |
 | **Antigravity** (v1.5.17+) | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | Auto-trigger only | Yes (via description) | Verified with a copy (1.5.30); a symlink is not readable |
 
-In OpenCode, the installer also links the command file `opencode/commands/grimoire.md` into `~/.config/opencode/commands/`. This gives you slash command completion.
+In OpenCode, the installer also links the command files `opencode/commands/grimoire.md` and `opencode/commands/grimoire-refactor.md` into `~/.config/opencode/commands/`. This gives you slash command completion for `/grimoire` and `/grimoire-refactor`.
 
 ## Which call in which tool
 
