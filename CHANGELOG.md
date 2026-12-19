@@ -4,10 +4,11 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.17.1. Skill token delta: 54702 -> 64215 B (+9513 B, ~2378 est. tokens, +17.4%). The
-`code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0.
-From 0.15.0 (55480 B) to 0.17.1 the skill grows +8735 B (~2183 est. tokens, +15.7%).
-Against `main` (0.12.1) the release grows 40576 -> 64215 B (+23639 B, ~5909 est. tokens, +58.3%).
+`grimoire` 0.14.2 -> 0.18.0. Skill token delta: 54702 -> 66087 B (+11385 B, ~2846 est. tokens, +20.8%). The
+`code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, and the
+`ui-design` mockup step in 0.18.0 adds 1872 B (~468 est. tokens, +2.9%) on top of 0.17.1.
+From 0.15.0 (55480 B) to 0.18.0 the skill grows +10607 B (~2651 est. tokens, +19.1%).
+Against `main` (0.12.1) the release grows 40576 -> 66087 B (+25511 B, ~6377 est. tokens, +62.9%).
 
 `grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
@@ -15,6 +16,18 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- `grimoire` 0.18.0: `ui-design` build mode offers an optional throwaway HTML mockup. For a new screen or style
+  with a look-and-feel decision still open, the agent offers once, after the grill or the style choice and before the
+  first UI edit, one self-contained file per screen at `.grimoire/mockups/<screen>.html` with DESIGN.md tokens, real
+  content, and the loading, empty, and error states. It shows the path (and captures at 375 px and 1440 px when it can
+  render), allows at most 2 revision rounds, builds the real UI with the project's own components, never copies the
+  mockup markup, and deletes the file after. It is skipped for small changes, an unreachable user or one who said to
+  decide alone, and projects with Storybook or a preview route. Grill's "offer a quick sketch" now points to it. Style
+  options must also link an example a search found and mark one from memory as not checked. Review mode does not use
+  the mockup. Size: 64215 -> 66087 B (+1872 B, ~468 est. tokens, +2.9%): new `ui-design-mockup.md` 1540 B (loads only
+  in build mode), `SKILL.md` 5064 -> 5170 B (+106 B), `ui-design.md` 1945 -> 2152 B (+207 B), `grill.md`
+  3057 -> 3076 B (+19 B). A `ui-design` review run loads 313 B more (~78 est. tokens). Not benchmarked: the build path
+  has no fixture, and the review fixtures were not rerun.
 - New separate skill `grimoire-refactor` 0.1.0: behavior-preserving refactor and simplify. It maps current behavior,
   adds characterization tests before the first edit, changes one step at a time with existing tests unchanged, keeps
   the public surface (names, signatures, error messages, side-effect order), deletes dead code only after a caller
