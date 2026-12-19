@@ -3,7 +3,7 @@ name: grimoire
 description: Feature planning, "grill me" interviews, coding rules, UI design rules, root-cause debugging, and task tracking. Use when the user says plan or "grill me", asks for a new feature, wants to think a change through or save a plan before coding, or executes a saved plan (plan); when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when reviewing UI changes or a UI diff, building or styling screens, components, pages, CSS, or mobile views, or editing DESIGN.md (ui-design); when debugging a failing test, CI error, crash, or production incident, or finding a bug's root cause (debug); when asked to keep a progress file, track progress, resume or continue earlier work, or hand off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when editing .grimoire settings or running grimoire init (init). Not for explaining code, general questions, or non-code writing.
 license: MIT
 metadata:
-  version: "0.17.1"
+  version: "0.18.0"
 ---
 
 # Grimoire
@@ -51,6 +51,7 @@ Load a file only at its step.
 - Read `references/ui-design-rules.md` when you build or review UI.
 - Read `references/ui-design-review.md` when you review a UI diff.
 - Read `references/ui-design-template.md` when you write or update DESIGN.md.
+- Read `references/ui-design-mockup.md` in build mode, before the first UI edit of a new screen or style.
 - Read `references/plan.md` when you run `plan` or the explicit-only `clean` sub-command.
 - Read `references/grill.md` when the user accepts the grill offer or asks to be grilled.
 - Read `references/plan-template.md` when you write a plan file.

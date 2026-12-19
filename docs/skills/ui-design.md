@@ -33,7 +33,7 @@ flowchart TD
     I --> J[Agent lists findings<br/>P0 to P3]
 ```
 
-Left out of this chart: no design source and nobody to ask (the agent stops), and the grill offer. See the detailed flow.
+Left out of this chart: no design source and nobody to ask (the agent stops), the grill offer, and the mockup offer. See the detailed flow.
 
 <details>
 <summary>Detailed flow</summary>
@@ -51,8 +51,11 @@ flowchart TD
     H --> I[Offer 3 style options<br/>with fit and risk,<br/>mark one recommendation]
     I --> J[You choose]
     J --> K[Write DESIGN.md<br/>at the project root]
-    E --> L[Build the UI]
-    K --> L
+    E --> MK{New screen or style,<br/>look still open?}
+    K --> MK
+    MK -- Yes --> MO[Offer an HTML mockup once,<br/>up to 2 revisions]
+    MO --> L[Build the UI with<br/>project components]
+    MK -- No --> L
     L --> M{Can render the view?}
     M -- Yes --> N[Check 375 px and 1440 px]
     M -- No --> O[Say: not visually verified]
@@ -75,13 +78,15 @@ flowchart TD
 - Review: one line per finding, `path:line | P0-P3 | problem | fix`, in severity order, with no scores. P0 means the main task cannot be done. P1 means a major barrier or a WCAG AA failure.
 - The review ends with `UI review: <count> findings. Not run: <checks>.` A review of code alone did not run render, keyboard, touch, or screen reader checks, and it says so.
 - In build mode, when 2 or more UI decisions are open, the agent offers a short interview once (see grill mode in [plan](plan.md)).
+- Each of the 3 style options names an example: linked when a search found it, marked "not checked" when it comes from memory.
+- For a new screen or style with a look-and-feel decision still open, the agent offers once a throwaway HTML mockup at `.grimoire/mockups/<screen>.html` before the real code. You open the file in a browser, or see captures at 375 px and 1440 px when the agent can render. It allows up to 2 revisions, then builds with the project's own components and deletes the mockup. It is skipped for small changes, when you said to decide alone, and when the project has Storybook or a preview route.
 
 ## Limits
 
 - The project design system and `DESIGN.md` always win over the generic rules.
 - With no way to render, the agent says "not visually verified".
 - The agent sends only generic terms in a trend search, never project names or details.
-- Benchmark status: the review path is PROVEN on Claude Sonnet when you call it by name. On the `ui-audit2-explicit` test (a UI diff with 8 planted problems and 3 decoys), Sonnet passed 3 of 3 runs, +6.0 points over runs without the skill. Claude Haiku is borderline: +3.7 over 3 runs, below the bar of 4, and +5.6 over 5 runs, with every run passing. A prompt that does not name the skill is not proven, and the build path has no benchmark. See [the benchmark results](../../evals/README.md).
+- Benchmark status: the review path is PROVEN on Claude Sonnet when you call it by name. On the `ui-audit2-explicit` test (a UI diff with 8 planted problems and 3 decoys), Sonnet passed 3 of 3 runs, +6.0 points over runs without the skill. Claude Haiku is borderline: +3.7 over 3 runs, below the bar of 4, and +5.6 over 5 runs, with every run passing. A prompt that does not name the skill is not proven, and the build path, including the mockup step, has no benchmark. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 
@@ -89,4 +94,5 @@ flowchart TD
 - [`ui-design-rules.md`](../../skills/grimoire/references/ui-design-rules.md): visual, accessibility, mobile, and anti-generic rules.
 - [`ui-design-review.md`](../../skills/grimoire/references/ui-design-review.md): severity, check order, report.
 - [`ui-design-template.md`](../../skills/grimoire/references/ui-design-template.md): the `DESIGN.md` format.
+- [`ui-design-mockup.md`](../../skills/grimoire/references/ui-design-mockup.md): the optional HTML mockup in build mode.
 - [`code-rules.md`](../../skills/grimoire/references/code-rules.md): also applies to the code the UI work changes.

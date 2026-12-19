@@ -44,7 +44,7 @@ Only when the task touches UI. Never re-ask what `DESIGN.md` or the design syste
 - small screens, accessibility needs, languages
 - what must not change
 
-Do not ask for CSS values. For a look-and-feel doubt that words cannot settle, offer a quick sketch.
+Do not ask for CSS values. For a look-and-feel doubt that words cannot settle, offer the mockup in ui-design-mockup.md.
 
 ## Stop
 
