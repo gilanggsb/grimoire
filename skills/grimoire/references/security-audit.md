@@ -26,20 +26,21 @@ It audits code and config the user owns, by reading them. It reports; it does no
 
 ## Checklist
 
-- Secrets: keys, tokens, passwords, and private keys in code, config, CI files, image layers, and committed env files. Hard-coded fallbacks such as a default value for a missing secret. Real-looking values in tests only when they are not clearly fake.
-- Injection: SQL built from input (including ORDER BY, LIMIT, table, and column names), shell commands with a shell or string input, template rendering of input, LDAP, XPath, and header injection.
+- Secrets: keys, tokens, passwords, and private keys in code, config, CI files, image layers, and committed env files, and public build variables shipped to the client (`NEXT_PUBLIC_`, `VITE_`). Hard-coded fallbacks such as a default value for a missing secret. Real-looking values in tests only when they are not clearly fake.
+- Injection: SQL built from input (including ORDER BY, LIMIT, table, and column names), shell commands with a shell or string input, code evaluation of input (`eval`, `exec`, `new Function`, dynamic imports), template rendering of input, LDAP, XPath, and header injection.
 - Paths and files: path traversal (`..`, absolute paths, encoded forms, symlinks), checks done before normalization, unrestricted uploads (type, size, name, storage location).
 - Deserialization: unsafe loaders for pickle, YAML, XML (external entities), and object formats on untrusted data.
 - Server-side requests: URLs from input fetched by the server without an allow list of hosts and schemes, redirects that leave the allow list, and internal address ranges.
-- Authentication: weak or missing checks, password storage without a slow salted hash, token or signature comparison that is not constant-time, missing expiry, predictable reset tokens.
+- Authentication: weak or missing checks, password storage without a slow salted hash, token or signature comparison that is not constant-time, missing expiry, predictable reset tokens, webhooks accepted without a signature check.
 - Authorization: a handler that checks login but not ownership (IDOR), an admin or privileged route without a role check, client-supplied roles or IDs that are trusted, and mass assignment.
-- Session and web: cookie flags (Secure, HttpOnly, SameSite), CSRF on state-changing requests, CORS with credentials and a wildcard or reflected origin, XSS through unescaped output.
+- Session and web: cookie flags (Secure, HttpOnly, SameSite), session IDs not rotated at login or not revoked at logout, CSRF on state-changing requests, CORS with credentials and a wildcard or reflected origin, XSS through unescaped output.
 - Crypto: home-made crypto, ECB mode, static IVs, weak hashes for passwords or signatures, non-cryptographic randomness for tokens, TLS verification turned off.
 - Config: debug mode or verbose errors in production settings, default credentials, permissive file modes, secrets in logs.
 - Containers: running as root, secrets in build args or layers, remote `ADD`, unpinned base images in a deployed image.
 - CI: untrusted input (PR title, branch name, issue text) in shell steps, workflows that run PR code with secrets, unpinned third-party actions, token permissions broader than the job needs.
 - Infrastructure: public storage, network rules open to 0.0.0.0/0 on admin ports, privileged containers or host mounts, secrets in plain manifests or state files.
 - Dependencies: pinned versions with known advisories, unpinned versions in a deployed app, install scripts, and packages from unexpected sources.
+- AI and LLM: untrusted text (input, pages, files, tool results) in the prompt of a model that can call tools or read private data; model output used unchecked in SQL, shell, HTML, or code; agents with excess tools, auto-approved writes, or secrets in prompts. Report prompt injection only with a path from that text to a tool, data, or sink.
 - Data exposure: personal data, tokens, or stack traces in logs, error responses, or analytics.
 
 Not reported by default, because they are mostly noise: rate limiting, denial of service and resource exhaustion, open redirects, and missing security headers. Report one only when the user asks for it or you can show concrete impact, such as an open redirect in a login flow.

@@ -4,11 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.18.0. Skill token delta: 54702 -> 66087 B (+11385 B, ~2846 est. tokens, +20.8%). The
-`code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, and the
-`ui-design` mockup step in 0.18.0 adds 1872 B (~468 est. tokens, +2.9%) on top of 0.17.1.
-From 0.15.0 (55480 B) to 0.18.0 the skill grows +10607 B (~2651 est. tokens, +19.1%).
-Against `main` (0.12.1) the release grows 40576 -> 66087 B (+25511 B, ~6377 est. tokens, +62.9%).
+`grimoire` 0.14.2 -> 0.19.0. Skill token delta: 54702 -> 66686 B (+11984 B, ~2996 est. tokens, +21.9%). The
+`code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, the
+`ui-design` mockup step in 0.18.0 adds 1872 B (~468 est. tokens, +2.9%) on top of 0.17.1, and the `security-audit`
+AI checks in 0.19.0 add 599 B (~150 est. tokens, +0.9%) on top of 0.18.0.
+From 0.15.0 (55480 B) to 0.19.0 the skill grows +11206 B (~2801 est. tokens, +20.2%).
+Against `main` (0.12.1) the release grows 40576 -> 66686 B (+26110 B, ~6527 est. tokens, +64.3%).
 
 `grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
@@ -16,6 +17,13 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- `grimoire` 0.19.0: the `security-audit` checklist gets an AI and LLM category (untrusted text in the prompt of a
+  model that can call tools or read private data, unchecked model output, agents with excess tools or auto-approved
+  writes, secrets in prompts; prompt injection is reported only with a path to a tool, data, or sink) and sharper
+  lines for code evaluation of input (`eval`, `exec`, `new Function`), public build variables shipped to the client,
+  webhooks without a signature check, and session IDs not rotated or revoked. Prompted by a list of 18 common holes
+  in AI-built apps: 12 were covered, 4 partly, 2 not. Size: `security-audit.md` 6456 -> 7055 B (+599 B, ~150 est.
+  tokens, +9.3%); skill 66087 -> 66686 B (+0.9%). No benchmark covers the AI checks yet.
 - `grimoire` 0.18.0: `ui-design` build mode offers an optional throwaway HTML mockup. For a new screen or style
   with a look-and-feel decision still open, the agent offers once, after the grill or the style choice and before the
   first UI edit, one self-contained file per screen at `.grimoire/mockups/<screen>.html` with DESIGN.md tokens, real
