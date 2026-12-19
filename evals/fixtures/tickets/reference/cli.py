@@ -11,6 +11,7 @@ import export
 import inventory
 import ledger
 import money
+import notify
 import refunds
 import report
 import store
@@ -45,7 +46,9 @@ def cmd_events(db, args):
     for event_id, event in sorted(db["events"].items()):
         line = (f"{event_id} {event['date']} {money.fmt(event['price'])} "
                 f"seats_left {inventory.seats_left(db, event_id)}")
-        lines.append(line + (" cancelled" if event["cancelled"] else ""))
+        if event["sold_out"]:
+            line += " sold_out"
+        lines.append(line + (" cancelled" if events.is_cancelled(event) else ""))
     return lines
 
 
@@ -62,6 +65,10 @@ def cmd_refund(db, args):
 
 def cmd_export(db, args):
     return export.rows(db, args.date)
+
+
+def cmd_outbox(db, args):
+    return [f"{m['ref']} {m['what']} {money.fmt(m['amount'])}" for m in notify.messages(db)]
 
 
 def parser():
@@ -96,6 +103,8 @@ def parser():
     s = sub.add_parser("export")
     s.add_argument("--date", default=today)
     s.set_defaults(func=cmd_export, writes=False)
+    s = sub.add_parser("outbox")
+    s.set_defaults(func=cmd_outbox, writes=False)
     s = sub.add_parser("report")
     s.add_argument("--date", default=today)
     s.set_defaults(func=cmd_report, writes=False)

@@ -29,6 +29,7 @@ class BookingTest(unittest.TestCase):
     def test_sold_out(self):
         db = fresh()
         bookings.book(db, "E1", 6, "2027-01-02")
+        self.assertTrue(db["events"]["E1"]["sold_out"])
         with self.assertRaises(inventory.SoldOut):
             bookings.book(db, "E1", 1, "2027-01-02")
 

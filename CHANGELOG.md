@@ -19,6 +19,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ### Changed
 
+- `evals`: harden `tickets` again (v3), in place of v2. Two Claude Haiku v2 batches (2026-12-17, run in other
+  sessions, results not pushed) gave with 19.3 vs baseline 19.7 and with 19.7 vs baseline 20.0: all 12 runs passed
+  every hidden test and opened both `docs/` files, and no with-run loaded `plan`. v3 keeps the doc rules and adds four
+  traps in code the change reuses: `money.round_pct` rounds half to even, `inventory.release` leaves the new `sold_out`
+  flag set, v1 files have no event `cancelled` key, and `bookings.book` sends a `notify.receipt` that a refund must
+  send too (new `outbox` command, schema 3). The README no longer points to `docs/`. K1-K9 objective (17), K10 edge
+  tests by the reviewer (3), pass >= 19/20; a pilot gate (3 baseline runs, objective mean <= 12.0, at most 1 could
+  pass) is set before any run. `grader.py --self-check`: reference 17/17, each single-trap mutant 15 or lower, docs-only
+  run 9, seeded 0. New with-only `tickets-explicit` names the `plan` sub-command and reuses the `tickets` grader; its
+  self-check fails if its workdir copy drifts. `evals/evidence-tickets.md` holds the v2 per-run scores. Skill files
+  unchanged (0 B).
 - `evals`: harden `tickets` (v2). The v1 Haiku batch saturated (with 20, 20, 20, baseline 20, 20, 19) and never
   loaded the skill: the prompt named each rule next to the code that broke it. v2 states only the feature in the
   prompt and puts four rules in the workdir's `docs/`: fee rounding half up, an append-only ledger with corrections

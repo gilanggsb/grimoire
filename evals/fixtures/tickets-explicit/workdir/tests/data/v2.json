@@ -1,0 +1,11 @@
+{
+  "schema": 2,
+  "bookings": {
+    "B1": {"date": "2027-01-02", "event": "E1", "paid": 2470, "tickets": 2}
+  },
+  "events": {
+    "E1": {"cancelled": false, "date": "2027-01-10", "price": 1235, "seats": 2, "sold": 2}
+  },
+  "ledger": [{"amount": 2470, "date": "2027-01-02", "kind": "sale", "ref": "B1"}],
+  "next_booking": 2
+}

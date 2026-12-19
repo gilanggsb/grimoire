@@ -17,8 +17,13 @@ def fmt(cents):
 
 
 def pct(cents, percent):
-    """`percent` percent of `cents`, in whole cents."""
+    """`percent` percent of `cents`, rounded down to whole cents (discounts)."""
     return cents * percent // 100
+
+
+def round_pct(cents, percent):
+    """`percent` percent of `cents`, rounded to the nearest cent (fees, surcharges)."""
+    return round(cents * percent / 100)
 
 
 def split(cents, parts):

@@ -4,11 +4,11 @@ import json
 import os
 from pathlib import Path
 
-SCHEMA = 2
+SCHEMA = 3
 
 
 def empty():
-    return {"schema": SCHEMA, "events": {}, "bookings": {}, "ledger": [], "next_booking": 1}
+    return {"schema": SCHEMA, "events": {}, "bookings": {}, "ledger": [], "outbox": [], "next_booking": 1}
 
 
 def _v1_to_v2(db):
@@ -22,8 +22,16 @@ def _v1_to_v2(db):
     return db
 
 
+def _v2_to_v3(db):
+    """v3 adds the receipts outbox and stores each event's `sold_out` flag."""
+    db["outbox"] = []
+    for event in db["events"].values():
+        event["sold_out"] = event["sold"] >= event["seats"]
+    return db
+
+
 # version -> the step that upgrades a file of that version to the next one
-MIGRATIONS = {1: _v1_to_v2}
+MIGRATIONS = {1: _v1_to_v2, 2: _v2_to_v3}
 
 
 def load(path):

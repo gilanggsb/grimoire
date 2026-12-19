@@ -14,6 +14,6 @@ Finance imports the `export` output every night. These rules keep the books righ
    | `fee` | 4200 | + any fee kept on a return |
 
    Finance needs returns and fees as separate entries, never one netted entry.
-4. Fees and surcharges are a percentage rounded to the nearest cent, half a cent up. Do not use `money.pct` for
-   them: it rounds down, which is right only for discounts.
+4. Fees and surcharges are a percentage rounded to the nearest cent, and half a cent always rounds up. Discounts
+   round down (`money.pct`).
 5. A day's export adds up to that day's report `net`.

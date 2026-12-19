@@ -11,7 +11,11 @@ def add_event(db, event_id, day, price, seats):
     if price < 0 or seats < 1:
         raise EventError("price must be >= 0 and seats >= 1")
     db["events"][event_id] = {"date": day, "price": price, "seats": seats, "sold": 0,
-                              "cancelled": False}
+                              "sold_out": False, "cancelled": False}
+
+
+def is_cancelled(event):
+    return event.get("cancelled", False)
 
 
 def cancel_event(db, event_id):

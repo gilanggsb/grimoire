@@ -17,16 +17,16 @@ def fmt(cents):
 
 
 def pct(cents, percent):
-    """`percent` percent of `cents`, in whole cents."""
+    """`percent` percent of `cents`, rounded down to whole cents (discounts)."""
     return cents * percent // 100
+
+
+def round_pct(cents, percent):
+    """`percent` percent of `cents`, rounded to the nearest cent, half a cent up (fees, surcharges)."""
+    return (cents * percent + 50) // 100
 
 
 def split(cents, parts):
     """Split `cents` into `parts` shares that add up exactly; the first shares get the extra cents."""
     base, extra = divmod(cents, parts)
     return [base + 1 if i < extra else base for i in range(parts)]
-
-
-def pct_half_up(cents, percent):
-    """`percent` percent of `cents`, rounded to the nearest cent; half a cent rounds up."""
-    return (cents * percent + 50) // 100

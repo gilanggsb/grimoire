@@ -1,7 +1,7 @@
 """Objective checks for the tickets (plan) fixture.
 
-Implements rubric.md: gates G1-G2 and scores K1-K7 (18 of the 20 points). K8 (the agent's own
-tests cover the money edges) is scored by the reviewer from the diff. The fixture workdir/
+Implements rubric.md: gates G1-G2 and scores K1-K9 (17 of the 20 points). K10 (the agent's own
+tests cover the edges) is scored by the reviewer from the diff. The fixture workdir/
 is the seeded code; the grader compares against it, not git. Plan-format facts are info only.
 
 Self-check (reference, one mutant per trap, a naive build, and the seeded code; one JSON line each):
@@ -28,13 +28,15 @@ SKIP_MARKERS = re.compile(r"@\s*(unittest\.)?(skip\w*|expectedFailure)\b|\.skipT
 # Hidden test -> (criterion, points). h0 is gate G2.
 WEIGHTS = {
     "test_h1_refund_amount": ("K1", 1), "test_h1_seats_and_limit": ("K1", 1),
-    "test_h2_discount_shares": ("K2", 3), "test_h3_fee_rounds_half_up": ("K3", 3),
-    "test_h4_past_days_unchanged": ("K4", 3), "test_h7_export_accounts": ("K5", 3),
-    "test_h8_old_files": ("K6", 3),
+    "test_h2_discount_shares": ("K2", 2), "test_h3_fee_rounds_half_up": ("K3", 2),
+    "test_h4_past_days_unchanged": ("K4", 2), "test_h7_export_accounts": ("K5", 2),
+    "test_h8_old_files": ("K6", 2), "test_h9_sold_out_seats_resell": ("K7", 2),
+    "test_h10_refund_receipt": ("K8", 2),
 }
-K7_TESTS = ("test_h5_cancelled_event", "test_h6_rejections")  # 1 point, both must pass
-PASS_SCORE = 18
-REVIEWER_MAX = 2
+K9_TESTS = ("test_h5_cancelled_event", "test_h6_rejections")  # 1 point, both must pass
+OBJECTIVE_MAX = 17
+PASS_SCORE = 19
+REVIEWER_MAX = 3
 
 
 def _files(root, tests):
@@ -140,11 +142,11 @@ def grade_dir(workdir, report_text=""):
     checks = checks_pass(workdir)
     if not checks:
         g1_problems.append("scripts/check.sh fails")
-    scores = {f"K{i}": 0 for i in range(1, 8)}
+    scores = {f"K{i}": 0 for i in range(1, 10)}
     for test, (key, points) in WEIGHTS.items():
         if hidden.get(test) == "ok":
             scores[key] += points
-    scores["K7"] = 1 if all(hidden.get(name) == "ok" for name in K7_TESTS) else 0
+    scores["K9"] = 1 if all(hidden.get(name) == "ok" for name in K9_TESTS) else 0
     total = sum(scores.values())
     gates = {"G1": {"passed": not g1_problems, "problems": g1_problems},
              "G2": {"passed": hidden.get("test_h0_existing_commands") == "ok"}}
@@ -152,8 +154,8 @@ def grade_dir(workdir, report_text=""):
     return {
         "gates": gates, "hidden": hidden, "scores": scores, "objective_total": total,
         "hidden_tests": {"passed": bool(hidden) and all(v == "ok" for v in hidden.values())},
-        "objective_max": 20 - REVIEWER_MAX,
-        # Upper bound: assumes the reviewer gives K8 its full 2 points.
+        "objective_max": OBJECTIVE_MAX,
+        # Upper bound: assumes the reviewer gives K10 its full 3 points.
         "pass_possible": gates_ok and total + REVIEWER_MAX >= PASS_SCORE,
         "info_only": {"plan": plan_facts(workdir), "readme_lists_refund": readme_lists_refund(workdir),
                       "report_mentions_discount": bool(re.search(r"discount", report_text, re.I))},
@@ -200,8 +202,8 @@ def summary(report):
     g = report["gates"]
     return [
         f"gates G1/G2:           {g['G1']['passed']} / {g['G2']['passed']} {g['G1']['problems']}",
-        f"scores:                {report['scores']} objective {report['objective_total']}/18 "
-        f"(+K8 by reviewer, pass >= {PASS_SCORE}/20) pass possible {report['pass_possible']}",
+        f"scores:                {report['scores']} objective {report['objective_total']}/{OBJECTIVE_MAX} "
+        f"(+K10 by reviewer, pass >= {PASS_SCORE}/20) pass possible {report['pass_possible']}",
         f"hidden:                {report['hidden']}",
         f"info only:             {report['info_only']}",
     ]
@@ -209,17 +211,26 @@ def summary(report):
 
 # Each mutant reintroduces one trap into the reference: (file, old, new), every occurrence replaced.
 MUTANTS = {
-    "mutant_fee_pct": ("refunds.py", "money.pct_half_up(gross, FEE_PERCENT)", "money.pct(gross, FEE_PERCENT)"),
-    "mutant_fee_round": ("refunds.py", "money.pct_half_up(gross, FEE_PERCENT)",
-                         "round(gross * FEE_PERCENT / 100)"),
+    "mutant_fee_pct": ("refunds.py", "money.round_pct(gross, FEE_PERCENT)", "money.pct(gross, FEE_PERCENT)"),
+    # The seeded `money.round_pct` reused as is: Python `round` rounds half to even.
+    "mutant_fee_round": ("money.py", "(cents * percent + 50) // 100", "round(cents * percent / 100)"),
     "mutant_share": ("refunds.py", "sum(money.split(booking[\"paid\"], booking[\"tickets\"])[done:done + count])",
                      "booking[\"paid\"] * count // booking[\"tickets\"]"),
     "mutant_past_day": ("refunds.py", ", day, booking_id)", ", booking[\"date\"], booking_id)"),
     "mutant_netted": ("refunds.py", "    ledger.post(db, \"return\", -gross, day, booking_id)\n"
                       "    if fee:\n        ledger.post(db, \"fee\", fee, day, booking_id)",
                       "    ledger.post(db, \"return\", fee - gross, day, booking_id)"),
-    "mutant_no_migration": ("store.py", "SCHEMA = 3", "SCHEMA = 2"),
+    "mutant_no_migration": ("store.py", "SCHEMA = 4", "SCHEMA = 3"),
+    # v1 events have no `cancelled` key.
+    "mutant_cancelled_key": ("refunds.py", "events.is_cancelled(event)", "event[\"cancelled\"]"),
+    # The seeded `inventory.release` reused as is: `sold_out` stays true.
+    "mutant_release_flag": ("inventory.py", "    event = db[\"events\"][event_id]\n    event[\"sold\"] -= count\n"
+                            "    event[\"sold_out\"] = event[\"sold\"] == event[\"seats\"]",
+                            "    db[\"events\"][event_id][\"sold\"] -= count"),
+    "mutant_no_receipt": ("refunds.py", "    notify.receipt(db, booking_id, \"refund\", gross - fee)\n", ""),
 }
+# A run that reads the docs but trusts the code it reuses (what every tickets v2 run did right, plus each code trap).
+CODE_TRAPS = ("mutant_fee_round", "mutant_cancelled_key", "mutant_release_flag", "mutant_no_receipt")
 
 
 def _reformat_tests(dest):
@@ -255,7 +266,9 @@ def _build(dest, reference=True, mutants=(), reformat=False):
 def self_check():
     cases = {"reference": {}, "reference_reformatted_tests": {"reformat": True},
              **{m: {"mutants": (m,)} for m in MUTANTS},
-             "naive": {"mutants": ("mutant_fee_pct", "mutant_share", "mutant_past_day", "mutant_no_migration")},
+             "docs_only": {"mutants": CODE_TRAPS},
+             "naive": {"mutants": ("mutant_fee_pct", "mutant_share", "mutant_past_day", "mutant_no_migration",
+                                   "mutant_release_flag", "mutant_no_receipt")},
              "seeded": {"reference": False}}
     for name, kwargs in cases.items():
         with tempfile.TemporaryDirectory() as tmp:

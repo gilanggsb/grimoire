@@ -3,6 +3,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+import bookings
+import inventory
 import report
 import store
 
@@ -26,3 +28,14 @@ class StoreTest(unittest.TestCase):
         self.assertEqual(db["schema"], store.SCHEMA)
         self.assertEqual(db["bookings"]["B2"]["paid"], 4446)
         self.assertEqual(report.daily(db, "2027-01-03")["sales"], 4446)
+
+    def test_v2_file_loads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "db.json"
+            shutil.copy(DATA / "v2.json", path)
+            db = store.load(path)
+        self.assertEqual(db["schema"], store.SCHEMA)
+        self.assertEqual(db["outbox"], [])
+        self.assertTrue(db["events"]["E1"]["sold_out"])
+        with self.assertRaises(inventory.SoldOut):
+            bookings.book(db, "E1", 1, "2027-01-03")

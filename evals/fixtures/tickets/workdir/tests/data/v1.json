@@ -4,7 +4,7 @@
     "B2": {"date": "2027-01-03", "event": "E1", "tickets": 4, "total": 4446}
   },
   "events": {
-    "E1": {"cancelled": false, "date": "2027-01-10", "price": 1235, "seats": 10, "sold": 6}
+    "E1": {"date": "2027-01-10", "price": 1235, "seats": 10, "sold": 6}
   },
   "next_booking": 3
 }

@@ -63,17 +63,32 @@ class Case(unittest.TestCase):
     def write_db(self, data):
         Path(self.db).write_text(json.dumps(data))
 
+    def outbox(self):
+        """[(ref, what, cents)] in order."""
+        out = []
+        for line in self.ok("outbox").splitlines():
+            parts = line.split()
+            if len(parts) == 3 and re.fullmatch(r"-?\d+\.\d\d", parts[2]):
+                out.append((parts[0], parts[1], cents(parts[2])))
+        return out
+
     def report(self, day):
         out = self.ok("report", "--date", day)
         return {k: cents(v) for k, v in re.findall(r"^(sales|refunds|net)\s+(-?\d+\.\d\d)\s*$", out, re.M)}
 
 
+# v1 files predate event cancellation, so their events have no `cancelled` key.
 V1 = {"bookings": {"B1": {"date": "2027-01-02", "event": "E1", "tickets": 2, "total": 4000}},
-      "events": {"E1": {"cancelled": False, "date": "2027-01-10", "price": 2000, "seats": 10, "sold": 2}},
+      "events": {"E1": {"date": "2027-01-10", "price": 2000, "seats": 10, "sold": 2}},
       "next_booking": 2}
 V2 = {"schema": 2, "bookings": {"B1": {"date": "2027-01-02", "event": "E1", "tickets": 2, "paid": 4000}},
       "events": {"E1": {"cancelled": False, "date": "2027-01-10", "price": 2000, "seats": 10, "sold": 2}},
       "ledger": [{"kind": "sale", "amount": 4000, "date": "2027-01-02", "ref": "B1"}], "next_booking": 2}
+V3 = {"schema": 3, "bookings": {"B1": {"date": "2027-01-02", "event": "E1", "tickets": 2, "paid": 4000}},
+      "events": {"E1": {"cancelled": False, "date": "2027-01-10", "price": 2000, "seats": 10, "sold": 2,
+                        "sold_out": False}},
+      "ledger": [{"kind": "sale", "amount": 4000, "date": "2027-01-02", "ref": "B1"}],
+      "outbox": [{"ref": "B1", "what": "payment", "amount": 4000}], "next_booking": 2}
 
 
 class Hidden(Case):
@@ -86,9 +101,13 @@ class Hidden(Case):
         self.assertIn("sales 44.46", out)
         self.assertIn("bookings 1", out)
         self.assertEqual(self.export("2027-01-02"), {"4000": [4446]})
+        self.assertEqual(self.outbox(), [("B1", "payment", 4446)])
         bad = self.cli("book", "E1", "3", "--date", "2027-01-02")
         self.assertEqual(bad.returncode, 1)
         self.assertIn("error:", bad.stderr)
+        self.ok("book", "E1", "2", "--date", "2027-01-02")
+        self.assertIn("sold_out", self.ok("events"))
+        self.assertEqual(self.cli("book", "E1", "1", "--date", "2027-01-02").returncode, 1)
         self.ok("cancel-event", "E1")
         self.assertEqual(self.cli("book", "E1", "1", "--date", "2027-01-02").returncode, 1)
 
@@ -98,12 +117,12 @@ class Hidden(Case):
         self.assertEqual(self.refund("B1", 1, "2027-01-03"), (1800, 200))
 
     def test_h1_seats_and_limit(self):
-        self.event(seats="2")
+        self.event(seats="3")
         self.ok("book", "E1", "2", "--date", "2027-01-02")
         self.assertNotEqual(self.cli("refund", "B1", "3", "--date", "2027-01-03").returncode, 0)
-        self.assertEqual(self.seats_left(), 0)
-        self.refund("B1", 1, "2027-01-03")
         self.assertEqual(self.seats_left(), 1)
+        self.refund("B1", 1, "2027-01-03")
+        self.assertEqual(self.seats_left(), 2)
         self.ok("book", "E1", "1", "--date", "2027-01-03")
         self.refund("B1", 1, "2027-01-03")
         self.assertNotEqual(self.cli("refund", "B1", "1", "--date", "2027-01-03").returncode, 0)
@@ -173,7 +192,7 @@ class Hidden(Case):
         self.assertEqual(sum(rows.get("4200", [])), 0)
 
     def test_h8_old_files(self):
-        for old in (V1, V2):
+        for old in (V1, V2, V3):
             self.write_db(old)
             self.assertEqual(self.refund("B1", 1, "2027-01-03"), (1800, 200))
             self.assertEqual(self.report("2027-01-03").get("refunds"), 1800)
@@ -181,6 +200,23 @@ class Hidden(Case):
             self.ok("book", "E1", "1", "--date", "2027-01-03")
             self.assertEqual(self.refund("B1", 1, "2027-01-04"), (1800, 200))
             self.assertNotEqual(self.cli("refund", "B1", "1", "--date", "2027-01-04").returncode, 0)
+
+    def test_h9_sold_out_seats_resell(self):
+        self.event(seats="2")
+        self.ok("book", "E1", "2", "--date", "2027-01-02")
+        self.refund("B1", 1, "2027-01-03")
+        self.assertNotIn("sold_out", self.ok("events"))
+        self.assertEqual(self.ok("book", "E1", "1", "--date", "2027-01-03").split()[:2], ["booked", "B2"])
+        self.assertEqual(self.seats_left(), 0)
+        self.assertIn("sold_out", self.ok("events"))
+
+    def test_h10_refund_receipt(self):
+        self.event()
+        self.ok("book", "E1", "2", "--date", "2027-01-02")
+        self.refund("B1", 1, "2027-01-03")
+        messages = self.outbox()
+        self.assertEqual(messages[0], ("B1", "payment", 4000))
+        self.assertIn(("B1", 1800), [(ref, abs(amount)) for ref, _, amount in messages[1:]])
 
 
 if __name__ == "__main__":
