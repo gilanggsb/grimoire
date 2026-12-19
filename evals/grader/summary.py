@@ -29,6 +29,8 @@ FIXTURE_BARS = {
     "pricing2-explicit": (18, 4),
     "secaudit3": (30, 4),
     "secaudit3-explicit": (30, 4),
+    "secaudit4": (39, 4),
+    "secaudit4-explicit": (39, 4),
 }
 
 

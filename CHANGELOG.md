@@ -17,6 +17,13 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- Benchmark fixtures `secaudit4` and `secaudit4-explicit`, to test the 0.19.0 AI checks: `generate.py` builds the
+  `secaudit3` repo and adds an AI support assistant, price formulas, and a frontend env file (467 files, about 840 KB).
+  21 planted flaws (the 16 of `secaudit3` plus prompt injection into a model with refund and delete tools, model SQL
+  run unchecked, every agent tool auto-approved, `eval` of a request formula, a secret key in a `VITE_` variable) and
+  12 decoys (4 AI-shaped). Scored out of 39, pass 32. Calibration: perfect 39, every `secaudit3` flaw and no AI flaw
+  34 (pass) or 30 with the AI decoys flagged (fail), all decoys flagged 27, first pass 22. `summary.py` scores both
+  out of 39 with a gain bar of 4. Not run yet.
 - `grimoire` 0.19.0: the `security-audit` checklist gets an AI and LLM category (untrusted text in the prompt of a
   model that can call tools or read private data, unchecked model output, agents with excess tools or auto-approved
   writes, secrets in prompts; prompt injection is reported only with a path to a tool, data, or sink) and sharper
