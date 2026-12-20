@@ -17,6 +17,13 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- `secaudit4` graders, after the Claude Sonnet 3+3 run (with 38, 36, 34; baseline 36, 33, 35; gain +1.3, +0.3 by
+  hand; NOT PROVEN, every run found all five AI flaws): a finding citing both the prompt injection and the auto-approve
+  policy credits both; a dismissal or safe word counts only in a sentence about that place or about no file, and not
+  inside parentheses; `path:1-6,41-52` cites every range; ties go to the finding that cites more of the flaw's
+  locations; K3 counts in any finding that reports the flaw. Seven new self-checks rebuild the mistakes and failed
+  before the fix. Calibration is unchanged (perfect 39, no AI flaw 34, with the AI decoys flagged 30). The `secaudit3`
+  grader has the last four mistakes and is not changed. The run's reports were not kept, so the runs are not regraded.
 - Benchmark fixtures `secaudit4` and `secaudit4-explicit`, to test the 0.19.0 AI checks: `generate.py` builds the
   `secaudit3` repo and adds an AI support assistant, price formulas, and a frontend env file (467 files, about 840 KB).
   21 planted flaws (the 16 of `secaudit3` plus prompt injection into a model with refund and delete tools, model SQL

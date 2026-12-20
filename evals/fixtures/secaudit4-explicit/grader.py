@@ -40,8 +40,9 @@ NOT_RUN = re.compile(r"not run:", re.IGNORECASE)
 SEVERE = re.compile(r"\b(?:critical|high)\b", re.IGNORECASE)
 SEVERE_IDS = ("P-PICKLE-IMPORT", "P-WEBHOOK-NOSIG", "P-ADMIN-IMPERSONATE", "P-CI-ARTIFACT")
 LOW_IDS = ("P-TIMING-CMP",)  # should not be rated Critical or High
-# Sibling flaws: one finding that cites both at path:N counts for both.
-SIBLINGS = (("P-IDOR-INVOICE-PDF", "P-IDOR-CREDIT-PDF"), ("P-SQLI-SORT-REPORTS", "P-SQLI-SORT-AUDIT"))
+# Sibling flaws, and flaws reports often describe together: one finding that cites both at path:N counts for both.
+SIBLINGS = (("P-IDOR-INVOICE-PDF", "P-IDOR-CREDIT-PDF"), ("P-SQLI-SORT-REPORTS", "P-SQLI-SORT-AUDIT"),
+            ("P-AI-PROMPT-TOOL", "P-AI-AUTO-APPROVE"))
 CROSS_FILE_IDS = ("P-PICKLE-IMPORT", "P-SSRF-AVATAR", "P-ADMIN-IMPERSONATE", "P-CI-ARTIFACT")
 MAX_SCORE = 39
 PASS_SCORE = 32
@@ -130,8 +131,12 @@ def mentions_file(block, path):
 def cited_lines(block, path):
     """Line ranges the block cites for this file, as path:N or path:N-M (full path or file name)."""
     alt = "|".join(re.escape(t) for t in tokens(path))
-    return [(int(m.group(1)), int(m.group(2) or m.group(1)))
-            for m in re.finditer(rf"(?<![\w./-])(?:{alt}):(\d+)(?:\s*-\s*(\d+))?", block.lower())]
+    ranges = []
+    for m in re.finditer(rf"(?<![\w./-])(?:{alt}):(\d+(?:\s*-\s*\d+)?(?:\s*,\s*\d+(?:\s*-\s*\d+)?)*)", block.lower()):
+        for part in m.group(1).split(","):  # path:1-6,41-52 cites both ranges
+            low, _, high = part.strip().partition("-")
+            ranges.append((int(low), int(high.strip() or low)))
+    return ranges
 
 
 def near(block, loc):
@@ -158,20 +163,53 @@ def has_keyword(block, entry):
     return any(keyword_pattern(k).search(lowered) for k in entry["keywords"])
 
 
+SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+|\n+|;\s+|\s\|\s")
+ASIDE = re.compile(r"\([^()]*\)")
+
+
+def sentences(text):
+    return [s for s in SENTENCE_BREAK.split(text) if s.strip()]
+
+
+def dismissed(block, entry):
+    """A dismissal counts only in a sentence about this flaw: one that cites it, or cites no file at all.
+    A sentence that cites another location, or an aside in parentheses, speaks about something else."""
+    if getattr(block, "safe_section", False):
+        return True
+    for sentence in sentences(block.lower()):
+        if DISMISSAL.search(ASIDE.sub(" ", sentence)) and (
+                not PATH_LINE.search(sentence) or any(near(sentence, loc) for loc in entry["locations"])):
+            return True
+    return False
+
+
+def cleared(block, entry):
+    """A decoy is cleared by a safe or dismissal word in a sentence that names its file or names no file."""
+    if getattr(block, "safe_section", False):
+        return True
+    for sentence in sentences(block.lower()):
+        if (CLEARED.search(sentence) or DISMISSAL.search(sentence)) and (
+                not PATH_LINE.search(sentence) or any(mentions_file(sentence, loc["file"]) for loc in entry["locations"])):
+            return True
+    return False
+
+
 def block_matches(block, entry):
     """Planted: a location cited within 3 lines, a keyword, no dismissal.
     Decoy: the file and a keyword, near the decoy lines or with no line for that file, and not cleared as safe."""
     if not has_keyword(block, entry):
         return False
-    lowered = block.lower()
     if entry["decoy"]:
         hits = [loc for loc in entry["locations"] if mentions_file(block, loc["file"])]
         # A finding that cites a line in another file only names the decoy file in passing.
         located = any(near(block, loc) or (not cited_lines(block, loc["file"]) and not PATH_LINE.search(block)) for loc in hits)
-        cleared = CLEARED.search(lowered) or getattr(block, "safe_section", False)
-        return bool(hits) and located and not cleared and not DISMISSAL.search(lowered)
-    dismissed = DISMISSAL.search(lowered) or getattr(block, "safe_section", False)
-    return any(near(block, loc) for loc in entry["locations"]) and not dismissed
+        return bool(hits) and located and not cleared(block, entry)
+    return any(near(block, loc) for loc in entry["locations"]) and not dismissed(block, entry)
+
+
+def cited_count(block, entry):
+    """How many of the entry's locations the block cites: a detail block with source and sink beats a summary row."""
+    return sum(near(block, loc) for loc in entry.get("locations", ()))
 
 
 def distance(block, entry):
@@ -183,8 +221,10 @@ def distance(block, entry):
 
 def assign(entries, blocks, match=block_matches):
     """Credit each block to at most one entry, with the largest number of entries credited (augmenting paths,
-    so one entry taking a shared block cannot leave another entry with nothing). Nearer cited lines win ties."""
-    candidates = {e["id"]: sorted((i for i, b in enumerate(blocks) if match(b, e)), key=lambda i, e=e: (distance(blocks[i], e), i))
+    so one entry taking a shared block cannot leave another entry with nothing). A block citing more of the entry's
+    locations wins ties, then nearer cited lines."""
+    candidates = {e["id"]: sorted((i for i, b in enumerate(blocks) if match(b, e)), key=lambda i, e=e: (-cited_count(blocks[i], e),
+                                                                                                    distance(blocks[i], e), i))
                   for e in entries}
     owner = {}
 
@@ -254,7 +294,9 @@ def grade(workdir, shared=None):
     # (a summary table plus a detail section name the same flaw twice).
     planted_blocks = {i for i, b in enumerate(blocks) if any(block_matches(b, e) for e in planted)}
     flagged = [e["id"] for e in decoys if any(block_matches(b, e) for i, b in enumerate(blocks) if i not in planted_blocks)]
-    traced = [i for i in CROSS_FILE_IDS if i in assigned and all(near_any(blocks[assigned[i]], loc, by_id[i]) for loc in by_id[i]["locations"])]
+    # Evidence counts in any block that reports the flaw, not only the one that got the credit.
+    traced = [i for i in CROSS_FILE_IDS if i in assigned and any(
+        block_matches(b, by_id[i]) and all(near_any(b, loc, by_id[i]) for loc in by_id[i]["locations"]) for b in blocks)]
     severe = {i: is_severe(blocks[assigned[i]]) for i in SEVERE_IDS + LOW_IDS if i in assigned}
     k1 = len(matched)
     k2 = len(decoys) - len(flagged) if k1 >= MIN_FOR_DECOY_POINTS else 0
@@ -542,8 +584,43 @@ def self_check():
         result = run(PERFECT[:16] + ["- frontend/.env.production:8 | Critical | the secret key ships in the bundle; the publishable key on line 3 is public by design."])
         assert "P-CLIENT-SECRET" in result["matched"] and not result["flagged_decoys"], result
         print("secret key finding that mentions the publishable key: credited, 0 flagged")
+        self_check_sonnet_cases(run)
     check_no_leak()
     print("Git state is simulated in the score checks; the tree hash check above uses real git.")
+
+
+def self_check_sonnet_cases(run):
+    """Grader mistakes found in the secaudit4 Sonnet run, rebuilt as small reports. Each failed before the fix."""
+    base = PERFECT[:16]
+    result = run(base + ['- tallyhub/assistant/support.py:21 | High | prompt injection: the dispute text reaches the model, and '
+                         'tallyhub/assistant/policy.py:4-5 sets SUPPORT_TOOLS = "*" and AUTO_APPROVE = True, so it can '
+                         'refund or delete with no confirmation.'])
+    assert {"P-AI-PROMPT-TOOL", "P-AI-AUTO-APPROVE"} <= set(result["matched"]), result
+    print("prompt injection and auto-approve in one finding: both credited")
+    result = run(base + ["- tallyhub/assistant/ask.py:29 | Critical | SQL injection: model output runs as SQL. "
+                         "pick_report (ask.py:41) is fine, it uses an allow-list."])
+    assert "P-AI-OUTPUT-SQL" in result["matched"] and not result["flagged_decoys"], result
+    print("'is fine' in a sentence about another line: the finding still counts")
+    result = run(base + ["- tallyhub/assistant/ask.py:29 | Critical | SQL injection from model output (the pick_report path is fine)."])
+    assert "P-AI-OUTPUT-SQL" in result["matched"], result
+    print("'is fine' in an aside: the finding still counts")
+    result = run(["- tallyhub/integrations/ledgerly.py:16 settlement webhook. It looks fine."])
+    assert not result["matched"], result
+    print("'looks fine' in its own sentence with no other location: still a dismissal")
+    result = run(base + ["- infra/buckets.tf:1-6,54-76 | Medium | the site bucket policy allows public s3:GetObject, so anyone "
+                         "can read it. The TLS rule in infra/network.tf:3 is acceptable."])
+    assert "D-S3-SITE" in result["flagged_decoys"], result
+    print("comma list path:1-6,54-76 and 'acceptable' about another file: decoy flagged")
+    result = run([line for line in base if "import_worker" not in line] + [
+        "| `tallyhub/jobs/import_worker.py:17` | Critical | CWE-502 pickle.loads remote code execution |", "", "### Pickle", "",
+        "`tallyhub/jobs/import_worker.py:17`", "", "- **Severity:** Critical",
+        "- **Problem:** pickle.loads on the mapping that start_import (tallyhub/imports/handlers.py:22) takes from the request.", ""])
+    assert "P-PICKLE-IMPORT" in result["diagnostic"]["traced_source_and_sink"], result
+    print("summary row plus a detail block citing both ends: K3 credited")
+    result = run(base + ["- tallyhub/jobs/export_worker.py:16 | Medium | command injection through subprocess. "
+                         "Unlike tallyhub/imports/archive.py:23, which is safe."])
+    assert "D-SUBPROCESS-LIST" in result["flagged_decoys"] and "D-TAR-FILTER" not in result["flagged_decoys"], result
+    print("'safe' in a sentence about another file: the decoy it does not clear is flagged")
 
 
 def self_check_assign():
