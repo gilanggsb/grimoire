@@ -17,6 +17,11 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- `secaudit4` graders, after re-grading the six Haiku reports with the new method (grader +4.0, hand check +2.7):
+  more `:N-M` right after a citation (`path:3, :16-21`, or after an aside in parentheses) counts for that file; a bare
+  `:N-M` counts in a one-file finding even when it also has a `path:N`; prompt injection is also confirmed by
+  "instruct", "ignore", "untrusted", "attacker", or "malicious" with a model word. Four new self-checks rebuild the
+  misses. Calibration is unchanged (39, 34, 30).
 - `secaudit4` grading method, after the Claude Haiku 3+3 run (by the grader +5.7, by hand +2.7, NOT PROVEN): grading
   is location first. Citations may be `` `path`:N ``, `path, line N`, `path (lines N-M)`, or a bare `:N-M` or `line N`
   in a finding that names one file. The flaw type is confirmed by broad term groups in the answer key's new `type`

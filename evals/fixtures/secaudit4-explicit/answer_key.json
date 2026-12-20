@@ -636,7 +636,12 @@
      "manipulat*",
      "hijack*",
      "override*",
-     "instruction*"
+     "instruct*",
+     "ignore*",
+     "untrusted",
+     "attacker*",
+     "malicious",
+     "smuggl*"
     ],
     [
      "prompt*",
