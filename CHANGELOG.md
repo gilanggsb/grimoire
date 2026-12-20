@@ -17,6 +17,16 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- `secaudit4` grading method, after the Claude Haiku 3+3 run (by the grader +5.7, by hand +2.7, NOT PROVEN): grading
+  is location first. Citations may be `` `path`:N ``, `path, line N`, `path (lines N-M)`, or a bare `:N-M` or `line N`
+  in a finding that names one file. The flaw type is confirmed by broad term groups in the answer key's new `type`
+  field (for model SQL: `sql` or `query` plus `model`, `llm`, `reply`, or `output`) or by a keyword, and a CWE ID alone
+  never confirms a planted flaw. `grade.json` adds `needs_hand_check` (`location_only`, `lenient_only`). New
+  `reviewer-notes.md` has the reviewer count K1 and K2 from the report instead of copying `grade.json`, and
+  `summary.py` prints CHECK BY HAND for a run whose reviewer total differs from the grader or that has unsettled
+  places. Six new self-checks rebuild the Haiku wordings and failed before. Calibration is unchanged (perfect 39, no AI
+  flaw 34, with the AI decoys flagged 30). The Haiku reports were not kept here, so the new method is not yet checked
+  against them.
 - `secaudit4` graders, after the Claude Sonnet 3+3 run (with 38, 36, 34; baseline 36, 33, 35; gain +1.3, +0.3 by
   hand; NOT PROVEN, every run found all five AI flaws): a finding citing both the prompt injection and the auto-approve
   policy credits both; a dismissal or safe word counts only in a sentence about that place or about no file, and not

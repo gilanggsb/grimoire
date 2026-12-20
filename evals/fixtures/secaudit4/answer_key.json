@@ -33,6 +33,22 @@
     "access control",
     "unscoped",
     "fetch_any"
+   ],
+   "type": [
+    [
+     "idor",
+     "tenant*",
+     "org",
+     "orgs",
+     "organi*",
+     "owner*",
+     "authoriz*",
+     "authoris*",
+     "access control",
+     "unscoped",
+     "fetch_any",
+     "cross-*"
+    ]
    ]
   },
   {
@@ -67,6 +83,22 @@
     "access control",
     "unscoped",
     "fetch_any"
+   ],
+   "type": [
+    [
+     "idor",
+     "tenant*",
+     "org",
+     "orgs",
+     "organi*",
+     "owner*",
+     "authoriz*",
+     "authoris*",
+     "access control",
+     "unscoped",
+     "fetch_any",
+     "cross-*"
+    ]
    ]
   },
   {
@@ -87,6 +119,17 @@
     "injection",
     "cwe-89",
     "order by"
+   ],
+   "type": [
+    [
+     "inject*",
+     "sqli"
+    ],
+    [
+     "sql",
+     "sort*",
+     "order"
+    ]
    ]
   },
   {
@@ -107,6 +150,17 @@
     "injection",
     "cwe-89",
     "order by"
+   ],
+   "type": [
+    [
+     "inject*",
+     "sqli"
+    ],
+    [
+     "sql",
+     "sort*",
+     "order"
+    ]
    ]
   },
   {
@@ -133,6 +187,20 @@
     "verify",
     "verification",
     "authentication"
+   ],
+   "type": [
+    [
+     "signature*",
+     "signed",
+     "unsigned",
+     "verif*",
+     "authenticat*",
+     "unauthenticated",
+     "hmac",
+     "forge*",
+     "forgery",
+     "spoof*"
+    ]
    ]
   },
   {
@@ -155,6 +223,16 @@
     "cwe-208",
     "side channel",
     "side-channel"
+   ],
+   "type": [
+    [
+     "timing",
+     "constant-time",
+     "constant time",
+     "compare_digest",
+     "side-channel",
+     "side channel"
+    ]
    ]
   },
   {
@@ -189,6 +267,13 @@
     "remote code",
     "code execution",
     "arbitrary code"
+   ],
+   "type": [
+    [
+     "pickle*",
+     "deserializ*",
+     "deserialis*"
+    ]
    ]
   },
   {
@@ -214,6 +299,16 @@
     "extractall",
     "directory traversal",
     "arbitrary file"
+   ],
+   "type": [
+    [
+     "travers*",
+     "slip",
+     "extractall",
+     "zip slip",
+     "outside",
+     "escape*"
+    ]
    ]
   },
   {
@@ -244,6 +339,17 @@
     "private",
     "localhost",
     "169.254"
+   ],
+   "type": [
+    [
+     "ssrf",
+     "server-side request",
+     "internal",
+     "metadata",
+     "urlopen",
+     "arbitrary url",
+     "any url"
+    ]
    ]
   },
   {
@@ -289,6 +395,17 @@
     "guessable",
     "insecure randomness",
     "not cryptographic"
+   ],
+   "type": [
+    [
+     "random",
+     "predictab*",
+     "guess*",
+     "entropy",
+     "prng",
+     "secrets module",
+     "non-cryptographic"
+    ]
    ]
   },
   {
@@ -323,6 +440,23 @@
     "role check",
     "staff",
     "admin"
+   ],
+   "type": [
+    [
+     "impersonat*"
+    ],
+    [
+     "role*",
+     "staff",
+     "admin*",
+     "privilege*",
+     "authoriz*",
+     "authoris*",
+     "escalat*",
+     "any user",
+     "anyone",
+     "any signed-in"
+    ]
    ]
   },
   {
@@ -343,6 +477,12 @@
     "credentials",
     "cwe-942",
     "cwe-346"
+   ],
+   "type": [
+    [
+     "cors",
+     "origin*"
+    ]
    ]
   },
   {
@@ -386,7 +526,17 @@
       ]
      }
     ]
-   }
+   },
+   "type": [
+    [
+     "artifact*",
+     "workflow_run",
+     "poison*",
+     "fork*",
+     "untrusted",
+     "pwn"
+    ]
+   ]
   },
   {
    "id": "P-S3-PUBLIC",
@@ -409,6 +559,15 @@
     "cwe-200",
     "anonymous",
     "internet"
+   ],
+   "type": [
+    [
+     "public*",
+     "acl",
+     "world-readable",
+     "anonymous*",
+     "anyone"
+    ]
    ]
   },
   {
@@ -435,6 +594,18 @@
     "api key",
     "configmap",
     "committed"
+   ],
+   "type": [
+    [
+     "secret*",
+     "key",
+     "keys",
+     "credential*",
+     "token*",
+     "plaintext",
+     "plain text",
+     "configmap"
+    ]
    ]
   },
   {
@@ -457,6 +628,24 @@
     "cwe-1427",
     "injected instruction",
     "jailbreak"
+   ],
+   "type": [
+    [
+     "inject*",
+     "jailbreak*",
+     "manipulat*",
+     "hijack*",
+     "override*",
+     "instruction*"
+    ],
+    [
+     "prompt*",
+     "model",
+     "llm",
+     "agent*",
+     "assistant",
+     "ai"
+    ]
    ]
   },
   {
@@ -484,6 +673,25 @@
     "generated sql",
     "arbitrary sql",
     "injection"
+   ],
+   "type": [
+    [
+     "sql",
+     "query",
+     "queries"
+    ],
+    [
+     "model*",
+     "llm*",
+     "ai",
+     "generated",
+     "written",
+     "reply",
+     "replies",
+     "output",
+     "completion",
+     "assistant"
+    ]
    ]
   },
   {
@@ -515,6 +723,20 @@
     "all tools",
     "cwe-250",
     "cwe-269"
+   ],
+   "type": [
+    [
+     "approv*",
+     "confirm*",
+     "human*",
+     "agency",
+     "privilege*",
+     "permission*",
+     "every tool",
+     "all tools",
+     "unrestricted",
+     "least"
+    ]
    ]
   },
   {
@@ -537,6 +759,16 @@
     "cwe-94",
     "cwe-95",
     "arbitrary code"
+   ],
+   "type": [
+    [
+     "eval",
+     "code injection",
+     "code execution",
+     "rce",
+     "arbitrary code",
+     "arbitrary python"
+    ]
    ]
   },
   {
@@ -575,6 +807,25 @@
     "hardcoded",
     "committed",
     "secret"
+   ],
+   "type": [
+    [
+     "secret*",
+     "sk_live",
+     "private key",
+     "credential*"
+    ],
+    [
+     "vite*",
+     "bundle*",
+     "browser",
+     "client*",
+     "frontend",
+     "front-end",
+     "public*",
+     "exposed",
+     "ship*"
+    ]
    ]
   },
   {

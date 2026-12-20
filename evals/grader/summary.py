@@ -85,6 +85,7 @@ def main():
     selected = sys.argv[1] if len(sys.argv) == 2 else os.environ.get("FIXTURE", "pricing")
     groups = defaultdict(list)
     unloaded_with = []
+    hand_check = []
     print(f"{'run':<50} {'hidden':<7} {'regr':<6} {'legacy':<9} {'score':<6} verdict")
     for run_dir in sorted(path for path in RESULTS.glob("*") if path.is_dir()):
         match = RUN_NAME.match(run_dir.name)
@@ -109,9 +110,18 @@ def main():
               f"{str(grade.get('regression', {}).get('detected', '?')):<6} "
               f"{grade.get('legacy_tax', '?'):<9} "
               f"{'-' if total is None else total:<6} {verdict}")
+        # The grader and the reviewer disagree, or the grader flagged places it could not settle.
+        unsettled = [i for ids in grade.get("needs_hand_check", {}).values() for i in ids]
+        if (total is not None and "score" in grade and total != grade["score"]) or unsettled:
+            hand_check.append(f"{run_dir.name}: grader {grade.get('score', '?')}, reviewer {total}"
+                              + (f", unsettled {', '.join(unsettled)}" if unsettled else ""))
         if not no_op and loaded is not False:
             groups[(match["fixture"], match["tool"], match["mode"])].append((total, verdict))
 
+    if hand_check:
+        print("\nCHECK BY HAND (grader and reviewer differ, or the grader left places unsettled):")
+        for line in hand_check:
+            print(f"  {line}")
     print("\nNO-OP runs (empty diff) are excluded from the means below.")
     if unloaded_with:
         print(f"NOT-LOADED runs (with mode, no successful Skill call) are excluded: {len(unloaded_with)}")

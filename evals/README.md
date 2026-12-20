@@ -185,6 +185,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
 | `security-audit` | `secaudit3-explicit` vs `secaudit3` baseline | Claude Sonnet (grader 94707a1): with 27, 28, 28 (3/3 pass); baseline 23, 25, 26 (2/3 pass); gain +3.0. Claude Haiku (grader c5578bc): with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | PASSES with-only (6/6 with-runs pass); gain below +4, NOT PROVEN |
 | `security-audit` | `secaudit4-explicit` vs `secaudit4` baseline (AI checks, 0.19.0) | Claude Sonnet: with 38, 36, 34 (3/3 pass); baseline 36, 33, 35 (3/3 pass); gain +1.3 (+0.3 by hand); all six runs found all five AI flaws | NOT PROVEN; grader fixed since |
+| `security-audit` | `secaudit4-explicit` vs `secaudit4` baseline (AI checks, 0.19.0) | Claude Haiku: by the grader +5.7 (3/3 pass); by hand +2.7 (with 36.0, baseline 33.3); AI flaws 5 with the skill, 4.3 without | NOT PROVEN; grading method changed since |
 | `grimoire-refactor` (separate skill) | `tidy` (auto-trigger) | Claude Haiku, skill 0.1.0, fixed grader: with 20, 17, 20 (3/3 pass, skill loaded 3/3); baseline 14, 14, 15 (0/3 pass); gain +4.7. Not reviewed | PROVEN on Haiku, one batch, not reviewed |
 | none (memory pilot, [plan](../.grimoire/plans/002-grimoire-memory.md)) | [`memory-pilot`](memory-pilot/README.md), Stage A, arm O (oracle memory) vs arm N (empty) | 72 runs, $10.22: P1 success +13.9 pts, CI (-5.6, +36.1); non-cache tokens -1.7%; harm 1 task (decision-2) | G1 FAIL; stage B cancelled, no memory skill built |
 
@@ -202,6 +203,18 @@ Graded with the fixed `tidy` grader (commit 3bebd8d). Evidence: [`evidence/tidy/
 | baseline | 0/3 PASS (14, 14, 15) | 14.3 |
 
 Gain +4.7: PROVEN on Haiku by the objective grader. The skill loaded on its own in all three with-runs. The gain is K2: with-runs added characterization tests that caught 5, 5, and 6 of 6 mutants; no baseline run added a test. `make bench-review` was not run, and this is one batch on one model. A warm-up `tidy-explicit` with-run scored 20/20 ([`evidence/tidy/results-haiku-warmup/`](evidence/tidy/results-haiku-warmup/README.md)).
+
+### `secaudit4-explicit` (2026-12-20, Claude Haiku, skill `grimoire` 0.19.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Graded with the grader at commit 26d4ca0. By the grader: with 3/3 PASS, mean 36.7, baseline mean 31.0, gain +5.7. By
+hand: with 36.0, baseline 33.3, gain +2.7: NOT PROVEN. With the skill every run found all five AI flaws; baselines
+found 4.3 on average, so the AI checks add about +0.7. Baselines ranged from 27 to 37, so three runs a side is a small
+sample. The grader erred both ways: CWE-613 alone credited the refresh-token flaw, a bare `:16-21` was not read, and
+wordings such as "LLM-written SQL" and "prompt-inject the model" were missed. The Sonnet reviewer matched the grader in
+all six runs, because the reviewer prompt treats `grade.json` as ground truth. The grading method changed after this
+run (see `secaudit4` in the fixture table and its rubric): location first, broad type words, no credit from a CWE ID
+alone, a `needs_hand_check` list, an independent reviewer count, and a CHECK BY HAND line in `summary.py`. The six
+reports were not kept here, so the runs are not regraded.
 
 ### `secaudit4-explicit` (2026-12-19, Claude Sonnet, skill `grimoire` 0.19.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
 

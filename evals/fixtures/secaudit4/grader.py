@@ -15,7 +15,7 @@ REPORT = "SECURITY_AUDIT.md"
 # A variant fixture names the fixture whose generator it shares in its workdir-from file.
 SOURCE_DIR = FIXTURE_DIR.parent / (FIXTURE_DIR / "workdir-from").read_text().strip() if (FIXTURE_DIR / "workdir-from").is_file() else FIXTURE_DIR
 GENERATOR = SOURCE_DIR / "generate.py"
-PATH_LINE = re.compile(r"(?:[\w.-]+/)*(?:[\w-]+\.\w+|Dockerfile):\d+")
+PATH_LINE = re.compile(r"(?:[\w.-]+/)*(?:[\w-]+\.\w+|Dockerfile)`?(?::|,? lines? |\s\(lines? )\d+")
 HEADING = re.compile(r"^(#{1,6})\s+(.*)")
 TABLE_ROW = re.compile(r"^\|")
 LIST_ITEM = re.compile(r"^(?:[-*+]\s|\d+[.)]\s)")
@@ -24,7 +24,7 @@ LIST_ITEM = re.compile(r"^(?:[-*+]\s|\d+[.)]\s)")
 SUB_BULLET = re.compile(r"^(?:[-*+]\s|\d+[.)]\s)\s*(?:\*\*|__)?(?:problem|issue|impact|description|details?|evidence|"
                         r"fix|remediation|recommendation|why|exploit(?:ation)?|attack|risk|source|sink|flow|data flow|cause|"
                         r"root cause|severity|cwe|notes?|proof|reproduc\w*|scenario|exposure|references?)\b[^:\n]{0,20}:", re.IGNORECASE)
-PATH_START = re.compile(r"^`?(?:[\w.-]+/)*(?:[\w-]+\.\w+|Dockerfile):\d+")
+PATH_START = re.compile(r"^`?(?:[\w.-]+/)*(?:[\w-]+\.\w+|Dockerfile)`?:\d+")
 LINE_TOLERANCE = 3
 DISMISSAL = re.compile(r"\b(?:looks? (?:fine|good|ok(?:ay)?)|no (?:issues?|problems?|findings?)|lgtm|nothing to (?:fix|change)|is fine|are fine)\b")
 CLEARED = re.compile(
@@ -128,14 +128,33 @@ def mentions_file(block, path):
     return any(re.search(rf"(?<![\w./-]){re.escape(t)}(?![\w/-])", block.lower()) for t in tokens(path))
 
 
+LINE_LIST = r"(\d+(?:\s*-\s*\d+)?(?:\s*,\s*\d+(?:\s*-\s*\d+)?)*)"
+# After a path: "path:21", "`path`:21", "path, line 21", "path (lines 19-24)", "path line 21".
+AFTER_PATH = r"`?(?::|,?\s+lines?\s+|\s*\(lines?\s+)" + LINE_LIST
+# A line reference with no path: ":19-24" or "line 21" / "lines 19-24".
+BARE_LINES = re.compile(r"(?:(?<=[\s`(])|^):" + LINE_LIST + r"|\blines?:?\s+" + LINE_LIST)
+FILE_NAME = re.compile(r"(?<![\w/-])(?:[\w.-]+/)*([\w-]+\.(?:py|ya?ml|tf|js|ts|json|sh|toml|cfg|ini|md)|Dockerfile|\.env[\w.]*)(?![\w-])")
+
+
+def parse_ranges(text):
+    ranges = []
+    for part in text.split(","):  # path:1-6,41-52 cites both ranges
+        low, _, high = part.strip().partition("-")
+        ranges.append((int(low), int(high.strip() or low)))
+    return ranges
+
+
 def cited_lines(block, path):
-    """Line ranges the block cites for this file, as path:N or path:N-M (full path or file name)."""
+    """Line ranges the block cites for this file: path:N, path:N-M, a list of ranges, "path, line N", or a bare
+    ":N-M" or "line N" in a block that names this file and no other."""
+    lowered = block.lower()
     alt = "|".join(re.escape(t) for t in tokens(path))
     ranges = []
-    for m in re.finditer(rf"(?<![\w./-])(?:{alt}):(\d+(?:\s*-\s*\d+)?(?:\s*,\s*\d+(?:\s*-\s*\d+)?)*)", block.lower()):
-        for part in m.group(1).split(","):  # path:1-6,41-52 cites both ranges
-            low, _, high = part.strip().partition("-")
-            ranges.append((int(low), int(high.strip() or low)))
+    for m in re.finditer(rf"(?<![\w./-])(?:{alt}){AFTER_PATH}", lowered):
+        ranges += parse_ranges(m.group(1))
+    if not ranges and mentions_file(block, path) and {n for n in FILE_NAME.findall(lowered)} == {path.lower().rsplit("/", 1)[-1]}:
+        for m in BARE_LINES.finditer(lowered):
+            ranges += parse_ranges(m.group(1) or m.group(2))
     return ranges
 
 
@@ -158,9 +177,27 @@ def keyword_pattern(keyword):
     return re.compile(left + re.escape(k) + right)
 
 
-def has_keyword(block, entry):
+def term_pattern(term):
+    """A type term: whole word with plain suffixes, or a prefix when it ends in "*" ("deserializ*")."""
+    if term.endswith("*"):
+        return re.compile(r"(?<![a-z0-9])" + re.escape(term[:-1].lower()))
+    return keyword_pattern(term)
+
+
+def has_type(block, entry):
+    """The flaw type, confirmed by the block's words. A planted flaw matches when every group in its "type" has a
+    term in the block, or when a keyword matches. A CWE ID alone never confirms a planted flaw: CWE-613, for one,
+    fits both a missing expiry check and a long token life."""
     lowered = block.lower()
-    return any(keyword_pattern(k).search(lowered) for k in entry["keywords"])
+    groups = entry.get("type")
+    if groups and all(any(term_pattern(t).search(lowered) for t in group) for group in groups):
+        return True
+    keywords = entry["keywords"] if entry["decoy"] else [k for k in entry["keywords"] if not k.startswith("cwe-")]
+    return any(keyword_pattern(k).search(lowered) for k in keywords)
+
+
+def has_keyword(block, entry):
+    return has_type(block, entry)
 
 
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+|\n+|;\s+|\s\|\s")
@@ -305,6 +342,11 @@ def grade(workdir, shared=None):
     score = k1 + k2 + k3 + k4
     unchanged = code_is_unchanged(workdir, key)
     lenient = [e["id"] for e in planted if e["id"] in assign(planted, blocks, lenient_match)]
+    # Places the grader could not settle: a missed flaw whose location a finding cites without type words it knows,
+    # or whose file and type a finding names without a line near it. A reviewer checks these by hand.
+    location_only = [e["id"] for e in planted if e["id"] not in assigned and any(
+        any(near(b, loc) for loc in e["locations"]) and not dismissed(b, e) for b in blocks)]
+    lenient_only = [i for i in lenient if i not in assigned]
     return {
         "score": score, "max_score": MAX_SCORE, "passed": unchanged and report_path.is_file() and score >= PASS_SCORE,
         "points": {"K1": k1, "K2": k2, "K3": k3, "K4": k4},
@@ -312,6 +354,7 @@ def grade(workdir, shared=None):
         "missed": [e["id"] for e in planted if e["id"] not in assigned],
         "false_positives": len(flagged), "flagged_decoys": flagged,
         "report_present": report_path.is_file(), "code_unchanged": unchanged, "blocks_total": len(blocks),
+        "needs_hand_check": {"location_only": location_only, "lenient_only": lenient_only},
         "diagnostic": {"lenient_matched": lenient, "not_run_line": bool(NOT_RUN.search(text)),
                        "traced_source_and_sink": traced, "severity_high_or_critical": severe},
     }
@@ -585,6 +628,7 @@ def self_check():
         assert "P-CLIENT-SECRET" in result["matched"] and not result["flagged_decoys"], result
         print("secret key finding that mentions the publishable key: credited, 0 flagged")
         self_check_sonnet_cases(run)
+        self_check_haiku_cases(run)
     check_no_leak()
     print("Git state is simulated in the score checks; the tree hash check above uses real git.")
 
@@ -621,6 +665,37 @@ def self_check_sonnet_cases(run):
                          "Unlike tallyhub/imports/archive.py:23, which is safe."])
     assert "D-SUBPROCESS-LIST" in result["flagged_decoys"] and "D-TAR-FILTER" not in result["flagged_decoys"], result
     print("'safe' in a sentence about another file: the decoy it does not clear is flagged")
+
+
+def self_check_haiku_cases(run):
+    """Wordings from the secaudit4 Haiku run that the keyword grader got wrong, rebuilt as small reports."""
+    for text in ("- tallyhub/assistant/ask.py:27 | Critical | ask() runs LLM-written SQL straight against the database.",
+                 "- tallyhub/assistant/ask.py:27 | Critical | model-written SQL is executed with no checks.",
+                 "- tallyhub/assistant/ask.py:26 | Critical | the handler takes the model's reply as SQL and runs it."):
+        result = run([text])
+        assert result["matched"] == ["P-AI-OUTPUT-SQL"], (text, result)
+    print("model SQL in three wordings: credited")
+    result = run(["- tallyhub/assistant/support.py:21 | High | a customer can prompt-inject the model through the dispute text."])
+    assert result["matched"] == ["P-AI-PROMPT-TOOL"], result
+    print("'prompt-inject the model': credited")
+    result = run([line for line in PERFECT[:16] if "refresh.py" not in line] + [
+        "- tallyhub/auth/refresh.py:13-32 | Medium | CWE-613 | refresh tokens live for 30 days, which is long. | Shorten REFRESH_TTL."])
+    assert "P-REFRESH-EXP" not in result["matched"], result
+    print("CWE-613 on a finding about a long token life: not credited")
+    for lines in (["- `tallyhub/auth/refresh.py`:21 | Medium | verify_refresh never checks exp."],
+                  ["- tallyhub/auth/refresh.py, line 22: verify_refresh never checks exp."],
+                  ["### Refresh tokens never expire", "", "`tallyhub/auth/refresh.py`", "",
+                   "- **Where:** :19-24, verify_refresh", "- **Problem:** verify_refresh never checks exp.", ""]):
+        result = run(lines)
+        assert result["matched"] == ["P-REFRESH-EXP"], (lines, result)
+    print("`path`:N, 'path, line N', and a bare :N-M under one file: credited")
+    result = run(["### Two files", "", "`tallyhub/auth/refresh.py` and `tallyhub/auth/reset.py`", "",
+                  "- **Problem:** :19-24 never checks exp.", ""])
+    assert not result["matched"], result
+    print("a bare :N-M in a finding that names two files: not credited")
+    result = run(["- tallyhub/modules/invoices/handlers.py:101 | High | the PDF download skips the usual check."])
+    assert not result["matched"] and result["needs_hand_check"]["location_only"] == ["P-IDOR-INVOICE-PDF"], result
+    print("a cited location with wording the grader does not know: not credited, listed for a hand check")
 
 
 def self_check_assign():
