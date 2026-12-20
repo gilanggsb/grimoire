@@ -17,6 +17,10 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- Docs: `security-audit` 0.19.0 on `secaudit4` passes with-only, gain NOT PROVEN. Claude Haiku, regraded with the
+  grader at 6c1ad67, which matches the hand check: with 36.0 (3/3 pass), baseline 33.3, gain +2.7; the AI checks add
+  about +0.7 (5 of 5 AI flaws with the skill, 4.3 without). Claude Sonnet: gain +1.3 (+0.3 by hand), every run found
+  all five AI flaws. `evals/README.md` and `docs/skills/security-audit.md` report it. No skill text changed.
 - `secaudit4` graders, after re-grading the six Haiku reports with the new method (grader +4.0, hand check +2.7):
   more `:N-M` right after a citation (`path:3, :16-21`, or after an aside in parentheses) counts for that file; a bare
   `:N-M` counts in a one-file finding even when it also has a `path:N`; prompt injection is also confirmed by

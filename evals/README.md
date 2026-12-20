@@ -185,7 +185,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
 | `security-audit` | `secaudit3-explicit` vs `secaudit3` baseline | Claude Sonnet (grader 94707a1): with 27, 28, 28 (3/3 pass); baseline 23, 25, 26 (2/3 pass); gain +3.0. Claude Haiku (grader c5578bc): with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | PASSES with-only (6/6 with-runs pass); gain below +4, NOT PROVEN |
 | `security-audit` | `secaudit4-explicit` vs `secaudit4` baseline (AI checks, 0.19.0) | Claude Sonnet: with 38, 36, 34 (3/3 pass); baseline 36, 33, 35 (3/3 pass); gain +1.3 (+0.3 by hand); all six runs found all five AI flaws | NOT PROVEN; grader fixed since |
-| `security-audit` | `secaudit4-explicit` vs `secaudit4` baseline (AI checks, 0.19.0) | Claude Haiku: by the grader +5.7 (3/3 pass); by hand +2.7 (with 36.0, baseline 33.3); AI flaws 5 with the skill, 4.3 without | NOT PROVEN; grading method changed since |
+| `security-audit` | `secaudit4-explicit` vs `secaudit4` baseline (AI checks, 0.19.0) | Claude Haiku, regraded with the grader at 6c1ad67, which matches the hand check: with 36.0 (3/3 pass), baseline 33.3, gain +2.7; AI flaws 5 with the skill, 4.3 without (+0.7) | PASSES with-only; gain NOT PROVEN |
 | `grimoire-refactor` (separate skill) | `tidy` (auto-trigger) | Claude Haiku, skill 0.1.0, fixed grader: with 20, 17, 20 (3/3 pass, skill loaded 3/3); baseline 14, 14, 15 (0/3 pass); gain +4.7. Not reviewed | PROVEN on Haiku, one batch, not reviewed |
 | none (memory pilot, [plan](../.grimoire/plans/002-grimoire-memory.md)) | [`memory-pilot`](memory-pilot/README.md), Stage A, arm O (oracle memory) vs arm N (empty) | 72 runs, $10.22: P1 success +13.9 pts, CI (-5.6, +36.1); non-cache tokens -1.7%; harm 1 task (decision-2) | G1 FAIL; stage B cancelled, no memory skill built |
 
@@ -215,6 +215,11 @@ all six runs, because the reviewer prompt treats `grade.json` as ground truth. T
 run (see `secaudit4` in the fixture table and its rubric): location first, broad type words, no credit from a CWE ID
 alone, a `needs_hand_check` list, an independent reviewer count, and a CHECK BY HAND line in `summary.py`. The six
 reports were not kept here, so the runs are not regraded.
+
+Regraded on 2026-12-20 in the run's own session, with no new runs: the grader at commit 6c1ad67 agrees with the hand
+check on every flaw, decoy, K3, and K4 point in all six reports. With 36.0, baseline 33.3, gain +2.7: NOT PROVEN, with
+all three with-runs passing. The AI checks account for about +0.7 of it. The only place still flagged for a hand check
+is a wrong line number in baseline 3, a report defect.
 
 ### `secaudit4-explicit` (2026-12-19, Claude Sonnet, skill `grimoire` 0.19.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
 
