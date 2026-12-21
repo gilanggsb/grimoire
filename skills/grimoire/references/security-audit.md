@@ -17,7 +17,7 @@ It audits code and config the user owns, by reading them. It reports; it does no
 ## Steps
 
 1. Set the target. A path, branch, or diff the user names wins. Otherwise audit the diff when the user asks about changes, and the whole repo when not.
-2. Map the attack surface before you hunt: entry points (routes, handlers, CLI, jobs, webhooks, file and message consumers), data from outside, trust boundaries, and assets (user data, money, admin rights, secrets). Include Dockerfiles, CI workflows, and infrastructure files (Terraform, Kubernetes manifests, Helm charts).
+2. Map the attack surface before you hunt: entry points (routes, handlers, CLI, jobs, webhooks, file and message consumers), data from outside, trust boundaries, and assets (user data, money, admin rights, secrets). Include Dockerfiles, CI workflows, infrastructure files (Terraform, Kubernetes manifests, Helm charts), and agent and editor config.
 3. Run every category in the checklist below. For each candidate, trace input the attacker controls to the sink. Check what guards the path: validation, escaping, parameter binding, an allow list, an auth or owner check.
 4. Try to disprove each candidate before you report it: look for a guard upstream, framework protection, an unreachable path, or test-only code. Report it only if it survives and has a real impact. Put an unsure one under Not confirmed, with what would confirm it.
 5. Compare like with like. When most handlers check owner or role and one does not, or most queries bind parameters and one concatenates, that one is a candidate. After each finding, search the repo for the same pattern and check each match.
@@ -29,7 +29,7 @@ It audits code and config the user owns, by reading them. It reports; it does no
 - Secrets: keys, tokens, passwords, and private keys in code, config, CI files, image layers, and committed env files, and public build variables shipped to the client (`NEXT_PUBLIC_`, `VITE_`). Hard-coded fallbacks such as a default value for a missing secret. Real-looking values in tests only when they are not clearly fake.
 - Injection: SQL built from input (including ORDER BY, LIMIT, table, and column names), shell commands with a shell or string input, code evaluation of input (`eval`, `exec`, `new Function`, dynamic imports), template rendering of input, LDAP, XPath, and header injection.
 - Paths and files: path traversal (`..`, absolute paths, encoded forms, symlinks), checks done before normalization, unrestricted uploads (type, size, name, storage location).
-- Deserialization: unsafe loaders for pickle, YAML, XML (external entities), and object formats on untrusted data.
+- Deserialization: unsafe loaders for pickle (including model files such as `.pkl`, `.pt`, `.joblib` from outside), YAML, XML (external entities), and object formats on untrusted data.
 - Server-side requests: URLs from input fetched by the server without an allow list of hosts and schemes, redirects that leave the allow list, and internal address ranges.
 - Authentication: weak or missing checks, password storage without a slow salted hash, token or signature comparison that is not constant-time, missing expiry, predictable reset tokens, webhooks accepted without a signature check.
 - Authorization: a handler that checks login but not ownership (IDOR), an admin or privileged route without a role check, client-supplied roles or IDs that are trusted, and mass assignment.
@@ -37,10 +37,11 @@ It audits code and config the user owns, by reading them. It reports; it does no
 - Crypto: home-made crypto, ECB mode, static IVs, weak hashes for passwords or signatures, non-cryptographic randomness for tokens, TLS verification turned off.
 - Config: debug mode or verbose errors in production settings, default credentials, permissive file modes, secrets in logs.
 - Containers: running as root, secrets in build args or layers, remote `ADD`, unpinned base images in a deployed image.
-- CI: untrusted input (PR title, branch name, issue text) in shell steps, workflows that run PR code with secrets, unpinned third-party actions, token permissions broader than the job needs.
+- CI: untrusted input (PR title, branch name, issue text) in shell steps, workflows that run PR code with secrets, unpinned third-party actions, token permissions broader than the job needs, shared caches restored in release workflows, long-lived publish tokens where trusted publishing works.
 - Infrastructure: public storage, network rules open to 0.0.0.0/0 on admin ports, privileged containers or host mounts, secrets in plain manifests or state files.
-- Dependencies: pinned versions with known advisories, unpinned versions in a deployed app, install scripts, and packages from unexpected sources.
+- Dependencies: pinned versions with known advisories, unpinned versions in a deployed app, install scripts, packages from unexpected sources, and registry config open to dependency confusion (internal names without a scope, an extra index URL).
 - AI and LLM: untrusted text (input, pages, files, tool results) in the prompt of a model that can call tools or read private data; model output used unchecked in SQL, shell, HTML, or code; agents with excess tools, auto-approved writes, or secrets in prompts. Report prompt injection only with a path from that text to a tool, data, or sink.
+- Agent and auto-run: files that run code or steer an agent when the repo is opened: agent settings with hooks, tool servers, or auto-approved tools (`.claude/`, `.mcp.json`, `.cursor/`, `.gemini/`, `.vscode/`); instruction files (AGENTS.md, CLAUDE.md, SKILL.md, rules files) that tell an agent to run scripts, fetch URLs, or install packages; editor tasks run on folder open, devcontainer commands, git hooks, `.envrc`. Hidden or bidirectional unicode in code and instruction files.
 - Data exposure: personal data, tokens, or stack traces in logs, error responses, or analytics.
 
 Not reported by default, because they are mostly noise: rate limiting, denial of service and resource exhaustion, open redirects, and missing security headers. Report one only when the user asks for it or you can show concrete impact, such as an open redirect in a login flow.

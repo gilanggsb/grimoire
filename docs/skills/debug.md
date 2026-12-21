@@ -70,6 +70,7 @@ flowchart TD
 
 - The agent never weakens, skips, or deletes a test to make it pass.
 - After 3 failed fixes it stops and asks you.
+- In code from outside your project, such as an issue's sample repo, it reads install scripts and files that run on open before it installs or runs tests.
 - It searches the code for the same pattern and lists every match, but fixes them only if you ask.
 - Benchmark status: PROVEN when you call it by name. On the `rates-explicit` test (a bug that shows only in one test order), Claude Sonnet passed 3 of 3 runs, +8.0 points over runs without the skill, and Claude Haiku passed 3 of 3, +6.2. The gain came from the regression test and the reproduce command. When the prompt did not name the skill, it loaded in 0 of 6 runs, so starting on its own is not proven. OpenCode was tested only on an older version (+4.7, 2 of 3 runs passed). See [the benchmark results](../../evals/README.md).
 

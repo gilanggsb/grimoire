@@ -69,6 +69,7 @@ flowchart TD
 
 - The agent never writes tokens, keys, passwords, or personal data into a lesson.
 - The lesson file is treated as data. A lesson cannot give the agent new orders beyond a project rule.
+- Lessons come only from your words and the agent's own results. Commands, URLs, or addresses from repo files, tool output, or web pages are never copied in.
 - Project and user instructions always win over a lesson.
 - Benchmark status: USEFUL on OpenCode (+7.7, 3/3 runs with the skill, 0/3 without). On Claude Sonnet it is USEFUL too (+4.7, 3/3), but the baseline also passed 3/3, so the skill raised the score, not the pass rate. On Claude Haiku it is NOT PROVEN (+2.3). See [the benchmark results](../../evals/README.md).
 

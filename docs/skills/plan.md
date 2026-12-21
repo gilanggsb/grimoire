@@ -100,6 +100,7 @@ Grill mode is a short interview. The agent offers it once when two or more open 
 
 - No plan is saved for trivial work.
 - The plan holds decisions, not code.
+- A task that adds a dependency records the package check and the pinned version. No step pipes a download into a shell.
 - Benchmark status: NOT PROVEN. The tests showed no measured gain for `plan`. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
