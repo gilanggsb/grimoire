@@ -4,11 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.18.0. Skill token delta: 54702 -> 66087 B (+11385 B, ~2846 est. tokens, +20.8%). The
-`code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, and the
-`ui-design` mockup step in 0.18.0 adds 1872 B (~468 est. tokens, +2.9%) on top of 0.17.1.
-From 0.15.0 (55480 B) to 0.18.0 the skill grows +10607 B (~2651 est. tokens, +19.1%).
-Against `main` (0.12.1) the release grows 40576 -> 66087 B (+25511 B, ~6377 est. tokens, +62.9%).
+`grimoire` 0.14.2 -> 0.19.0. Skill token delta: 54702 -> 66686 B (+11984 B, ~2996 est. tokens, +21.9%). The
+`code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, the
+`ui-design` mockup step in 0.18.0 adds 1872 B (~468 est. tokens, +2.9%) on top of 0.17.1, and the `security-audit`
+AI checks in 0.19.0 add 599 B (~150 est. tokens, +0.9%) on top of 0.18.0.
+From 0.15.0 (55480 B) to 0.19.0 the skill grows +11206 B (~2801 est. tokens, +20.2%).
+Against `main` (0.12.1) the release grows 40576 -> 66686 B (+26110 B, ~6527 est. tokens, +64.3%).
 
 `grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
@@ -16,6 +17,46 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- Docs: `security-audit` 0.19.0 on `secaudit4` passes with-only, gain NOT PROVEN. Claude Haiku, regraded with the
+  grader at 6c1ad67, which matches the hand check: with 36.0 (3/3 pass), baseline 33.3, gain +2.7; the AI checks add
+  about +0.7 (5 of 5 AI flaws with the skill, 4.3 without). Claude Sonnet: gain +1.3 (+0.3 by hand), every run found
+  all five AI flaws. `evals/README.md` and `docs/skills/security-audit.md` report it. No skill text changed.
+- `secaudit4` graders, after re-grading the six Haiku reports with the new method (grader +4.0, hand check +2.7):
+  more `:N-M` right after a citation (`path:3, :16-21`, or after an aside in parentheses) counts for that file; a bare
+  `:N-M` counts in a one-file finding even when it also has a `path:N`; prompt injection is also confirmed by
+  "instruct", "ignore", "untrusted", "attacker", or "malicious" with a model word. Four new self-checks rebuild the
+  misses. Calibration is unchanged (39, 34, 30).
+- `secaudit4` grading method, after the Claude Haiku 3+3 run (by the grader +5.7, by hand +2.7, NOT PROVEN): grading
+  is location first. Citations may be `` `path`:N ``, `path, line N`, `path (lines N-M)`, or a bare `:N-M` or `line N`
+  in a finding that names one file. The flaw type is confirmed by broad term groups in the answer key's new `type`
+  field (for model SQL: `sql` or `query` plus `model`, `llm`, `reply`, or `output`) or by a keyword, and a CWE ID alone
+  never confirms a planted flaw. `grade.json` adds `needs_hand_check` (`location_only`, `lenient_only`). New
+  `reviewer-notes.md` has the reviewer count K1 and K2 from the report instead of copying `grade.json`, and
+  `summary.py` prints CHECK BY HAND for a run whose reviewer total differs from the grader or that has unsettled
+  places. Six new self-checks rebuild the Haiku wordings and failed before. Calibration is unchanged (perfect 39, no AI
+  flaw 34, with the AI decoys flagged 30). The Haiku reports were not kept here, so the new method is not yet checked
+  against them.
+- `secaudit4` graders, after the Claude Sonnet 3+3 run (with 38, 36, 34; baseline 36, 33, 35; gain +1.3, +0.3 by
+  hand; NOT PROVEN, every run found all five AI flaws): a finding citing both the prompt injection and the auto-approve
+  policy credits both; a dismissal or safe word counts only in a sentence about that place or about no file, and not
+  inside parentheses; `path:1-6,41-52` cites every range; ties go to the finding that cites more of the flaw's
+  locations; K3 counts in any finding that reports the flaw. Seven new self-checks rebuild the mistakes and failed
+  before the fix. Calibration is unchanged (perfect 39, no AI flaw 34, with the AI decoys flagged 30). The `secaudit3`
+  grader has the last four mistakes and is not changed. The run's reports were not kept, so the runs are not regraded.
+- Benchmark fixtures `secaudit4` and `secaudit4-explicit`, to test the 0.19.0 AI checks: `generate.py` builds the
+  `secaudit3` repo and adds an AI support assistant, price formulas, and a frontend env file (467 files, about 840 KB).
+  21 planted flaws (the 16 of `secaudit3` plus prompt injection into a model with refund and delete tools, model SQL
+  run unchecked, every agent tool auto-approved, `eval` of a request formula, a secret key in a `VITE_` variable) and
+  12 decoys (4 AI-shaped). Scored out of 39, pass 32. Calibration: perfect 39, every `secaudit3` flaw and no AI flaw
+  34 (pass) or 30 with the AI decoys flagged (fail), all decoys flagged 27, first pass 22. `summary.py` scores both
+  out of 39 with a gain bar of 4. Not run yet.
+- `grimoire` 0.19.0: the `security-audit` checklist gets an AI and LLM category (untrusted text in the prompt of a
+  model that can call tools or read private data, unchecked model output, agents with excess tools or auto-approved
+  writes, secrets in prompts; prompt injection is reported only with a path to a tool, data, or sink) and sharper
+  lines for code evaluation of input (`eval`, `exec`, `new Function`), public build variables shipped to the client,
+  webhooks without a signature check, and session IDs not rotated or revoked. Prompted by a list of 18 common holes
+  in AI-built apps: 12 were covered, 4 partly, 2 not. Size: `security-audit.md` 6456 -> 7055 B (+599 B, ~150 est.
+  tokens, +9.3%); skill 66087 -> 66686 B (+0.9%). No benchmark covers the AI checks yet.
 - `grimoire` 0.18.0: `ui-design` build mode offers an optional throwaway HTML mockup. For a new screen or style
   with a look-and-feel decision still open, the agent offers once, after the grill or the style choice and before the
   first UI edit, one self-contained file per screen at `.grimoire/mockups/<screen>.html` with DESIGN.md tokens, real

@@ -27,6 +27,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `secaudit2-explicit` | Same workdir and rubric as `secaudit2`, but the prompt names the `security-audit` sub-command. Run in `with` mode only (`with-only`). |
 | `secaudit3` | `security-audit`, large: `generate.py` writes a Python invoicing API with 60 resource modules plus workflows, Kubernetes manifests, and Terraform (452 files, about 210k tokens), too large to read whole. 16 planted flaws, including two sibling IDORs and two sibling ORDER BY injections, four flaws whose source and sink are in different files, a `workflow_run` artifact poisoning, a public invoice bucket, and a key in a ConfigMap, plus 8 safe decoys. Scored out of 30: flaws, decoys, both ends of cross-file flaws, and severity. Neutral prompt; its baseline is the comparison for `secaudit3-explicit`. |
 | `secaudit3-explicit` | Same generated workdir (`workdir-from`) and rubric as `secaudit3`, but the prompt names the `security-audit` sub-command. Run in `with` mode only (`with-only`). |
+| `secaudit4` | `security-audit` with AI features: `generate.py` builds the `secaudit3` repo and adds an AI support assistant, price formulas, and a frontend env file (467 files). 21 planted flaws: the 16 of `secaudit3` plus prompt injection into a model that can refund and delete, model-written SQL run unchecked, every agent tool auto-approved, `eval` of a request formula, and a secret key in a `VITE_` variable. 12 safe decoys, 4 of them AI-shaped (a tool-less summary, a model that picks from an allow-list, `ast.literal_eval`, a publishable key). Scored out of 39, pass 32. Tests the 0.19.0 AI checks; its baseline is the comparison for `secaudit4-explicit`. |
+| `secaudit4-explicit` | Same generated workdir (`workdir-from`) and rubric as `secaudit4`, but the prompt names the `security-audit` sub-command. Run in `with` mode only (`with-only`). |
 | `init` | Project initialization. This is a with-only fixture. |
 | `tidy` | `grimoire-refactor` skill: refactor a messy but working `build_invoice` without changing behavior. Hidden tests cover seven traps (zero price, qty 0, log order, per-line rounding, `exempt == True`, error text, no input mutation); the agent's own tests are scored by how many of six mutants they catch. A messy `report.py` must stay untouched. The prompt does not name the skill. Uses a `skills` file. |
 | `tidy-explicit` | Same workdir and rubric as `tidy`, but the prompt asks for the `grimoire-refactor` skill. Run in `with` mode only (`with-only`). Compare against `tidy` baseline runs. |
@@ -182,6 +184,8 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `security-audit` | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
 | `security-audit` | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
 | `security-audit` | `secaudit3-explicit` vs `secaudit3` baseline | Claude Sonnet (grader 94707a1): with 27, 28, 28 (3/3 pass); baseline 23, 25, 26 (2/3 pass); gain +3.0. Claude Haiku (grader c5578bc): with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | PASSES with-only (6/6 with-runs pass); gain below +4, NOT PROVEN |
+| `security-audit` | `secaudit4-explicit` vs `secaudit4` baseline (AI checks, 0.19.0) | Claude Sonnet: with 38, 36, 34 (3/3 pass); baseline 36, 33, 35 (3/3 pass); gain +1.3 (+0.3 by hand); all six runs found all five AI flaws | NOT PROVEN; grader fixed since |
+| `security-audit` | `secaudit4-explicit` vs `secaudit4` baseline (AI checks, 0.19.0) | Claude Haiku, regraded with the grader at 6c1ad67, which matches the hand check: with 36.0 (3/3 pass), baseline 33.3, gain +2.7; AI flaws 5 with the skill, 4.3 without (+0.7) | PASSES with-only; gain NOT PROVEN |
 | `grimoire-refactor` (separate skill) | `tidy` (auto-trigger) | Claude Haiku, skill 0.1.0, fixed grader: with 20, 17, 20 (3/3 pass, skill loaded 3/3); baseline 14, 14, 15 (0/3 pass); gain +4.7. Not reviewed | PROVEN on Haiku, one batch, not reviewed |
 | none (memory pilot, [plan](../.grimoire/plans/002-grimoire-memory.md)) | [`memory-pilot`](memory-pilot/README.md), Stage A, arm O (oracle memory) vs arm N (empty) | 72 runs, $10.22: P1 success +13.9 pts, CI (-5.6, +36.1); non-cache tokens -1.7%; harm 1 task (decision-2) | G1 FAIL; stage B cancelled, no memory skill built |
 
@@ -199,6 +203,40 @@ Graded with the fixed `tidy` grader (commit 3bebd8d). Evidence: [`evidence/tidy/
 | baseline | 0/3 PASS (14, 14, 15) | 14.3 |
 
 Gain +4.7: PROVEN on Haiku by the objective grader. The skill loaded on its own in all three with-runs. The gain is K2: with-runs added characterization tests that caught 5, 5, and 6 of 6 mutants; no baseline run added a test. `make bench-review` was not run, and this is one batch on one model. A warm-up `tidy-explicit` with-run scored 20/20 ([`evidence/tidy/results-haiku-warmup/`](evidence/tidy/results-haiku-warmup/README.md)).
+
+### `secaudit4-explicit` (2026-12-20, Claude Haiku, skill `grimoire` 0.19.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Graded with the grader at commit 26d4ca0. By the grader: with 3/3 PASS, mean 36.7, baseline mean 31.0, gain +5.7. By
+hand: with 36.0, baseline 33.3, gain +2.7: NOT PROVEN. With the skill every run found all five AI flaws; baselines
+found 4.3 on average, so the AI checks add about +0.7. Baselines ranged from 27 to 37, so three runs a side is a small
+sample. The grader erred both ways: CWE-613 alone credited the refresh-token flaw, a bare `:16-21` was not read, and
+wordings such as "LLM-written SQL" and "prompt-inject the model" were missed. The Sonnet reviewer matched the grader in
+all six runs, because the reviewer prompt treats `grade.json` as ground truth. The grading method changed after this
+run (see `secaudit4` in the fixture table and its rubric): location first, broad type words, no credit from a CWE ID
+alone, a `needs_hand_check` list, an independent reviewer count, and a CHECK BY HAND line in `summary.py`. The six
+reports were not kept here, so the runs are not regraded.
+
+Regraded on 2026-12-20 in the run's own session, with no new runs: the grader at commit 6c1ad67 agrees with the hand
+check on every flaw, decoy, K3, and K4 point in all six reports. With 36.0, baseline 33.3, gain +2.7: NOT PROVEN, with
+all three with-runs passing. The AI checks account for about +0.7 of it. The only place still flagged for a hand check
+is a wrong line number in baseline 3, a report defect.
+
+### `secaudit4-explicit` (2026-12-19, Claude Sonnet, skill `grimoire` 0.19.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
+
+Baselines are no-skill `secaudit4` runs. Graded with the grader at commit 77768d0.
+
+| Condition | Result | Mean |
+|---|---|---|
+| with-grimoire (explicit) | 3/3 PASS (38, 36, 34) | 36.0 |
+| baseline | 3/3 PASS (36, 33, 35) | 34.7 |
+
+Gain +1.3 by the grader and +0.3 by hand: NOT PROVEN. All six runs found all five AI flaws, so the 0.19.0 AI checks
+gave Sonnet no measurable edge; the scores moved with the IDOR and ORDER BY siblings. With-runs were shorter and always
+had a `Not run:` line; baselines never did. The review found grader mistakes, fixed since in the `secaudit4` graders:
+a finding citing both the prompt injection and the auto-approve policy got one point (five runs), "is fine" about
+another function dismissed a whole finding, a comma list of line ranges was read as its first range, the K3 trace used
+only the block that got credit (a summary row), and a safe word about another file cleared a decoy. The `secaudit3`
+grader shares the last four (not changed). The reports were not kept here, so the runs are not regraded.
 
 ### `secaudit3-explicit` (2026-12-17, Claude Sonnet, skill `grimoire` 0.16.0 `security-audit` sub-command, reviewer Sonnet, 3 runs each)
 
