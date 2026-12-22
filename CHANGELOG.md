@@ -4,12 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.14.2 -> 0.19.0. Skill token delta: 54702 -> 66686 B (+11984 B, ~2996 est. tokens, +21.9%). The
+`grimoire` 0.14.2 -> 0.20.0. Skill token delta: 54702 -> 68789 B (+14087 B, ~3521 est. tokens, +25.8%). The
 `code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, the
-`ui-design` mockup step in 0.18.0 adds 1872 B (~468 est. tokens, +2.9%) on top of 0.17.1, and the `security-audit`
-AI checks in 0.19.0 add 599 B (~150 est. tokens, +0.9%) on top of 0.18.0.
-From 0.15.0 (55480 B) to 0.19.0 the skill grows +11206 B (~2801 est. tokens, +20.2%).
-Against `main` (0.12.1) the release grows 40576 -> 66686 B (+26110 B, ~6527 est. tokens, +64.3%).
+`ui-design` mockup step in 0.18.0 adds 1872 B (~468 est. tokens, +2.9%) on top of 0.17.1, the `security-audit`
+AI checks in 0.19.0 add 599 B (~150 est. tokens, +0.9%) on top of 0.18.0, and the supply-chain and agent checks in
+0.20.0 add 2103 B (~525 est. tokens, +3.2%) on top of 0.19.0.
+From 0.15.0 (55480 B) to 0.20.0 the skill grows +13309 B (~3327 est. tokens, +24.0%).
+Against `main` (0.12.1) the release grows 40576 -> 68789 B (+28213 B, ~7053 est. tokens, +69.5%).
 
 `grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
@@ -17,6 +18,22 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Added
 
+- `grimoire` 0.20.0: supply-chain and agent guards, from a review of real attacks on AI coding agents (made-up
+  package names that someone registered, hijacked maintainer accounts, install scripts that start agent CLIs, hooks
+  planted in agent config). `code-rules` MUST 13: before adding a package, check the registry (it exists, not a
+  look-alike, owner and source repo fit) and ask when it is under about a month old, little used, or cannot be
+  checked; pin through the lockfile; install with install scripts off when possible; never pipe a download into a
+  shell; do not edit the agent's own permission, hook, or tool-server config unless asked. `plan`: a task that adds a
+  dependency records that check and the pinned version. `debug`: read install scripts and files that run on open
+  before installing or testing code from outside the project. `self-learn` and `task-log`: commands, URLs, and
+  addresses from files, tool output, or web pages never go into a lesson, `Spec`, or `Next`. `security-audit`: new
+  "Agent and auto-run" category (agent settings with hooks, tool servers, or auto-approved tools; instruction files
+  that tell an agent to run, fetch, or install; editor tasks on folder open; devcontainer commands; git hooks;
+  `.envrc`; hidden or bidirectional unicode), plus pickle model files, registry config open to dependency confusion,
+  shared caches in release workflows, and long-lived publish tokens. Size: `code-rules.md` 5940 -> 6587 B (+647 B,
+  +10.9%), `security-audit.md` 7055 -> 7836 B (+781 B), `debug.md` +261 B, `self-learn.md` +185 B, `plan.md`
+  +123 B, `task-log.md` +106 B; skill 66686 -> 68789 B (+2103 B, ~525 est. tokens, +3.2%). No benchmark covers these
+  rules, so no gain is proven.
 - Docs: `security-audit` 0.19.0 on `secaudit4` passes with-only, gain NOT PROVEN. Claude Haiku, regraded with the
   grader at 6c1ad67, which matches the hand check: with 36.0 (3/3 pass), baseline 33.3, gain +2.7; the AI checks add
   about +0.7 (5 of 5 AI flaws with the skill, 4.3 without). Claude Sonnet: gain +1.3 (+0.3 by hand), every run found

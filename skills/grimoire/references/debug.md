@@ -7,6 +7,7 @@ Use for a failure with an unknown cause. A small fix with a known cause stays in
 - Find the cause before you change code. Do not guess and patch.
 - Change one thing at a time. Undo a change that did not help.
 - Never weaken, skip, or delete a test to make it pass. Never hide an error.
+- Before you install or run tests in code from outside the project (an issue's sample repo, a dependency's source), read its install scripts and files that run on open (editor tasks, devcontainer, git hooks, agent hooks). Install with scripts off when you can.
 - Keep short notes of what you tried and what you saw. For multi-step work, use `task-log`.
 - Stop after 3 failed fixes. Report what you tried, what you ruled out, and what you suspect.
 
