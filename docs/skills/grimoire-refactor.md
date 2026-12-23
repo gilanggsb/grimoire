@@ -13,7 +13,7 @@ Skip it for new features, bug fixes, or speed work. Those stay in `grimoire` (`c
 - "`build_invoice` is hard to read. Refactor it without changing what it returns."
 - "Simplify the code I changed on this branch."
 
-Call it by name: `/grimoire-refactor` in Claude Code and OpenCode, `$grimoire-refactor` in Codex. Antigravity picks it up on its own from your words.
+Call it by name: `/grimoire-refactor` in Claude Code and OpenCode, `$grimoire-refactor` in Codex. In Antigravity, type `/grimoire-refactor` or describe the job in plain words.
 
 ## How it works
 

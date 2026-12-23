@@ -13,7 +13,7 @@ Skip it for explaining code or non-code writing.
 - "Add a discount field to the order total. Follow code-rules."
 - "Review this diff against code-rules."
 
-Call it by name: `/grimoire code-rules` in Claude Code and OpenCode, `$grimoire code-rules` in Codex. Antigravity picks it up on its own from your words.
+Call it by name: `/grimoire code-rules` in Claude Code and OpenCode, `$grimoire code-rules` in Codex. In Antigravity, type the same slash command or describe the job in plain words.
 
 ## How it works
 

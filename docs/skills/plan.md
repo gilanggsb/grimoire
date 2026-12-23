@@ -13,7 +13,7 @@ Skip it for one obvious change. The agent does that with no plan.
 - "Plan a CSV export for the orders page. Save the plan before you code."
 - "Grill me about my idea for a team calendar."
 
-Call it by name: `/grimoire plan` in Claude Code and OpenCode, `$grimoire plan` in Codex. Antigravity picks it up on its own from your words.
+Call it by name: `/grimoire plan` in Claude Code and OpenCode, `$grimoire plan` in Codex. In Antigravity, type the same slash command or describe the job in plain words.
 
 ## How it works
 

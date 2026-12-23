@@ -13,7 +13,7 @@ Skip it for a small fix with a known cause. That stays in `code-rules`.
 - "The checkout test fails on CI but passes on my machine. Find the root cause."
 - "Users get a 500 error on login since yesterday. Debug it."
 
-Call it by name: `/grimoire debug` in Claude Code and OpenCode, `$grimoire debug` in Codex. Antigravity picks it up on its own from your words.
+Call it by name: `/grimoire debug` in Claude Code and OpenCode, `$grimoire debug` in Codex. In Antigravity, type the same slash command or describe the job in plain words.
 
 ## How it works
 
