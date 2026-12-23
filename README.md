@@ -60,7 +60,7 @@ Say it like this in each tool:
 
 - Claude Code and OpenCode: `/grimoire plan`, then your request.
 - Codex: `$grimoire plan`, then your request.
-- Antigravity: use plain words. It starts the skill on its own.
+- Antigravity: `/grimoire plan`, then your request. Plain words also work, but less reliably.
 
 Call it by name when you can. On smaller models, a named call is more reliable than waiting for the skill to start by itself.
 

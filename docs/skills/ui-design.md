@@ -13,7 +13,7 @@ Skip it for code with no UI.
 - "Build a settings page for the app. Follow our design."
 - "Review this diff for UI problems."
 
-Call it by name: `/grimoire ui-design` in Claude Code and OpenCode, `$grimoire ui-design` in Codex. Antigravity picks it up on its own from your words.
+Call it by name: `/grimoire ui-design` in Claude Code and OpenCode, `$grimoire ui-design` in Codex. In Antigravity, type the same slash command or describe the job in plain words.
 
 ## How it works
 

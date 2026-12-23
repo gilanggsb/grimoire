@@ -13,7 +13,7 @@ Skip it for a trivial one-action task.
 - "Keep a progress file while you migrate the auth module."
 - "Resume the work from last session."
 
-Call it by name: `/grimoire task-log` in Claude Code and OpenCode, `$grimoire task-log` in Codex. Antigravity picks it up on its own from your words.
+Call it by name: `/grimoire task-log` in Claude Code and OpenCode, `$grimoire task-log` in Codex. In Antigravity, type the same slash command or describe the job in plain words.
 
 ## How it works
 

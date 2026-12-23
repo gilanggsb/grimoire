@@ -13,7 +13,7 @@ Skip it if you are happy with the defaults.
 - "Run grimoire init."
 - "Show me the Grimoire settings for this project."
 
-Call it by name: `/grimoire init` in Claude Code and OpenCode, `$grimoire init` in Codex. Antigravity picks it up on its own from your words. You can also run `./install.sh --init [path]` from the repo. It does the same job and needs no agent.
+Call it by name: `/grimoire init` in Claude Code and OpenCode, `$grimoire init` in Codex. In Antigravity, type the same slash command or describe the job in plain words. You can also run `./install.sh --init [path]` from the repo. It does the same job and needs no agent.
 
 ## How it works
 

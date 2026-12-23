@@ -13,7 +13,7 @@ Skip it if you want the agent to decide what to delete. It never does that.
 - "Run grimoire clean."
 - "Use grimoire clean to show my saved plans. I want to delete the old ones."
 
-Call it by name: `/grimoire clean` in Claude Code and OpenCode, `$grimoire clean` in Codex. Antigravity does not run it on its own: `clean` never auto-triggers.
+Call it by name: `/grimoire clean` in Claude Code and OpenCode, `$grimoire clean` in Codex. In Antigravity, type `/grimoire clean`. `clean` never auto-triggers.
 
 ## How it works
 

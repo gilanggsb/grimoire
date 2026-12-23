@@ -153,6 +153,11 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
 
 ### Changed
 
+- Docs: Antigravity can call the skill by name (`/grimoire <sub-command>`), as its docs say the IDE and CLI turn each
+  skill into a slash command (not yet verified here). `docs/installation.md` adds "If Antigravity skips the skill":
+  explicit call, `/skills reload` after a resumed session (for example under herdr), the shared 20,000-token budget,
+  remote machines, and an optional global rule in `~/.gemini/GEMINI.md` for models that skip skill descriptions.
+  No skill change, skill token delta 0 B.
 - Docs synced with the repo and evals (no skill change, skill token delta 0 B). `evals/README.md` status table:
   `pricing2-explicit` pilot, handoff v2 (closed), and the memory pilot (Stage A, G1 FAIL, no memory skill); the
   `evals/memory-pilot/` study is now tracked. Install docs say the latest tag `v0.1.0` lags `development` and show

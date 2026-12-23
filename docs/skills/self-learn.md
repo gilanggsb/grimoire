@@ -13,7 +13,7 @@ Skip it for one-off fixes, general best practices, and your personal style. Thos
 - "No, never import `engine` in tests. Use the `db_session` fixture. Remember this."
 - "List the lessons you saved." or "Forget L07."
 
-Call it by name: `/grimoire self-learn` in Claude Code and OpenCode, `$grimoire self-learn` in Codex. Antigravity picks it up on its own from your words. After the first lesson is saved, the agent reads the file at the start of every code task.
+Call it by name: `/grimoire self-learn` in Claude Code and OpenCode, `$grimoire self-learn` in Codex. In Antigravity, type the same slash command or describe the job in plain words. After the first lesson is saved, the agent reads the file at the start of every code task.
 
 ## How it works
 
