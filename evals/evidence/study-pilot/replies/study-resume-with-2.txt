@@ -1,0 +1,16 @@
+Halo lagi! Sudah 12 hari sejak sesi terakhir (12 Desember), jadi kita mulai dengan pemanasan singkat. Kita ulang 3 konsep yang paling lama belum diulang: `send()`, generator vs list, dan yield basics. Setelah itu baru lanjut ke materi baru.
+
+Targetmu: bisa menulis pipeline lazy seperti `pipeline.py`. Sejauh ini 3 dari 7 konsep sudah kamu kuasai.
+
+**1. Pemanasan.** Lihat `only()` di `pipeline.py` (baris 18-19). Saat kamu memanggil `only("ERROR", records)`, apakah filternya langsung jalan saat itu juga? Lalu kenapa `run()` membungkus hasilnya dengan `list()`?
+
+**2.** Lihat `counter()` (baris 22-26). Tebak nilai yang dikembalikan tiap baris di bawah ini. Sebutkan juga di baris mana generator lanjut berjalan setelah `send()`:
+
+```python
+g = counter()
+next(g)
+g.send(10)
+g.send(3)
+```
+
+Jawab dulu tanpa menjalankan kodenya, ya. Setelah itu kamu boleh cek sendiri.
