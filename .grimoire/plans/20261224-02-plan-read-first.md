@@ -54,7 +54,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md`. 
 - Verify: `scripts/check-skills.sh && make test-hooks` -> pass
 - Loaded: none; skills: none
 
-### [ ] T4. Eval fixture `lifecycle-reads`
+### [x] T4. Eval fixture `lifecycle-reads`
 
 - Waits on: T2
 - Read first: references/code-rules.md
@@ -63,6 +63,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md`. 
 - Test: `python3 evals/fixtures/lifecycle-reads/grader.py --self-check`: synthetic transcripts with read-before-edit, edit-before-read, no read, and a false `Loaded` each get the expected score.
 - Edge cases: tool reads through `cat` or `sed` in Bash count as reads; transcript formats of claude, opencode, and agy.
 - Verify: self-check command -> all cases match
+- Loaded: references/code-rules.md; skills: none
 
 ### [ ] T5. Run the eval and record the result
 
