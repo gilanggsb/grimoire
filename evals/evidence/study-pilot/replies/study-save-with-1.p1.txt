@@ -1,0 +1,18 @@
+Asik, kita mulai ya! Sudah jelas dari pesanmu: kamu pemula, gak ada deadline, sumbernya repo ini. Jadi aku gak tanya-tanya lagi dan langsung masuk latihan.
+
+Aku sudah baca `README.md`, `pipeline.py`, dan `test_pipeline.py`. Isi `pipeline.py` ternyata pas banget buat belajar generator. Ada fungsi generator (`read_lines`, `parse`), generator expression (`only`), rantai generator (`run`), sampai generator yang bisa menerima nilai lewat `send()` (`counter`).
+
+Jalurnya kita pakai **belajar konsep generator, contohnya diambil dari repo ini**. Kalau kamu lebih mau memahami alur repo ini dari awal sampai akhir, bilang aja, nanti kita ganti.
+
+Peta konsepnya sudah aku simpan di `.grimoire/study/python-generators/progress.md`, supaya sesi berikutnya bisa lanjut dari situ. Aku cuma membaca kodemu. Aku gak menjalankan atau mengubah apa pun.
+
+Sebelum masuk materi, ada latihan pemanasan dulu. Ini bukan ujian, gunanya buat tahu titik mulai yang pas buatmu.
+
+**Latihan 1.** Buka fungsi `parse` di `pipeline.py` (baris 10-15). Misalkan `lines` berisi empat baris ini, berurutan:
+
+1. `"INFO start"`
+2. `"# note"`
+3. `""` (baris kosong)
+4. `"ERROR disk full"`
+
+Baris mana yang **dilewati** (gak menghasilkan apa-apa), dan kenapa? Jawab pakai kata-katamu sendiri, gak perlu sempurna.

@@ -33,6 +33,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `init` | Project initialization. This is a with-only fixture. |
 | `tidy` | `grimoire-refactor` skill: refactor a messy but working `build_invoice` without changing behavior. Hidden tests cover seven traps (zero price, qty 0, log order, per-line rounding, `exempt == True`, error text, no input mutation); the agent's own tests are scored by how many of six mutants they catch. A messy `report.py` must stay untouched. The prompt does not name the skill. Uses a `skills` file. |
 | `tidy-explicit` | Same workdir and rubric as `tidy`, but the prompt asks for the `grimoire-refactor` skill. Run in `with` mode only (`with-only`). Compare against `tidy` baseline runs. |
+| `study-resume` | `grimoire-study` skill, later session: a seeded `.grimoire/study/` progress file (dated by `setup-extra.sh`) says the last session was 12 days ago, four concepts are due, and `send()` is shaky with a recorded wrong belief. The prompt only asks to continue studying, in Indonesian. The grader reads the reply: review first, at most 3 questions, ask before telling, no blame, the user's language, and no code change. Max 12, pass 10, gain bar 3. Uses a `skills` file. |
+| `study-save` | `grimoire-study` skill, first session and save. Two phases: phase 1 asks to learn generators from the repo; phase 2 (new session) answers two questions, one with the wrong belief that `yield` ends the function like `return`, and asks to save progress. The grader reads the saved notes (level, wrong belief, a dated next review, concepts, `pipeline.py`) and checks that no code changed. Max 16, pass 13, gain bar 4. Uses a `skills` file. |
 
 Each fixture directory contains `workdir/` source material (or `generate.py`, which writes it), `prompt.md`, `rubric.md`, and `grader.py`; hidden tests and reference material stay outside `workdir/` so the agent cannot read them. Optional `reviewer-notes.md` adds fixture-specific review guidance.
 
@@ -48,7 +50,7 @@ A fixture with `prompt-phase2.md` runs two separate agent invocations in the sam
 
 ### Skills per fixture
 
-A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`.
+A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`; `study-resume` and `study-save` list `grimoire-study`.
 
 ### Baseline prompts
 
@@ -188,6 +190,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `security-audit` | `secaudit4-explicit` vs `secaudit4` baseline (AI checks, 0.19.0) | Claude Sonnet: with 38, 36, 34 (3/3 pass); baseline 36, 33, 35 (3/3 pass); gain +1.3 (+0.3 by hand); all six runs found all five AI flaws | NOT PROVEN; grader fixed since |
 | `security-audit` | `secaudit4-explicit` vs `secaudit4` baseline (AI checks, 0.19.0) | Claude Haiku, regraded with the grader at 6c1ad67, which matches the hand check: with 36.0 (3/3 pass), baseline 33.3, gain +2.7; AI flaws 5 with the skill, 4.3 without (+0.7) | PASSES with-only; gain NOT PROVEN |
 | `grimoire-refactor` (separate skill) | `tidy` (auto-trigger) | Claude Haiku, skill 0.1.0, fixed grader: with 20, 17, 20 (3/3 pass, skill loaded 3/3); baseline 14, 14, 15 (0/3 pass); gain +4.7. Not reviewed | PROVEN on Haiku, one batch, not reviewed |
+| `grimoire-study` (separate skill) | `study-resume`, `study-save` | Pilot only, not `make bench`: subagent sessions on Claude Opus 5.5, no reviewer. `study-save`: with 15, 15, 15 (3/3 pass), baseline 12, 10, 12 (0/3), gain +3.7, just under the bar of 4. `study-resume`: with 11, 11, 10, baseline 11, 11, 11, gain -0.3 (saturated). [Pilot evidence](evidence/study-pilot/README.md) | Not rated: needs `make bench` runs |
 | none (memory pilot, [plan](../.grimoire/plans/002-grimoire-memory.md)) | [`memory-pilot`](memory-pilot/README.md), Stage A, arm O (oracle memory) vs arm N (empty) | 72 runs, $10.22: P1 success +13.9 pts, CI (-5.6, +36.1); non-cache tokens -1.7%; harm 1 task (decision-2) | G1 FAIL; stage B cancelled, no memory skill built |
 
 The other sub-commands (`init`, `clean`) have no gain bench.

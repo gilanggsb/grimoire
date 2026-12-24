@@ -17,6 +17,11 @@ Against `main` (0.12.1) the release grows 40576 -> 69958 B (+29382 B, ~7345 est.
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
 `security-audit.md` is 6456 B and loads only when `security-audit` runs.
 
+`grimoire-study` 0.1.4 (new skill). Skill token delta: 0 -> 12564 B (~3141 est. tokens, % n/a, new):
+`SKILL.md` 2588 B and five references (`setup.md` 1971 B, `sources.md` 1561 B, `tutor-loop.md` 2628 B, `review.md`
+1960 B, `repo-mode.md` 1856 B). A first session loads about 2.2K tokens and a later one about 1.8K; only the
+description (~150 tokens) is in every conversation. It does not change `grimoire` or `grimoire-refactor`.
+
 ### Added
 
 - `grimoire` 0.21.0: plan tasks name the grimoire files to read and record what was loaded, so an agent that runs
@@ -34,6 +39,18 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
   `code-rules.md`, whether the cold phase 2 session reads it before its first code edit (compared between grimoire
   0.20.0 and 0.21.0), and whether `Loaded` lines match the transcripts. Not run yet: the authoring environment had no
   signed-in agent CLI, so the 0.21.0 gain is NOT PROVEN. Run steps, Antigravity included, are in its `rubric.md`.
+- New separate skill `grimoire-study`: a study coach for any topic or the user's own repo. It finds the level
+  through the first practice questions, picks community-recommended sources, teaches with Socratic questions and
+  a hint ladder, checks mastery, and schedules spaced review in `.grimoire/study/<topic>/progress.md`. Built task
+  by task in `.grimoire/plans/20261224-01-grimoire-study.md`. It does not change `grimoire` or `grimoire-refactor`.
+  Ideas rewritten from `sigma`, `teach`, `learning-opportunities`, `tutor-skills`, and StudyCoach (see
+  `docs/credits.md`). Not benchmarked yet.
+- `study-resume` and `study-save` fixtures for `grimoire-study`, with graders (`--self-check`), rubrics, and score bars in
+  `evals/grader/summary.py`. Pilot only (subagent sessions on Claude Opus 5.5, not `make bench`, no reviewer):
+  `study-save` +3.7, just under the bar of 4 (with 3/3 pass, baseline 0/3), `study-resume` -0.3 (saturated). Evidence in
+  `evals/evidence/study-pilot/`.
+- `docs/skills/grimoire-study.md` guide, OpenCode command `opencode/commands/grimoire-study.md`, and `grimoire-study`
+  in `README.md`, `docs/architecture.md` (token table), `docs/installation.md`, and `docs/credits.md`.
 - `grimoire` 0.20.0: supply-chain and agent guards, from a review of real attacks on AI coding agents (made-up
   package names that someone registered, hijacked maintainer accounts, install scripts that start agent CLIs, hooks
   planted in agent config). `code-rules` MUST 13: before adding a package, check the registry (it exists, not a

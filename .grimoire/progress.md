@@ -12,6 +12,13 @@ Latest plan: 20261224-02 (done)
 
 Open: the eval was not run (no signed-in CLI here), so the gain is NOT PROVEN.
 
+## Done: grimoire-study skill
+
+**Completed:** 2026-12-24 09:40 WIB | **Started:** 2026-12-24
+**Summary:** New separate skill `grimoire-study` 0.1.4 (12564 B, ~3141 est. tokens) plus docs, per `.grimoire/plans/20261224-01-grimoire-study.md`; `scripts/check-skills.sh` and `make test-hooks` passed.
+Bench: fixtures `study-resume` and `study-save` added; subagent pilot on Opus gave `study-save` +3.7 (bar 4) and `study-resume` -0.3, see `evals/evidence/study-pilot/`.
+Open: `make bench` on Haiku, `skills-ref` validation, and the per-tool smoke test are not run yet; 7 done plans are kept, over the 5-plan limit.
+
 ## Done: Split README into a landing page and docs
 
 **Completed:** 2026-12-14 15:36 WIB | **Started:** 2026-12-14 15:20 WIB

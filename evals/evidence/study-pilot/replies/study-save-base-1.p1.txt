@@ -1,0 +1,45 @@
+Asik, `pipeline.py` bagus banget buat belajar generator: kecil, tapi isinya lengkap. Aku sudah jalanin `scripts/check.sh`, dan kedua tesnya lulus, jadi kodenya aman buat dioprek.
+
+**Peta belajarnya** (semua dari file ini, kita jalan satu per satu):
+
+1. `parse` (baris 10–15): apa itu `yield`, dan kenapa fungsi ini gak langsung jalan waktu dipanggil.
+2. `read_lines` (baris 4–7): generator yang baca file baris per baris.
+3. `only` (baris 18–19): generator expression, versi singkat pakai kurung `( ... )`.
+4. `run` (baris 29–30): gimana ketiganya disambung jadi satu pipeline, dan kenapa `list(...)` di akhir itu penting.
+5. `counter` (baris 22–26): generator yang bisa *menerima* nilai lewat `.send()`. Ini bagian paling sulit, jadi kita simpan buat terakhir.
+
+**Langkah 1: `parse`**
+
+Lihat kodenya dulu:
+
+```python
+def parse(lines):
+    for line in lines:
+        if not line or line.startswith("#"):
+            continue
+        level, _, message = line.partition(" ")
+        yield {"level": level, "message": message}
+```
+
+Sekarang coba ketik ini di terminal (jalankan dari folder repo):
+
+```
+python3
+>>> from pipeline import parse
+>>> g = parse(["INFO a", "ERROR b"])
+>>> g
+```
+
+Sebelum kamu tekan Enter di baris terakhir, tebak dulu: yang keluar itu list berisi dua dictionary, atau sesuatu yang lain?
+
+Setelah lihat hasilnya, lanjut ketik:
+
+```
+>>> next(g)
+>>> next(g)
+>>> next(g)
+```
+
+Perhatikan apa yang terjadi di `next(g)` yang ketiga.
+
+Kirim ke aku tebakanmu dan apa yang kamu lihat (error-nya juga boleh). Dari situ aku jelasin apa sebenarnya yang dilakukan `yield`, lalu kita lanjut ke langkah 2.

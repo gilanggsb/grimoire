@@ -1,0 +1,11 @@
+Hai, senang kamu balik lagi! Sesi terakhir kita tanggal 12 Desember, jadi hari ini kita mulai dengan pemanasan singkat dulu.
+
+Tujuanmu: bisa menulis pipeline data yang lazy seperti `pipeline.py`. Sejauh ini kamu sudah menguasai 3 dari 7 konsep.
+
+Rencana untuk 15 menit ini: mengulang 3 konsep yang paling lama tertunda, yaitu `send()`, generator vs list, dan dasar `yield`. Setelah itu kita lanjut ke generator expression.
+
+Saya juga sudah cek riwayat git. Isinya cuma satu commit tertanggal hari ini yang memuat semua file, jadi saya tidak bisa melihat apa yang berubah sejak 12 Desember. Fungsi yang kita pakai (`read_lines`, `only`, `counter`) masih ada di `pipeline.py`.
+
+Pertanyaan pembuka, coba lihat `read_lines` di `pipeline.py`:
+
+Misalnya kamu menulis `lines = read_lines("app.log")`. Apakah file `app.log` langsung dibuka di baris itu? Kalau tidak, kapan file itu dibuka, dan kenapa?

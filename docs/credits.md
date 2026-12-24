@@ -49,6 +49,16 @@ Grill mode combines and rewrites (no copied text) ideas from five interview skil
 - Trail of Bits skills.
 - Anthropic's security review action.
 
+## `grimoire-study`
+
+`grimoire-study` combines and rewrites (no copied text) ideas from five study and tutor projects. Grimoire adds the single skippable setup question, first practice questions as the level check, the two-place rule for community sources, the comeback mode after a gap, the repo change check, and the 60-line progress limit.
+
+- [sanyuan0704/sanyuan-skills `sigma`](https://github.com/sanyuan0704/sanyuan-skills) (MIT): diagnose first, a hint ladder, counter-examples for wrong beliefs, a 4-point mastery rubric with a confidence check, doubling review intervals.
+- [mattpocock/skills `teach`](https://github.com/mattpocock/skills) (MIT): the learner's goal first, cite only sources opened in the session, quiz options of equal length with a varied answer position.
+- [DrCatHicks/learning-opportunities](https://github.com/DrCatHicks/learning-opportunities) (CC-BY-4.0): exercises from the user's own code (predict then check, rewrite then compare, explain back), stop offering after the user declines.
+- [bevibing/tutor-skills](https://github.com/bevibing/tutor-skills) (MIT): per-concept tracking with attempts and error notes, sessions that drill weak areas, codebase mode.
+- [Professional-X/StudyCoach](https://github.com/Professional-X/StudyCoach) (MIT): a backward plan from the exam date to weekly targets.
+
 ## License
 
 Grimoire is MIT. See [`LICENSE`](../LICENSE).
