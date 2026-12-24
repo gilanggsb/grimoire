@@ -10,7 +10,7 @@ Latest plan: 20261224-01 (in-progress)
 **Started:** 2026-12-24 09:18 WIB
 **Goal:** Add the separate `grimoire-study` skill per the approved plan.
 **Plan:** .grimoire/plans/20261224-01-grimoire-study.md
-**Next:** T5
+**Next:** T6
 
 ### Decisions
 

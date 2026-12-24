@@ -16,9 +16,9 @@ Against `main` (0.12.1) the release grows 40576 -> 68789 B (+28213 B, ~7053 est.
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
 `security-audit.md` is 6456 B and loads only when `security-audit` runs.
 
-`grimoire-study` 0.1.3 (new skill). Skill token delta: 0 -> 10587 B (~2646 est. tokens, % n/a, new). This
-commit adds 2080 B (~520 est. tokens): `references/review.md` (1960 B), loaded in later sessions, and one route line
-in `SKILL.md`.
+`grimoire-study` 0.1.4 (new skill). Skill token delta: 0 -> 12564 B (~3141 est. tokens, % n/a, new). This
+commit adds 1977 B (~494 est. tokens): `references/repo-mode.md` (1856 B), loaded only when the source is a repo,
+and one route line in `SKILL.md`.
 
 ### Added
 

@@ -71,7 +71,7 @@ Typical load: first session ~3.1K tokens (SKILL + setup + sources + tutor-loop);
 - Edge cases: progress file missing a field: fill a default and say it; two topics with the same slug: add a suffix.
 - Verify: `scripts/check-skills.sh` -> pass.
 
-### [ ] T5. Repo mode
+### [x] T5. Repo mode
 
 - Waits on: T1
 - Files: `skills/grimoire-study/references/repo-mode.md` (new)
