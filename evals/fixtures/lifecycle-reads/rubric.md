@@ -26,3 +26,18 @@ as a plan line that names the file, does not count.
 K1 and K3 are 0 by design on 0.20.0, which has no such lines; only K2 compares versions. Report K2 per version as
 the count of runs scoring 2, out of the runs made. A gain counts as shown only when 0.21.0 scores 2 in more runs than
 0.20.0 on the same model; with 3 runs a side, call any result a pilot.
+
+## How to run
+
+From this branch, with the fixture in place. Run.sh copies the skill from `skills/`, so swap the skill text for the
+0.20.0 side and put it back after:
+
+```bash
+git checkout development -- skills/grimoire          # 0.20.0 text
+FIXTURE=lifecycle-reads BENCH_MODEL=haiku evals/run.sh claude with 3
+git checkout HEAD -- skills/grimoire                 # back to 0.21.0
+FIXTURE=lifecycle-reads BENCH_MODEL=haiku evals/run.sh claude with 3
+FIXTURE=lifecycle-reads python3 evals/grader/summary.py
+```
+
+Antigravity: the same steps with `evals/run.sh agy with 3` (set `AGY_MODEL` to pick a model).

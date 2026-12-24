@@ -1,5 +1,5 @@
 <!-- plan
-status: in-progress
+status: done
 phase: 1 of 1
 -->
 # Plan: Read-first files and a load record per plan task
@@ -11,11 +11,11 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md`. 
 **Commits:** one per task on this branch (`T<n>: <summary>`), no push
 **Approach:** a `Read first` line per task plus a `Loaded` line written when the task closes - works in every tool because it lives in the plan file, which any session or tool reads. Rejected: one read-list in the plan header (per-task was the user's choice; a doc-only task should not load code-rules); record in commit trailers (invisible in the plan, where reviewers look); record in `.grimoire/progress.md` (task status lives only in the plan).
 **Assumptions:** paths are written relative to the grimoire skill folder (`references/code-rules.md`), because only grimoire files are listed (user's choice); a file is re-read once per session, not once per task, to save tokens (a new session reads it again); `Loaded` also names other skills used, because the user asked which skills were called; every `Read first` path is a file SKILL.md already routes, so references stay one level deep from SKILL.md (agentskills.io spec); Ruling: T1 and T2 share one commit, because the pre-commit hook needs a version bump and CHANGELOG byte delta on every commit that touches the skill, and two bumps for one feature would be noise - cost if wrong: one commit to split later (2026-12-24); inline "step -> verify" lists and plan-less task-log Steps are out of scope; base is `development`; this plan and PR #21 both touch `CHANGELOG.md` and `.grimoire/progress.md`, so whichever merges second resolves a small conflict.
-**Open:** whether `claude -p` can run the eval in this cloud session: blocks the Haiku runs in T5 only.
+**Open:** settled: `claude -p` is not signed in here, so T5 records the run steps instead of results.
 **Out of scope:** listing skills from outside grimoire in `Read first`; changing SKILL.md routing; Antigravity install or rules (PR #20 covers them).
 **Security:** none: skill text and an eval grader only; no auth, input, or integration path changes.
 **Created:** 2026-12-24 13:55 (WIB)
-**Updated:** 2026-12-24 14:20 (WIB)
+**Updated:** 2026-12-24 14:10 (WIB)
 
 ## Tasks
 
@@ -65,7 +65,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md`. 
 - Verify: self-check command -> all cases match
 - Loaded: references/code-rules.md; skills: none
 
-### [ ] T5. Run the eval and record the result
+### [!] T5. Run the eval and record the result
 
 - Waits on: T3, T4
 - Read first: none: runs and records results, no code change
@@ -74,6 +74,8 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md`. 
 - Test: the runs themselves.
 - Edge cases: Open item above.
 - Verify: `python3 evals/grader/summary.py` on the run dirs -> K2 per version printed; result marked proven or NOT PROVEN
+- Stopped: `claude -p` reported it is not signed in; recorded NOT PROVEN and the run steps in the fixture rubric.
+- Loaded: references/plan-execute.md (earlier); skills: none
 
 ## Review focus
 

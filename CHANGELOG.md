@@ -30,6 +30,10 @@ files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-r
   (agentskills.io spec). Size: `plan.md` 6502 -> 7149 B (+647 B, +10.0%), `plan-execute.md` 3750 -> 4099 B (+349 B,
   +9.3%), `plan-template.md` 2003 -> 2176 B (+173 B, +8.6%); skill 68789 -> 69958 B (+1169 B, ~292 est. tokens,
   +1.7%).
+- `lifecycle-reads` eval fixture: the `lifecycle` workdir and prompts, graded for whether plan tasks name
+  `code-rules.md`, whether the cold phase 2 session reads it before its first code edit (compared between grimoire
+  0.20.0 and 0.21.0), and whether `Loaded` lines match the transcripts. Not run yet: the authoring environment had no
+  signed-in agent CLI, so the 0.21.0 gain is NOT PROVEN. Run steps, Antigravity included, are in its `rubric.md`.
 - `grimoire` 0.20.0: supply-chain and agent guards, from a review of real attacks on AI coding agents (made-up
   package names that someone registered, hijacked maintainer accounts, install scripts that start agent CLIs, hooks
   planted in agent config). `code-rules` MUST 13: before adding a package, check the registry (it exists, not a

@@ -3,14 +3,14 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261224-02 (in-progress)
+Latest plan: 20261224-02 (done)
 
-## Active: Read-first files and a load record per plan task
+## Done: Read-first files and a load record per plan task
 
-**Started:** 2026-12-24 13:55 WIB
-**Goal:** plan tasks name the grimoire files to read; finished tasks record what was loaded.
-**Plan:** .grimoire/plans/20261224-02-plan-read-first.md
-**Next:** first open task in the plan
+**Completed:** 2026-12-24 14:10 WIB | **Started:** 2026-12-24
+**Summary:** `grimoire` 0.21.0: plan tasks carry `Read first`, plan-execute writes `Loaded` (+1169 B, +1.7%); new `lifecycle-reads` fixture.
+
+Open: the eval was not run (no signed-in CLI here), so the gain is NOT PROVEN.
 
 ## Done: Split README into a landing page and docs
 
