@@ -3,7 +3,14 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261214-02 (done)
+Latest plan: 20261224-02 (in-progress)
+
+## Active: Read-first files and a load record per plan task
+
+**Started:** 2026-12-24 13:55 WIB
+**Goal:** plan tasks name the grimoire files to read; finished tasks record what was loaded.
+**Plan:** .grimoire/plans/20261224-02-plan-read-first.md
+**Next:** first open task in the plan
 
 ## Done: Split README into a landing page and docs
 
