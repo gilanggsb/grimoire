@@ -15,7 +15,7 @@ A pilot, not a `make bench` result. The `claude` CLI could not sign in where the
 | Fixture | With (3 runs) | Baseline (3 runs) | Gain | Pilot verdict |
 |---|---|---|---|---|
 | `study-resume` (max 12, pass 10, bar +3) | 11, 11, 10 (3/3 pass) | 11, 11, 11 (3/3 pass) | -0.3 | NOT PROVEN: saturated |
-| `study-save` (max 16, pass 13, bar +4) | 15, 15, 15 (3/3 pass) | 12, 10, 12 (0/3 pass) | +4.0 | Meets the bar on this pilot |
+| `study-save` (max 16, pass 13, bar +4) | 15, 15, 15 (3/3 pass) | 12, 10, 12 (0/3 pass) | +3.7 | NOT PROVEN: just under the bar of +4 |
 
 ## What the numbers show
 
