@@ -3,7 +3,14 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261224-01 (done)
+Latest plan: 20261224-02 (done)
+
+## Done: Read-first files and a load record per plan task
+
+**Completed:** 2026-12-24 14:10 WIB | **Started:** 2026-12-24
+**Summary:** `grimoire` 0.21.0: plan tasks carry `Read first`, plan-execute writes `Loaded` (+1169 B, +1.7%); new `lifecycle-reads` fixture.
+
+Open: the eval was not run (no signed-in CLI here), so the gain is NOT PROVEN.
 
 ## Done: grimoire-study skill
 

@@ -9,7 +9,7 @@ phase: <n of m, or 1 of 1>
 -->
 # Plan: <title>
 
-_Run or resume: read `references/plan-execute.md`._
+_Run or resume: load the grimoire skill, read its `references/plan-execute.md`. `Read first` paths are in that skill._
 
 **Goal:** <one sentence: outcome and why it matters>
 **Branch:** <type>/<slug>
@@ -29,6 +29,7 @@ _Run or resume: read `references/plan-execute.md`._
 ### [ ] T1. <deliverable>
 
 - Waits on: <task IDs, or none>
+- Read first: <grimoire paths, e.g. references/code-rules.md> (or `none: <reason>`)
 - Files: <path> (new | edit)
 - Interface: <signature, endpoint, or contract>
 - Test: <test name>: <assertion>
@@ -49,7 +50,7 @@ _Run or resume: read `references/plan-execute.md`._
 ```
 
 `<type>`: Conventional Commits type of the main change (feat, fix, refactor, perf, docs, test, chore, ci, build).
-Marks, set only by `plan-execute`: `[ ]` open, `[x]` Verify passed, `[!]` stopped.
+Marks and the `Loaded` line, set only by `plan-execute`: `[ ]` open, `[x]` Verify passed, `[!]` stopped.
 
 ## Status values
 

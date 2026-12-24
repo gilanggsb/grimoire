@@ -60,7 +60,8 @@ flowchart TD
 
     B --> L{Runnable open task?}
     L -- Yes --> T[Read that task only]
-    T --> U[Test first, implement, verify]
+    T --> T2[Read its Read first files<br/>not read this session]
+    T2 --> U[Test first, implement, verify]
     U --> V{Verify passes?}
     V -- "No, under 3 tries" --> U
     V -- "No, 3 tries" --> Z["Re-plan: edit only affected<br/>tasks, mark (revised)"]
@@ -69,7 +70,7 @@ flowchart TD
     Z3 -- Yes --> Z4[Wait for your approval]
     Z4 --> L
     Z3 -- No --> L
-    V -- Yes --> C["Mark [x] in the plan,<br/>one commit per task"]
+    V -- Yes --> C["Mark [x], write Loaded,<br/>one commit per task"]
     C --> L
     L -- All done --> D[Full checks and review<br/>status: done]
     L -- Tasks wait on each other --> K[status: blocked,<br/>ask the user]
@@ -89,6 +90,12 @@ Grill mode is a short interview. The agent offers it once when two or more open 
 - "yes" accepts every recommendation. "1c, rest yes" changes one.
 - It stops when nothing open can change the plan, or when you say "enough".
 - A high-risk decision nobody settled goes on the plan's `Open` line. The task that depends on it does not start.
+
+## Skills each task reads
+
+Each task in the plan has a `Read first` line. It names the grimoire files that the agent reads before the task's first edit, such as `references/code-rules.md` for a code change. The paths start at the grimoire skill folder, so they work the same in every tool, and in a new session or another tool than the one that wrote the plan.
+
+When a task ends, the agent writes a `Loaded` line under it: the grimoire files it really opened, and any other skill it used. The final report names each task whose `Loaded` line misses a file from `Read first`. So if an agent skipped `code-rules`, you can see it in the plan.
 
 ## What you get
 
