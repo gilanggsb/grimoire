@@ -4,7 +4,7 @@
 
 A skill is a folder of plain text files that tells an AI agent how to do one kind of job. The agent first sees only a short description. It reads the full rules only when your request matches that description.
 
-Grimoire is one skill, `grimoire`, with nine sub-commands, plus a separate `grimoire-refactor` skill. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
+Grimoire is one skill, `grimoire`, with nine sub-commands, plus two separate skills, `grimoire-refactor` and `grimoire-study`. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
 
 ## The two-tier router
 
@@ -59,6 +59,8 @@ These numbers are rounded. A token is about 4 bytes of text.
 | UI build | `SKILL.md` + `ui-design.md` + `ui-design-rules.md` | 2.6K tokens |
 | UI review | `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md` | 2.6K tokens |
 | Security audit | `SKILL.md` + `security-audit.md` | 2.9K tokens |
+| Study, first session (`grimoire-study`) | `SKILL.md` + `setup.md` + `sources.md` + `tutor-loop.md` | 2.2K tokens |
+| Study, later session (`grimoire-study`) | `SKILL.md` + `review.md` + `tutor-loop.md` | 1.8K tokens |
 
 For current exact sizes, run `scripts/check-skills.sh`. It prints the size of `SKILL.md`, the references, and the total.
 

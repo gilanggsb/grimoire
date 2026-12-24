@@ -1,6 +1,6 @@
 # Installation
 
-Grimoire is one folder of files per skill (`skills/grimoire`, and the separate `skills/grimoire-refactor`). You link or copy each one into the folder where your agent looks for skills. Pick one of the three ways below.
+Grimoire is one folder of files per skill (`skills/grimoire`, and the separate `skills/grimoire-refactor` and `skills/grimoire-study`). You link or copy each one into the folder where your agent looks for skills. Pick one of the three ways below.
 
 ## 1-liner quick install
 
@@ -21,7 +21,7 @@ A remote install finds the latest `vX.Y.Z` release and puts it in `~/.local/shar
 - With git, the installer clones the repo and checks out the ref in detached mode. If no release tag exists, it uses the default branch and prints a warning.
 - Without git, it downloads a tarball (needs `curl` and `tar`). With no release, it uses `development`.
 
-The latest release is `v0.1.0`. It is older than `development`: it has an older `grimoire` skill and no `grimoire-refactor`. To install the current `development` branch, use `--ref development`. To pin another tag or branch, pass `--ref` to Bash (or set `GRIMOIRE_REF`):
+The latest release is `v0.1.0`. It is older than `development`: it has an older `grimoire` skill and no `grimoire-refactor` or `grimoire-study`. To install the current `development` branch, use `--ref development`. To pin another tag or branch, pass `--ref` to Bash (or set `GRIMOIRE_REF`):
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash -s -- --ref development
@@ -62,7 +62,7 @@ You can also install without symlinks and without a local git repository. Copy t
 - Codex and OpenCode: `cp -r skills/grimoire ~/.agents/skills/`
 - Antigravity: `cp -r skills/grimoire ~/.gemini/config/skills/` (a real copy, never a link)
 
-Copy `skills/grimoire-refactor` the same way if you want it.
+Copy `skills/grimoire-refactor` and `skills/grimoire-study` the same way if you want them.
 
 ## Tested compatibility
 
@@ -75,7 +75,7 @@ Symlink discovery and command routing were checked on macOS. Antigravity is the 
 | **Codex** (v0.163+) | `~/.agents/skills/grimoire` | `$grimoire <sub-command>`<br>`/skills` | Yes (via description) | Verified |
 | **Antigravity** (v1.5.17+) | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | `/grimoire <sub-command>` (per Antigravity docs, not yet verified here) | Yes (via description) | Verified with a copy (1.5.30); a symlink is not readable |
 
-In OpenCode, the installer also links the command files `opencode/commands/grimoire.md` and `opencode/commands/grimoire-refactor.md` into `~/.config/opencode/commands/`. This gives you slash command completion for `/grimoire` and `/grimoire-refactor`.
+In OpenCode, the installer also links the command files `opencode/commands/grimoire.md`, `opencode/commands/grimoire-refactor.md`, and `opencode/commands/grimoire-study.md` into `~/.config/opencode/commands/`. This gives you slash command completion for `/grimoire`, `/grimoire-refactor`, and `/grimoire-study`.
 
 ## Which call in which tool
 

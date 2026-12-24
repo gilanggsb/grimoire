@@ -5,7 +5,7 @@ Grimoire gives your AI coding agent good working habits: plan first, change only
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex%20%7C%20Antigravity-success.svg)](docs/installation.md#tested-compatibility)
 
-A skill is a folder of written rules that your agent reads when a task needs them. You install it once. Grimoire is one skill with nine sub-commands, plus a separate `grimoire-refactor` skill. Both work in Claude Code, OpenCode, Codex, and Antigravity.
+A skill is a folder of written rules that your agent reads when a task needs them. You install it once. Grimoire is one skill with nine sub-commands, plus two separate skills: `grimoire-refactor` and `grimoire-study`. All three work in Claude Code, OpenCode, Codex, and Antigravity.
 
 ## What problems does it fix?
 
@@ -92,15 +92,16 @@ Each row links to a short guide with a flow chart.
 | [`clean`](docs/skills/clean.md) | Lists old plans and deletes only the ones you confirm. |
 | [`security-audit`](docs/skills/security-audit.md) | Reads your code and config for security flaws and lists them with fixes. Runs only by name. |
 
-## Separate skill
+## Separate skills
 
 | Skill | What it does for you |
 |---|---|
 | [`grimoire-refactor`](docs/skills/grimoire-refactor.md) | Refactors or simplifies working code, locks its behavior with tests first, and proves nothing changed. Proven on Claude Haiku in one test (+4.7). |
+| [`grimoire-study`](docs/skills/grimoire-study.md) | Coaches you through a topic or your own repo: finds your level, picks recommended sources, teaches by asking, and schedules reviews. Not benchmarked yet. |
 
 ## Does it work?
 
-So far, five sub-commands have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. `debug` has one on Claude Sonnet and Haiku, but only when you call it by name: in the test, a prompt that did not name it never loaded the skill. The `ui-design` review has one on Claude Sonnet, also only when you call it by name; on Haiku the margin is thin. `task-log` has one on Claude Sonnet when you call it by name: a new session finished the work as asked in 3 of 3 runs, and 0 of 3 without it. `code-rules` has one on Claude Haiku when you call it by name: every run with it passed and named unused code instead of deleting it (+6.7). `plan` has no proven gain yet. `security-audit` passes when you call it by name: every run with it passed on a large repo, on Claude Sonnet and Haiku, but its gain over runs without it (about +3) is below our bar. The separate `grimoire-refactor` skill has a gain on Claude Haiku in one test: every run with it passed, and it started on its own. "Not proven" means a result did not meet our bar, not that the skill causes harm.
+So far, five sub-commands have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. `debug` has one on Claude Sonnet and Haiku, but only when you call it by name: in the test, a prompt that did not name it never loaded the skill. The `ui-design` review has one on Claude Sonnet, also only when you call it by name; on Haiku the margin is thin. `task-log` has one on Claude Sonnet when you call it by name: a new session finished the work as asked in 3 of 3 runs, and 0 of 3 without it. `code-rules` has one on Claude Haiku when you call it by name: every run with it passed and named unused code instead of deleting it (+6.7). `plan` has no proven gain yet. `security-audit` passes when you call it by name: every run with it passed on a large repo, on Claude Sonnet and Haiku, but its gain over runs without it (about +3) is below our bar. The separate `grimoire-refactor` skill has a gain on Claude Haiku in one test: every run with it passed, and it started on its own. The separate `grimoire-study` skill has no benchmark yet. "Not proven" means a result did not meet our bar, not that the skill causes harm.
 
 Our bar: all three runs with Grimoire pass, and the average score is at least 4 points higher than without it. The full table is in [evals/README.md](evals/README.md#current-status).
 

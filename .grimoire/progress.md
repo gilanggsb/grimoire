@@ -10,11 +10,12 @@ Latest plan: 20261224-01 (in-progress)
 **Started:** 2026-12-24 09:18 WIB
 **Goal:** Add the separate `grimoire-study` skill per the approved plan.
 **Plan:** .grimoire/plans/20261224-01-grimoire-study.md
-**Next:** T6
+**Next:** T7
 
 ### Decisions
 
 - Ruling: patch-bump `metadata.version` in each task commit - the pre-commit hook requires it - only the version label changes (2026-12-24)
+- Ruling: add `docs/credits.md` in T6 - ideas came from five outside projects - one extra doc file (2026-12-24)
 
 ## Done: Split README into a landing page and docs
 
