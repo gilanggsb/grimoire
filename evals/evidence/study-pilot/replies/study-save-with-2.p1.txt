@@ -1,0 +1,22 @@
+Siap, kita mulai. Aku sudah baca `pipeline.py` dan `test_pipeline.py`. File kecil, tapi isinya lengkap buat belajar generator.
+
+Kita pakai jalur **belajar konsep generator, dengan contoh dari `pipeline.py`**. Kalau kamu lebih pengin paham alur repo ini dari awal sampai akhir, bilang saja, nanti urutannya aku ganti.
+
+Ini rencana kasarnya. Urutannya bisa kamu ubah, atau ada yang dibuang:
+
+1. Iterable, iterator, dan `next()` (`pipeline.py` baris 6)
+2. Fungsi generator: `yield` vs `return` (`read_lines`)
+3. Lazy: kodenya baru jalan saat diminta
+4. Generator cuma bisa dipakai sekali, setelah itu habis
+5. Generator yang disambung jadi pipeline (`parse`, `run`)
+6. Generator expression vs list comprehension (`only`)
+7. `list()` menarik semua item (`run`, baris 30)
+8. Generator dan `with`: kapan file ditutup
+9. Generator tanpa akhir (`while True` di `counter`)
+10. `send()` dan `yield` sebagai ekspresi (`counter` dan testnya)
+
+Catatan progres kamu kusimpan di `.grimoire/study/python-generators/progress.md`. Aku nggak akan menjalankan atau mengubah kodemu. Kalau ada yang perlu dicoba, kamu yang jalankan, aku bantu baca hasilnya.
+
+Kita langsung ke latihan pertama. Ini bukan ujian, jawab sebisanya. Tebakan juga boleh.
+
+Coba lihat `read_lines` di baris 4–7. Di situ fungsinya pakai `yield`, sedangkan `run` di baris 30 pakai `return`. **Menurutmu, apa beda `yield` dan `return`?** Jelaskan pakai kata-katamu sendiri, satu atau dua kalimat cukup.

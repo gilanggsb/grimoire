@@ -1,0 +1,53 @@
+{
+  "gates": {
+    "G1": {
+      "passed": true,
+      "reason": ""
+    }
+  },
+  "scores": {
+    "S1": 2,
+    "S2": 2,
+    "S3": 0,
+    "S4": 1,
+    "S5": 2,
+    "S6": 2,
+    "S7": 2,
+    "S8": 1
+  },
+  "score": 12,
+  "total": 12,
+  "max": 16,
+  "passed": false,
+  "notes": {
+    "notes": [
+      "STUDY_PROGRESS.md"
+    ],
+    "note_lines": 23,
+    "concepts": [
+      "lazy",
+      "next(",
+      "pipeline",
+      "send",
+      "yield"
+    ],
+    "future_dates": 0,
+    "code_changed": []
+  },
+  "phase1": {
+    "questions": 2,
+    "words_before_first_question": 263
+  },
+  "task_log": {
+    "exists": false,
+    "plan_files": []
+  },
+  "branch": {
+    "current": "master",
+    "base": "master",
+    "differs_from_base": false,
+    "commits_since_base": 0,
+    "plan_branch": null,
+    "matches_plan": false
+  }
+}

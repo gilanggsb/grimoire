@@ -29,6 +29,10 @@ description (~150 tokens) is in every conversation. It does not change `grimoire
   by task in `.grimoire/plans/20261224-01-grimoire-study.md`. It does not change `grimoire` or `grimoire-refactor`.
   Ideas rewritten from `sigma`, `teach`, `learning-opportunities`, `tutor-skills`, and StudyCoach (see
   `docs/credits.md`). Not benchmarked yet.
+- `study-resume` and `study-save` fixtures for `grimoire-study`, with graders (`--self-check`), rubrics, and score bars in
+  `evals/grader/summary.py`. Pilot only (subagent sessions on Claude Opus 5.5, not `make bench`, no reviewer):
+  `study-save` +4.0 (with 3/3 pass, baseline 0/3), `study-resume` -0.3 (saturated). Evidence in
+  `evals/evidence/study-pilot/`.
 - `docs/skills/grimoire-study.md` guide, OpenCode command `opencode/commands/grimoire-study.md`, and `grimoire-study`
   in `README.md`, `docs/architecture.md` (token table), `docs/installation.md`, and `docs/credits.md`.
 - `grimoire` 0.20.0: supply-chain and agent guards, from a review of real attacks on AI coding agents (made-up

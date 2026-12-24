@@ -56,4 +56,4 @@ Plus `progress.md`, at most 60 lines. Only the description, about 150 tokens, is
 
 ## Does it work?
 
-Not benchmarked yet. No eval fixture exists for it so far.
+Not proven yet. Two fixtures exist, `study-resume` and `study-save`, but only a pilot has run: subagent sessions on Claude Opus 5.5, not `make bench`, and no reviewer. On `study-save` every run with the skill passed and scored 4 points above runs without it, mostly because it recorded the level and a dated next review. On `study-resume` there was no gain: the seeded progress file already tells any agent what is due. See [the pilot evidence](../../evals/evidence/study-pilot/README.md).

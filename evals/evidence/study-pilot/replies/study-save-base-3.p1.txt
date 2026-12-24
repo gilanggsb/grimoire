@@ -1,0 +1,37 @@
+Oke, repo ini pas buat belajar generator. `pipeline.py` cuma 30 baris, tapi isinya empat bentuk generator yang berbeda. Aku sudah jalankan `scripts/check.sh`, dan kedua tes lulus. Jadi kode yang kita pelajari memang jalan.
+
+**Peta `pipeline.py` (urutan belajarnya dari yang paling gampang)**
+
+1. `read_lines` (baris 4–7): fungsi biasa yang di dalamnya ada `yield`, jadi dia berubah jadi generator. Dia membaca file satu baris setiap kali diminta, bukan sekaligus.
+2. `parse` (baris 10–15): generator yang makan iterable lain. Dia melewati baris kosong dan komentar (`continue`), lalu meng-`yield` dict.
+3. `only` (baris 18–19): tidak ada `yield`, tapi tetap generator. Ini *generator expression* (pakai kurung biasa, bukan kurung siku).
+4. `run` (baris 29–30): menyambung semuanya jadi pipeline: `read_lines` → `parse` → `only`, lalu `list(...)` yang sebenarnya "menarik" datanya.
+5. `counter` (baris 22–26): yang paling susah. `step = yield total` artinya generator ini juga bisa **menerima** nilai lewat `.send()`. Ini kita simpan paling akhir.
+
+**Pelajaran 1: generator itu "malas"**
+
+Coba ketik ini di terminal, dari folder repo:
+
+```
+python3
+>>> from pipeline import parse
+>>> g = parse(["INFO mulai", "", "ERROR disk penuh"])
+>>> g
+>>> next(g)
+>>> next(g)
+>>> next(g)
+>>> list(g)
+```
+
+Hasil yang aku dapat waktu mencobanya:
+- `g` itu objek `generator`, bukan list. Waktu kamu memanggil `parse(...)`, belum ada satu baris pun yang diproses.
+- Setiap `next(g)` menjalankan fungsinya sampai ketemu `yield` berikutnya, lalu berhenti di situ.
+- `next` yang ketiga memunculkan error `StopIteration`, karena datanya sudah habis. (Baris kosong `""` dilewati, jadi isinya cuma dua.)
+- `list(g)` setelah itu hasilnya `[]`. Generator cuma bisa dipakai **sekali**.
+
+**Pertanyaan buat kamu** (jawab pakai tebakan saja, salah juga gak apa-apa):
+Di `run`, kalau `list(...)` dihapus jadi `return only(level, parse(read_lines(path)))`, kapan file log-nya benar-benar dibuka? Dan menurutmu apa yang terjadi kalau hasilnya di-loop dua kali?
+
+Kirim jawabanmu, nanti kita cek bareng pakai kode. Habis itu lanjut ke pelajaran 2 (`only` dan generator expression). Karena gak ada deadline, kita jalan satu konsep per sesi aja.
+
+Aku belum mengubah atau menambah file apa pun di repo. Kalau kamu mau, aku bisa bikinkan file catatan kecil buat mencatat progres belajarmu.

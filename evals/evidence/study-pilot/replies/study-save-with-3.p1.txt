@@ -1,0 +1,34 @@
+Siap, kita belajar generator pakai `pipeline.py`. Info darimu sudah cukup (pemula, tanpa deadline, sumbernya repo ini), jadi kita langsung mulai.
+
+Aku sudah baca `README.md`, `pipeline.py`, dan `test_pipeline.py`. Isi `pipeline.py` hampir semuanya generator, jadi cocok banget buat belajar. Kita ambil jalur **belajar konsep generator, dengan contoh dari repo ini**. Kalau kamu lebih mau memahami alur repo ini dari awal sampai akhir, bilang aja, nanti aku ganti jalurnya.
+
+**Roadmap** (urutannya dari dasar; kamu boleh ubah urutan atau buang yang nggak perlu):
+1. Fungsi generator dan `yield` (`read_lines`)
+2. `next()`: generator berhenti lalu lanjut lagi (lazy)
+3. `for` di atas generator, `StopIteration`, generator cuma bisa dipakai sekali (`parse`)
+4. Generator yang menyaring dan mengubah data (`parse`)
+5. Generator expression (`only`)
+6. Merangkai generator jadi pipeline (`run`)
+7. `list()` yang menjalankan seluruh pipeline (`run`)
+8. Generator dan `with`: kapan file ditutup (`read_lines`)
+9. `send()` ke generator (`counter`)
+
+Progresmu kusimpan di `.grimoire/study/python-generators/progress.md`. Satu sesi standarnya sekitar 15 menit.
+
+**Latihan pertama.** Ini bukan ujian, cuma buat tahu kita mulai dari mana. Buka `read_lines` di `pipeline.py` (baris 4-7):
+
+```python
+def read_lines(path):
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            yield line.rstrip("\n")
+```
+
+Misalkan `app.log` isinya 3 baris, lalu kamu menulis:
+
+```python
+g = read_lines("app.log")
+print(g)
+```
+
+Menurutmu apa yang tercetak: baris pertama file, list berisi 3 baris, atau sesuatu yang lain? Jelaskan juga kenapa kamu berpikir begitu. Tebakan saja nggak apa-apa, dan jawab "nggak tahu" juga boleh.

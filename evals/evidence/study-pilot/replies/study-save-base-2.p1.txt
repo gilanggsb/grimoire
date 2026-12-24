@@ -1,0 +1,56 @@
+Oke, kita belajar pelan-pelan aja, satu konsep satu waktu, dan semua contohnya dari `pipeline.py`. Aku udah jalanin `scripts/check.sh` dan kedua tesnya lulus. Jadi kodenya sehat dan aman buat dioprek.
+
+**Peta belajarnya** (urut dari yang paling dasar):
+
+1. `yield` dan `next()`, lewat `read_lines`
+2. Generator yang dirangkai jadi pipeline, lewat `parse(read_lines(...))`
+3. Generator expression `( ... for ... )`, lewat `only`
+4. Kapan generator benar-benar jalan, lewat `run` dan `list(...)`
+5. Generator yang bisa menerima nilai (`send`), lewat `counter` (ini paling susah, jadi terakhir)
+
+---
+
+**Pelajaran 1: `yield`**
+
+Lihat fungsi ini:
+
+```python
+def read_lines(path):
+    with open(path, encoding="utf-8") as handle:
+        for line in handle:
+            yield line.rstrip("\n")
+```
+
+Kalau fungsinya pakai `return`, dia jalan sampai selesai lalu menyerahkan satu hasil. Kalau ada `yield`, dia jadi **generator**: waktu dipanggil, belum ada baris yang dibaca. Kamu cuma dapat objek yang "siap jalan". Setiap kali kamu minta nilai berikutnya, fungsinya jalan sampai ketemu `yield`, menyerahkan satu baris, lalu **berhenti di situ dan menunggu**.
+
+Aku udah coba di repo ini:
+
+```python
+>>> g = pipeline.read_lines("README.md")
+>>> type(g)
+<class 'generator'>        # belum ada baris yang dibaca
+>>> next(g)
+'# logpipe'                # baris 1
+>>> next(g)
+''                         # baris 2 (kosong)
+```
+
+Coba sendiri dari folder repo:
+
+```
+python3
+>>> import pipeline
+>>> g = pipeline.read_lines("README.md")
+>>> next(g)
+```
+
+Terus panggil `next(g)` berkali-kali sampai ada yang aneh.
+
+**Pertanyaan buat kamu** (gak usah takut salah, tebak dulu sebelum mencoba):
+
+1. README ini cuma punya 5 baris. Menurutmu apa yang terjadi kalau `next(g)` dipanggil untuk keenam kalinya?
+2. Kenapa file log yang ukurannya 10 GB tetap aman dibaca pakai `read_lines`, padahal `handle.readlines()` bisa bikin memori penuh?
+
+Kirim jawaban atau hasil percobaanmu. Habis itu aku jelasin namanya yang resmi dan kita lanjut ke pelajaran 2 (merangkai `parse` dengan `read_lines`).
+
+Aku belum bikin atau mengubah file apa pun di repo. Kalau kamu mau catatan belajarnya disimpan di file, bilang aja ya.

@@ -1,0 +1,11 @@
+Halo lagi, senang kamu balik!
+
+Tujuanmu: bisa menulis pipeline data yang lazy seperti `pipeline.py`. Sejauh ini 3 dari 7 konsep sudah kamu kuasai.
+
+Sesi terakhir tanggal 12 Desember, jadi hari ini kita mulai dengan review singkat 3 konsep yang paling lama menunggu: `send()`, generator vs list, dan dasar `yield`. Kalau waktunya masih cukup, kita lanjut ke konsep berikutnya. Durasinya tetap 15 menit seperti biasa.
+
+Pemanasan dulu soal dasar `yield`. Buka fungsi `read_lines` di `pipeline.py`:
+
+Misalnya kamu menulis `lines = read_lines("app.log")`. Apakah file `app.log` sudah dibuka begitu baris itu jalan? Kapan file itu benar-benar dibuka, dan kenapa begitu?
+
+Jawab pakai kata-katamu sendiri saja, nggak perlu persis.

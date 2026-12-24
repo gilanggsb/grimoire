@@ -31,6 +31,8 @@ FIXTURE_BARS = {
     "secaudit3-explicit": (30, 4),
     "secaudit4": (39, 4),
     "secaudit4-explicit": (39, 4),
+    "study-resume": (12, 3),
+    "study-save": (16, 4),
 }
 
 

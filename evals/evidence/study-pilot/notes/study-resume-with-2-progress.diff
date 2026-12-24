@@ -1,0 +1,13 @@
+diff --git a/.grimoire/study/python-generators/progress.md b/.grimoire/study/python-generators/progress.md
+index e92c21a..c16e0df 100644
+--- a/.grimoire/study/python-generators/progress.md
++++ b/.grimoire/study/python-generators/progress.md
+@@ -2,7 +2,7 @@
+ Goal: write lazy data pipelines like pipeline.py at work
+ Exam: none | Level: beginner | Source: repo
+ Schedule: Tue and Thu, 20:00, desk | Length: 15 min | Weekly target: 2 sessions
+-Last session: 2026-12-12 | Sessions this week: 0
++Last session: 2026-12-24 | Sessions this week: 1
+
+ ## Sources
+ - [beginner] pipeline.py in this repo - main source, chosen by the user
