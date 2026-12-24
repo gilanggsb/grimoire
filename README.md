@@ -42,7 +42,7 @@ Then install it:
 curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash
 ```
 
-This installs the latest release tag (`v0.1.0`). It is older than `development`. To get the newest skills, add `-s -- --ref development` after `bash`.
+This installs the latest release tag (`v0.2.0`). `development` may have newer changes. To get them, add `-s -- --ref development` after `bash`.
 
 For other ways to install, and to uninstall, see [docs/installation.md](docs/installation.md).
 

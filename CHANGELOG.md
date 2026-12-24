@@ -2,7 +2,19 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
-## [Unreleased]
+## [0.2.0] - 2026-12-24
+
+Second release. `grimoire` 0.12.1 -> 0.21.0, now nine sub-commands (new: `ui-design`, `security-audit`; new grill
+mode for `plan` and `ui-design`), plus two new separate skills: `grimoire-refactor` 0.1.1 and `grimoire-study` 0.1.4.
+Benchmark status (see `evals/README.md`). Proven: `debug` when called by name (Claude Sonnet +8.0, Haiku +6.2),
+`code-rules` when called by name (Haiku +6.7), `task-log` when called by name (Sonnet +11.7), the `ui-design` review
+when called by name (Sonnet +6.0; Haiku a thin margin on 5 runs), `grimoire-refactor` (Haiku +4.7, one batch, not
+reviewed), and `self-learn` as in 0.1.0. Not proven: `security-audit` and its AI checks (with-runs pass, gain below
++4), the supply-chain and agent guards (0.20.0, no benchmark), `plan` Read first and `Loaded` (0.21.0,
+`lifecycle-reads` not run), `grimoire-study` (pilot only: `study-save` +3.7, `study-resume` -0.3), the `ui-design`
+mockup and grill mode (smoke checks only), `plan` itself, and auto-trigger (`debug` loaded in 0 of 6 `rates` runs).
+Size vs the previous `main`: `grimoire` 40576 -> 69958 B (+29382 B, ~7345 est. tokens, +72.4%); new
+`grimoire-refactor` 5950 B and `grimoire-study` 12564 B. The entries below are the full history since 0.1.0.
 
 `grimoire` 0.14.2 -> 0.21.0. Skill token delta: 54702 -> 69958 B (+15256 B, ~3814 est. tokens, +27.9%). The
 `code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, the
