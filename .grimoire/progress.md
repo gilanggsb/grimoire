@@ -3,7 +3,18 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261214-02 (done)
+Latest plan: 20261224-01 (in-progress)
+
+## Active: grimoire-study skill
+
+**Started:** 2026-12-24 09:18 WIB
+**Goal:** Add the separate `grimoire-study` skill per the approved plan.
+**Plan:** .grimoire/plans/20261224-01-grimoire-study.md
+**Next:** T2
+
+### Decisions
+
+- Ruling: patch-bump `metadata.version` in each task commit - the pre-commit hook requires it - only the version label changes (2026-12-24)
 
 ## Done: Split README into a landing page and docs
 

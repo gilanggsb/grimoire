@@ -16,8 +16,14 @@ Against `main` (0.12.1) the release grows 40576 -> 68789 B (+28213 B, ~7053 est.
 files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
 `security-audit.md` is 6456 B and loads only when `security-audit` runs.
 
+`grimoire-study` 0.1.0 (new skill). Skill token delta: 0 -> 2072 B (+2072 B, ~518 est. tokens, % n/a, new).
+
 ### Added
 
+- New separate skill `grimoire-study`: a study coach for any topic or the user's own repo. It finds the level
+  through the first practice questions, picks community-recommended sources, teaches with Socratic questions and
+  a hint ladder, checks mastery, and schedules spaced review in `.grimoire/study/<topic>/progress.md`. Built task
+  by task in `.grimoire/plans/20261224-01-grimoire-study.md`. It does not change `grimoire` or `grimoire-refactor`.
 - `grimoire` 0.20.0: supply-chain and agent guards, from a review of real attacks on AI coding agents (made-up
   package names that someone registered, hijacked maintainer accounts, install scripts that start agent CLIs, hooks
   planted in agent config). `code-rules` MUST 13: before adding a package, check the registry (it exists, not a
