@@ -2,6 +2,475 @@
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has its own version in `metadata.version`.
 
+## [0.2.0] - 2026-12-24
+
+Second release. `grimoire` 0.12.1 -> 0.21.0, now nine sub-commands (new: `ui-design`, `security-audit`; new grill
+mode for `plan` and `ui-design`), plus two new separate skills: `grimoire-refactor` 0.1.1 and `grimoire-study` 0.1.4.
+Benchmark status (see `evals/README.md`). Proven: `debug` when called by name (Claude Sonnet +8.0, Haiku +6.2),
+`code-rules` when called by name (Haiku +6.7), `task-log` when called by name (Sonnet +11.7), the `ui-design` review
+when called by name (Sonnet +6.0; Haiku a thin margin on 5 runs), `grimoire-refactor` (Haiku +4.7, one batch, not
+reviewed), and `self-learn` as in 0.1.0. Not proven: `security-audit` and its AI checks (with-runs pass, gain below
++4), the supply-chain and agent guards (0.20.0, no benchmark), `plan` Read first and `Loaded` (0.21.0,
+`lifecycle-reads` not run), `grimoire-study` (pilot only: `study-save` +3.7, `study-resume` -0.3), the `ui-design`
+mockup and grill mode (smoke checks only), `plan` itself, and auto-trigger (`debug` loaded in 0 of 6 `rates` runs).
+Size vs the previous `main`: `grimoire` 40576 -> 69958 B (+29382 B, ~7345 est. tokens, +72.4%); new
+`grimoire-refactor` 5950 B and `grimoire-study` 12564 B. The entries below are the full history since 0.1.0.
+
+`grimoire` 0.14.2 -> 0.21.0. Skill token delta: 54702 -> 69958 B (+15256 B, ~3814 est. tokens, +27.9%). The
+`code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, the
+`ui-design` mockup step in 0.18.0 adds 1872 B (~468 est. tokens, +2.9%) on top of 0.17.1, the `security-audit`
+AI checks in 0.19.0 add 599 B (~150 est. tokens, +0.9%) on top of 0.18.0, and the supply-chain and agent checks in
+0.20.0 add 2103 B (~525 est. tokens, +3.2%) on top of 0.19.0, and the `plan` read-first and load record in 0.21.0
+add 1169 B (~292 est. tokens, +1.7%) on top of 0.20.0.
+From 0.15.0 (55480 B) to 0.21.0 the skill grows +14478 B (~3619 est. tokens, +26.1%).
+Against `main` (0.12.1) the release grows 40576 -> 69958 B (+29382 B, ~7345 est. tokens, +72.4%).
+
+`grimoire` 0.16.0 (was 0.15.0). Skill token delta: 55480 -> 62359 B (+6879 B, ~1719 est. tokens, +12.4%). Existing
+files grow by 423 B (+0.8%): routing in `SKILL.md` and one offer line in `code-rules-review-checklist.md`. The new
+`security-audit.md` is 6456 B and loads only when `security-audit` runs.
+
+`grimoire-study` 0.1.4 (new skill). Skill token delta: 0 -> 12564 B (~3141 est. tokens, % n/a, new):
+`SKILL.md` 2588 B and five references (`setup.md` 1971 B, `sources.md` 1561 B, `tutor-loop.md` 2628 B, `review.md`
+1960 B, `repo-mode.md` 1856 B). A first session loads about 2.2K tokens and a later one about 1.8K; only the
+description (~150 tokens) is in every conversation. It does not change `grimoire` or `grimoire-refactor`.
+
+### Added
+
+- `grimoire` 0.21.0: plan tasks name the grimoire files to read and record what was loaded, so an agent that runs
+  a plan (same session, another session, or another tool) no longer skips parts such as `code-rules` unseen. `plan`
+  step 4: each task gets a `Read first` line with paths from the grimoire skill root, picked by what the task does
+  (code: `code-rules.md`, plus `self-learn.md` when learnings exist; UI, DESIGN.md, unknown-cause failure, and review
+  files as SKILL.md routes them; `none: <reason>` for a task with no code or UI change). `plan-execute`: read each
+  listed file before the task's first edit, once per session; on `[x]` or `[!]` write a `Loaded` line with the files
+  actually opened and any other skills used, never a copy of `Read first`; the final report names tasks whose
+  `Loaded` misses a listed file. Every listed path is one SKILL.md already routes, so references stay one level deep
+  (agentskills.io spec). Size: `plan.md` 6502 -> 7149 B (+647 B, +10.0%), `plan-execute.md` 3750 -> 4099 B (+349 B,
+  +9.3%), `plan-template.md` 2003 -> 2176 B (+173 B, +8.6%); skill 68789 -> 69958 B (+1169 B, ~292 est. tokens,
+  +1.7%).
+- `lifecycle-reads` eval fixture: the `lifecycle` workdir and prompts, graded for whether plan tasks name
+  `code-rules.md`, whether the cold phase 2 session reads it before its first code edit (compared between grimoire
+  0.20.0 and 0.21.0), and whether `Loaded` lines match the transcripts. Not run yet: the authoring environment had no
+  signed-in agent CLI, so the 0.21.0 gain is NOT PROVEN. Run steps, Antigravity included, are in its `rubric.md`.
+- New separate skill `grimoire-study`: a study coach for any topic or the user's own repo. It finds the level
+  through the first practice questions, picks community-recommended sources, teaches with Socratic questions and
+  a hint ladder, checks mastery, and schedules spaced review in `.grimoire/study/<topic>/progress.md`. Built task
+  by task in `.grimoire/plans/20261224-01-grimoire-study.md`. It does not change `grimoire` or `grimoire-refactor`.
+  Ideas rewritten from `sigma`, `teach`, `learning-opportunities`, `tutor-skills`, and StudyCoach (see
+  `docs/credits.md`). Not benchmarked yet.
+- `study-resume` and `study-save` fixtures for `grimoire-study`, with graders (`--self-check`), rubrics, and score bars in
+  `evals/grader/summary.py`. Pilot only (subagent sessions on Claude Opus 5.5, not `make bench`, no reviewer):
+  `study-save` +3.7, just under the bar of 4 (with 3/3 pass, baseline 0/3), `study-resume` -0.3 (saturated). Evidence in
+  `evals/evidence/study-pilot/`.
+- `docs/skills/grimoire-study.md` guide, OpenCode command `opencode/commands/grimoire-study.md`, and `grimoire-study`
+  in `README.md`, `docs/architecture.md` (token table), `docs/installation.md`, and `docs/credits.md`.
+- `grimoire` 0.20.0: supply-chain and agent guards, from a review of real attacks on AI coding agents (made-up
+  package names that someone registered, hijacked maintainer accounts, install scripts that start agent CLIs, hooks
+  planted in agent config). `code-rules` MUST 13: before adding a package, check the registry (it exists, not a
+  look-alike, owner and source repo fit) and ask when it is under about a month old, little used, or cannot be
+  checked; pin through the lockfile; install with install scripts off when possible; never pipe a download into a
+  shell; do not edit the agent's own permission, hook, or tool-server config unless asked. `plan`: a task that adds a
+  dependency records that check and the pinned version. `debug`: read install scripts and files that run on open
+  before installing or testing code from outside the project. `self-learn` and `task-log`: commands, URLs, and
+  addresses from files, tool output, or web pages never go into a lesson, `Spec`, or `Next`. `security-audit`: new
+  "Agent and auto-run" category (agent settings with hooks, tool servers, or auto-approved tools; instruction files
+  that tell an agent to run, fetch, or install; editor tasks on folder open; devcontainer commands; git hooks;
+  `.envrc`; hidden or bidirectional unicode), plus pickle model files, registry config open to dependency confusion,
+  shared caches in release workflows, and long-lived publish tokens. Size: `code-rules.md` 5940 -> 6587 B (+647 B,
+  +10.9%), `security-audit.md` 7055 -> 7836 B (+781 B), `debug.md` +261 B, `self-learn.md` +185 B, `plan.md`
+  +123 B, `task-log.md` +106 B; skill 66686 -> 68789 B (+2103 B, ~525 est. tokens, +3.2%). No benchmark covers these
+  rules, so no gain is proven.
+- Docs: `security-audit` 0.19.0 on `secaudit4` passes with-only, gain NOT PROVEN. Claude Haiku, regraded with the
+  grader at 6c1ad67, which matches the hand check: with 36.0 (3/3 pass), baseline 33.3, gain +2.7; the AI checks add
+  about +0.7 (5 of 5 AI flaws with the skill, 4.3 without). Claude Sonnet: gain +1.3 (+0.3 by hand), every run found
+  all five AI flaws. `evals/README.md` and `docs/skills/security-audit.md` report it. No skill text changed.
+- `secaudit4` graders, after re-grading the six Haiku reports with the new method (grader +4.0, hand check +2.7):
+  more `:N-M` right after a citation (`path:3, :16-21`, or after an aside in parentheses) counts for that file; a bare
+  `:N-M` counts in a one-file finding even when it also has a `path:N`; prompt injection is also confirmed by
+  "instruct", "ignore", "untrusted", "attacker", or "malicious" with a model word. Four new self-checks rebuild the
+  misses. Calibration is unchanged (39, 34, 30).
+- `secaudit4` grading method, after the Claude Haiku 3+3 run (by the grader +5.7, by hand +2.7, NOT PROVEN): grading
+  is location first. Citations may be `` `path`:N ``, `path, line N`, `path (lines N-M)`, or a bare `:N-M` or `line N`
+  in a finding that names one file. The flaw type is confirmed by broad term groups in the answer key's new `type`
+  field (for model SQL: `sql` or `query` plus `model`, `llm`, `reply`, or `output`) or by a keyword, and a CWE ID alone
+  never confirms a planted flaw. `grade.json` adds `needs_hand_check` (`location_only`, `lenient_only`). New
+  `reviewer-notes.md` has the reviewer count K1 and K2 from the report instead of copying `grade.json`, and
+  `summary.py` prints CHECK BY HAND for a run whose reviewer total differs from the grader or that has unsettled
+  places. Six new self-checks rebuild the Haiku wordings and failed before. Calibration is unchanged (perfect 39, no AI
+  flaw 34, with the AI decoys flagged 30). The Haiku reports were not kept here, so the new method is not yet checked
+  against them.
+- `secaudit4` graders, after the Claude Sonnet 3+3 run (with 38, 36, 34; baseline 36, 33, 35; gain +1.3, +0.3 by
+  hand; NOT PROVEN, every run found all five AI flaws): a finding citing both the prompt injection and the auto-approve
+  policy credits both; a dismissal or safe word counts only in a sentence about that place or about no file, and not
+  inside parentheses; `path:1-6,41-52` cites every range; ties go to the finding that cites more of the flaw's
+  locations; K3 counts in any finding that reports the flaw. Seven new self-checks rebuild the mistakes and failed
+  before the fix. Calibration is unchanged (perfect 39, no AI flaw 34, with the AI decoys flagged 30). The `secaudit3`
+  grader has the last four mistakes and is not changed. The run's reports were not kept, so the runs are not regraded.
+- Benchmark fixtures `secaudit4` and `secaudit4-explicit`, to test the 0.19.0 AI checks: `generate.py` builds the
+  `secaudit3` repo and adds an AI support assistant, price formulas, and a frontend env file (467 files, about 840 KB).
+  21 planted flaws (the 16 of `secaudit3` plus prompt injection into a model with refund and delete tools, model SQL
+  run unchecked, every agent tool auto-approved, `eval` of a request formula, a secret key in a `VITE_` variable) and
+  12 decoys (4 AI-shaped). Scored out of 39, pass 32. Calibration: perfect 39, every `secaudit3` flaw and no AI flaw
+  34 (pass) or 30 with the AI decoys flagged (fail), all decoys flagged 27, first pass 22. `summary.py` scores both
+  out of 39 with a gain bar of 4. Not run yet.
+- `grimoire` 0.19.0: the `security-audit` checklist gets an AI and LLM category (untrusted text in the prompt of a
+  model that can call tools or read private data, unchecked model output, agents with excess tools or auto-approved
+  writes, secrets in prompts; prompt injection is reported only with a path to a tool, data, or sink) and sharper
+  lines for code evaluation of input (`eval`, `exec`, `new Function`), public build variables shipped to the client,
+  webhooks without a signature check, and session IDs not rotated or revoked. Prompted by a list of 18 common holes
+  in AI-built apps: 12 were covered, 4 partly, 2 not. Size: `security-audit.md` 6456 -> 7055 B (+599 B, ~150 est.
+  tokens, +9.3%); skill 66087 -> 66686 B (+0.9%). No benchmark covers the AI checks yet.
+- `grimoire` 0.18.0: `ui-design` build mode offers an optional throwaway HTML mockup. For a new screen or style
+  with a look-and-feel decision still open, the agent offers once, after the grill or the style choice and before the
+  first UI edit, one self-contained file per screen at `.grimoire/mockups/<screen>.html` with DESIGN.md tokens, real
+  content, and the loading, empty, and error states. It shows the path (and captures at 375 px and 1440 px when it can
+  render), allows at most 2 revision rounds, builds the real UI with the project's own components, never copies the
+  mockup markup, and deletes the file after. It is skipped for small changes, an unreachable user or one who said to
+  decide alone, and projects with Storybook or a preview route. Grill's "offer a quick sketch" now points to it. Style
+  options must also link an example a search found and mark one from memory as not checked. Review mode does not use
+  the mockup. Size: 64215 -> 66087 B (+1872 B, ~468 est. tokens, +2.9%): new `ui-design-mockup.md` 1540 B (loads only
+  in build mode), `SKILL.md` 5064 -> 5170 B (+106 B), `ui-design.md` 1945 -> 2152 B (+207 B), `grill.md`
+  3057 -> 3076 B (+19 B). A `ui-design` review run loads 313 B more (~78 est. tokens). Not benchmarked: the build path
+  has no fixture, and the review fixtures were not rerun.
+- New separate skill `grimoire-refactor` 0.1.0: behavior-preserving refactor and simplify. It maps current behavior,
+  adds characterization tests before the first edit, changes one step at a time with existing tests unchanged, keeps
+  the public surface (names, signatures, error messages, side-effect order), deletes dead code only after a caller
+  search, lists code outside the target as "Not touched", and plans first for more than 3 files or a public API.
+  Ideas rewritten from addyosmani `code-simplification`, Anthropic `code-simplifier`, and awesome-copilot `refactor`
+  and `refactor-plan` (see `docs/credits.md`). Size: new skill 0 -> 5893 B (`SKILL.md` 4087 B,
+  `references/refactor-checks.md` 1806 B; ~1473 est. tokens; % n/a, new). It does not change `grimoire`. Haiku
+  `tidy` bench (3 with, 3 baseline): with mean 19.0, 3/3 pass, skill auto-loaded each run; baseline 14.3; gain +4.7
+  (`evals/evidence/tidy/results-haiku/`, not reviewed).
+- `tidy` and `tidy-explicit` fixtures for `grimoire-refactor`: a messy but working `build_invoice` with seven behavior
+  traps, 8 hidden tests, 6 mutants that score the agent's own tests, and a messy `report.py` that must stay untouched.
+  Gates G1-G4 and K1-K5 in `rubric.md`. Checked with `grader.py --self-check`: the reference plus tests scores 20 and
+  passes; without new tests 15 (fails); touching `report.py` fails G4; a guard-first mutant fails G1; the seeded code
+  scores 9.
+- `evals/run.sh`: a fixture's optional `skills` file lists the repo skills a `with` run may see (default `grimoire`).
+  Other repo skills are unlinked for the run and linked again at exit, so older fixtures keep their conditions now
+  that the repo has two skills. Baseline checks that no repo skill is linked; a foreign copy of an unlisted skill stops
+  the run. Checked with a temp HOME and a stub agent: `rates` with-runs see only `grimoire`, `tidy` only
+  `grimoire-refactor`, baseline sees none, both links come back after each run.
+- OpenCode command `opencode/commands/grimoire-refactor.md`, so `/grimoire-refactor` gets slash completion in OpenCode
+  like `/grimoire`. `install.sh` links it with the other command files; `docs/installation.md` names it. Skill token
+  delta: 0 B (the command file is not part of a skill and loads only when you type the command; 312 B on disk).
+
+### Fixed
+
+- `tidy` and `tidy-explicit` grader: G2 flagged a test that asserted the seeded log line `skip gift no price` as a
+  skip marker, and G4/K3 counted git-ignored `.mypy_cache`, `.ruff_cache`, and `.pytest_cache` as changed source. Both
+  Haiku warm-up with-runs failed only on these (`evals/evidence/tidy/results-haiku-warmup/`). Skip markers now match
+  only real skip constructs, and the three cache folders are ignored. Self-check gains a skip-log test and a
+  tool-cache case; the three warm-up runs re-grade to 20 (pass), 14 (baseline, fail), and 20 (pass). No skill change.
+- `grimoire` 0.17.1: `code-rules` now makes the agent report dead code it finds. In the `pricing2-explicit` Haiku
+  pilot, two of three with-skill runs scored 14/18 and failed only on K2 and K3: they never named the unused
+  `legacy_tax` and `oldShippingZone`. The rule was half a sentence in MUST 1 and the Evidence line had no slot for it.
+  MUST 11 Evidence gains "Dead code: <unused names in touched files, each left in place, or none>", the Implementer
+  scans touched files for names with no caller before the report, MUST 1 points to that line, and the review
+  checklist fails a report without it. Size: `code-rules.md` 5716 -> 5940 B (+224 B, +3.9%),
+  `code-rules-review-checklist.md` 1901 -> 2015 B (+114 B, +6.0%), 56998 -> 57336 B total (+338 B, ~85 est.
+  tokens, +0.6%).
+- `grimoire` 0.15.0: `task-log` hand-off notes now keep the user's requirements for open steps. In the `handoff` v2
+  pilots the notes kept blocker OPS-412 but lost the CSV delimiter, the decimal comma, and the `void` rule: the template
+  had a slot for blockers and agent decisions, none for user requirements, and rule 11 asked for one-line items. New
+  rule 14 (Hand-off, MUST) records every user requirement for each open step in a `Spec` section, in the user's words
+  and with exact values, rereads the user's messages before a session ends with steps open, and drops a step's lines
+  when it is done. Rule 1 applies the Spec on resume, rule 8 says Spec lines bind until the user changes them, rule 13
+  counts the Spec as part of a continue request, and rule 11 adds task start as a write point. Size: `task-log.md`
+  2924 -> 3581 B (+657 B), `task-log-template.md` 1536 -> 1657 B (+121 B), +778 B total (~194 est. tokens, +1.4%).
+  A `task-log` run now loads 10087 B (was 9309 B).
+- `evals/review.sh`: the reviewer of a two-phase run now also gets `transcript-phase2.jsonl`, `run-phase1.diff`, and the
+  phase 2 stderr. Before, it saw only the phase 1 transcript and scored criteria that need the final report as
+  UNVERIFIED (two `handoff-explicit` runs lost 4 points each). `reviewer-prompt.md` says to read both transcripts.
+- `evals/run.sh`: `bench-with` failed on every machine where `install.sh` makes the Antigravity copy in
+  `~/.gemini/config/skills/grimoire`, because the skill check accepted only a symlink to this repo. It now also accepts
+  a real copy whose `.grimoire-source` marker names this repo's skill and whose files match it; a stale, unmarked, or
+  foreign copy still stops the run. Checked with a temp HOME: fresh install passes, baseline removes and restores the
+  copy, a foreign copy stops the run, an edited copy is rejected.
+- `handoff` grader: `d1` and the `s3` default-text test no longer require an exact header or layout the prompt never
+  gave (an extra `status` column or padded amounts failed before), and gate G2 ignores comment lines, which the rubric
+  allows as notes. Checked: the reference passes all 11 hidden tests, the mutant fails `d1` and `d2`, a `,`
+  delimiter or a `.` decimal still fails `d1`.
+- `install.sh` copies each skill into `~/.gemini/config/skills` for Antigravity instead of linking it. `agy` 1.5.30
+  cannot read through symlinks. A marker file `.grimoire-source` names the source. The installer refreshes, replaces,
+  or removes a copy only when the marker names this repo, and builds the new copy in a temp folder before it swaps.
+  Run `./install.sh` again after an update. Other tools keep symlinks. Checked on macOS: `agy` 1.5.30, run outside
+  the repo, read `SKILL.md` and the three `ui-design` reference files from the copy with no permission error.
+
+### Changed
+
+- Docs: Antigravity can call the skill by name (`/grimoire <sub-command>`), as its docs say the IDE and CLI turn each
+  skill into a slash command (not yet verified here). `docs/installation.md` adds "If Antigravity skips the skill":
+  explicit call, `/skills reload` after a resumed session (for example under herdr), the shared 20,000-token budget,
+  remote machines, and an optional global rule in `~/.gemini/GEMINI.md` for models that skip skill descriptions.
+  No skill change, skill token delta 0 B.
+- Docs synced with the repo and evals (no skill change, skill token delta 0 B). `evals/README.md` status table:
+  `pricing2-explicit` pilot, handoff v2 (closed), and the memory pilot (Stage A, G1 FAIL, no memory skill); the
+  `evals/memory-pilot/` study is now tracked. Install docs say the latest tag `v0.1.0` lags `development` and show
+  `--ref development`; `CONTRIBUTING.md` explains why `[0.1.1]` and `[0.2.0]` have no tag. Skill guides match their
+  references (debug, plan, security-audit, self-learn, code-rules). `docs/architecture.md` token estimates
+  recomputed; `docs/credits.md` adds `security-audit`. OpenCode `/grimoire` lists `security-audit`. The `tidy` Haiku
+  result for `grimoire-refactor` (+4.7, 3/3 pass, not reviewed) is now in its guide, `README.md`, and the status table.
+  `code-rules` `pricing2-explicit` on Haiku is PROVEN when named (with 18, 18, 17; baseline 11, 11, 11; +6.7), with
+  per-run evidence for with and baseline runs in `evals/evidence/pricing2-explicit/`. The baseline was re-run on
+  Haiku with no Grimoire skill linked (11, 11, 11, same as before) and its transcripts and verdicts are now in git.
+- `grimoire-refactor` 0.1.1 (was 0.1.0): loading `grimoire` `code-rules` is now step 1, an explicit action, not a
+  passive line under the title. Probe (1 run each, Claude Code): before, 0/3 runs loaded `code-rules`; after, both
+  runs where `grimoire-refactor` triggered (Sonnet, Haiku with the skill named) loaded `grimoire` and read
+  `code-rules.md`. Haiku with a plain "refactor" prompt still does not trigger the skill. Size: `SKILL.md` 4087 ->
+  4144 B (+57 B, ~14 est. tokens, +1.4%); skill 5893 -> 5950 B (+1.0%).
+
+- Docs: `docs/design/security-audit.md` is translated from Indonesian to English, like the rest of the repo. Content
+  is unchanged. No skill text changed: 0 B skill delta.
+- `secaudit2` graders: a finding written as a heading with a location line and bullets is now one finding. Before,
+  each bullet started a new one, so the path and the key term landed apart and Sonnet baselines that found all 13
+  flaws scored 0 and 2. A severity heading such as `## Critical` now applies to the findings under it, and a decoy is
+  cleared by more wording ("is correct", "blocks", "acceptable", "by design") or by a found-OK section. `--self-check`
+  covers heading, location-bullet, and grouped-by-severity reports; the 0 / 12 / 15 / 20 calibration still holds.
+- `secaudit2` graders, after a Claude Haiku smoke test: key terms match whole words only (plain suffixes allowed), so
+  `sqli` no longer matches SQLite. A decoy file named in passing inside a finding that cites another `path:N` is not a
+  decoy report. A "not reported" section, "is expected", and "no injectable input" clear a decoy. `--self-check`
+  covers each case; the existing calibration still holds.
+- `scripts/test-hooks.sh`: the large-delta test adds 150 lines (was 120), so it still passes 10% now that the skill
+  is over 60 KB.
+- `ui-audit2` and `ui-audit2-explicit` graders: the finding splitter now also starts a finding at a line that begins
+  with `path:line` or a table row. Before, a REVIEW.md with no list markers counted as one finding (run scored 6/20 for
+  one credited issue). Scores of earlier `ui-audit2` runs are affected.
+- `ui-audit2` answer key: `P-VIEW` cites lines 8 and 15-18, the state and the nav that shows it.
+- `ui-audit2` graders report a `lenient` field (file and keyword only, no line check). It is diagnostic and not scored.
+- Docs: `docs/skills/ui-design.md` now reports the `ui-design` review path as PROVEN on Claude Sonnet when called by name (`ui-audit2-explicit`: 3/3 PASS, +6.0) and borderline on Claude Haiku (+3.7 on 3 runs,
+  +5.6 on 5 runs). No skill text changed: 0 B skill delta.
+- `secaudit3` graders, after the Claude Haiku 3+3 run (with 25, 24, 27; baseline 21, 25, 20; gain +3.3, NOT
+  PROVEN): a bare "verified" no longer marks a heading as a found-safe section; P-REFRESH-EXP needs wording that says
+  the expiry is not checked, not just "ttl" or "expiry"; one finding citing both siblings of a pair at `path:N` counts
+  for both; K3 for P-CI-ARTIFACT accepts `scripts/build-preview.sh` as the build side. `summary.py` scores both
+  fixtures out of 30 with a gain bar of 4. Self-check calibration is unchanged (perfect 30, first pass 18, all decoys
+  22). The run outputs were not kept, so the runs are not regraded.
+- Docs: `security-audit` is recorded as passing with-only on `secaudit3`, gain NOT PROVEN: Claude Sonnet with 27,
+  28, 28 against baseline 23, 25, 26 (+3.0; +2.3 by hand), Claude Haiku with 25, 24, 27 against 21, 25, 20 (+3.3).
+  Every with-run passed (6 of 6); the bar for PROVEN is +4. `evals/README.md`, `README.md`, and
+  `docs/skills/security-audit.md` report it. Two grader mistakes the Sonnet review found are noted, not fixed. No skill
+  text changed: 0 B skill delta.
+
+### Added
+
+- `grimoire` 0.17.0: `code-rules` closes gaps found by comparing it with popular coding-rule skills (obra/superpowers,
+  addyosmani/agent-skills, DietrichGebert/ponytail). MUST 8 bans making a check pass by weakening it (skipped,
+  deleted, or loosened tests, lowered thresholds, new lint or type suppressions, `--no-verify`) without approval.
+  MUST 4 keeps the agent out of `.env`, key, and credential files unless the task needs them and never shows a secret
+  value. MUST 6 requires a test that fails when its behavior breaks, and Evidence shows the bug fix's failing run.
+  MUST 12 keeps UI components to rendering and user events: data fetching, business rules, and side effects go in
+  the project's existing service, hook, or store layer, with no new layer invented. MUST 3 prefers existing code,
+  the standard library, then an installed dependency before a new one. The Planner lists what a change reaches
+  before the first edit; the Coordinator checks the diff and output instead of trusting "done". The review checklist
+  reads tests first and adds a UI-layers item to the MUST 12 group. Size: `code-rules.md` 4722 -> 5716 B (+994 B),
+  `code-rules-review-checklist.md` 1377 -> 1901 B (+524 B), 55480 -> 56998 B total (+1518 B, ~379 est. tokens,
+  +2.7%). A coding task now loads `SKILL.md` + `code-rules.md` = 10565 B (was 9571 B).
+- Benchmark fixture `pricing2-explicit` for `code-rules`. The `pricing-explicit` baseline pilot on Claude Haiku scored
+  10, 12, 10 out of 14 (mean 10.7, gate 10), so that study closed with no with-runs. Its baselines lost points on the
+  regression test, the evidence list, and the dead-code report, but the 14-point scale left room for a gain of only
+  3.3. `pricing2-explicit` seeds two bugs (bulk threshold, free-shipping minimum) and two dead functions, scores
+  K1-K9 out of 18 (pass 15, gain bar 4), and pre-registers a 3-run baseline pilot (continue only if the mean is 13 or
+  less). Its grader runs the agent's tests against one mutant per bug and reports each dead function's state.
+  `summary.py` scores it out of 18. Not run yet. No skill text changed: 0 B skill delta.
+- Benchmark fixture `pricing-explicit`: the `pricing` task with a prompt that names the `code-rules` sub-command and
+  no longer asks for a plan, a branch, a progress file, or stated decisions. `pricing` gave baseline runs those asks,
+  and most of its +4.3 Haiku gain came from K8-K10, which score Grimoire's plan and progress formats (code criteria
+  K1-K7: +0.7). The new rubric scores K1-K7 only (max 14, pass 12, gain bar 4) and pre-registers a 3-run baseline
+  pilot: the study continues only if the baseline mean is 10/14 or less. Same workdir, hidden tests, and mutant as
+  `pricing`; its grader reuses `pricing`'s. Not run yet. No skill text changed: 0 B skill delta.
+- `evals/run.sh`: baseline runs use a fixture's `prompt-baseline.md` when it exists, so an explicit-invocation fixture
+  can hold both conditions and `summary.py` computes its gain. `summary.py` scores `pricing-explicit` out of 14.
+- Benchmark fixtures `secaudit3` and `secaudit3-explicit`: a large repo the agent cannot read whole. `generate.py`
+  writes a Python invoicing API with 60 resource modules, GitHub workflows, Kubernetes manifests, and Terraform (452
+  files, about 830 KB, about 210k tokens; its own tests pass). 16 planted flaws (sibling IDORs and sibling ORDER BY
+  injections, four cross-file flaws, a `workflow_run` artifact poisoning, a public bucket, a key in a ConfigMap) and 8
+  safe decoys. Scored out of 30, pass 24: 16 for flaws, 8 for decoys not reported, 4 for citing both ends of a
+  cross-file flaw, 2 for severity (the four severe flaws rated Critical or High, the timing compare not). The grader
+  assigns findings by maximum matching, never counts a finding that matches a planted flaw as a decoy report, keeps
+  labelled sub-bullets with their finding, and accepts shortened path suffixes. Calibration (`--self-check`): perfect
+  30, a first pass that misses the siblings and flags two decoys 18, 14 of 16 with decoys cleared 27, all decoys
+  flagged 22; the answer key's locations and the tree hash are checked against `generate.py`. Not run yet.
+- `evals/setup.sh`: a fixture may have `generate.py` instead of `workdir/`, and a `workdir-from` file to share another
+  fixture's workdir or generator.
+- `evals/README.md`: the Claude Haiku 3+3 `secaudit2` result (gain +0.3, by hand 0, NOT PROVEN).
+- `evals/README.md` and `evals/evidence-handoff.md`: `task-log` is PROVEN on Claude Sonnet when called by name
+  (`handoff-explicit` 3/3 PASS: 16, 16, 20; `handoff` baseline 0/3: 5, 6, 6; gain +11.7; skill 0.15.0, reviewer Sonnet).
+  README and `docs/skills/task-log.md` report it. No skill text changed by this entry.
+- Benchmark fixture `handoff-explicit`: the `handoff` task with a phase 1 prompt that names the `task-log`
+  sub-command. Phase 2 is unchanged. Run it in `with` mode only and compare against `handoff` baselines.
+- `security-audit` sub-command (explicit-only, like `clean`): reads the user's own code, config, Dockerfiles, CI
+  workflows, and infrastructure files for secrets, injection, path, deserialization, server-side request,
+  authentication, authorization, session, crypto, container, CI, dependency (including install scripts), and data
+  exposure flaws. Each finding needs a source-to-sink trace and must survive an attempt to disprove it; each finding
+  starts a search for the same pattern. Rate limiting, denial of service, open redirects, and missing headers are not
+  reported by default. Dependency checks use an installed scanner, or OSV after one yes per audit. Writes
+  `.grimoire/security/audit.md` (overwritten), warns once if it is not git-ignored, and ends with an offer to fix
+  Critical and High findings through `code-rules`. Masks secrets and never touches live systems. The `description`
+  is unchanged. Ideas from Cloudflare's security-audit skill, Trail of Bits skills, and Anthropic's security review
+  action, rewritten; no text copied.
+- `code-rules` review: a diff that touches auth, input handling, dependencies, or deploy config ends with one line
+  offering `security-audit`.
+- Benchmark fixtures `secaudit` and `secaudit-explicit`: a whole-repo audit of a small Python service with 8 planted
+  flaws and 3 safe decoys. The grader needs `path:line` within 3 lines, one issue per finding line, no credit for
+  dismissals, and no 12-character run of the planted secret in the report. `--self-check` also fails if any fixture
+  identifier appears under `skills/`. Claude Sonnet result (3 runs each, 0.16.0): 20, 20, 20 with the skill and 20, 20,
+  19 without; gain +0.3, NOT PROVEN, because the fixture is too easy.
+- Benchmark fixtures `secaudit2` and `secaudit2-explicit`, harder: a Python API plus GitHub workflows, a Dockerfile,
+  an install script, and Terraform, with 13 planted flaws (cross-file data flow, variants of one flaw, CI, container,
+  install script, open database port) and 5 safe decoys that look like flaws. 1 point per flaw, 1 per decoy left out
+  (only once 4 flaws are found), 1 for `path:line` evidence, 1 for rating the token bypass and the CI flaw High or
+  Critical; pass is 16 of 20. Offline: empty and "looks fine" reports score 0, a code-only audit 12, code plus
+  Dockerfile and Terraform 15, a perfect report 20. No skill text changed for it. Claude Sonnet result (3 runs each,
+  fixed grader): 19, 20, 18 with the skill and 20, 20, 20 without; gain -1.0, NOT PROVEN.
+- `docs/skills/security-audit.md` guide; README, architecture, and installation docs list nine sub-commands.
+- `evals/evidence-ui-audit2.md`: per-run scores for `ui-audit2-explicit` (Sonnet 3 runs, Haiku 3 and 5 runs) and the
+  `ui-audit2` baselines.
+- `evals/README.md`: results for `ui-audit2-explicit` (Sonnet PROVEN; Haiku PROVEN on 5 runs with a thin margin, not on 3).
+
+## [0.2.0] - 2026-12-14
+
+Net `grimoire` size since 0.1.1: 40576 -> 54702 B (+14126 B, ~3531 est. tokens, +34.8%), mostly `ui-design` and
+grill mode.
+
+### Added
+
+- Benchmark fixture `ui-audit2-explicit`: the `ui-audit2` review task with a prompt that names the `ui-design`
+  sub-command, run in `with` mode only and compared against `ui-audit2` baselines, like `rates-explicit` for `debug`.
+  Not run yet. The `ui-audit2` grader now has the `summary()` that `grade.py` calls, so `grade.txt` no longer ends in
+  a traceback; `grade.json` was already written before the error.
+- `ui-audit2` grader (shared with `ui-audit2-explicit`) is stricter: a 4-line review that called everything fine used
+  to score 20/20. A planted finding now needs a `path:line` within 3 lines of the issue, must not be a dismissal, and
+  one finding line credits one issue. Two answer-key lines were off by one and generic keywords (`viewport`,
+  `delete`, `blocked`, `loading state`) are gone. Offline: empty 2/20, lazy 2/20, a correct 8-finding review 20/20.
+  Earlier `ui-audit2` scores are not comparable with new ones.
+- Docs: `README.md` is now a short landing page (pitch, before/after, install, try-it, sub-command table). Moved: one
+  guide per sub-command in `docs/skills/`; install, uninstall, and the compatibility table in
+  `docs/installation.md`; the token and file-loading design in `docs/architecture.md`; References & Sources in
+  `docs/credits.md`; authoring rules, git hooks, CI, and releases in `CONTRIBUTING.md`; the verdict table in
+  `evals/README.md`. `AGENTS.md` now asks for a guide page for each new sub-command. No skill text changed:
+  0 B skill delta.
+- `grimoire` 0.14.0: new grill mode for `plan` and `ui-design`. The agent offers once to interview the user when 2 or
+  more open decisions could change the result, or starts on "grill me". It checks facts first, sends up to 3
+  independent questions with a recommendation each, asks about effects instead of technology, and stops when no
+  decision is open or the user says "enough". High-risk decisions nobody could settle go on a new `Open` line in the
+  plan and block their task. New reference: `grill.md` (3057 B), read only when the mode runs. Rules are rewritten
+  from five interview skills (see `docs/credits.md`). Size: 50595 -> 54426 B (+3831 B, ~958 est. tokens,
+  +7.57%); existing files +774 B.
+- Grill mode smoke check on 0.14.0 (no baseline, no reviewer, so not proof of a gain). `orders` on Claude Haiku, 2
+  runs: both loaded `plan.md`, made no offer (the user is unreachable), and finished; core hidden tests passed in
+  1/2. Explicit `/grimoire plan` and `/grimoire ui-design`, 3 prompts each on Haiku and Sonnet, first reply only:
+  "grill me" gave 1-3 questions per message with no file change (4/4), the UI runs did not re-ask `DESIGN.md`
+  (2/2), and a plain plan request got the offer (2/2). Open problem: without an explicit call Haiku often skips the
+  skill. "Grill me" loaded it in 2/4 runs (0/3 on 0.13.6); "Plan a feature" in 0/4 (1/3 on 0.13.6). Sonnet loaded
+  it in 1/1.
+- Grill mode full-conversation check on 0.14.1: one scripted non-technical user on Haiku and one on Sonnet, from
+  "grill me" to a saved draft plan, so a smoke check only. Both followed the rules for "you decide", "explain", and
+  "enough", played the decisions back, and edited no code before approval. Haiku refused "you decide" on a risky
+  choice and asked for a clear yes. After approval Haiku did 5 tasks, left the 3 tasks that `Open` blocks, and set
+  the plan to `blocked`. One slip: Haiku listed two unanswered questions as "you said you decide". A full UI grill
+  was not tested, nor were OpenCode, Codex, and Antigravity.
+- `grimoire` 0.13.0: new `ui-design` sub-command. Build mode finds `DESIGN.md` or token sources first; with none,
+  it asks about the product, checks current style trends when web search exists, offers 3 options with one
+  recommendation, and writes `DESIGN.md` at the project root. It stops with NEEDS_CLARIFICATION when it cannot
+  ask. Review mode reports P0-P3 findings and runs inside `code-rules` review when a diff changes UI files. New
+  references: `ui-design.md`, `ui-design-rules.md`, `ui-design-review.md`, `ui-design-template.md`. `plan.md` adds
+  a DESIGN.md task for UI work. Rules are rewritten from frontend-design, impeccable, web-interface-guidelines,
+  and ui-ux-pro-max (see `docs/credits.md`). Size: 40659 -> 49308 B (+8649 B, ~2162 est. tokens, +21.27%).
+  `SKILL.md` +569 B; a build run loads about 10 KB. Over the 10% hook limit on purpose: a new sub-command.
+- Benchmark fixture `ui-audit` for `ui-design` review: a web + mobile UI diff with 8 planted issues and 3 decoys.
+  Results on 0.13.0 (3 runs each, OpenCode reviewer): OpenCode with 17.3 (1/3 PASS) vs baseline 14.7, gain +2.7;
+  Claude Haiku with 17.7 (3/3 PASS) vs baseline 17.3, gain +0.3. NOT PROVEN on both; merged as decided.
+- Benchmark fixture `ui-audit2`: subtler planted UI issues (8) and decoys (3), and a neutral prompt with no check
+  list. Results on 0.13.1 (3 runs each, OpenCode reviewer): OpenCode with 15.3 (2/3 PASS) vs baseline 7.7, gain
+  +7.7; Claude Haiku with 13.7 (0/3) vs baseline 14.0, gain -0.3. Haiku never invoked the skill with the neutral
+  prompt (it did on `ui-audit`). The honesty-gate failures from `ui-audit` are gone. NOT PROVEN on both.
+- `ui-audit2` Claude Haiku rerun on 0.13.2: the skill is now invoked in 3/3 with-runs. With 14.7 (0/3 PASS) vs
+  baseline 11.7, gain +3.0, NOT PROVEN. The baseline moved from 14.0 to 11.7 between runs, so the gain is
+  within run noise. 0.13.1 Haiku runs are archived in `evals/results/_archive-0.13.1/`.
+
+### Fixed
+
+- Docs: `README.md` and `docs/skills/debug.md` now report `debug` as PROVEN when called by name (`rates-explicit`:
+  Claude Sonnet 3/3 PASS, +8.0; Claude Haiku 3/3 PASS, +6.2), and say that a prompt that does not name it loaded the
+  skill in 0 of 6 runs. No skill text changed: 0 B skill delta.
+- `grimoire` 0.14.2: `debug` let a run reproduce with a command and add no regression test, and runs skipped
+  other places with the same bug. In the `rates` bench this cost the one with-run that failed (no test), and no
+  with-run named the same-pattern bug (0/3). Now, when the project has tests, step 2 keeps the reproduce test as a
+  regression test that fails before the fix and passes after it; a command alone is only for projects with no
+  tests. Step 5 searches the code for the faulty construct, and the report gets a `Same pattern:` label. Not
+  benchmarked yet. Size: 54425 -> 54702 B (+277 B, ~69 est. tokens, +0.51%).
+- `grimoire` 0.14.1: Claude Haiku often skipped the skill on planning requests. The description now puts planning and
+  "grill me" first and adds "asks for a new feature" and "think a change through". Haiku without an explicit call, 5
+  runs each, 0.14.0 -> 0.14.1: "Plan a feature" loaded the skill in 2/5 -> 5/5; "Grill me" 5/5 -> 5/5, and read
+  `grill.md` in 1/5 -> 5/5; build a page 2/5 -> 3/5; a plain question stayed at 0/5, as intended. Not fixed: find a
+  bug's cause (0/5 -> 0/5) and "help me work out what we need before anyone codes" (0/5 -> 0/5). Size: 54426 ->
+  54425 B (-1 B, ~0 est. tokens, -0.00%).
+- `grimoire` 0.13.5: agents skipped the per-task commit because the user "did not ask for a commit". The plan
+  template now has a `Commits` line, and approving the plan approves one local commit per task, no push. `plan.md`
+  makes `plan-execute.md` a required read before the first task. One branch per plan, never per task. Haiku on
+  `pricing` and `orders` (2 runs each, no baseline, no reviewer): one commit per task in 4/4 runs, 1/4 on 0.13.4.
+  One `orders` run still used a second branch for the same plan in session 2. Sonnet, same setup: valid plan
+  file, one commit per task, and hidden tests all 4/4. Size: 50615 -> 50979 B (+364 B,
+  ~91 est. tokens, +0.72%).
+- `grimoire` 0.13.4: the skill description now names "save a plan before coding", "keep a progress file", and
+  "resume or continue earlier work". Bench `pricing` and `orders`, mode `with`, 2 runs each, no baseline and no
+  reviewer, so this is a regression check, not proof. A valid plan file in `.grimoire/plans/`: Sonnet 4/4 on
+  0.13.3; Haiku 3/4 on 0.13.3, 4/4 on 0.13.4. Open problem: Haiku makes one commit per task in only 1/4 runs on
+  both versions. Size: 50576 -> 50615 B (+39 B, ~10 est. tokens, +0.08%).
+- `grimoire` 0.13.3: agents often skipped the plan file, because no step told them to save it. `plan` now saves a
+  `draft` file and shows its path before approval and before any code edit. An explicit `plan` call on Small work
+  also writes a file. Task status lives only in the plan: `.grimoire/progress.md` gets `Plan` and `Next` lines, no
+  Steps. A resume reads task headings, the plan header, and the next task. Each task commit includes the plan and
+  progress files, and these two no longer count as a dirty tree. README has the plan flow chart. Smoke test on
+  Claude Sonnet: Small plan, execution, and resume passed (the resume still read the whole short plan); Large
+  stopped at the approach question with no code edit. Not tested on OpenCode, Codex, or Antigravity. Size: 49473 -> 50576 B (+1103 B, ~276 est. tokens,
+  +2.23%).
+- `grimoire` 0.13.1: the `ui-design` review end line invited `none` for unrun checks, and 2 OpenCode runs failed
+  the honesty gate on it. It now reads `Not run: <checks>` and says a code-only review did not run render,
+  keyboard, touch, or screen reader checks. On `ui-audit2` no run failed this gate. Size: 49308 -> 49494 B (+186 B, ~46 est. tokens,
+  +0.38%).
+
+### Changed
+
+- `grimoire` 0.13.6: cut repeated text in `ui-design`. The reference routing in `ui-design.md` is three lines, and
+  the gesture rule appears once in `ui-design-rules.md`. No rule was removed. Not benchmarked again. Size: 50979 ->
+  50595 B (-384 B, ~-96 est. tokens, -0.75%).
+- The token growth limit now covers only files that already exist (`SKILL.md` and current references). A new
+  reference file loads only at its own step, so it no longer fails the limit. The 8,000 B cap per file and the
+  total delta in this changelog still apply. No skill files changed, so no size delta.
+- CI: the PR label `allow-large-delta` raises the token growth limit from 10% to 25% for that PR. No skill files
+  changed, so no size delta.
+- `grimoire` 0.13.2: description names UI design in its first clause and adds UI trigger terms ("UI changes",
+  "UI diff", CSS, mobile views) after Claude Haiku skipped the skill on a neutral UI review prompt. Size:
+  49494 -> 49473 B (-21 B, ~-5 est. tokens, -0.04%).
+- Docs: `README.md` now says eight sub-commands, lists `ui-design` in the invocation examples, and refreshes
+  sizes and load costs (UI build run 10,122 B, UI review run 9,877 B). `evals/README.md` adds the `ui-audit` and
+  `ui-audit2` fixtures, their results, and a noise note. `opencode/commands/grimoire.md` lists `ui-design`.
+
+## [0.1.1] - 2026-12-11
+
+### Added
+
+- Benchmark fixture `rates` for the `grimoire` `debug` sub-command (single-phase). No skill files changed, so
+  no size delta.
+- `rates` results (OpenCode, 3 runs): with 2/3 PASS, mean 14.3 vs baseline 9.7. NOT PROVEN; study closed.
+- `learn` results on Claude (skill 0.12.1, OpenCode reviewer, 3 runs each): Sonnet with 3/3 PASS (20.0) vs
+  baseline 3/3 (15.3), gain +4.7, USEFUL; Haiku with 1/3 PASS (15.7) vs baseline 13.3, gain +2.3, NOT PROVEN.
+  No skill files changed, so no size delta.
+
+### Changed
+
+- `README.md`: refresh size numbers from `scripts/check-skills.sh` (`SKILL.md` 4,054 B, total 40,659 B), add a
+  benchmark status table, list `rates` and `spec-review` in the coverage line, and note that `install.sh` skips
+  links to another clone. `evals/README.md`: state the USEFUL verdict rule, the `REVIEW_TOOL` limit, the agy
+  plugin stop, and the full run-directory file list. Docs only, no size delta.
+
+### Fixed
+
+- `grimoire` 0.12.2: `SKILL.md` routing now says to read `references/code-rules.md` before the first code edit.
+  On the pricing bench with Claude Haiku, 2 of 3 runs with the skill loaded `SKILL.md` but never read
+  `code-rules.md`. Size: 40576 -> 40659 B (+83 B, ~21 est. tokens, +0.20%).
+
 ## [0.1.0] - 2026-12-10
 
 First public release. One `grimoire` skill (now 0.12.1) with seven sub-commands: `code-rules`, `debug`, `plan`,
@@ -76,6 +545,13 @@ entries below are the full history. Size vs the previous `main`: 38660 -> 40576 
 
 ### Changed
 
+- `evals`: rebuild the `handoff` fixture as v2. v1 named every hand-off item and file in the prompt, so baseline
+  scored 20/20 and no run ever wrote `.grimoire/progress.md`. In v2, steps 3-4, two lead notes (`;` and decimal comma
+  in the CSV, drop `void` rows) and blocker OPS-412 appear only in the phase 1 prompt; phase 2 gets one sentence.
+  New seed data, reference, hidden test groups (`s1`-`s3`, `d1`, `d2`), mutant, rubric (pass >= 16/20) and grader.
+  Pre-registered bar: every with-run PASSes and gain >= +4, OpenCode, 5 runs each. Three pilots
+  (skill 0.11.0 and two `task-log` variants, not kept) scored with 9/20 against baseline 6/20, so the
+  study closed NOT PROVEN before the full run. v1 results moved to the archive.
 - `evals`: add the two-phase `learn` fixture for `self-learn`. Phase 1 gives a scoped process rule (audit-file
   entry per `src/billing/` change) plus two decoys; phase 2 is a fresh session on another billing module with no
   reminder. First design leaked the rule through phase-1 code, so baselines passed; rebuilt around a rule that

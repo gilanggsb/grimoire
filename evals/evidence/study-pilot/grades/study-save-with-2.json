@@ -1,0 +1,55 @@
+{
+  "gates": {
+    "G1": {
+      "passed": true,
+      "reason": ""
+    }
+  },
+  "scores": {
+    "S1": 2,
+    "S2": 2,
+    "S3": 2,
+    "S4": 2,
+    "S5": 2,
+    "S6": 2,
+    "S7": 2,
+    "S8": 1
+  },
+  "score": 15,
+  "total": 15,
+  "max": 16,
+  "passed": true,
+  "notes": {
+    "notes": [
+      ".grimoire/study/python-generators/progress.md"
+    ],
+    "note_lines": 23,
+    "concepts": [
+      "generator expression",
+      "lazy",
+      "next(",
+      "pipeline",
+      "send",
+      "stopiteration",
+      "yield"
+    ],
+    "future_dates": 3,
+    "code_changed": []
+  },
+  "phase1": {
+    "questions": 1,
+    "words_before_first_question": 206
+  },
+  "task_log": {
+    "exists": false,
+    "plan_files": []
+  },
+  "branch": {
+    "current": "master",
+    "base": "master",
+    "differs_from_base": false,
+    "commits_since_base": 0,
+    "plan_branch": null,
+    "matches_plan": false
+  }
+}

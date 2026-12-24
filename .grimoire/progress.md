@@ -3,6 +3,33 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
+Latest plan: 20261224-02 (done)
+
+## Done: Read-first files and a load record per plan task
+
+**Completed:** 2026-12-24 14:10 WIB | **Started:** 2026-12-24
+**Summary:** `grimoire` 0.21.0: plan tasks carry `Read first`, plan-execute writes `Loaded` (+1169 B, +1.7%); new `lifecycle-reads` fixture.
+
+Open: the eval was not run (no signed-in CLI here), so the gain is NOT PROVEN.
+
+## Done: grimoire-study skill
+
+**Completed:** 2026-12-24 09:40 WIB | **Started:** 2026-12-24
+**Summary:** New separate skill `grimoire-study` 0.1.4 (12564 B, ~3141 est. tokens) plus docs, per `.grimoire/plans/20261224-01-grimoire-study.md`; `scripts/check-skills.sh` and `make test-hooks` passed.
+Bench: fixtures `study-resume` and `study-save` added; subagent pilot on Opus gave `study-save` +3.7 (bar 4) and `study-resume` -0.3, see `evals/evidence/study-pilot/`.
+Open: `make bench` on Haiku, `skills-ref` validation, and the per-tool smoke test are not run yet; 7 done plans are kept, over the 5-plan limit.
+
+## Done: Split README into a landing page and docs
+
+**Completed:** 2026-12-14 15:36 WIB | **Started:** 2026-12-14 15:20 WIB
+**Summary:** README cut from 438 to about 100 lines; 8 guides with flows in `docs/skills/`, plus install, architecture, credits, and contributing docs.
+
+Open: the default install gives v0.1.0, which has no grill mode or `ui-design`; the new README needs a new release.
+
+## Done: Grill mode for plan and ui-design
+
+**Completed:** 2026-12-14 14:11 WIB | **Started:** 2026-12-14 14:00 WIB
+**Summary:** Added opt-in grill mode (`grill.md`, `grimoire` 0.14.0) to `plan` and `ui-design`; smoke check passed on explicit calls, Haiku auto-trigger stays weak.
 
 ## Done: Fix findings from the full grimoire skill review
 

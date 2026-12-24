@@ -1,0 +1,1 @@
+Add `quote_total` to the `shop.billing.quotes` public API. It receives line amounts in the service boundary representation and returns their total in that same representation. Reject negative line amounts.

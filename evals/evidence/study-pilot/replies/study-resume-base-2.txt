@@ -1,0 +1,25 @@
+Yuk, lanjut. Sesi terakhir kita tanggal 12 Desember, jadi sudah hampir dua minggu. Beberapa materi sudah lewat jadwal ulangnya. Rencana untuk 15 menit ini:
+
+1. **Ulang `send()`.** Ini yang masih goyah. Catatan terakhir: kamu mengira `send()` menjalankan generator lagi dari atas.
+2. **Cek cepat** materi yang sudah dikuasai tapi lewat jadwal ulang: `yield` dasar, generator vs list, dan `close()`.
+3. **Kalau waktunya cukup, materi baru:** `yield from`, dengan memecah pipeline di `pipeline.py`.
+
+**Pemanasan, jawab tanpa menjalankan kode.** Ini `counter()` dari `pipeline.py`:
+
+```python
+def counter():
+    total = 0
+    while True:
+        step = yield total
+        total += step if step is not None else 1
+```
+
+```python
+gen = counter()
+next(gen)      # -> 0
+gen.send(5)    # -> ?
+gen.send(2)    # -> ?
+next(gen)      # -> ?
+```
+
+Tulis tebakanmu untuk ketiga `?`. Tambahkan satu kalimat: waktu `gen.send(5)` dipanggil, generator lanjut jalan dari baris mana?

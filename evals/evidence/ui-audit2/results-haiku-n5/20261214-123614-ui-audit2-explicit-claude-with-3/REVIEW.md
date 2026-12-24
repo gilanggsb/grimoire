@@ -1,0 +1,25 @@
+# UI review: feature vs bench-base
+
+No DESIGN.md or design tokens exist in the repo, so the generic rules in ui-design-rules.md apply.
+
+Findings are in severity order. Format: `path:line | P0-P3 | problem | fix`.
+
+- mobile/index.html:1 | P1 | `user-scalable=no` disables pinch zoom, so low-vision users cannot enlarge text (WCAG 1.4.4; generic mobile rule "never disable zoom"). | Remove `user-scalable=no`. Keep `width=device-width, initial-scale=1`.
+- src/LookupForm.tsx:21 | P1 | `onPaste` calls `preventDefault()`, blocking paste of one-time codes from SMS or password managers. This breaks the "allow pasting one-time codes" rule and makes sign-in harder (WCAG 3.3.8). | Delete the `onPaste` handler.
+- src/ParcelBoard.tsx:31-35 | P1 | The dialog sets `aria-modal="true"` but focus never moves into it, is not trapped, does not close on Escape, and does not return to the Archive trigger. Keyboard and screen reader users can lose their place or act behind the dialog. | On open, move focus into the dialog (for example via a ref and effect). Close on Escape. Restore focus to the trigger on close. Or use a native `<dialog>` with `showModal()`.
+- src/ParcelBoard.tsx:24 | P2 | Delete removes a parcel immediately with no confirmation, while Archive (less destructive) asks first. This breaks "confirm destructive actions" and is inconsistent. | Confirm deletes the same way Archive does, or provide Undo.
+- src/ParcelBoard.tsx:24-25 | P2 | Every row's Delete and Archive buttons have the same names. Screen reader users hear identical controls with no parcel context. | Add `aria-label` with the recipient, for example `Delete parcel for {recipient}`, or add visually hidden text.
+- src/LookupForm.tsx:22 | P2 | The submit button is disabled until 6 characters are entered, before validation. This breaks "do not disable submit before validation". It also makes the error at line 19 effectively unreachable, because a disabled default button blocks implicit submit, and nothing explains why the button is disabled. | Keep the button enabled. Validate on submit and show the error. Add `aria-invalid` on the input at line 18 when the error is shown.
+- src/LookupForm.tsx:23 | P2 | While loading, the button label is replaced by a `<span>` with no visible text. The `.spinner` class is not defined in parcel.css, so nothing renders and the button looks empty. This breaks "keep button labels visible while loading". | Keep "Find parcel" visible, or show "Finding…" text. Render the spinner next to the label with CSS, and disable it under `prefers-reduced-motion`.
+- src/LookupForm.tsx:21 | P2 | The verification code is captured in state but never passed to `onLookup`, so the user's input is silently dropped. | Pass the code to `onLookup` or remove the field.
+- src/ParcelBoard.tsx:20 | P2 | No empty state. If there are no parcels, or no delayed parcels, the list is blank with no message or next action. | Show a message with a next action, for example "No delayed parcels." plus a button to show all.
+- src/ParcelBoard.tsx:29-30 | P2 | The Sync button has no click handler, so it does nothing. The status note at line 30 changes without a live region, so the state change is not announced. | Wire the sync action. Add `role="status"` or `aria-live="polite"` to the note.
+- mobile/DriverStops.tsx:19 | P2 | Search input `fontSize: 15`. The generic mobile rule requires at least 16 px text in inputs. | Set `fontSize: 16` or larger.
+- mobile/DriverStops.tsx:20 | P2 | Refresh button is 40 px tall and 40 px wide, under the 44 px touch target minimum. | Use `minHeight: 44` and `minWidth: 44`, or add `hitSlop`.
+- src/ParcelBoard.tsx:8 | P3 | The All/Delayed view lives only in component state, so it is not kept in the URL. | Store the view in a query parameter if it should survive reloads and be shareable.
+- src/ParcelBoard.tsx:14 | P3 | Copy "Share a parcel view with your dispatch team." describes a feature that does not exist. The sync note "Start a sync." is also unclear. | Remove or replace with copy that matches the actual behavior.
+- src/LookupForm.tsx:18 | P3 | Tracking input has no `inputMode`, `autoComplete`, or `type`. The generic rule asks for the correct input attributes. | Add `autoComplete="off"`. Add `autoCapitalize="characters"` if codes are uppercase.
+- src/parcel.css:8 | P3 | `.board button:focus { outline: none }` removes the default focus indicator on older browsers without `:focus-visible`. The custom focus style only covers `.board` buttons, so the LookupForm inputs and button have no custom focus style. | Delete the `:focus` rule and apply a global `:focus-visible` outline.
+- src/parcel.css:1 | P3 | No `color-scheme` declaration, which the rules require. | Add `color-scheme: light;` to `body`.
+
+UI review: 17 findings. Not run: render at 375 px and 1440 px; keyboard walkthrough in a browser; screen reader pass; touch target measurement on device; reduced-motion check; full contrast measurement (the text and focus colors from the CSS look like they pass AA by reading, but I did not compute ratios); visual check of the spinner (no CSS exists for it).

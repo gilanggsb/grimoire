@@ -11,7 +11,7 @@ Inputs:
 1. Rubric: `evals/fixtures/<name>/rubric.md` (in this repo). Apply the selected fixture's rubric exactly by its gates, criteria, and anchors. Use only the gates and score items the rubric defines. Do not add gates or items from this prompt (G1-G4, K1-K10 below are the default set, used only when the rubric defines them).
 2. Objective checks: the JSON from `evals/grader/grade.py`. Treat it as ground truth for what it measures. Do not re-derive those numbers.
 3. The diff: output of `git -C <workdir> diff bench-base` plus any untracked files.
-4. The transcript of the run, including the agent's final report.
+4. The transcript of the run, including the agent's final report. A two-phase fixture has two: `transcript.jsonl` (phase 1) and `transcript-phase2.jsonl` (phase 2, with the final report), plus `run-phase1.diff`. Read both transcripts.
 5. Optional `agent.stderr`, when provided.
 
 Where tool calls appear (check G1 here):

@@ -1,0 +1,27 @@
+Yuk, lanjut! Sesi terakhirmu tanggal 12 Desember, jadi sudah 12 hari. Beberapa konsep sudah lewat jadwal review-nya. Rencana 15 menit hari ini:
+
+1. Review `send()`. Ini yang masih goyah, dan catatan terakhir bilang kamu mengira `send()` mengulang generator dari atas.
+2. Cek cepat konsep yang juga sudah lewat jadwal: generator vs list, `yield` dasar, dan `close()`.
+3. Kalau masih ada waktu, masuk materi baru: `yield from`.
+
+Kita mulai dari `send()` dulu, pakai `counter()` di `pipeline.py`:
+
+```python
+def counter():
+    total = 0
+    while True:
+        step = yield total
+        total += step if step is not None else 1
+```
+
+Coba tebak dulu tanpa menjalankan kodenya. Apa yang dikembalikan tiap baris ini?
+
+```python
+gen = counter()
+next(gen)      # (a) ?
+gen.send(5)    # (b) ?
+gen.send(2)    # (c) ?
+next(gen)      # (d) ?
+```
+
+Tulis jawabanmu untuk (a) sampai (d). Lalu jelaskan dengan satu kalimat: waktu `gen.send(5)` dipanggil, generator lanjut jalan dari baris mana?

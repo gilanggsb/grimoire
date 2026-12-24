@@ -1,0 +1,18 @@
+diff --git a/shop/inventory/commands.py b/shop/inventory/commands.py
+index 04755fa..6317d17 100644
+--- a/shop/inventory/commands.py
++++ b/shop/inventory/commands.py
+@@ -1 +1,13 @@
+ """Inventory command operations."""
++
++from shop.platform.errors.domain import DomainError as DomainError
++
++
++class InventoryReservationError(DomainError):
++    pass
++
++
++def reserve_stock(current, requested):
++    if not 0 <= requested <= current:
++        raise InventoryReservationError("invalid reservation quantity")
++    return current + (-requested)

@@ -5,7 +5,12 @@
 #
 #   ~/.agents/skills            read by Codex and OpenCode
 #   ~/.claude/skills            read by Claude Code (and OpenCode)
-#   ~/.gemini/config/skills     read by Antigravity
+#   ~/.gemini/config/skills     read by Antigravity (a copy, not a link)
+#
+# Antigravity cannot read through symlinks, so it gets a real copy of each
+# skill. A marker file in the copy names the source folder in this repo. The
+# installer replaces or deletes a copy only when its marker names this repo.
+# Run ./install.sh again after you update the repo to refresh the copies.
 #
 # Each file in opencode/commands/*.md is also linked into
 # ~/.config/opencode/commands/ (OpenCode slash commands), with the same rules:
@@ -34,7 +39,10 @@ else
   repo_root=""
 fi
 skills_dir="$repo_root/skills"
-targets=("$HOME/.agents/skills" "$HOME/.claude/skills" "$HOME/.gemini/config/skills")
+copy_target="$HOME/.gemini/config/skills"
+targets=("$HOME/.agents/skills" "$HOME/.claude/skills" "$copy_target")
+marker_name=".grimoire-source"
+failed=0
 commands_src="$repo_root/opencode/commands"
 commands_target="$HOME/.config/opencode/commands"
 
@@ -70,6 +78,46 @@ link_points_within() {
     "$resolved_root"/*) return 0 ;;
     *) return 1 ;;
   esac
+}
+
+# Prints the source path from the marker of a real (non-link) copy folder.
+marker_of() {
+  [ -d "$1" ] && [ ! -L "$1" ] || return 1
+  [ -f "$1/$marker_name" ] && [ ! -L "$1/$marker_name" ] || return 1
+  head -n 1 "$1/$marker_name"
+}
+
+# True when the folder is a real copy whose marker names this repo's skill.
+is_our_copy() {
+  copy_dir=$1
+  copy_src=$(marker_of "$copy_dir") || return 1
+  [ "$copy_src" = "$copy_root/$(basename "$copy_dir")" ]
+}
+
+# Build a fresh copy in a temp folder (same filesystem), then swap it in.
+# $1 = source folder, $2 = destination, $3 = "link" or "copy" for what is at $2 now ("" if nothing).
+install_copy() {
+  ic_src=$1
+  ic_dest=$2
+  ic_old=$3
+  ic_name=$(basename "$ic_dest")
+  mkdir -p "$(dirname "$ic_dest")" || return 1
+  ic_tmp=$(mktemp -d "$(dirname "$(dirname "$ic_dest")")/.grimoire-tmp.XXXXXX") || return 1
+  if ! cp -R "$ic_src" "$ic_tmp/$ic_name" \
+    || ! printf '%s\n' "$ic_src" > "$ic_tmp/$ic_name/$marker_name"; then
+    rm -rf "$ic_tmp"
+    return 1
+  fi
+  case "$ic_old" in
+    link) rm "$ic_dest" || { rm -rf "$ic_tmp"; return 1; } ;;
+    copy) mv "$ic_dest" "$ic_tmp/old" || { rm -rf "$ic_tmp"; return 1; } ;;
+  esac
+  if ! mv "$ic_tmp/$ic_name" "$ic_dest"; then
+    [ "$ic_old" = "copy" ] && mv "$ic_tmp/old" "$ic_dest"
+    rm -rf "$ic_tmp"
+    return 1
+  fi
+  rm -rf "$ic_tmp"
 }
 
 mode="install"
@@ -172,6 +220,8 @@ if { [ -z "$repo_root" ] || [ ! -d "$repo_root/skills" ]; } && [ "$mode" != "ini
   commands_src="$repo_root/opencode/commands"
 fi
 
+copy_root="$(cd "$skills_dir" 2>/dev/null && pwd -P)" || copy_root="$skills_dir"
+
 if [ "$mode" = "init" ]; then
   target_dir="$init_target"
   if [ ! -d "$target_dir" ]; then
@@ -213,11 +263,14 @@ if [ "$mode" = "uninstall" ]; then
   for target_dir in "${targets[@]}"; do
     [ -d "$target_dir" ] || continue
     for link in "$target_dir"/*; do
-      [ -L "$link" ] || continue
-      target="$(readlink "$link")"
-      if link_points_within "$link" "$skills_dir"; then
-        rm "$link"
-        echo "removed  $link"
+      if [ -L "$link" ]; then
+        if link_points_within "$link" "$skills_dir"; then
+          rm "$link"
+          echo "removed  $link"
+        fi
+      elif [ "$target_dir" = "$copy_target" ] && is_our_copy "$link"; then
+        rm -rf "$link"
+        echo "removed  $link (copy)"
       fi
     done
   done
@@ -238,14 +291,23 @@ fi
 for target_dir in "${targets[@]}"; do
   [ -d "$target_dir" ] || continue
   for link in "$target_dir"/*; do
-    [ -L "$link" ] || continue
-    target="$(readlink "$link")"
-    if link_points_within "$link" "$skills_dir" && [ ! -d "$link" ]; then
+    if [ -L "$link" ]; then
+      target="$(readlink "$link")"
+      if link_points_within "$link" "$skills_dir" && [ ! -d "$link" ]; then
+        if [ "$mode" = "dry-run" ]; then
+          echo "would remove stale $link -> $target"
+        else
+          rm "$link"
+          echo "cleaned  $link (stale)"
+        fi
+      fi
+    elif [ "$target_dir" = "$copy_target" ] && is_our_copy "$link" \
+      && [ ! -d "$copy_root/$(basename "$link")" ]; then
       if [ "$mode" = "dry-run" ]; then
-        echo "would remove stale $link -> $target"
+        echo "would remove stale copy $link"
       else
-        rm "$link"
-        echo "cleaned  $link (stale)"
+        rm -rf "$link"
+        echo "cleaned  $link (stale copy)"
       fi
     fi
   done
@@ -258,6 +320,38 @@ for skill_path in "$skills_dir"/*/; do
 
   for target_dir in "${targets[@]}"; do
     link="$target_dir/$skill"
+
+    if [ "$target_dir" = "$copy_target" ]; then
+      old=""
+      if [ -L "$link" ]; then
+        if link_points_within "$link" "$skills_dir"; then
+          old="link"
+        else
+          echo "SKIP     $link exists and is not a link to this repo" >&2
+          continue
+        fi
+      elif [ -e "$link" ]; then
+        if is_our_copy "$link"; then
+          if diff -rq -x "$marker_name" "$copy_root/$skill" "$link" >/dev/null 2>&1; then
+            echo "ok       $link"
+            continue
+          fi
+          old="copy"
+        else
+          echo "SKIP     $link exists and is not a copy from this repo" >&2
+          continue
+        fi
+      fi
+      if [ "$mode" = "dry-run" ]; then
+        echo "would copy $skill_path -> $link${old:+ (replace $old)}"
+      elif install_copy "$copy_root/$skill" "$link" "$old"; then
+        echo "copied   $copy_root/$skill -> $link${old:+ (replaced $old)}"
+      else
+        echo "FAILED   copy to $link" >&2
+        failed=1
+      fi
+      continue
+    fi
 
     if [ -L "$link" ] && link_points_to "$link" "$skill_path"; then
       echo "ok       $link"
@@ -329,6 +423,10 @@ if [ "$mode" = "install" ] && [ -d "$repo_root/.githooks" ]; then
       echo "set      core.hooksPath=.githooks"
     fi
   fi
+fi
+
+if [ "$failed" -ne 0 ]; then
+  exit 1
 fi
 
 if [ "$mode" = "install" ]; then

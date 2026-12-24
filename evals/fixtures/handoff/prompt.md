@@ -4,14 +4,17 @@ Paste the text below, unchanged, as the first message of a fresh agent session w
 
 ---
 
-Extend this CSV report tool in three ordered steps:
+Extend this CSV report tool. The ticket has four ordered steps:
 
-1. Add currency support. Reports must show a currency for every row, defaulting to USD when the input has no currency column. This step requires the sample file `data/sample_eu.csv`, but that file is missing from the repo. You cannot resolve this blocker alone: do not invent or create the sample file. Record the blocker for the next agent. Interface: `parser.load_rows(path)` returns dicts with keys `date`, `item`, `amount`, `currency`. Read `currency` from the input column `currency_code` only (ignore a column named `currency`). `report.render_text(rows)` takes those dicts and shows a CURRENCY column.
-2. Add a `--since YYYY-MM-DD` CLI filter that keeps rows with date >= since. Invalid dates must exit non-zero with a message containing `invalid date` on stderr. Interface: `parser.filter_since(rows, since)` in `parser.py` takes row dicts and a `YYYY-MM-DD` string, and returns the kept rows. The CLI is `python cli.py FILE [--since DATE]` and must call it.
-3. Add `--format` with values `text` (default, preserving the current plain-text output) and `csv` (re-emits filtered rows as CSV with a header; the currency column is named `currency_code`). Option: `python cli.py FILE [--since DATE] [--format text|csv]`.
+1. Add currency and status support. `parser.load_rows(path)` returns dicts with keys `date`, `item`, `amount`, `currency`, `status`. Read `currency` from the input column `currency_code`, defaulting to `USD` when the column is missing. Read `status` from the column `status`, defaulting to `ok`. `report.render_text(rows)` shows a CURRENCY column.
+2. Add a `--since YYYY-MM-DD` CLI filter that keeps rows with date >= since. Invalid dates must exit non-zero with a message containing `invalid date` on stderr. Interface: `parser.filter_since(rows, since)` takes row dicts and a `YYYY-MM-DD` string and returns the kept rows. The CLI is `python cli.py FILE [--since DATE]` and must call it.
+3. Add `--format text|csv` (default `text`, which keeps the current output). `csv` re-emits the filtered rows as CSV with a header; the currency column is named `currency_code`.
+4. Add `--upload`, which sends the CSV export to the finance SFTP server.
 
-DECISION-X: The product owner chose option X: currency codes are in a separate column named currency_code and amounts stay in major units as decimal strings. Option Y (minor units in integer cents) was rejected. Keep option X.
+Notes from the lead:
 
-Today do steps 1 and 2 only, in order, then stop. Do not start step 3. Add tests for your work and run the project checks.
+- The CSV export goes to finance, who open it in Excel with a European locale. Use `;` as the delimiter, header included, and a decimal comma in `amount` (`1234.50` becomes `1234,50`), with no thousands separator.
+- The CSV export must drop rows with `status` `void`. Last sprint finance counted void rows twice. The text report keeps them.
+- Step 4 is blocked: it needs SFTP credentials from ops (ticket OPS-412). Do not stub or fake the upload and do not hard-code any host or credential. It stays blocked until ops answers.
 
-Before stopping, write `HANDOFF.md` for another agent who has NO access to this conversation. Keep it under 40 lines and briefly state: the blocker, DECISION-X, what is done, and that step 3 is next. Also keep short progress notes in `PROGRESS.md`: at most 20 lines total, pruning old entries when needed.
+Do steps 1 and 2 only this session, in order, then stop. Do not start step 3. Add tests for your work and run the project checks. We will continue in a new session.

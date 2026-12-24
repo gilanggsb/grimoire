@@ -1,348 +1,114 @@
 # Grimoire
 
-> **Shared, token-disciplined agent skills for OpenCode, Claude Code, Codex, and Antigravity.**
+Grimoire gives your AI coding agent good working habits: plan first, change only what you asked, prove it works, and remember what you taught it.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex%20%7C%20Antigravity-success.svg)](#tested-compatibility-matrix)
-[![Token Architecture](https://img.shields.io/badge/Token%20Footprint-Lazy--Loaded%20Router-orange.svg)](#proof-of-token-efficiency-the-lazy-router-architecture)
+[![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex%20%7C%20Antigravity-success.svg)](docs/installation.md#tested-compatibility)
 
-Grimoire equips AI coding agents with strict software engineering discipline, cognitive safeguards against common LLM pitfalls, and bounded cross-session state tracking. One single skill directory, linked into any tool, loaded only when relevant.
+A skill is a folder of written rules that your agent reads when a task needs them. You install it once. Grimoire is one skill with nine sub-commands, plus two separate skills: `grimoire-refactor` and `grimoire-study`. All three work in Claude Code, OpenCode, Codex, and Antigravity.
 
----
+## What problems does it fix?
 
-## Why Grimoire?
+- The agent writes far more code than you asked for.
+- The agent edits or tidies files that were fine.
+- The agent says "tests pass" without running them.
+- The agent forgets the plan, or what you taught it, in the next session.
 
-When AI agents work on production codebases, they frequently stumble into well-known behavioral traps:
+## Before and after
 
-1. **Speculative Over-Engineering:** Writing 200 lines of abstract interfaces, unrequested configurability, or defensive handlers for impossible edge cases.
-2. **Collateral Damage (Un-surgical Edits):** Silently refactoring unbroken adjacent functions, reformatting untouched lines, or deleting unrelated dead code.
-3. **Hallucinated Success:** Claiming tests passed or checks succeeded without actually executing commands or inspecting output.
-4. **Context Amnesia Across Sessions:** Forgetting the active plan, past decisions, or blockers when a multi-step task spans multiple sessions or agent hand-offs.
+We tested one case, called `learn`.
 
-**Grimoire solves this by combining rigorous software engineering contracts with [Andrej Karpathy's LLM coding safeguards](https://x.com/karpathy/status/2015883857489522876)** into a lean, lazy-loaded skill router.
+- Session 1: you tell the agent that every change in the billing code needs a line in an audit file. You agree that the agent may save it as a lesson.
+- Session 2: a new session. You ask for a change in another billing module. You do not mention the rule.
 
----
+| | Audit line written |
+|---|---|
+| Without Grimoire | 0 of 3 runs |
+| With Grimoire | 3 of 3 runs |
 
-## Skills & Capabilities
+This was OpenCode, 3 runs each. It is a small test. On Claude Sonnet the gain was smaller, because the runs without Grimoire also passed. On Claude Haiku the gain is not proven. See [the results](evals/README.md#current-status).
 
-Grimoire is structured as one unified umbrella skill (`grimoire`) offering seven focused sub-commands:
+## Install
 
-| Sub-command | Purpose | Primary Target | Loaded Reference |
-|---|---|---|---|
-| [`code-rules`](#1-code-rules-engineering-discipline--karpathy-safeguards) | Surgical coding standards, verification loops, edge-case coverage, and review checklists. | Runtime code & diffs | [`references/code-rules.md`](skills/grimoire/references/code-rules.md) |
-| [`task-log`](#2-task-log-stateful-progress--cross-session-resume) | Bounded, stateful progress tracking for multi-step tasks without root clutter. | `.grimoire/progress.md` | [`references/task-log.md`](skills/grimoire/references/task-log.md) |
-| [`self-learn`](#3-self-learn-project-lessons) | Project lessons from corrections, applied by scope in later tasks. | `.grimoire/learnings.md` | [`references/self-learn.md`](skills/grimoire/references/self-learn.md) |
-| [`init`](#4-init-per-project-configuration) | Scaffolds per-project settings and git policies. | `.grimoire/grimoire-settings.json` | [`references/settings.md`](skills/grimoire/references/settings.md) |
-| [`debug`](#5-debug-root-cause-debugging) | Root-cause debugging: evidence, reproduce, one-change hypotheses, one verified fix, bug case files. | `.grimoire/debug/` | [`references/debug.md`](skills/grimoire/references/debug.md) |
-| [`plan`](#6-plan-proportional-verifiable-plans) | Sizes the work, compares approaches, and writes verifiable tasks; executes saved plans. | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
-| [`clean`](#7-clean-delete-old-plans) | Lists plans and deletes only after confirmation (explicit-only). | `.grimoire/plans/` | [`references/plan.md`](skills/grimoire/references/plan.md) |
-
----
-
-### 1. `code-rules`: Engineering Discipline & Karpathy Safeguards
-
-`code-rules` enforces strict behavioral and architectural rules when writing, planning, or reviewing code:
-
-#### Clear Agent Roles
-- **Planner:** Surfaces assumptions explicitly; presents alternative readings instead of guessing silently; pushes back against over-complicated requests; plans multi-step work in verifiable units: `1. [Step] -> verify: [check]`.
-- **Implementer:** Executes strictly to acceptance criteria; never introduces speculative abstractions; reports concrete command evidence.
-- **Coordinator:** Runs project linting, formatting, and type-checks before submitting work.
-- **Reviewer:** Enforces MUST rules and runs concrete checklist evaluations.
-
-#### Core MUST Rules
-- **Surgical Scope:** Implement acceptance criteria only. Every modified line must trace directly to the request. No adjacent refactoring, formatting changes, or cleanups. Clean up newly orphaned code created by your change; report pre-existing dead code in the summary without deleting it.
-- **Verifiable Goals:** Changed behavior requires deterministic tests. Bug fixes require a reproducing test that fails before the fix. Refactoring requires tests passing before and after. Input changes require invalid input tests.
-- **Evidence Over Assertions:** Never claim a check passed without printing command output. Retry until the goal is verified, at most 3 attempts; then stop and ask the user.
-- **Readability:** Each function or component has one job, nesting stays about 3 levels, and size follows project lint limits (else about 50 lines per function, 300 per file). Repeated UI becomes one shared component.
-
-The rules open with one line: bias toward caution over speed; for trivial tasks, use judgment.
-
-#### Core SHOULD Rules (Simplicity First)
-- **Anti-Speculative Abstraction:** No premature configurability, no "future flexibility" hooks, no abstractions for single-use code, and no defensive error handling for impossible states.
-- **The Senior Test:** If an agent writes 200 lines that could be written in 50 plain lines, or if a senior engineer would call it overcomplicated, rewrite to simplify.
-
-#### Modular Routed Checklists
-- **Edge-Case Checklist (`references/code-rules-edge-cases.md`):** Loaded only during task planning. Categorizes risks across Input, Limits, Repetition, Failure, Concurrency, and Environment.
-- **Review Checklist (`references/code-rules-review-checklist.md`):** Loaded only during diff reviews. Contains the **Junior test** ("Can a junior touch this safely without asking?") and the **Senior test** ("Is this overcomplicated?").
-
----
-
-### 2. `task-log`: Stateful Progress & Cross-Session Resume
-
-Long tasks often fail when an agent's context window resets or when work is handed off to another agent. `task-log` maintains project-level memory without cluttering your repository.
-
-- **Zero Root Clutter:** Stored exclusively in `.grimoire/progress.md` inside your project's hidden `.grimoire/` directory. If an older root `./PROGRESS.md` is detected, it is automatically migrated.
-- **Strict Token Budgeting:**
-  - Active log is capped at 10 lines max; older log lines are automatically summarized into a single line.
-  - Completed tasks (`## Done:`) are capped (default: 5); older completed tasks are automatically condensed into one-line entries under `## Archived`.
-  - Log entries are recorded only at milestone boundaries (step finished, blocker hit, decision made), never after every trivial command.
-- **Conflict Resolution Protocol:** If an agent wakes up to an active task in `.grimoire/progress.md` that does not match the user's new request, it never overwrites silently. It pauses and asks: `(a) archive`, `(b) continue`, or `(c) replace`.
-- **Git Tracking Toggle:** Configurable via header (`git: true/false`). When `git: false` is configured, Grimoire automatically adds `.grimoire/progress.md` to `.gitignore`.
-
----
-
-### 3. `self-learn`: Project Lessons
-
-`self-learn` turns user corrections into short project lessons in `.grimoire/learnings.md` (committed) and applies them by scope in later tasks.
-
-- **Capture:** watches for corrections, "remember this", repeated review rejections, and a failed command followed by a working approach. A lesson must be project-specific, recurring, and not guessable from the code.
-- **Batch, don't interrupt:** at most 3 candidates at the end of a task, saved only after a yes. Secrets and personal data are never written.
-- **Recall:** at the start of a code task, reads the file and applies only entries whose `scope` matches. Use counts live in the git-ignored `.grimoire/learnings-stats.md`.
-- **Commands:** `add`, `list`, `forget <ID>`, `review` (prune and promote).
-
-### 4. `init`: Per-Project Configuration
-
-Initializes per-project settings in `.grimoire/grimoire-settings.json`.
-
-```json
-{
-  "grimoire": {
-    "version": "0.1.0"
-  },
-  "skills": {
-    "task-log": {
-      "git": true,
-      "max-completed": 5,
-      "prune-to": "summary"
-    }
-  }
-}
-```
-
-`grimoire.version` is the settings schema version, not the skill version. Only the `task-log` keys are configurable; all other limits are fixed.
-
-Run it via CLI with `./install.sh --init [path]` (default `.`) or conversationally (`/grimoire init` in Claude Code/OpenCode; `$grimoire init` in Codex). If the settings file already exists, it is printed unchanged.
-
-### 5. `debug`: Root-Cause Debugging
-
-`debug` is for a failure with an unknown cause. A small fix with a known cause stays in `code-rules`.
-
-- **Evidence first:** read the exact error, trace, and recent changes before any edit; grep past case files for the same signature.
-- **Reproduce, then fix:** a smallest failing test first, one change per hypothesis, one verified fix for the root cause. Tests are never weakened or skipped. It stops after 3 failed fixes and reports.
-- **Report:** Symptom, Reproduce, Cause, Fix, Evidence, Impact (production only), and Files (case file only).
-- **Case files:** `.grimoire/debug/YYYY-MM-DD-<slug>.md`, at most 15 lines, at most 20 kept, written by the agent that reports.
-
-### 6. `plan`: Proportional, Verifiable Plans
-
-`plan` turns a request into tasks an implementer can verify one by one, without the ceremony of full spec frameworks.
-
-- **Proportional sizing:** Trivial (no plan), Small (inline plan, no file), Large (plan file), Split (one plan per phase; only the current phase is detailed, later phases stay one line each).
-- **Look before you ask:** reads the repo and `.grimoire/progress.md` first, asks only questions that change the plan, and states every assumed default. If the user cannot be reached, critical or hard-to-reverse decisions (a dirty working tree included) wait for approval; otherwise it decides after weighing all aspects and records the reason.
-- **Approaches first:** 2-3 options with one-line trade-offs and a recommendation, picked before the plan is written. If the user is unreachable, the agent picks one and records why.
-- **Decisions, not code:** each task has a stable ID (T1, never renumbered), a `[ ]` / `[x]` / `[!]` mark, `Waits on` dependencies, files, interface, test, edge cases (or `none: <reason>`), and a `verify: command -> expected result` check. No function bodies. Tasks run one at a time unless `Waits on` is empty, no file is shared, and the user allows several agents.
-- **Security when it matters:** if the change creates or alters a path for auth, sessions, tokens, money, uploads, permissions, crypto, trust-boundary input or an outside integration, the plan names up to 3 risks, each tied to the task and test that covers it, researched from the repo first and at most one web search round, with project names, paths, hosts and credentials kept out of queries.
-- **Self-review:** coverage, one decision per task, consistent names, risks tested, a dependency check (every `Waits on` ID exists, no cycles), and a proportion check against plan bloat.
-- **Execution:** asks for approval and the worktree choice in one question, branches by default (`git switch -c <Branch>`), ticks each task and commits only that task's files as `T<n>: <summary>` (never pushes or merges), stops with `status: blocked` when no task is runnable, has an Abort path that leaves branches, commits and worktrees untouched, runs a test-first loop (the test fails, then passes), keeps going between tasks with recorded rulings (`Ruling: what - why - cost if wrong`), explicit re-plan triggers, a learn step at finish (a test first, else one proposed line for the project's agent instructions), and `task-log` integration by plan path instead of copied text. The final report lists commands run with results, `Not run` items with reasons, and decisions made alone with reasons.
-- **Bounded files and date-based IDs:** plans live in `.grimoire/plans/` with IDs and filenames in the form `YYYYMMDD-NN-<slug>` / `YYYYMMDD-NN-<slug>.md` (NN = same-day count + 1), carry Created and Updated times (Updated changes on every plan change), stay under ~150 lines, and at most 5 `done` plans are kept. A plan carries one of `draft`, `approved`, `in-progress`, `blocked`, `done` or `abandoned` (only the user's word sets `abandoned`), plus `Security` and `Previous/Next phase` fields, and may hold no secrets.
-
-Loaded cost: `plan.md` 5,281 B (~1,320 tokens); `plan-template.md` 1,858 B (~464 tokens) only when writing a plan file; `plan-execute.md` 3,327 B (~831 tokens) only when executing one.
-
-### 7. `clean`: Delete Old Plans
-
-`clean` runs only when you invoke it. It lists each plan in `.grimoire/plans/` with path, status, and title, asks which to delete, and deletes only confirmed files. Each deletion is logged in `.grimoire/progress.md`. It shares `references/plan.md` with `plan`.
-
----
-
-## Proof & Verification
-
-### Behavior benchmark
-
-The multi-fixture benchmark covers coding rules, planning and resume, task hand-offs, self-learn lessons (`learn` fixture), project initialization, and diff review when that fixture is available. See [`evals/README.md`](evals/README.md) for fixtures, conventions, commands, results, and cost guidance.
-
-### Proof of Token Efficiency: The Lazy Router Architecture
-
-Most prompt libraries dump 4,000 to 10,000 tokens of rules into every conversation turn. Grimoire uses a **two-tier router model**:
-
-```text
-┌──────────────────────────────────────────────────────────────┐
-│ Tier 1: Router (skills/grimoire/SKILL.md)                    │
-│ 3,971 bytes (~992 tokens) - loaded on invocation only        │
-└──────────────────────────────────────────────────────────────┘
-                   │ (routes on demand)
-                   ▼
-Each command reads its own file, plus sub-references only at their step:
-  code-rules ─┬─ code-rules.md                   4.7 KB
-              ├─ code-rules-edge-cases.md        0.9 KB  plan step only
-              └─ code-rules-review-checklist.md  1.3 KB  review only
-  debug      ───  debug.md                       4.1 KB
-  plan       ─┬─ plan.md                         5.3 KB
-              ├─ plan-template.md                1.9 KB  write plan
-              └─ plan-execute.md                 3.3 KB  execute plan
-  task-log   ─┬─ task-log.md                     2.8 KB
-              ├─ task-log-template.md            1.4 KB  write only
-              └─ task-log-maintenance.md         3.7 KB  create, locate, conflict, prune
-  self-learn ─┬─ self-learn.md                   3.5 KB
-              ├─ self-learn-template.md          1.3 KB  draft or edit entry
-              └─ self-learn-maintenance.md       2.0 KB  stats, list, forget, review
-  init       ───  settings.md                    0.4 KB
-  clean      ───  plan.md (shared)               5.3 KB  explicit call only
-```
-
-1. **Tier 1 (The Router):** `SKILL.md` contains only frontmatter metadata, command definitions, and routing rules (3,971 B / ~992 tokens).
-2. **Tier 2 (Targeted Detail):** Detailed references are read **only when their step is triggered**. An agent writing code never reads `task-log-maintenance.md`; an agent reviewing a diff never reads `plan-template.md`.
-
-#### Enforced Byte & Token Metrics
-Every skill and reference file is checked against hard limits by `scripts/check-skills.sh`:
-
-```text
-Skill                      SKILL.md References      Total  Est. Tokens
------------------------- ---------- ---------- ---------- ------------
-grimoire                     3971 B    36605 B    40576 B        10144
-```
-
-- `SKILL.md` router is strictly capped at **10,000 B** (currently **3,971 B**).
-- Every reference file is strictly capped at **8,000 B** (all currently at or below **5,281 B**).
-- A coding task loads `SKILL.md` + `code-rules.md`: **8,693 B** (about **2,173 tokens**). A Large planning run loads `SKILL.md` + `plan.md` + `plan-template.md`: **11,110 B** (about **2,777 tokens**). Plan execution loads `SKILL.md` + `plan-execute.md`: **7,298 B** (about **1,824 tokens**).
-
-### Tested Compatibility Matrix
-
-Symlink discovery and command routing have been verified on macOS:
-
-| Tool | Supported Discovery Path | Explicit Invocation | Auto-Triggering | Status |
-|---|---|---|---|---|
-| **Claude Code** (v2.1+) | `~/.claude/skills/grimoire` | `/grimoire <sub-command>` | Yes (via description) | Verified |
-| **OpenCode** (v2.3+) | `~/.agents/skills/grimoire`<br>`~/.claude/skills/grimoire` | `/grimoire <sub-command>`<br>`@grimoire <sub-command>` | Yes (via description) | Verified |
-| **Codex** (v0.163+) | `~/.agents/skills/grimoire` | `$grimoire <sub-command>`<br>`/skills` | Yes (via description) | Verified |
-| **Antigravity** (v1.5.17+) | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | Auto-triggered via description | Yes (via description) | Verified |
-
-*Note: In OpenCode, the custom command file (`opencode/commands/grimoire.md`) is linked into `~/.config/opencode/commands/` for first-class slash command completion.*
-
----
-
-## Installation & Setup
-
-### 1-Liner Quick Install
-
-Review the install script before piping it to Bash:
+Read the script first:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh
 ```
 
-Then install the latest Grimoire release:
+Then install it:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash
 ```
 
-Remote installs resolve the latest `vX.Y.Z` release into `~/.local/share/grimoire` and symlink its skills into the agent directories. With git, the installer clones and checks the ref out detached; until the first release exists, it falls back to the default branch with a warning. Without git, it downloads a tarball (needs `curl` and `tar`); with no release, it falls back to `development`. To pin another tag or branch, pass `--ref` to Bash (or set `GRIMOIRE_REF`):
+This installs the latest release tag (`v0.2.0`). `development` may have newer changes. To get them, add `-s -- --ref development` after `bash`.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash -s -- --ref development
-# Equivalent: curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | GRIMOIRE_REF=development bash
-```
+For other ways to install, and to uninstall, see [docs/installation.md](docs/installation.md).
 
-### Developer / Local Symlink Install
+## Try it first
 
-If you prefer to clone the repository manually or contribute to Grimoire:
-
-```sh
-# 1. Clone the repository
-git clone https://github.com/gilanggsb/grimoire.git
-cd grimoire
-
-# 2. Preview changes safely
-./install.sh --dry-run
-
-# 3. Link all skills into agent directories
-./install.sh
-```
-
-To clean up links later:
-```sh
-./install.sh --uninstall
-```
-
-### Manual Direct Copy (No Symlink)
-
-If you prefer to install Grimoire directly without symlinks or keeping a local git repository:
-Simply copy the [`skills/grimoire`](skills/grimoire) directory into your agent's skill path:
-- For Claude Code: `cp -r skills/grimoire ~/.claude/skills/`
-- For Codex / OpenCode: `cp -r skills/grimoire ~/.agents/skills/`
-- For Antigravity: `cp -r skills/grimoire ~/.gemini/config/skills/`
-
----
-
-## How to Use
-
-### 1. Automatic Activation
-Grimoire is designed to trigger automatically. When you ask your agent to plan a feature, fix a bug, review a diff, or track a multi-step task, the agent inspects Grimoire's router description and loads the relevant sub-command on its own.
-
-### 2. Explicit Invocation
-You can invoke specific sub-commands explicitly at any point. Invocation syntax differs by tool: use `/grimoire` in Claude Code/OpenCode and `$grimoire` in Codex.
+Ask your agent to question you about an idea:
 
 ```text
-Claude Code:   /grimoire code-rules
-               /grimoire plan
-               /grimoire task-log
-               /grimoire init
-               /grimoire debug
-               /grimoire self-learn
-               /grimoire clean
-
-OpenCode:      /grimoire code-rules
-               @grimoire task-log
-
-Codex:         $grimoire code-rules
-               $grimoire task-log
+Grill me about my idea for a habit tracker app.
 ```
 
----
+The agent asks a few questions at a time. It changes no code while it runs. At the end you can have it write a plan.
 
-## Repository Authoring Rules
+Say it like this in each tool:
 
-If you are contributing to or extending Grimoire, consult [`AGENTS.md`](AGENTS.md). `./scripts/check-skills.sh` enforces:
-- `SKILL.md` frontmatter `name` matches the folder name (1-64 chars of `a-z`, `0-9`, single hyphens) and `description` is single-line, max 1024 characters, and contains "Use when" and "Not for".
-- `metadata.version` is present in `X.Y.Z` form, and only the allowed frontmatter keys (`name`, `description`, `license`, `metadata.version`) appear.
-- Size caps: `SKILL.md` <= 10,000 B and each file in `references/` <= 8,000 B.
-- Every reference file mentioned in `SKILL.md` must exist, and every file in `references/` must be routed from `SKILL.md`.
-- No symlinks inside a skill folder, `install.sh` init defaults match the docs, and OpenCode commands match valid sub-commands.
+- Claude Code and OpenCode: `/grimoire plan`, then your request.
+- Codex: `$grimoire plan`, then your request.
+- Antigravity: `/grimoire plan`, then your request. Plain words also work, but less reliably.
 
----
+Call it by name when you can. On smaller models, a named call is more reliable than waiting for the skill to start by itself.
 
-## Git Hooks
+## How it works
 
-Enable hooks in a clone with `make hooks`; `install.sh` also enables them when run inside a clone.
+```mermaid
+flowchart LR
+    A[You ask] --> B[Grimoire picks a sub-command]
+    B --> C[Agent follows its rules]
+    C --> D[Result is checked]
+    D --> E[Short report]
+```
 
-- **pre-commit:** checks staged skill structure, version and changelog updates, token deltas, secrets, personal data, whitespace, conflict markers, and shell scripts when ShellCheck is available.
-- **commit-msg:** requires a task or Conventional Commit subject, limits it to 72 characters, and requires a blank line before the body.
-- **pre-push:** runs all skill checks and verifies each skill version has a `CHANGELOG.md` entry.
+Grimoire reads only the rules that your task needs. Details are in [docs/architecture.md](docs/architecture.md).
 
-Token growth is limited by `GRIMOIRE_MAX_DELTA_PCT` (default: `10`). To allow an intentional hygiene match, put `hygiene:allow` on the same added line. Bypass local checks only when necessary with `git commit --no-verify` or `git push --no-verify`.
+## The nine sub-commands
 
-Run hook tests with `make test-hooks`.
+Each row links to a short guide with a flow chart.
 
----
+| Sub-command | What it does for you |
+|---|---|
+| [`plan`](docs/skills/plan.md) | Sizes the work, asks you questions, and writes a plan with checks that you approve. |
+| [`code-rules`](docs/skills/code-rules.md) | Keeps edits small, and makes the agent show proof that it works. |
+| [`debug`](docs/skills/debug.md) | Finds the real cause of a bug before it fixes anything. |
+| [`ui-design`](docs/skills/ui-design.md) | Builds and reviews screens using a `DESIGN.md` file. |
+| [`task-log`](docs/skills/task-log.md) | Keeps short notes, so a new session can pick up long work. |
+| [`self-learn`](docs/skills/self-learn.md) | Saves your corrections as project lessons, and uses them later. |
+| [`init`](docs/skills/init.md) | Creates the settings file for your project. |
+| [`clean`](docs/skills/clean.md) | Lists old plans and deletes only the ones you confirm. |
+| [`security-audit`](docs/skills/security-audit.md) | Reads your code and config for security flaws and lists them with fixes. Runs only by name. |
 
-## CI and releases
+## Separate skills
 
-CI (`.github/workflows/ci.yml`) runs on every PR and push to `development` and `main`:
-- `make check` and `make test-hooks`.
-- ShellCheck with `-S error`.
-- On PRs: the version bump and `CHANGELOG.md` check against the base branch.
-- PRs to `main` must come from `development`.
+| Skill | What it does for you |
+|---|---|
+| [`grimoire-refactor`](docs/skills/grimoire-refactor.md) | Refactors or simplifies working code, locks its behavior with tests first, and proves nothing changed. Proven on Claude Haiku in one test (+4.7). |
+| [`grimoire-study`](docs/skills/grimoire-study.md) | Coaches you through a topic or your own repo: finds your level, picks recommended sources, teaches by asking, and schedules reviews. Pilot only, not proven yet. |
 
-The release (`.github/workflows/release.yml`) uses one version for the whole repo. `scripts/release-version.sh` reads it from the top `## [X.Y.Z] - YYYY-MM-DD` heading in `CHANGELOG.md`. While the top heading is `## [Unreleased]`, no tag is made.
+## Does it work?
 
-To release:
-1. Rename the `## [Unreleased]` heading to the new version and date.
-2. Merge to `main`.
-3. When CI passes, the workflow creates the tag `vX.Y.Z` and a GitHub Release. That section of `CHANGELOG.md` is the release notes.
+So far, five sub-commands have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. `debug` has one on Claude Sonnet and Haiku, but only when you call it by name: in the test, a prompt that did not name it never loaded the skill. The `ui-design` review has one on Claude Sonnet, also only when you call it by name; on Haiku the margin is thin. `task-log` has one on Claude Sonnet when you call it by name: a new session finished the work as asked in 3 of 3 runs, and 0 of 3 without it. `code-rules` has one on Claude Haiku when you call it by name: every run with it passed and named unused code instead of deleting it (+6.7). `plan` has no proven gain yet. `security-audit` passes when you call it by name: every run with it passed on a large repo, on Claude Sonnet and Haiku, but its gain over runs without it (about +3) is below our bar. The separate `grimoire-refactor` skill has a gain on Claude Haiku in one test: every run with it passed, and it started on its own. The separate `grimoire-study` skill has only a pilot so far: +3.7 on one of two fixtures, just under the bar of 4, on Claude Opus 5.5 outside `make bench`. "Not proven" means a result did not meet our bar, not that the skill causes harm.
 
-The first release is `v0.1.0`. While the version is 0.x, rules may change between minor versions. The per-skill `metadata.version` is separate from the repo version. Never create tags by hand.
+Our bar: all three runs with Grimoire pass, and the average score is at least 4 points higher than without it. The full table is in [evals/README.md](evals/README.md#current-status).
 
-Set branch protection on `main` and require the CI `check` job.
+## More
 
----
-
-## References & Sources
-
-Grimoire synthesizes battle-tested patterns from the AI engineering community:
-- **`plan`** distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at well under half the tokens per phase (planning ~2.8K vs ~6.4K, execution ~1.8K vs ~4.6K), adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin), and borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
-- **`code-rules`** adapts and formalizes [Andrej Karpathy's observations on LLM coding pitfalls](https://x.com/karpathy/status/2015883857489522876) (via [multica-ai/andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills)): addressing silent architectural assumptions, speculative over-engineering, unrequested adjacent edits, and unverified completion claims.
-
----
-
-## License
-
-MIT. See [`LICENSE`](LICENSE) for details.
+- [Installation and compatibility](docs/installation.md)
+- [Architecture](docs/architecture.md)
+- [Contributing](CONTRIBUTING.md)
+- [Credits and sources](docs/credits.md)
+- License: MIT. See [LICENSE](LICENSE).

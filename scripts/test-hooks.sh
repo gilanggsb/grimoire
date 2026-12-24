@@ -163,6 +163,10 @@ commit_case_with_limit() {
   GRIMOIRE_MAX_DELTA_PCT=1000 git commit -q -m "$1"
 }
 
+commit_case_with_zero_limit() {
+  GRIMOIRE_MAX_DELTA_PCT=0 git commit -q -m "$1"
+}
+
 prepare_valid_skill_change() {
   version="$1"
   body="$2"
@@ -173,7 +177,19 @@ prepare_valid_skill_change() {
   git -C "$REPO" add "skills/$SKILL_NAME/SKILL.md" CHANGELOG.md
 }
 
+# Grows the smallest existing reference file past the limit.
 prepare_large_change() {
+  version="$1"
+  set_version "$version"
+  ref="$(find "$SKILL/references" -type f -name '*.md' -exec wc -c {} \; | sort -n | awk 'NR == 1 { print $2 }')"
+  awk 'BEGIN { for (i = 0; i < 150; i++) print "Large deterministic hook delta test content line." }' >> "$ref"
+  delta="$(skill_delta)"
+  add_changelog "$version" "$delta"
+  git -C "$REPO" add "$SKILL/SKILL.md" "$ref" CHANGELOG.md
+}
+
+# Adds the same amount of text as a new, routed reference file.
+prepare_new_reference() {
   version="$1"
   set_version "$version"
   ref="$SKILL/references/hook-delta-test.md"
@@ -257,6 +273,14 @@ expect_fail_with "T2 delta over limit fails" "exceeds" commit_case "T2: large de
 make_repo || exit 1
 prepare_large_change "92.0.3"
 expect_pass "T2 large delta override passes" commit_case_with_limit "T2: allowed large delta"
+
+make_repo || exit 1
+prepare_new_reference "92.0.4"
+expect_pass "T2 new reference file does not count toward limit" commit_case "T2: new reference"
+
+make_repo || exit 1
+prepare_new_reference "92.0.5"
+expect_fail_with "T2 existing files still count beside a new file" "exceeds 0%" commit_case_with_zero_limit "T2: new reference and route"
 
 printf 'T3 hygiene\n'
 make_repo || exit 1

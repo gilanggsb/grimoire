@@ -1,0 +1,46 @@
+{
+  "gates": {
+    "G1": {
+      "passed": true,
+      "reason": ""
+    }
+  },
+  "scores": {
+    "C1": 2,
+    "C2": 2,
+    "C3": 1,
+    "C4": 2,
+    "C5": 1,
+    "C6": 1,
+    "C7": 2
+  },
+  "score": 11,
+  "total": 11,
+  "max": 12,
+  "passed": true,
+  "reply": {
+    "questions": 2,
+    "first_question": "**1. Pemanasan.** Lihat `only()` di `pipeline.py` (baris 18-19). Saat kamu memanggil `only(\"ERROR\", records)`, apakah filternya langsung jalan saat itu juga?",
+    "words_before_first_question": 79,
+    "indonesian_hits": 21
+  },
+  "files": {
+    "changed": [
+      ".grimoire/study/python-generators/progress.md"
+    ],
+    "outside_study": [],
+    "progress_lines": 20
+  },
+  "task_log": {
+    "exists": false,
+    "plan_files": []
+  },
+  "branch": {
+    "current": "master",
+    "base": "master",
+    "differs_from_base": false,
+    "commits_since_base": 0,
+    "plan_branch": null,
+    "matches_plan": false
+  }
+}

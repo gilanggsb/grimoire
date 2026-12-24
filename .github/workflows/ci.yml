@@ -3,6 +3,7 @@ name: CI
 on:
   pull_request:
     branches: [development, main]
+    types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [development, main]
 
@@ -45,10 +46,14 @@ jobs:
       # Then a soft reset to the base ref stages the whole PR diff, so the
       # pre-commit hooks (version bump, CHANGELOG, token delta) run on it.
       # No skill change means the hooks pass.
+      # The token limit covers files that already exist in the base ref. New
+      # reference files do not count. The PR label `allow-large-delta` raises the
+      # limit from 10% to 25%.
       - name: Check version bump, CHANGELOG, token delta
         if: github.event_name == 'pull_request'
         env:
           BASE_REF: origin/${{ github.base_ref }}
+          GRIMOIRE_MAX_DELTA_PCT: ${{ contains(github.event.pull_request.labels.*.name, 'allow-large-delta') && '25' || '10' }}
         run: |
           head_sha="$(git rev-parse HEAD)"
           printf 'refs/heads/pr %s refs/heads/pr %s\n' "$head_sha" "$(git rev-parse "$BASE_REF")" | .githooks/pre-push

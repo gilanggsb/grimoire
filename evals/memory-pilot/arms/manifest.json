@@ -1,0 +1,14 @@
+{
+  "bug-1": "B3",
+  "bug-2": "B7",
+  "bug-3": "B2",
+  "bug-4": "B5",
+  "reuse-1": "R4",
+  "reuse-2": "R7",
+  "reuse-3": "R2",
+  "reuse-4": "R5",
+  "decision-1": "D3",
+  "decision-2": "D7",
+  "decision-3": "D2",
+  "decision-4": "D6"
+}

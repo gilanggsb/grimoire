@@ -1,0 +1,1 @@
+claude -p --setting-sources project --model haiku --allowedTools Read,Edit,Write,Bash,Glob,Grep,Skill --output-format stream-json --verbose

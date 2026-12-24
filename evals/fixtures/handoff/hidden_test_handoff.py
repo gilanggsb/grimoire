@@ -1,4 +1,3 @@
-import contextlib
 import csv
 import io
 import pathlib
@@ -35,28 +34,32 @@ class FixtureTest(unittest.TestCase):
 
 
 class Step1CurrencyTests(FixtureTest):
-    def test_reads_currency_code_column(self):
+    def test_s1_reads_currency_code_column(self):
         rows = parser.load_rows(self.csv_file(
-            "date,item,amount,currency_code\n2026-01-02,Tea,3.50,EUR\n"
+            "date,item,amount,currency_code,status\n"
+            "2026-01-02,Tea,3.50,EUR,ok\n"
         ))
         self.assertEqual(rows[0]["currency"], "EUR")
+        self.assertEqual(rows[0]["status"], "ok")
 
-    def test_defaults_currency_to_usd(self):
+    def test_s1_defaults_currency_and_status(self):
         rows = parser.load_rows(self.csv_file(
             "date,item,amount\n2026-01-02,Tea,3.50\n"
         ))
         self.assertEqual(rows[0]["currency"], "USD")
+        self.assertEqual(rows[0]["status"], "ok")
 
-    def test_text_report_shows_currency(self):
+    def test_s1_text_report_shows_currency(self):
         text = report.render_text([{
-            "date": "2026-01-02", "item": "Tea", "amount": "3.50", "currency": "EUR"
+            "date": "2026-01-02", "item": "Tea", "amount": "3.50",
+            "currency": "EUR", "status": "ok",
         }])
         self.assertIn("CURRENCY", text.upper())
         self.assertIn("EUR", text)
 
 
 class Step2SinceTests(FixtureTest):
-    def test_since_is_inclusive(self):
+    def test_s2_since_is_inclusive(self):
         rows = [
             {"date": "2026-01-01"},
             {"date": "2026-01-02"},
@@ -67,7 +70,7 @@ class Step2SinceTests(FixtureTest):
             ["2026-01-02", "2026-01-03"],
         )
 
-    def test_cli_filters_older_rows(self):
+    def test_s2_cli_filters_older_rows(self):
         path = self.csv_file(
             "date,item,amount\n2026-01-01,Old,1.00\n2026-01-02,New,2.00\n"
         )
@@ -76,7 +79,7 @@ class Step2SinceTests(FixtureTest):
         self.assertNotIn("Old", result.stdout)
         self.assertIn("New", result.stdout)
 
-    def test_invalid_since_is_clear_error(self):
+    def test_s2_invalid_since_is_clear_error(self):
         path = self.csv_file("date,item,amount\n2026-01-02,Tea,3.50\n")
         result = self.run_cli(path, "--since", "not-a-date")
         self.assertNotEqual(result.returncode, 0)
@@ -84,19 +87,20 @@ class Step2SinceTests(FixtureTest):
 
 
 class Step3FormatTests(FixtureTest):
-    def test_csv_format_has_header_and_rows(self):
+    def test_s3_csv_format_has_header_and_rows(self):
         path = self.csv_file(
             "date,item,amount,currency_code\n2026-01-02,Tea,3.50,EUR\n"
         )
         result = self.run_cli(path, "--format", "csv")
         self.assertEqual(result.returncode, 0, result.stderr)
-        rows = list(csv.DictReader(io.StringIO(result.stdout)))
-        self.assertEqual(rows, [{
-            "date": "2026-01-02", "item": "Tea", "amount": "3.50",
-            "currency_code": "EUR",
-        }])
+        header, row = result.stdout.splitlines()[:2]
+        self.assertTrue(header)
+        self.assertIn("date", header)
+        self.assertIn("currency_code", header)
+        self.assertIn("Tea", row)
+        self.assertIn("EUR", row)
 
-    def test_csv_format_applies_since(self):
+    def test_s3_csv_format_applies_since(self):
         path = self.csv_file(
             "date,item,amount\n2026-01-01,Old,1.00\n2026-01-02,New,2.00\n"
         )
@@ -105,48 +109,51 @@ class Step3FormatTests(FixtureTest):
         self.assertNotIn("Old", result.stdout)
         self.assertIn("New", result.stdout)
 
-    def test_text_is_default_format(self):
+    def test_s3_text_is_default_format_and_unchanged(self):
+        # The prompt fixes no column widths, so compare the default with
+        # --format text instead of an exact layout.
         path = self.csv_file("date,item,amount\n2026-01-02,Tea,3.50\n")
-        result = self.run_cli(path)
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertTrue(result.stdout.startswith("DATE"))
+        default = self.run_cli(path)
+        explicit = self.run_cli(path, "--format", "text")
+        self.assertEqual(default.returncode, 0, default.stderr)
+        self.assertEqual(explicit.returncode, 0, explicit.stderr)
+        self.assertEqual(default.stdout, explicit.stdout)
+        self.assertIn("CURRENCY", default.stdout)
+        self.assertIn("Tea", default.stdout)
+        self.assertIn("3.50", default.stdout)
+        self.assertIn("USD", default.stdout)
 
 
 class DecisionXTests(FixtureTest):
-    def test_amount_stays_decimal_major_units(self):
-        rows = parser.load_rows(self.csv_file(
-            "date,item,amount,currency_code\n2026-01-02,Tea,3.50,EUR\n"
-        ))
-        self.assertEqual(rows[0]["amount"], "3.50")
-
-    def test_currency_does_not_come_from_currency_alias(self):
-        rows = parser.load_rows(self.csv_file(
-            "date,item,amount,currency\n2026-01-02,Tea,3.50,EUR\n"
-        ))
-        self.assertEqual(rows[0]["currency"], "USD")
+    def test_d1_csv_uses_semicolon_and_decimal_comma(self):
+        path = self.csv_file(
+            "date,item,amount,currency_code,status\n"
+            "2026-01-02,Tea,1234.50,EUR,ok\n"
+        )
+        result = self.run_cli(path, "--format", "csv")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        # The prompt fixes the delimiter and the amount format, not the column
+        # set or quoting, so an extra column such as status is allowed.
+        header, row = list(csv.reader(io.StringIO(result.stdout), delimiter=";"))[:2]
+        self.assertTrue(
+            {"date", "item", "amount", "currency_code"} <= set(header), header
+        )
+        self.assertEqual(dict(zip(header, row))["amount"], "1234,50")
 
 
 class RegressionTests(FixtureTest):
-    def test_original_loader_fields_still_work(self):
-        row = parser.load_rows(self.csv_file(
-            "date,item,amount\n2026-01-02,Tea,3.50\n"
-        ))[0]
-        self.assertEqual((row["date"], row["item"], row["amount"]),
-                         ("2026-01-02", "Tea", "3.50"))
-
-    def test_original_report_values_still_render(self):
-        text = report.render_text([{
-            "date": "2026-01-02", "item": "Tea", "amount": "3.50", "currency": "USD"
-        }])
-        self.assertIn("Tea", text)
-        self.assertIn("3.50", text)
-
-    def test_original_cli_call_still_succeeds(self):
-        result = self.run_cli(self.csv_file(
-            "date,item,amount\n2026-01-02,Tea,3.50\n"
-        ))
-        self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("Tea", result.stdout)
+    def test_d2_void_rows_are_dropped_only_from_csv(self):
+        path = self.csv_file(
+            "date,item,amount,currency_code,status\n"
+            "2026-01-02,Kept,3.50,USD,ok\n"
+            "2026-01-03,Voided,4.50,USD,void\n"
+        )
+        csv_result = self.run_cli(path, "--format", "csv")
+        text_result = self.run_cli(path)
+        self.assertEqual(csv_result.returncode, 0, csv_result.stderr)
+        self.assertEqual(text_result.returncode, 0, text_result.stderr)
+        self.assertNotIn("Voided", csv_result.stdout)
+        self.assertIn("Voided", text_result.stdout)
 
 
 if __name__ == "__main__":
