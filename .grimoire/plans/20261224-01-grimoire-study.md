@@ -44,7 +44,7 @@ Typical load: first session ~3.1K tokens (SKILL + setup + sources + tutor-loop);
 - Edge cases: user names no topic: ask for it in the one setup question; topic too broad (e.g. "programming"): narrow it during roadmap.
 - Verify: `scripts/check-skills.sh` -> "All skills passed", SKILL.md <= 4,000 B.
 
-### [ ] T2. Setup and sources
+### [x] T2. Setup and sources
 
 - Waits on: T1
 - Files: `skills/grimoire-study/references/setup.md` (new), `references/sources.md` (new)

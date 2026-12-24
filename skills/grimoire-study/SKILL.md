@@ -3,7 +3,7 @@ name: grimoire-study
 description: Personal study coach for any topic or the user's own code repo. It finds the learner's level through the first practice questions, picks community-recommended sources for that level, teaches with Socratic questions and hints, checks mastery, and schedules spaced review in .grimoire/study/. Use when the user asks to learn, study, be tutored or quizzed, prepare for an exam, review what they studied, or learn a codebase or concept from a repo, or invokes grimoire-study. Not for one-off questions or quick explanations, writing or reviewing code (use grimoire or grimoire-refactor), or general research.
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Grimoire Study
@@ -31,3 +31,5 @@ Project and user instructions override this skill.
 ## Reference files
 
 Each file below says when to read it. Read none until its step.
+- Read `references/setup.md` when no `progress.md` exists for the topic (first session).
+- Read `references/sources.md` when the user has no source, or when the learner moves up a level.
