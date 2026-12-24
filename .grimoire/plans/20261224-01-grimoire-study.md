@@ -53,7 +53,7 @@ Typical load: first session ~3.1K tokens (SKILL + setup + sources + tutor-loop);
 - Edge cases: user skips the question: no date, no plan, go on; no source passes: official docs; no web: ask.
 - Verify: `scripts/check-skills.sh` -> pass, each file under its target bytes.
 
-### [ ] T3. Tutor loop and session end
+### [x] T3. Tutor loop and session end
 
 - Waits on: T1
 - Files: `skills/grimoire-study/references/tutor-loop.md` (new)
