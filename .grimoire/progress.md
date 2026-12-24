@@ -3,19 +3,13 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261224-01 (in-progress)
+Latest plan: 20261224-01 (done)
 
-## Active: grimoire-study skill
+## Done: grimoire-study skill
 
-**Started:** 2026-12-24 09:18 WIB
-**Goal:** Add the separate `grimoire-study` skill per the approved plan.
-**Plan:** .grimoire/plans/20261224-01-grimoire-study.md
-**Next:** T7
-
-### Decisions
-
-- Ruling: patch-bump `metadata.version` in each task commit - the pre-commit hook requires it - only the version label changes (2026-12-24)
-- Ruling: add `docs/credits.md` in T6 - ideas came from five outside projects - one extra doc file (2026-12-24)
+**Completed:** 2026-12-24 09:40 WIB | **Started:** 2026-12-24
+**Summary:** New separate skill `grimoire-study` 0.1.4 (12564 B, ~3141 est. tokens) plus docs, per `.grimoire/plans/20261224-01-grimoire-study.md`; `scripts/check-skills.sh` and `make test-hooks` passed.
+Open: `skills-ref` validation and the per-tool smoke test are not run yet; 7 done plans are kept, over the 5-plan limit.
 
 ## Done: Split README into a landing page and docs
 
