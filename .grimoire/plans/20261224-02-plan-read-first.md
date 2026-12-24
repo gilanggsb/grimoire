@@ -43,7 +43,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md`. 
 - Verify: `scripts/check-skills.sh` -> all pass; `grep -n "Loaded" skills/grimoire/references/plan-execute.md` -> task loop and Finish lines
 - Loaded: references/plan-execute.md, references/plan.md (earlier); skills: none
 
-### [ ] T3. Version, changelog, and guide (revised: version and CHANGELOG moved into T1 for the hook)
+### [x] T3. Version, changelog, and guide (revised: version and CHANGELOG moved into T1 for the hook)
 
 - Waits on: T2
 - Read first: none: docs only
@@ -52,6 +52,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md`. 
 - Test: doc-only, the Verify command serves as the test.
 - Edge cases: none: text only.
 - Verify: `scripts/check-skills.sh && make test-hooks` -> pass
+- Loaded: none; skills: none
 
 ### [ ] T4. Eval fixture `lifecycle-reads`
 
