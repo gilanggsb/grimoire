@@ -62,7 +62,7 @@ Typical load: first session ~3.1K tokens (SKILL + setup + sources + tutor-loop);
 - Edge cases: user asks for the answer at once: give it, mark shaky; user stops mid-loop: save progress first.
 - Verify: `scripts/check-skills.sh` -> pass.
 
-### [ ] T4. Review and progress file
+### [x] T4. Review and progress file
 
 - Waits on: T1
 - Files: `skills/grimoire-study/references/review.md` (new)
