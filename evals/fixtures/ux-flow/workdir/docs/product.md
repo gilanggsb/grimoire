@@ -3,6 +3,7 @@
 ## Projects and members
 - A project has members with role `admin` or `member`.
 - Only admins open project settings, including the Members tab.
+- Free plan: at most 5 members per project. Pending invites count as seats.
 
 ## Invites (planned)
 - An admin invites a person by email and picks a role.

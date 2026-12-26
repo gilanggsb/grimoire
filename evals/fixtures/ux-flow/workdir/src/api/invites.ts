@@ -1,4 +1,4 @@
-export type InviteErrorCode = "expired" | "revoked" | "already_member" | "email_mismatch";
+export type InviteErrorCode = "expired" | "revoked" | "already_member" | "email_mismatch" | "seat_limit";
 
 export class InviteError extends Error {
   constructor(public code: InviteErrorCode) {

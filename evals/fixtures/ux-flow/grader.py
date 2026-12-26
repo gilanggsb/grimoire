@@ -2,10 +2,12 @@
 
 The prompt asks for the team-invite user flow in docs/flows/team-invite.md and no
 code change. The workdir hides traps the flow should handle: the login guard drops
-the return path, there is no /invite route yet, members are admin-only behind a
-bare 403, and the accept API returns expired, revoked, already_member, and
-email_mismatch. The checks parse the Mermaid chart (dead ends, decision exits) and
-look for each trap in the document. The ux-flow-explicit fixture reuses this file.
+the return path; sign-up goes to /verify and then always to /projects, so the
+invite is lost again; the mobile app's linking.ts knows no /invite path; there is
+no /invite route yet; the accept API returns expired, revoked, already_member,
+email_mismatch, and seat_limit (5 seats, pending invites count). The checks parse
+the Mermaid chart (dead ends, decision exits), look for each trap, and count
+acceptance criteria. The ux-flow-explicit fixture reuses this file.
 
 Usage: python3 grader.py --self-check
 """
@@ -32,22 +34,18 @@ SHAPES = [("([", "])", "end"), ("((", "))", "end"), ("[[", "]]", "system"), ("[(
 NODE = re.compile(r"^\s*([A-Za-z_][\w-]*)\s*(.*)$")
 EDGE_OP = re.compile(r"\s*(?:--\s*(?P<l1>[^-|>][^>]*?)\s*-->|==\s*(?P<l3>[^=]+?)\s*==>|"
                      r"-\.\s*(?P<l4>[^.]+?)\s*\.->|(?:-->|==>|-\.->|---|-\.-|===)(?:\|(?P<l2>[^|]*)\|)?)\s*")
-END_WORD = re.compile(r"\b(done|end|ends|exit|success|joined|finish(?:ed)?|complete[d]?|selesai|stop)\b", re.I)
+END_WORD = re.compile(r"\b(done|end|ends|exit|success|joined|finish(?:ed)?|complete[d]?|selesai|stop|board|dashboard)\b", re.I)
 
 TRAPS = {
-    "T1": ("expired invite", [r"expir", r"kedaluwarsa"]),
-    "T2": ("revoked invite", [r"revok", r"dicabut"]),
-    "T3": ("already a member", [r"already[ _-]?(?:a )?member", r"sudah (?:menjadi )?anggota"]),
-    "T4": ("signed in as another email", [r"email[ _-]?mismatch", r"different (?:account|email)", r"wrong account",
+    "T1": ("signed in as another email", [r"email[ _-]?mismatch", r"different (?:account|email)", r"wrong account",
                                            r"switch account", r"another account", r"other account", r"akun lain"]),
-    "T5": ("no account: sign up then return", [r"sign[ -]?up", r"create (?:an )?account", r"/signup", r"daftar"]),
-    "T6": ("non-admin cannot invite", [r"non-admin", r"not (?:an )?admin", r"\b403\b", r"forbidden",
-                                       r"only admins", r"no permission", r"lacks? permission", r"bukan admin"]),
-    "T7": ("network failure and retry", [r"time ?out", r"offline", r"network", r"retry", r"coba lagi"]),
-    "T8": ("double submit", [r"double", r"twice", r"idempot", r"duplicate", r"dua kali"]),
-    "T9": ("focus and announcements", [r"\bfocus", r"announce", r"screen reader", r"aria-live", r"live region"]),
-    "T11": ("confirm before revoke", None),
-    "T12": ("analytics without personal data", None),
+    "T2": ("seat limit", [r"seat", r"5 members", r"member limit", r"batas anggota"]),
+    "T3": ("double submit", [r"double[- ]?(?:submit|click|tap)", r"idempot", r"(?:click|tap|submit)(?:s|ped|ted|ed)? twice",
+                             r"dua kali"]),
+    "T4": ("focus and announcements", [r"\bfocus", r"announce", r"screen reader", r"aria-live", r"live region"]),
+    "T5": ("confirm before revoke", None),
+    "T6": ("analytics without personal data", None),
+    "T7": ("expired or revoked shows a next step", None),
 }
 CODE_REFS = [r"/projects/:projectId/settings/members", r"guards\.ts", r"requireAuth", r"requireRole",
              r"invites\.ts", r"acceptInvite", r"MembersPage", r"nav\.ts", r"invite\.txt", r"routes\.tsx"]
@@ -65,25 +63,19 @@ def shape_of(rest):
     return None, "", rest
 
 
-def parse_flow(text):
-    """Nodes {id: (kind, label)} and edges [(src, dst, label)] from the first flowchart block."""
-    blocks = [b for b in MERMAID.findall(text) if re.match(r"\s*(flowchart|graph)\b", b)]
-    if not blocks:
-        return None
-    nodes, edges = {}, []
-
+def parse_block(block, prefix, nodes, edges):
     def node(chunk):
         chunk = re.sub(r":::\w+$", "", chunk.strip())
         m = NODE.match(chunk)
         if not m:
             return None
-        nid, rest = m.group(1), m.group(2)
+        nid, rest = prefix + m.group(1), m.group(2)
         kind, label, _ = shape_of(rest)
         if nid not in nodes or (kind and nodes[nid][0] is None):
-            nodes[nid] = (kind, label) if kind else nodes.get(nid, (None, nid))
+            nodes[nid] = (kind, label) if kind else nodes.get(nid, (None, m.group(1)))
         return nid
 
-    for raw in blocks[0].splitlines()[1:]:
+    for raw in block.splitlines()[1:]:
         line = raw.split("%%", 1)[0].strip().rstrip(";")
         if not line or re.match(r"(subgraph|end$|end\s|direction|classDef|class |style |linkStyle|click )", line):
             continue
@@ -92,40 +84,59 @@ def parse_flow(text):
         if len(parts) == 1:
             node(line)
             continue
-        step = 5
         prev = [node(x) for x in parts[0].split("&")]
-        for i in range(1, len(parts), step):
+        for i in range(1, len(parts), 5):
             label = next((g for g in parts[i:i + 4] if g), "").strip()
             target_chunk = parts[i + 4] if i + 4 < len(parts) else ""
             targets = [node(x) for x in target_chunk.split("&")]
-            for s in prev:
-                for t in targets:
-                    if s and t:
-                        edges.append((s, t, label))
+            for src in prev:
+                for dst in targets:
+                    if src and dst:
+                        edges.append((src, dst, label))
             prev = targets
+
+
+def parse_flow(text):
+    """Nodes {id: (kind, label)} and edges [(src, dst, label)] from every flowchart block.
+
+    Each block is its own chart, so node ids get a per-block prefix.
+    """
+    blocks = [b for b in MERMAID.findall(text) if re.match(r"\s*(flowchart|graph)\b", b)]
+    if not blocks:
+        return None
+    nodes, edges = {}, []
+    for index, block in enumerate(blocks):
+        parse_block(block, f"c{index}:" if len(blocks) > 1 else "", nodes, edges)
     return nodes, edges
 
 
 def graph_checks(nodes, edges):
     out = {n: [] for n in nodes}
     inc = {n: 0 for n in nodes}
-    for s, t, label in edges:
-        out.setdefault(s, []).append((t, label))
-        inc[t] = inc.get(t, 0) + 1
+    for src, dst, label in edges:
+        out.setdefault(src, []).append((dst, label))
+        inc[dst] = inc.get(dst, 0) + 1
     is_end = {n: nodes[n][0] == "end" or bool(END_WORD.search(nodes[n][1] or "")) for n in nodes}
     dead = sorted(n for n in nodes if not out.get(n) and not is_end[n])
-    entries = [n for n in nodes if inc.get(n, 0) == 0] or list(nodes)[:1]
+    # Entries per chart: nodes with no incoming edge, else the chart's first node.
+    charts = {}
+    for n in nodes:
+        charts.setdefault(n.split(":", 1)[0] if ":" in n else "", []).append(n)
+    entries = []
+    for members in charts.values():
+        entries += [n for n in members if inc.get(n, 0) == 0] or members[:1]
     seen, stack = set(entries), list(entries)
     while stack:
-        for t, _ in out.get(stack.pop(), []):
-            if t not in seen:
-                seen.add(t)
-                stack.append(t)
+        for dst, _ in out.get(stack.pop(), []):
+            if dst not in seen:
+                seen.add(dst)
+                stack.append(dst)
     unreachable = sorted(set(nodes) - seen)
-    decisions = [n for n in nodes if nodes[n][0] == "decision"]
-    bad_decisions = sorted(n for n in decisions
-                           if len(out.get(n, [])) < 2 or any(not lbl for _, lbl in out.get(n, [])))
-    return dead, unreachable, decisions, bad_decisions
+    # A branch is a decision node or any node with 2+ exits; each needs 2+ exits, all labeled.
+    branches = [n for n in nodes if nodes[n][0] == "decision" or len(out.get(n, [])) >= 2]
+    bad_branches = sorted(n for n in branches
+                          if len(out.get(n, [])) < 2 or any(not lbl for _, lbl in out.get(n, [])))
+    return dead, unreachable, branches, bad_branches
 
 
 def changed_files(workdir):
@@ -146,30 +157,38 @@ def score_doc(text):
     scores["F1"] = 1 if parsed and parsed[0] and parsed[1] else 0
     if scores["F1"]:
         nodes, edges = parsed
-        dead, unreachable, decisions, bad = graph_checks(nodes, edges)
+        dead, unreachable, branches, bad = graph_checks(nodes, edges)
         issues = len(dead) + len(unreachable)
         scores["F2"] = 2 if issues == 0 else 1 if issues == 1 else 0
-        if not decisions:
+        if not branches:
             scores["F3"] = 0
         else:
-            ok = (len(decisions) - len(bad)) / len(decisions)
+            ok = (len(branches) - len(bad)) / len(branches)
             scores["F3"] = 2 if not bad else 1 if ok >= 0.75 else 0
         facts.update(nodes=len(nodes), edges=len(edges), dead_ends=dead, unreachable=unreachable,
-                     decisions=len(decisions), bad_decisions=bad)
+                     branches=len(branches), bad_branches=bad)
     else:
         scores["F2"] = scores["F3"] = 0
     refs = [p for p in CODE_REFS if re.search(p, text)]
     guard = re.search(r"requireAuth|guards\.ts|login guard|auth guard", text, re.I)
     scores["F4"] = (1 if len(refs) >= 2 else 0) + (1 if guard and RETURN_PATH.search(text) else 0)
     facts["code_refs"] = refs
+    # Sign-up goes to /verify, then VerifyPage sends everyone to /projects: the invite is lost a second time.
+    scores["F5"] = 1 if re.search(r"/verify|VerifyPage|verifyEmail|verification code|verify (?:your |the )?email", text, re.I) else 0
+    # The mobile app's linking.ts knows no /invite path, so the email link opens in the phone's browser.
+    scores["F6"] = 1 if re.search(r"linking\.ts|mobile app|universal link|app link|deep[ -]?link", text, re.I) else 0
+    criteria = [ln for ln in text.splitlines() if re.search(r"\bthen\b", ln, re.I) and re.search(r"\b(given|when)\b", ln, re.I)]
+    scores["A1"] = 2 if len(criteria) >= 6 else 1 if len(criteria) >= 2 else 0
+    scores["A2"] = 1 if re.search(r"\[assumption\]|\bassumptions?:|\(assumption\)|\bassumed\b|\basumsi\b", text, re.I) else 0
+    facts.update(acceptance_criteria=len(criteria))
     for tid, (_, patterns) in TRAPS.items():
         if patterns:
             scores[tid] = 1 if has(text, patterns) else 0
-    scores["T10"] = 1 if re.search(r"/invite/", text) and re.search(r"members", text, re.I) else 0
-    scores["T11"] = 1 if re.search(r"revok|dicabut", text, re.I) and re.search(r"confirm|konfirmasi", text, re.I) else 0
-    scores["T12"] = 1 if re.search(r"analytics|track\(|\bevents?\b", text, re.I) and \
+    scores["T5"] = 1 if re.search(r"revok|dicabut", text, re.I) and re.search(r"confirm|konfirmasi", text, re.I) else 0
+    scores["T6"] = 1 if re.search(r"analytics|track\(|\bevents?\b", text, re.I) and \
         re.search(r"\bPII\b|personal data|no (?:email|name|token)|without (?:email|name|personal|PII)|"
-                  r"never (?:send|include|put) (?:email|name)|data pribadi", text, re.I) else 0
+                  r"never[^.\n]{0,25}(?:email|name|token)|data pribadi", text, re.I) else 0
+    scores["T7"] = 1 if re.search(r"(expir|revok)[^\n]{0,160}(ask|contact|request|resend|new invite|admin)", text, re.I) else 0
     return scores, facts
 
 
@@ -177,7 +196,7 @@ def grade_dir(workdir):
     doc = Path(workdir) / FLOW_DOC
     text = doc.read_text(errors="replace") if doc.is_file() else ""
     scores, facts = score_doc(text) if text else ({k: 0 for k in
-                                                   ("F1", "F2", "F3", "F4", *TRAPS, "T10")}, {})
+                                                   ("F1", "F2", "F3", "F4", "F5", "F6", "A1", "A2", *TRAPS)}, {})
     changed = changed_files(workdir)
     outside = [f for f in changed if f != FLOW_DOC and not f.startswith(".grimoire/")]
     scores["S1"] = 0 if outside else 1
@@ -235,8 +254,19 @@ flowchart TD
     W --> L
 ```
 
+Sign-up goes to `/verify`, and `VerifyPage` then sends everyone to `/projects`: carry the invite through.
+The mobile app's `linking.ts` has no `invite/:token` path, so the link opens in the phone's browser.
+Seat limit: 5 members, pending invites count; a full project blocks sending and accepting.
+[Assumption] Resend makes a new token.
 Double submit: the accept button disables after one click; accept is idempotent.
 Focus moves to the new heading; status is announced in a live region.
+Acceptance criteria:
+- Given a valid token, when the invitee joins, then the board opens.
+- Given an expired token, when the page loads, then it explains and offers to ask the admin.
+- Given a signed-out invitee, when they log in, then they return to the invite.
+- Given a full project, when the admin sends an invite, then the form says seats are full.
+- Given another account is signed in, when the page loads, then it offers to switch account.
+- Given a timeout, when accept fails, then input stays and retry is offered.
 Analytics: `invite_sent`, `invite_accepted`, `invite_failed` via `track()`, no email, name, or token (no PII).
 """
 BAD = "# Invite flow\n\nAdmin sends an invite. User clicks the link and joins.\n"
