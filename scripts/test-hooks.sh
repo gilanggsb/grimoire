@@ -181,11 +181,18 @@ prepare_valid_skill_change() {
 prepare_large_change() {
   version="$1"
   set_version "$version"
-  ref="$(find "$SKILL/references" -type f -name '*.md' -exec wc -c {} \; | sort -n | awk 'NR == 1 { print $2 }')"
-  awk 'BEGIN { for (i = 0; i < 150; i++) print "Large deterministic hook delta test content line." }' >> "$ref"
+  # Grow existing files past the 10% limit, split over the two smallest references
+  # so each stays under the 8000-byte reference cap as the skill grows.
+  total="$(find "$SKILL" -type f -name '*.md' -exec cat {} + | wc -c)"
+  lines=$(( (total / 10 + 1000) / 50 / 2 + 1 ))
+  refs="$(find "$SKILL/references" -type f -name '*.md' -exec wc -c {} \; | sort -n | awk 'NR <= 2 { print $2 }')"
+  for ref in $refs; do
+    awk -v n="$lines" 'BEGIN { for (i = 0; i < n; i++) print "Large deterministic hook delta test content line." }' >> "$ref"
+  done
   delta="$(skill_delta)"
   add_changelog "$version" "$delta"
-  git -C "$REPO" add "$SKILL/SKILL.md" "$ref" CHANGELOG.md
+  # shellcheck disable=SC2086
+  git -C "$REPO" add "$SKILL/SKILL.md" $refs CHANGELOG.md
 }
 
 # Adds the same amount of text as a new, routed reference file.

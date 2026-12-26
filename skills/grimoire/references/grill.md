@@ -39,6 +39,7 @@ Example:
 Only when the task touches UI. Never re-ask what `DESIGN.md` or the design system settles. Cover what is still open:
 
 - audience, main job, and what the screen shows first
+- entry points, roles, and where the flow ends
 - real content: none, typical, very long, very many
 - states: loading, empty, error, success, no permission
 - small screens, accessibility needs, languages

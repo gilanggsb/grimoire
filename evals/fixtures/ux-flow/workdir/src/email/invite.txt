@@ -1,0 +1,7 @@
+Subject: You're invited to {projectName} on Teamboard
+
+{inviterName} invited you to join {projectName}.
+
+Join the project: https://teamboard.example/invite/{token}
+
+This link expires in 7 days.

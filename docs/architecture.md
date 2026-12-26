@@ -40,7 +40,7 @@ flowchart TD
 | `plan` | `plan.md` | `plan-template.md` when it writes a plan file; `plan-execute.md` when it runs a saved plan; `grill.md` in grill mode |
 | `task-log` | `task-log.md` | `task-log-template.md` when it writes the log; `task-log-maintenance.md` to create, locate, resolve a conflict, or prune |
 | `self-learn` | `self-learn.md` | `self-learn-template.md` to draft or edit an entry; `self-learn-maintenance.md` for stats, list, forget, and review |
-| `ui-design` | `ui-design.md` | `ui-design-rules.md` to build or review; `ui-design-review.md` to review; `ui-design-template.md` to write `DESIGN.md`; `grill.md` in grill mode |
+| `ui-design` | `ui-design.md` | `ui-design-rules.md` to build or review; `ui-design-review.md` to review; `ui-design-template.md` to write `DESIGN.md`; `ui-design-flow.md` for 2 or more screens or a flow request; `grill.md` in grill mode |
 | `init` | `settings.md` | none |
 | `clean` | `plan.md` (shared) | none; runs only on an explicit call |
 | `security-audit` | `security-audit.md` | none; runs only on an explicit call |
@@ -57,6 +57,7 @@ These numbers are rounded. A token is about 4 bytes of text.
 | Large planning run | `SKILL.md` + `plan.md` + `plan-template.md` | 3.4K tokens |
 | Run a saved plan | `SKILL.md` + `plan-execute.md` | 2.2K tokens |
 | UI build | `SKILL.md` + `ui-design.md` + `ui-design-rules.md` | 2.6K tokens |
+| UI build with a user flow | `SKILL.md` + `ui-design.md` + `ui-design-rules.md` + `ui-design-flow.md` | 4.0K tokens |
 | UI review | `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md` | 2.6K tokens |
 | Security audit | `SKILL.md` + `security-audit.md` | 2.9K tokens |
 | Study, first session (`grimoire-study`) | `SKILL.md` + `setup.md` + `sources.md` + `tutor-loop.md` | 2.2K tokens |

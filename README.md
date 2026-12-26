@@ -85,7 +85,7 @@ Each row links to a short guide with a flow chart.
 | [`plan`](docs/skills/plan.md) | Sizes the work, asks you questions, and writes a plan with checks that you approve. |
 | [`code-rules`](docs/skills/code-rules.md) | Keeps edits small, and makes the agent show proof that it works. |
 | [`debug`](docs/skills/debug.md) | Finds the real cause of a bug before it fixes anything. |
-| [`ui-design`](docs/skills/ui-design.md) | Builds and reviews screens using a `DESIGN.md` file. |
+| [`ui-design`](docs/skills/ui-design.md) | Builds and reviews screens and user flows using a `DESIGN.md` file. |
 | [`task-log`](docs/skills/task-log.md) | Keeps short notes, so a new session can pick up long work. |
 | [`self-learn`](docs/skills/self-learn.md) | Saves your corrections as project lessons, and uses them later. |
 | [`init`](docs/skills/init.md) | Creates the settings file for your project. |
