@@ -91,7 +91,7 @@ flowchart TD
 - The project design system and `DESIGN.md` always win over the generic rules.
 - With no way to render, the agent says "not visually verified".
 - The agent sends only generic terms in a trend search, never project names or details.
-- Benchmark status: the review path is PROVEN on Claude Sonnet when you call it by name. On the `ui-audit2-explicit` test (a UI diff with 8 planted problems and 3 decoys), Sonnet passed 3 of 3 runs, +6.0 points over runs without the skill. Claude Haiku is borderline: +3.7 over 3 runs, below the bar of 4, and +5.6 over 5 runs, with every run passing. A prompt that does not name the skill is not proven, and the build path, including the mockup step, has no benchmark. The user flow step (0.22.0) has the `ux-flow` and `ux-flow-explicit` fixtures but no recorded runs yet. See [the benchmark results](../../evals/README.md).
+- Benchmark status: the review path is PROVEN on Claude Sonnet when you call it by name. On the `ui-audit2-explicit` test (a UI diff with 8 planted problems and 3 decoys), Sonnet passed 3 of 3 runs, +6.0 points over runs without the skill. Claude Haiku is borderline: +3.7 over 3 runs, below the bar of 4, and +5.6 over 5 runs, with every run passing. A prompt that does not name the skill is not proven, and the build path, including the mockup step, has no benchmark. The user flow step (0.22.0) has a pilot only: called by name on Claude Opus 5.5, 3 of 3 runs scored 20/20 against a baseline mean of 12.3 (+7.7), outside `make bench` and without review; most of the gap is that two baseline runs drew no flow chart. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 

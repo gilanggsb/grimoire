@@ -3,7 +3,7 @@ name: grimoire
 description: Feature planning, "grill me" interviews, coding rules, UI design rules, root-cause debugging, and task tracking. Use when the user says plan or "grill me", asks for a new feature, wants to think a change through or save a plan before coding, or executes a saved plan (plan); when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when building or styling screens, pages, components, CSS, or mobile views, designing user flows or navigation, reviewing UI diffs, or editing DESIGN.md (ui-design); when debugging a failing test, CI error, crash, or incident, or finding a bug's root cause (debug); when asked to keep a progress file, track progress, resume or continue earlier work, or hand off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when editing .grimoire settings or running grimoire init (init). Not for explaining code, general questions, or non-code writing.
 license: MIT
 metadata:
-  version: "0.22.0"
+  version: "0.22.1"
 ---
 
 # Grimoire

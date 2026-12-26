@@ -4,11 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.22.0 (was 0.21.0). Skill token delta: 69958 -> 75338 B (+5380 B, ~1345 est. tokens, +7.7%). Existing
-files grow by 397 B (+0.6%): `SKILL.md` 5170 -> 5313 B (+143 B, +2.8%), `ui-design.md` 2152 -> 2299 B (+147 B,
-+6.8%), `plan.md` 7149 -> 7209 B (+60 B, +0.8%), `grill.md` 3076 -> 3123 B (+47 B, +1.5%). The new
-`ui-design-flow.md` is 4983 B and loads only for UI work that spans 2 or more screens or steps, or a flow request:
-a multi-screen UI build then loads about 4.0K tokens instead of 2.8K.
+`grimoire` 0.22.1 (was 0.21.0 on `development`). Skill token delta: 69958 -> 75423 B (+5465 B, ~1366 est. tokens,
++7.8%). Existing files grow by 397 B (+0.6%): `SKILL.md` 5170 -> 5313 B (+143 B, +2.8%), `ui-design.md` 2152 -> 2299 B
+(+147 B, +6.8%), `plan.md` 7149 -> 7209 B (+60 B, +0.8%), `grill.md` 3076 -> 3123 B (+47 B, +1.5%). The new
+`ui-design-flow.md` is 5068 B and loads only for UI work that spans 2 or more screens or steps, or a flow request:
+a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on top of 0.22.0: `ui-design-flow.md`
+4983 -> 5068 B (+85 B, ~21 est. tokens, +0.1%).
 
 ### Added
 
@@ -27,10 +28,17 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K.
   rafael-fu2025/ux-journey (MIT). `plan` Read first names the file for tasks with 2 or more screens or steps, and
   the grill asks about entry points, roles, and where the flow ends. The skill description now names user flows and
   navigation; it drops "UI changes" and "production" to stay at 1020 of 1024 characters.
+- `grimoire` 0.22.1: the 80-line limit in `ui-design-flow.md` now covers only the chart, screen table, and
+  variations; coverage and acceptance criteria add one line per item. In the first pilot all 3 runs with the skill
+  went past 80 lines because the whole document counted.
 - `ux-flow` and `ux-flow-explicit` eval fixtures: design a team-invite flow for a small React app with hidden traps
-  (login guard that drops the return path, no invite route, bare 403 on an admin-only tab, four accept errors, an
-  analytics rule against personal data). The grader parses the Mermaid chart and checks code references and 12
-  traps. Max 20, pass 16, gain bar 4. No runs recorded yet.
+  (login guard that drops the return path, sign-up that sends everyone to `/projects` after `/verify`, a mobile
+  linking config with no invite path, no invite route, a 5-seat limit, five accept errors, an analytics rule
+  against personal data). The grader parses every Mermaid chart (dead ends, unreachable nodes, labeled branches)
+  and checks code references, acceptance criteria, assumptions, and 7 traps. Max 20, pass 16, gain bar 4. Pilot
+  on Claude Opus 5.5 through separate agents, not `make bench` and not reviewed (2026-12-26): `ux-flow-explicit`
+  20, 20, 20 against `ux-flow` baseline 11, 13, 13 (+7.7). Two baseline runs drew no Mermaid chart (F1-F3, 5
+  points each); without the chart criteria the gain is +3.3 of 15. An earlier, easier version gave +2.3.
 
 ## [0.2.0] - 2026-12-24
 

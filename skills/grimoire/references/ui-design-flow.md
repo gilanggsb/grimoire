@@ -21,7 +21,7 @@ One line each: actor and roles, trigger, goal, every entry point, done state, an
 
 ## Write the flow
 
-Put it in the plan file under `## Flow`. With no plan, put it in the reply, or in the file the user names. Keep it under 80 lines: one flow per goal; split a chart past 15 nodes into sub-flows.
+Put it in the plan file under `## Flow`. With no plan, put it in the reply, or in the file the user names. Keep parts 1-3 under 80 lines together: one flow per goal; split a chart past 15 nodes into sub-flows. Coverage and acceptance criteria add one line per item that applies.
 
 1. Mermaid `flowchart TD`: `([...])` entry or end, `[...]` screen, `{...}` decision, `[[...]]` system or async step. Label every edge with its trigger.
 2. Screen table: `Screen | Route | Purpose | From | Actions | To | States`.
