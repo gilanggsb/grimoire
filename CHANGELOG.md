@@ -40,6 +40,12 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   20, 20, 20 against `ux-flow` baseline 11, 13, 13 (+7.7). Two baseline runs drew no Mermaid chart (F1-F3, 5
   points each); without the chart criteria the gain is +3.3 of 15. An earlier, easier version gave +2.3.
 
+### Fixed
+
+- `scripts/test-hooks.sh`: the "delta over limit" test added a fixed 7500 B to one reference, which no longer
+  passed the 10% limit once `grimoire` grew past 75000 B. It now sizes the growth from the skill total and splits it
+  over the two smallest references, so each stays under the 8000 B cap.
+
 ## [0.2.0] - 2026-12-24
 
 Second release. `grimoire` 0.12.1 -> 0.21.0, now nine sub-commands (new: `ui-design`, `security-audit`; new grill
