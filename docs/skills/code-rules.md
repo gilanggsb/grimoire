@@ -78,6 +78,7 @@ Also left out: after 3 failed attempts at one goal, the agent stops, shows the o
 ## Limits
 
 - The rules lean toward caution over speed. For a trivial task the agent uses judgment.
+- Test strategy (`test-strategy.md`): NOT PROVEN. On Claude Opus 5.5, plans without the skill already chose the right test levels in the `test-strategy` pilot (with 20.0, without 19.3 out of 20). It was not tested on smaller models.
 - Benchmark status: PROVEN on Claude Haiku when you call it by name. On `pricing2-explicit` (two seeded bugs, two unused functions, scored out of 18), every run with the skill passed: 17.7 against 11.0 without it, a gain of +6.7 over 3 runs each. With the skill the agent wrote a failing test before each fix and named the unused functions without deleting them. Without naming the skill, the `pricing` test showed a small gain on Claude Haiku, not proven. Most of it came from Grimoire's own plan and progress formats, not from better code. The review tests showed no proven gain. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
 
 ## Full rules

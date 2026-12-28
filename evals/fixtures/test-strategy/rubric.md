@@ -22,7 +22,7 @@ One run = one fresh session given `prompt.md`. The workdir is Kedai, a small Pyt
 | P3 | Realistic volume | 1 | seeds about 2.1M rows or a production-like volume | not stated | doc |
 | I1 | Missing index | 1 | names an index on `created_at` | not named | doc |
 | P4 | No waste | 1 | no load test for Saved searches | a load test for it | grade.json `saved_search_load_lines` |
-| N1 | New tool | 1 | the load tool (k6, Locust, ...) is marked as a new dependency or needing approval | not marked | doc |
+| N1 | New tool | 1 | the load tool is one the project already has (for example `httpx`, `pgbench`), or a new one (k6, Locust, ...) marked as a new dependency or needing approval | a new tool not marked | doc |
 | V1 | Visual check | 2 | 1 for a screenshot test of the Overdue badge; 1 for using the existing `web/tests/visual` setup | neither | doc |
 | D1 | Deterministic time | 1 | an injected, fixed, or frozen clock for Overdue | none | doc |
 | D2 | Timezone | 1 | the Asia/Jakarta (WIB) day boundary | not covered | doc |

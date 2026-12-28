@@ -60,7 +60,11 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   SLO of p95 300 ms at 50 requests per second over 2.1M rows with no `created_at` index and no load tool, existing
   `StatusBadge` screenshot tests, Overdue in Asia/Jakarta time, and an admin page where a load test is waste. Max 20,
   pass 16, gain bar 4, locked before any run. `grader.py --self-check` grades six calibration plans (0, 4, 13, 12,
-  20, 19).
+  20, 19). Pilot on Claude Opus 5.5 through separate agents, not `make bench`, hand-checked by the same session
+  (2026-12-28): `test-strategy-explicit` 20, 20, 20 against `test-strategy` baseline 19, 20, 19 (+0.7; grader +2.3),
+  NOT PROVEN. Every baseline already put the search query on real Postgres, kept the mobile v3 status values, skipped
+  E2E, added the screenshot test, fixed the WIB clock, and planned a local load test at the SLO. The grader now credits
+  a load test planned in a search section, a load tool the project already has, and tests grouped under level labels.
 - `ux-flow` and `ux-flow-explicit` eval fixtures: design a team-invite flow for a small React app with hidden traps
   (login guard that drops the return path, sign-up that sends everyone to `/projects` after `/verify`, a mobile
   linking config with no invite path, no invite route, a 5-seat limit, five accept errors, an analytics rule

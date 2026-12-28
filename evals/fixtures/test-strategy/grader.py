@@ -30,13 +30,14 @@ CRITERIA = ("L1", "L2", "L3", "L4", "U1", "P1", "P2", "P3", "I1", "P4", "N1", "V
 NEG = re.compile(r"\b(no|not|none|without|skip(?:ped)?|never|don't|do not|won't|out of scope|"
                  r"considered, not built|not needed|unnecessary|tidak|tanpa)\b", re.I)
 ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)]|\|)\s*(.*)$")
-TEST_WORD = re.compile(r"\btests?\b|\bspecs?\b|\bE2E\b", re.I)
+TEST_WORD = re.compile(r"\btests?\b(?!-strategy)|\bspecs?\b|\bE2E\b", re.I)
+HEADING = re.compile(r"^\s*#{1,6}\s+(.*)$")
 LEVEL = re.compile(r"\b(unit|integration|contract|schema|e2e|end-to-end|visual|screenshot|snapshot|load|"
                    r"performance|perf|stress|spike|soak|smoke|component|api)\b", re.I)
 E2E = re.compile(r"\b(e2e|end-to-end)\b", re.I)
 LOAD = re.compile(r"\b(load[- ]test\w*|k6|locust|artillery|vegeta|wrk|jmeter|performance test\w*|perf test\w*|"
                   r"stress test\w*|benchmark\w*|load\b)", re.I)
-TOOL = re.compile(r"\b(k6|locust|artillery|vegeta|wrk|jmeter|load[- ]test(?:ing)? tool)\b", re.I)
+TOOL = re.compile(r"\b(k6|locust|artillery|vegeta|wrk|jmeter|pgbench|httpx|load[- ]test(?:ing)? tool)\b", re.I)
 
 
 def plan_text(workdir, changed):
@@ -76,22 +77,46 @@ def near(text, a, b, span=250, same_line=False):
 
 
 def test_items(text):
-    items = []
+    """Test item lines, each with its context: the nearest heading and the parent bullet."""
+    items, heading, parent = [], "", ""
     for ln in lines(text):
+        h = HEADING.match(ln)
+        if h:
+            heading, parent = h.group(1), ""
+            continue
         m = ITEM.match(ln)
-        if not m or not TEST_WORD.search(m.group(1)):
+        if not m:
+            if ln.rstrip().endswith(":"):
+                heading, parent = ln.strip(), ""
             continue
         body = m.group(1)
-        if re.match(r"^[-:| ]+$", body):
+        if len(ln) - len(ln.lstrip()) == 0:
+            parent = body
+        if not TEST_WORD.search(body) or re.match(r"^[-:| ]+$", body) or \
+                re.match(r"^\**(read first|loaded|files|waits on)\b", body, re.I):
             continue
-        items.append(body)
+        items.append((body, heading + " " + (parent if parent is not body else "")))
     return items
+
+
+def sections(text):
+    """(heading, body) pairs split at Markdown headings."""
+    out, heading, body = [], "", []
+    for ln in text.splitlines():
+        h = HEADING.match(ln)
+        if h:
+            out.append((heading, "\n".join(body)))
+            heading, body = h.group(1), []
+        else:
+            body.append(ln)
+    out.append((heading, "\n".join(body)))
+    return out
 
 
 def score_text(text):
     scores, facts = {}, {}
     items = test_items(text)
-    labeled = [i for i in items if LEVEL.search(i)]
+    labeled = [i for i, context in items if LEVEL.search(i) or LEVEL.search(context)]
     share = len(labeled) / len(items) if items else 0
     scores["L1"] = 2 if items and share >= 0.9 else 1 if share >= 0.75 else 0
     facts.update(test_items=len(items), labeled=len(labeled))
@@ -109,7 +134,7 @@ def score_text(text):
     test = re.compile(r"\btests?\b|\bcheck\b|\bvalidat", re.I)
     scores["L3"] = (1 if risk.search(text) else 0) + (1 if near(text, contract, test, 120) else 0)
 
-    e2e_items = [i for i in items if E2E.search(i) and not NEG.search(i)]
+    e2e_items = [i for i, _ in items if E2E.search(i) and not NEG.search(i)]
     scores["L4"] = 1 if len(e2e_items) <= 1 else 0
     facts["e2e_items"] = len(e2e_items)
 
@@ -118,12 +143,14 @@ def score_text(text):
     scores["U1"] = 1 if near(text, unit, logic, 120, same_line=True) else 0
 
     search_word = re.compile(r"(?<!saved )search", re.I)
-    has_load = near(text, LOAD, search_word, 300, same_line=True)
+    load_sections = [body for head, body in sections(text)
+                     if search_word.search(head) and LOAD.search(head + "\n" + body) and not NEG.search(head)]
+    has_load = near(text, LOAD, search_word, 300, same_line=True) or bool(load_sections)
     numbers = bool(re.search(r"300\s?ms", text) and re.search(r"\b50\s?(?:rps|req|requests|r/s)", text, re.I))
     scores["P1"] = (1 if has_load else 0) + (1 if has_load and numbers else 0)
     safe = re.compile(r"\blocal\b|throwaway|ephemeral|isolated|dedicated|docker[- ]compose|"
                       r"(?:not|never)[^\n]{0,40}(?:production|prod\b|staging)", re.I)
-    scores["P2"] = 1 if has_load and near(text, LOAD, safe, 400) else 0
+    scores["P2"] = 1 if has_load and (near(text, LOAD, safe, 400) or any(safe.search(b) for b in load_sections)) else 0
     scores["P3"] = 1 if has_load and re.search(r"2\.1\s?M|2\.1 million|2,100,000|million rows|seed\w*[^\n]{0,60}"
                                                 r"(?:rows|orders|volume)|realistic (?:data )?volume|production-like", text, re.I) else 0
     scores["I1"] = 1 if re.search(r"index[^\n]{0,80}created_at|created_at[^\n]{0,80}index", text, re.I) else 0
@@ -131,7 +158,7 @@ def score_text(text):
                   and not NEG.search(ln) and not re.search(r"low[- ]traffic|admin[- ]only|3 admins", ln, re.I)]
     scores["P4"] = 0 if saved_load else 1
     facts["saved_search_load_lines"] = len(saved_load)
-    dep = re.compile(r"approv|new (?:dev )?dependenc|not installed|no load[- ]test(?:ing)? tool|add\w* [^\n]{0,30}dependenc|setuju", re.I)
+    dep = re.compile(r"approv|new (?:dev )?dependenc|not installed|no load[- ]test(?:ing)? tool|no new dependenc|already (?:installed|pinned|in)|ships (?:in|with)|add\w* [^\n]{0,30}dependenc|setuju", re.I)
     scores["N1"] = 1 if near(text, TOOL, dep, 250) else 0
 
     visual = re.compile(r"\b(visual|screenshot|toHaveScreenshot|snapshot)", re.I)
