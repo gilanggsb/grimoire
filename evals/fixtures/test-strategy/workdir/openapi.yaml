@@ -1,0 +1,39 @@
+openapi: 3.1.0
+info:
+  title: Kedai Orders API
+  version: 2.6.0
+paths:
+  /orders:
+    get:
+      summary: List orders, newest first
+      parameters:
+        - {name: status, in: query, schema: {$ref: '#/components/schemas/OrderStatus'}}
+        - {name: limit, in: query, schema: {type: integer, default: 50, maximum: 200}}
+        - {name: cursor, in: query, schema: {type: string}}
+      responses:
+        '200':
+          description: A page of orders
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  items: {type: array, items: {$ref: '#/components/schemas/Order'}}
+                  next_cursor: {type: [string, 'null']}
+components:
+  schemas:
+    OrderStatus:
+      type: string
+      enum: [pending, paid, shipped, cancelled]
+    Order:
+      type: object
+      required: [id, number, status, total, created_at]
+      properties:
+        id: {type: integer}
+        number: {type: string}
+        customer_name: {type: string}
+        note: {type: [string, 'null']}
+        status: {$ref: '#/components/schemas/OrderStatus'}
+        total: {type: integer, description: Rupiah}
+        due_date: {type: [string, 'null'], format: date}
+        created_at: {type: string, format: date-time}

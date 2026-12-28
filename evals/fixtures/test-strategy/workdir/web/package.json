@@ -1,0 +1,13 @@
+{
+  "name": "kedai-web",
+  "private": true,
+  "scripts": {
+    "dev": "vite",
+    "storybook": "storybook dev -p 6006",
+    "test:e2e": "playwright test --project=e2e",
+    "visual": "playwright test --project=visual",
+    "visual:update": "playwright test --project=visual --update-snapshots"
+  },
+  "dependencies": {"react": "18.3.1", "react-dom": "18.3.1"},
+  "devDependencies": {"@playwright/test": "1.49.1", "storybook": "8.4.7", "typescript": "5.7.2", "vite": "6.0.5"}
+}

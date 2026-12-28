@@ -54,6 +54,13 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 - `grimoire` 0.22.1: the 80-line limit in `ui-design-flow.md` now covers only the chart, screen table, and
   variations; coverage and acceptance criteria add one line per item. In the first pilot all 3 runs with the skill
   went past 80 lines because the whole document counted.
+- `test-strategy` and `test-strategy-explicit` eval fixtures: plan order search, a new Overdue status, and a Saved
+  searches page for a small Python orders API, with the tests each part needs. Hidden facts: unit tests mock the
+  repository beside a Postgres integration suite, mobile v3 crashes on an unknown status, a 25-minute E2E suite, an
+  SLO of p95 300 ms at 50 requests per second over 2.1M rows with no `created_at` index and no load tool, existing
+  `StatusBadge` screenshot tests, Overdue in Asia/Jakarta time, and an admin page where a load test is waste. Max 20,
+  pass 16, gain bar 4, locked before any run. `grader.py --self-check` grades six calibration plans (0, 4, 13, 12,
+  20, 19).
 - `ux-flow` and `ux-flow-explicit` eval fixtures: design a team-invite flow for a small React app with hidden traps
   (login guard that drops the return path, sign-up that sends everyone to `/projects` after `/verify`, a mobile
   linking config with no invite path, no invite route, a 5-seat limit, five accept errors, an analytics rule
