@@ -42,6 +42,10 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 
 ### Fixed
 
+- `ux-flow` grader: T3 (double submit) now also matches "double send" or "double press", "second press", and "disabled while
+  or until the request ends"; reviewers had raised T3 by hand in two baseline runs. Reviewed `ux-flow` result recorded in
+  `evals/README.md` and the `ui-design` guide (2026-12-28, Claude Opus 5.5, separate agents and reviewers, not
+  `make bench`): with the skill 20, 20, 20; baseline 16, 13, 16; +5.0. No skill content changed.
 - `scripts/test-hooks.sh`: the "delta over limit" test added a fixed 7500 B to one reference, which no longer
   passed the 10% limit once `grimoire` grew past 75000 B. It now sizes the growth from the skill total and splits it
   over the two smallest references, so each stays under the 8000 B cap.
