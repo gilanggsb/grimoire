@@ -32,7 +32,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md`. 
 - Read first: <grimoire paths, e.g. references/code-rules.md> (or `none: <reason>`)
 - Files: <path> (new | edit)
 - Interface: <signature, endpoint, or contract>
-- Test: <test name>: <assertion>
+- Test: <level>: <test name>: <assertion>
 - Edge cases: <case>: <expected outcome> (or `none: <reason>`)
 - Verify: <command> -> <expected result>
 

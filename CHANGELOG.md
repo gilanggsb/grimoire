@@ -4,6 +4,12 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.23.0 on top of 0.22.1: skill token delta 75423 -> 79639 B (+4216 B, ~1054 est. tokens, +5.6%). Existing
+files grow by 354 B (+0.5%): `SKILL.md` 5313 -> 5483 B (+170 B, +3.2%), `plan.md` 7209 -> 7293 B (+84 B, +1.2%),
+`code-rules.md` 6587 -> 6678 B (+91 B, +1.4%), `plan-template.md` 2176 -> 2185 B (+9 B, +0.4%). The new
+`test-strategy.md` is 3862 B and loads only when a task's tests touch a database, another service or client, UI, or a
+stated performance budget; every grimoire use pays only the `SKILL.md` growth (~43 tokens).
+
 `grimoire` 0.22.1 (was 0.21.0 on `development`). Skill token delta: 69958 -> 75423 B (+5465 B, ~1366 est. tokens,
 +7.8%). Existing files grow by 397 B (+0.6%): `SKILL.md` 5170 -> 5313 B (+143 B, +2.8%), `ui-design.md` 2152 -> 2299 B
 (+147 B, +6.8%), `plan.md` 7149 -> 7209 B (+60 B, +0.8%), `grill.md` 3076 -> 3123 B (+47 B, +1.5%). The new
@@ -13,6 +19,23 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 
 ### Added
 
+- `grimoire` 0.23.0: test strategy. New `references/test-strategy.md`, read when the planner or `plan` step 4 picks
+  a task's tests and the change touches a database, another service or client, UI, or a stated performance budget.
+  A table maps each way the change could break to the lowest test level that catches it: unit for pure logic,
+  integration against the real engine instead of a mock of the project's own repository, contract or schema tests
+  for clients deployed separately (a new enum value breaks a client that rejects unknown values), at most one E2E
+  per critical journey, visual regression where the project has screenshot tests, and performance tests. Rules:
+  each test line names its level, one failure is tested at one level, mocks only replace what the project does not
+  own, time is injected with the product's timezone, the project's own runner is used, and a new test tool is an
+  approval-gated dependency. Load tests are written only on a trigger (a stated budget, a hot path, growing load, or
+  the user asks), take thresholds from the stated budget, seed a realistic volume, cap rate and duration with a
+  stop condition, and never run against production, a shared staging, or a third party without approval. Visual
+  baselines change only on purpose. `plan` Read first names the file for such tasks, the plan template's Test line
+  becomes `Test: <level>: <test name>: <assertion>`, and the description names test plans and load tests; it drops
+  "root-cause" before debugging and merges "coding and UI design rules" to stay at 1024 characters. Ideas adapted,
+  in new words, from obra/superpowers `test-driven-development` and `testing-anti-patterns` (MIT), anthropics/skills
+  `webapp-testing` (Apache-2.0), the `k6-load-testing` skill in sickn33/antigravity-awesome-skills, and the PactFlow
+  skill; see `docs/credits.md`.
 - `grimoire` 0.22.0: `ui-design` user flows. New `references/ui-design-flow.md`, used in build mode when the work
   adds or changes 2 or more screens, steps, or routes, or the user asks for a user flow, screen flow, journey,
   sitemap, or navigation, and in review mode when a diff adds or removes one. It reads the current routes, guards,

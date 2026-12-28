@@ -35,7 +35,7 @@ flowchart TD
 
 | Sub-command | Main file | Extra files, and the step that loads them |
 |---|---|---|
-| `code-rules` | `code-rules.md` | `code-rules-edge-cases.md` when you plan a task; `code-rules-review-checklist.md` when you review a diff |
+| `code-rules` | `code-rules.md` | `code-rules-edge-cases.md` when you plan a task; `test-strategy.md` when you pick tests at a database, client, UI, or performance-budget boundary; `code-rules-review-checklist.md` when you review a diff |
 | `debug` | `debug.md` | none |
 | `plan` | `plan.md` | `plan-template.md` when it writes a plan file; `plan-execute.md` when it runs a saved plan; `grill.md` in grill mode |
 | `task-log` | `task-log.md` | `task-log-template.md` when it writes the log; `task-log-maintenance.md` to create, locate, resolve a conflict, or prune |

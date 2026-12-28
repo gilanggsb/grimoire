@@ -65,6 +65,7 @@ Also left out: after 3 failed attempts at one goal, the agent stops, shows the o
 
 - Small diffs: every changed line traces to your request. No side refactors, no reformatting.
 - A test for changed behavior. A bug fix has a test that fails before the fix.
+- Tests at the level that catches the failure: a query against the real database instead of a mock, a contract test for a mobile app or other client, at most one E2E per critical journey, a screenshot test where the project has them. A load test only when the project states a latency or throughput budget, with thresholds from that budget, run only against a local or throwaway target unless you approve more.
 - No new dependency, public API change, or migration without your approval.
 - Before it adds a package, the agent checks the registry (real name, not a look-alike, fitting owner) and tells you if the package is new or little used. It pins versions in the lockfile, installs with install scripts off when it can, never pipes a download into a shell, and leaves its own permission and hook config alone unless you ask.
 - No check made to pass by weakening it: no skipped tests, lowered thresholds, new suppressions, or `--no-verify` without your approval.
@@ -83,4 +84,5 @@ Also left out: after 3 failed attempts at one goal, the agent stops, shows the o
 
 - [`code-rules.md`](../../skills/grimoire/references/code-rules.md): roles, MUST and SHOULD rules.
 - [`code-rules-edge-cases.md`](../../skills/grimoire/references/code-rules-edge-cases.md): the edge-case list used when planning.
+- [`test-strategy.md`](../../skills/grimoire/references/test-strategy.md): which test level catches each failure (unit, integration, contract, E2E, visual, performance), and when a load test is worth writing.
 - [`code-rules-review-checklist.md`](../../skills/grimoire/references/code-rules-review-checklist.md): the diff review checklist.

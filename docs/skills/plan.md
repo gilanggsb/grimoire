@@ -101,6 +101,7 @@ When a task ends, the agent writes a `Loaded` line under it: the grimoire files 
 
 - A plan file in `.grimoire/plans/`, named `YYYYMMDD-NN-<slug>.md`, under about 150 lines. At most 5 finished plans are kept.
 - One branch per plan, and one local commit per task, named `T<n>: <summary>`. The agent never pushes or merges.
+- Each task's `Test` line names its level (`Test: integration: <name>: <assertion>`). Tasks whose tests touch a database, another client, UI, or a performance budget list `test-strategy.md` under `Read first`.
 - A final report with the commands run and their results, what was not run and why, and decisions the agent made alone.
 
 ## Limits

@@ -14,6 +14,8 @@ It adds stable task IDs, dependencies, the "considered, not built" test, and tes
 
 The 0.17.0 additions take ideas, not text, from [obra/superpowers](https://github.com/obra/superpowers) `verification-before-completion` and `test-driven-development` (show the failing run, do not trust a "done" report), [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (never weaken a check to pass, review tests first, keep logic in its owning layer, secret scans that list file names only), and [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (list what a change reaches, reuse before a new dependency). All MIT.
 
+The 0.23.0 `test-strategy.md` takes ideas, not text, from [obra/superpowers](https://github.com/obra/superpowers) `testing-anti-patterns` (MIT: do not mock what you do not understand, test real behavior), [anthropics/skills](https://github.com/anthropics/skills) `webapp-testing` (Apache-2.0: use the project's own runner), the `k6-load-testing` skill in [sickn33/antigravity-awesome-skills](https://github.com/sickn33/antigravity-awesome-skills) (confirm target, limits, stop condition, and cleanup before a load test; no license stated, so no text used), and the [PactFlow skill](https://docs.pact.io/ai_tools/pactflow-skill) (assert types, not exact values). The level table and the load-test trigger are Grimoire's own.
+
 ## Grill mode (`plan` and `ui-design`)
 
 Grill mode combines and rewrites (no copied text) ideas from five interview skills. Grimoire adds the one-time offer, the plain-language rule for technical questions, and the `Open` line.

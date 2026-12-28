@@ -1,9 +1,9 @@
 ---
 name: grimoire
-description: Feature planning, "grill me" interviews, coding rules, UI design rules, root-cause debugging, and task tracking. Use when the user says plan or "grill me", asks for a new feature, wants to think a change through or save a plan before coding, or executes a saved plan (plan); when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when building or styling screens, pages, components, CSS, or mobile views, designing user flows or navigation, reviewing UI diffs, or editing DESIGN.md (ui-design); when debugging a failing test, CI error, crash, or incident, or finding a bug's root cause (debug); when asked to keep a progress file, track progress, resume or continue earlier work, or hand off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when editing .grimoire settings or running grimoire init (init). Not for explaining code, general questions, or non-code writing.
+description: Feature planning, "grill me" interviews, coding and UI design rules, debugging, and task tracking. Use when the user says plan or "grill me", asks for a new feature, wants to think a change through or save a plan before coding, or executes a saved plan (plan); when writing, changing, or reviewing code, fixing a bug, reviewing a diff, writing acceptance criteria, test plans, or load tests (code-rules); when building or styling screens, pages, components, CSS, or mobile views, designing user flows or navigation, reviewing UI diffs, or editing DESIGN.md (ui-design); when debugging a failing test, CI error, crash, or incident, or finding a root cause (debug); when asked to keep a progress file, track progress, resume or continue earlier work, or hand off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when editing .grimoire settings or running grimoire init (init). Not for explaining code, general questions, or non-code writing.
 license: MIT
 metadata:
-  version: "0.22.1"
+  version: "0.23.0"
 ---
 
 # Grimoire
@@ -45,6 +45,7 @@ Load a file only at its step.
 
 - Read `references/code-rules.md` when you run `code-rules`, before the first code edit.
 - Read `references/code-rules-edge-cases.md` when you plan a task and set edge cases.
+- Read `references/test-strategy.md` when you choose a task's tests and the change touches a database, another service or client, UI, or a stated performance budget.
 - Read `references/code-rules-review-checklist.md` when you review a diff.
 - Read `references/debug.md` when you run `debug`.
 - Read `references/ui-design.md` when you run `ui-design`, before the first UI edit.
