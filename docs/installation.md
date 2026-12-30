@@ -1,6 +1,6 @@
 # Installation
 
-Grimoire is one folder of files per skill (`skills/grimoire`, and the separate `skills/grimoire-refactor` and `skills/grimoire-study`). You link or copy each one into the folder where your agent looks for skills. Pick one of the three ways below.
+Grimoire is one folder of files per skill (`skills/grimoire`, and the separate `skills/grimoire-refactor`, `skills/grimoire-security`, and `skills/grimoire-study`). You link or copy each one into the folder where your agent looks for skills. Pick one of the three ways below.
 
 ## 1-liner quick install
 
@@ -62,7 +62,7 @@ You can also install without symlinks and without a local git repository. Copy t
 - Codex and OpenCode: `cp -r skills/grimoire ~/.agents/skills/`
 - Antigravity: `cp -r skills/grimoire ~/.gemini/config/skills/` (a real copy, never a link)
 
-Copy `skills/grimoire-refactor` and `skills/grimoire-study` the same way if you want them.
+Copy `skills/grimoire-refactor`, `skills/grimoire-security`, and `skills/grimoire-study` the same way if you want them.
 
 ## Tested compatibility
 
@@ -75,7 +75,7 @@ Symlink discovery and command routing were checked on macOS. Antigravity is the 
 | **Codex** (v0.163+) | `~/.agents/skills/grimoire` | `$grimoire <sub-command>`<br>`/skills` | Yes (via description) | Verified |
 | **Antigravity** (v1.5.17+) | `~/.gemini/config/skills/grimoire`<br>`~/.agents/skills/grimoire` | `/grimoire <sub-command>` (per Antigravity docs, not yet verified here) | Yes (via description) | Verified with a copy (1.5.30); a symlink is not readable |
 
-In OpenCode, the installer also links the command files `opencode/commands/grimoire.md`, `opencode/commands/grimoire-refactor.md`, and `opencode/commands/grimoire-study.md` into `~/.config/opencode/commands/`. This gives you slash command completion for `/grimoire`, `/grimoire-refactor`, and `/grimoire-study`.
+In OpenCode, the installer also links the command files `opencode/commands/grimoire.md`, `opencode/commands/grimoire-refactor.md`, `opencode/commands/grimoire-security.md`, and `opencode/commands/grimoire-study.md` into `~/.config/opencode/commands/`. This gives you slash command completion for `/grimoire`, `/grimoire-refactor`, `/grimoire-security`, and `/grimoire-study`.
 
 ## Which call in which tool
 
@@ -86,7 +86,7 @@ Grimoire starts on its own when your request matches its description, for exampl
 - Codex: `$grimoire plan`.
 - Antigravity: `/grimoire plan`. The Antigravity IDE and CLI turn each skill into a slash command. See [If Antigravity skips the skill](#if-antigravity-skips-the-skill).
 
-The sub-commands are `code-rules`, `task-log`, `self-learn`, `init`, `debug`, `plan`, `ui-design`, `clean`, and `security-audit`. See the guides in [`docs/skills/`](skills/).
+The sub-commands are `code-rules`, `task-log`, `self-learn`, `init`, `debug`, `plan`, `ui-design`, and `clean`. See the guides in [`docs/skills/`](skills/).
 
 ## If Antigravity skips the skill
 

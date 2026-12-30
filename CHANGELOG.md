@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.23.0 (was 0.22.1). Skill token delta: 75423 -> 67369 B (-8054 B, ~-2013 est. tokens, -10.7%): moved
+`security-audit` out into its own standalone skill `grimoire-security`.
+
+`grimoire-security` 0.1.0 (new standalone skill, split from `grimoire`). Skill token delta: 0 -> 8482 B (~2120 est.
+tokens, % n/a, new): self-contained `SKILL.md` (8482 B) with the same scope, steps, checklist, severity, and report
+rules. An audit now loads ~2.1K tokens in one read instead of ~3.3K across `grimoire/SKILL.md` + `security-audit.md`.
+
 `grimoire` 0.22.1 (was 0.21.0 on `development`). Skill token delta: 69958 -> 75423 B (+5465 B, ~1366 est. tokens,
 +7.8%). Existing files grow by 397 B (+0.6%): `SKILL.md` 5170 -> 5313 B (+143 B, +2.8%), `ui-design.md` 2152 -> 2299 B
 (+147 B, +6.8%), `plan.md` 7149 -> 7209 B (+60 B, +0.8%), `grill.md` 3076 -> 3123 B (+47 B, +1.5%). The new
@@ -13,6 +20,12 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 
 ### Added
 
+- New separate skill `grimoire-security` 0.1.0, split out of `grimoire` 0.23.0 (`security-audit` sub-command). Keeps
+  every scope rule, step, checklist category, severity definition, and report format in a single self-contained
+  `skills/grimoire-security/SKILL.md` (8482 B, ~2120 est. tokens), cutting audit load cost from ~3.3K to ~2.1K tokens
+  and giving security audits a dedicated skill description and slash command (`opencode/commands/grimoire-security.md`).
+  Updated `code-rules-review-checklist.md` to offer `grimoire-security`, moved the guide to
+  `docs/skills/grimoire-security.md`, and updated the `secaudit*` eval fixtures (`skills` files and explicit prompts).
 - `grimoire` 0.22.0: `ui-design` user flows. New `references/ui-design-flow.md`, used in build mode when the work
   adds or changes 2 or more screens, steps, or routes, or the user asks for a user flow, screen flow, journey,
   sitemap, or navigation, and in review mode when a diff adds or removes one. It reads the current routes, guards,
@@ -49,6 +62,8 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 - `scripts/test-hooks.sh`: the "delta over limit" test added a fixed 7500 B to one reference, which no longer
   passed the 10% limit once `grimoire` grew past 75000 B. It now sizes the growth from the skill total and splits it
   over the two smallest references, so each stays under the 8000 B cap.
+- `evals/run.sh`: replaced Bash 4+ `mapfile` with a Bash 3.2-compatible `while IFS= read -r` loop so fixtures with
+  a `skills` file run on macOS `/bin/bash`.
 
 ## [0.2.0] - 2026-12-24
 

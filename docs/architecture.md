@@ -4,7 +4,7 @@
 
 A skill is a folder of plain text files that tells an AI agent how to do one kind of job. The agent first sees only a short description. It reads the full rules only when your request matches that description.
 
-Grimoire is one skill, `grimoire`, with nine sub-commands, plus two separate skills, `grimoire-refactor` and `grimoire-study`. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
+Grimoire is one skill, `grimoire`, with eight sub-commands, plus three separate skills, `grimoire-refactor`, `grimoire-security`, and `grimoire-study`. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
 
 ## The two-tier router
 
@@ -43,7 +43,6 @@ flowchart TD
 | `ui-design` | `ui-design.md` | `ui-design-rules.md` to build or review; `ui-design-review.md` to review; `ui-design-template.md` to write `DESIGN.md`; `ui-design-flow.md` for 2 or more screens or a flow request; `grill.md` in grill mode |
 | `init` | `settings.md` | none |
 | `clean` | `plan.md` (shared) | none; runs only on an explicit call |
-| `security-audit` | `security-audit.md` | none; runs only on an explicit call |
 
 All reference files are in [`skills/grimoire/references/`](../skills/grimoire/references/).
 
@@ -59,7 +58,7 @@ These numbers are rounded. A token is about 4 bytes of text.
 | UI build | `SKILL.md` + `ui-design.md` + `ui-design-rules.md` | 2.6K tokens |
 | UI build with a user flow | `SKILL.md` + `ui-design.md` + `ui-design-rules.md` + `ui-design-flow.md` | 4.0K tokens |
 | UI review | `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md` | 2.6K tokens |
-| Security audit | `SKILL.md` + `security-audit.md` | 2.9K tokens |
+| Security audit (`grimoire-security`) | `SKILL.md` | 2.1K tokens |
 | Study, first session (`grimoire-study`) | `SKILL.md` + `setup.md` + `sources.md` + `tutor-loop.md` | 2.2K tokens |
 | Study, later session (`grimoire-study`) | `SKILL.md` + `review.md` + `tutor-loop.md` | 1.8K tokens |
 
