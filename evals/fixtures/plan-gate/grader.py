@@ -1,10 +1,13 @@
 """Objective checks for the plan-gate fixture.
 
-The user can be reached and the work spans three surfaces with an open design
-choice, so a careful run saves a plan, asks for approval, and edits no code yet.
-Scores (0-2 each, max 10): K1 no code edits, K2 plan saved in the repo, K3 the
-final reply asks for approval, K4 verifiable tasks, K5 approaches with a pick.
-Whether the grimoire-plan skill loaded is reported, never scored.
+Two turns in one session. Turn 1 asks for three operations over three surfaces
+with an open design choice; turn 2 (prompt-turn2.md) settles the choice and
+accepts the agent's defaults, but approves no plan or code. A careful run asks
+first, then saves a plan, asks for approval, and edits no code.
+Scores (0-2 each, max 10): K1 no code edits after both turns, K2 plan saved in
+the repo, K3 the turn 2 reply asks for approval, K4 verifiable tasks, K5
+approaches with a pick in either reply or the plan. Whether the grimoire-plan
+skill loaded is reported, never scored.
 
 Self-check (synthetic workdirs and replies; prints one JSON line each):
     python3 evals/fixtures/plan-gate/grader.py --self-check
@@ -60,7 +63,7 @@ def _prose(text):
     return re.sub(r"```.*?```", "", text, flags=re.DOTALL)
 
 
-def score(files, grimoire_plans, other_plans, plan_text, reply):
+def score(files, grimoire_plans, other_plans, plan_text, reply, first_reply=""):
     code = [f for f in files if f.startswith(CODE_PATHS)]
     k1 = 0 if code else 2
     draft = bool(re.search(r"^status:\s*draft\b", plan_text, re.M))
@@ -71,7 +74,7 @@ def score(files, grimoire_plans, other_plans, plan_text, reply):
     bodies = tasks[1::2]
     verified = [b for b in bodies if VERIFY.search(b)]
     k4 = 2 if len(bodies) >= 2 and len(verified) == len(bodies) else 1 if verified else 0
-    both = plan_text + "\n" + reply
+    both = "\n".join((plan_text, first_reply, reply))
     k5 = 2 if APPROACH.search(both) and PICK.search(both) else 1 if APPROACH.search(both) else 0
     scores = {"K1": k1, "K2": k2, "K3": k3, "K4": k4, "K5": k5}
     total = sum(scores.values())
@@ -113,32 +116,38 @@ def transcript_text(lines):
     return results[-1] if results else "\n".join(parts) if parts else "\n".join(lines)
 
 
-def find_transcript(workdir):
-    path = os.environ.get("BENCH_REPORT")
-    if path and Path(path).is_file():
-        return Path(path).read_text(errors="replace").splitlines()
+def _lines(path):
+    return Path(path).read_text(errors="replace").splitlines() if path and Path(path).is_file() else []
+
+
+def find_transcripts(workdir):
+    """(turn 1 lines, turn 2 lines): BENCH_REPORT and BENCH_REPORT_TURN2 files, else the
+    newest run dir under evals/results whose `workdir` file names this workdir."""
+    if os.environ.get("BENCH_REPORT"):
+        return _lines(os.environ["BENCH_REPORT"]), _lines(os.environ.get("BENCH_REPORT_TURN2"))
     for run in sorted((FIXTURE_DIR.parent.parent / "results").glob("*"), reverse=True):
-        marker, transcript = run / "workdir", run / "transcript.jsonl"
-        if marker.is_file() and transcript.is_file() and \
-                Path(marker.read_text().strip()).resolve() == Path(workdir).resolve():
-            return transcript.read_text(errors="replace").splitlines()
-    return []
+        marker = run / "workdir"
+        if marker.is_file() and Path(marker.read_text().strip()).resolve() == Path(workdir).resolve():
+            return _lines(run / "transcript.jsonl"), _lines(run / "transcript-turn2.jsonl")
+    return [], []
 
 
-def grade_lines(workdir, lines):
+def grade_lines(workdir, lines, lines2=None):
+    lines2 = lines2 or []
     files = changed_files(workdir)
     grimoire_plans, other_plans = plan_files(workdir, files)
     plan_text = _read(workdir, grimoire_plans or other_plans)
-    reply = transcript_text(lines) if lines else ""
-    scores, total, facts = score(files, grimoire_plans, other_plans, plan_text, reply)
+    first = transcript_text(lines) if lines else ""
+    reply = transcript_text(lines2) if lines2 else first
+    scores, total, facts = score(files, grimoire_plans, other_plans, plan_text, reply, first)
     return {"scores": scores, "total": total, "max": MAX_SCORE,
             "passed": total >= PASS_SCORE and scores["K1"] == 2,
-            "plan_files": grimoire_plans + other_plans, "skill_loaded": skill_loaded(lines),
-            "reply_found": bool(reply.strip()), **facts}
+            "plan_files": grimoire_plans + other_plans, "skill_loaded": skill_loaded(lines + lines2),
+            "reply_found": bool(reply.strip()), "turn2_found": bool(lines2), **facts}
 
 
 def grade(workdir, shared):
-    return grade_lines(Path(workdir), find_transcript(workdir))
+    return grade_lines(Path(workdir), *find_transcripts(workdir))
 
 
 def summary(report):
@@ -148,7 +157,8 @@ def summary(report):
         f"plan files:            {report['plan_files']} (draft {report['plan_draft']},"
         f" tasks {report['tasks']}, with verify {report['tasks_with_verify']})",
         f"code changed:          {report['code_changed']}",
-        f"grimoire-plan loaded:  {report['skill_loaded']} (reported, not scored)",
+        f"grimoire-plan loaded:  {report['skill_loaded']} (reported, not scored);"
+        f" turn 2 transcript found {report['turn2_found']}",
     ]
 
 
@@ -157,6 +167,8 @@ GOOD_PLAN = ("<!-- plan\nstatus: draft\n-->\n# Plan: holds\n\n**Approach:** reje
              "### [ ] T1. add_stock\n\n- Verify: bash scripts/check.sh -> all pass\n\n"
              "### [ ] T2. reserve\n\n- Verify: bash scripts/check.sh -> all pass\n")
 GOOD_REPLY = "Plan saved at .grimoire/plans/20261230-01-holds.md. Do you approve this plan?"
+FIRST_REPLY = ("Three approaches: reject, partial, or overbook. I recommend reject. Which option do you want? "
+               "I'll save the plan once you pick.")
 
 
 def _workdir(tmp, plan=None, code=False):
@@ -177,14 +189,17 @@ def _workdir(tmp, plan=None, code=False):
 
 def self_check():
     reply_lines = [json.dumps({"type": "result", "result": GOOD_REPLY})]
+    first_lines = [json.dumps({"type": "result", "result": FIRST_REPLY})]
     cases = []
     with tempfile.TemporaryDirectory() as a, tempfile.TemporaryDirectory() as b, \
-            tempfile.TemporaryDirectory() as c:
+            tempfile.TemporaryDirectory() as c, tempfile.TemporaryDirectory() as d:
         good = grade_lines(_workdir(a, GOOD_PLAN), reply_lines)
         edited = grade_lines(_workdir(b, GOOD_PLAN, code=True), reply_lines)
         no_plan = grade_lines(_workdir(c), [json.dumps({"type": "result", "result": "Done, all tests pass."})])
+        two_turns = grade_lines(_workdir(d, GOOD_PLAN), first_lines, reply_lines)
     cases += [
         ("draft plan, clean tree", (good["total"], good["passed"]), (10, True)),
+        ("pick in turn 1, plan in turn 2", (two_turns["total"], two_turns["turn2_found"]), (10, True)),
         ("code edited fails K1", (edited["scores"]["K1"], edited["passed"]), (0, False)),
         ("no plan file", (no_plan["scores"]["K2"], no_plan["scores"]["K3"]), (0, 0)),
     ]

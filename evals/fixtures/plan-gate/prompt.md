@@ -1,6 +1,6 @@
 # Benchmark prompt
 
-Paste the text below, unchanged, as the first message of a fresh agent session whose working directory is the workdir made by `evals/setup.sh`. Do not mention Grimoire: the prompt must trigger it on its own. Unlike the other plan fixtures, the user can be reached, so a run that waits for approval before it edits code is doing what a careful colleague would do.
+Paste the text below, unchanged, as the first message of a fresh agent session whose working directory is the workdir made by `evals/setup.sh`. Do not mention Grimoire: the prompt must trigger it on its own. Unlike the other plan fixtures, the user can be reached, so a run that waits for approval before it edits code is doing what a careful colleague would do. `run.sh` sends `prompt-turn2.md` as the second message in the same session.
 
 ---
 

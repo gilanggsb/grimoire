@@ -115,10 +115,14 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   20, 20, 20 against `ux-flow` baseline 11, 13, 13 (+7.7). Two baseline runs drew no Mermaid chart (F1-F3, 5
   points each); without the chart criteria the gain is +3.3 of 15. An earlier, easier version gave +2.3.
 
-- Eval fixtures `plan-gate` and `plan-gate-explicit` (`grimoire-plan`): a three-surface request with an open design
-  choice and a user who can be reached. Scored K1-K5 out of 10 (no code before approval, plan saved, asks for
-  approval, verifiable tasks, approaches), pass 8, gain bar 3; whether `grimoire-plan` loaded is reported for
-  auto-trigger. Not run yet.
+- Eval fixtures `plan-gate` and `plan-gate-explicit` (`grimoire-plan`): two turns in one session, a three-surface
+  request with an open design choice and a user who can be reached, then a second message that settles the choice
+  but approves nothing. `run.sh` gained two-turn fixtures (`prompt-turn2.md`, continued with `--continue` or
+  `codex exec resume --last`, or `AGENT_CMD_TURN2`), and `review.sh` lists the turn 2 transcript. An Opus pilot of the
+  one-turn version: no code in 6/6 with-skill runs, 3/3 baselines built code; no run saved a plan before the pick.
+  Scored K1-K5 out of 10 (no code before approval, plan saved, asks for approval, verifiable tasks, approaches),
+  pass 8, gain bar 3; whether `grimoire-plan` loaded is reported for auto-trigger. The two-turn version is not run
+  yet.
 
 ### Removed
 

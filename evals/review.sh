@@ -142,6 +142,10 @@ Files for this run (read them with your file tool):
     prompt="$prompt
 - Phase 2 transcript (second session; it holds the final report): $out/transcript-phase2.jsonl"
   fi
+  if [ -f "$out/transcript-turn2.jsonl" ]; then
+    prompt="$prompt
+- Turn 2 transcript (second message in the same session; it holds the final reply): $out/transcript-turn2.jsonl"
+  fi
   if [ -f "$out/run-phase1.diff" ]; then
     prompt="$prompt
 - Phase 1 diff: $out/run-phase1.diff"

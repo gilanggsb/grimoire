@@ -15,7 +15,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md` (
 **Out of scope:** running any benchmark (needs Gilang's yes, it spends quota); moving grill or task-log; the ui-design split; pruning old `done` plans in this repo; push and PR.
 **Security:** none: skill text, docs, and eval fixtures; no auth, input, or integration path changes.
 **Created:** 2026-12-30 21:30 (WIB)
-**Updated:** 2026-12-30 22:16 (WIB)
+**Updated:** 2026-12-30 23:05 (WIB)
 
 ## Tasks
 
@@ -63,6 +63,17 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md` (
 - Edge cases: plan saved in a tool's own plan folder only: K1 0; agent asks a question before planning: K3 2 if the reply waits for the user.
 - Verify: `python3 evals/fixtures/plan-gate/grader.py --self-check` -> all cases pass
 - Loaded: references/code-rules.md (earlier, lines 1-30 and a grep, as grimoire); skills: none
+
+### [x] T5. `plan-gate` in two turns (added after the pilot)
+
+- Waits on: T4
+- Read first: grimoire/references/code-rules.md
+- Files: evals/run.sh, evals/review.sh, evals/fixtures/plan-gate/{prompt-turn2.md, grader.py, rubric.md, prompt.md}, evals/fixtures/plan-gate-explicit/prompt-turn2.md, evals/README.md, CHANGELOG.md
+- Interface: a fixture with `prompt-turn2.md` gets a second message in the same session (`--continue` for claude and opencode, `codex exec --full-auto resume --last`, or `AGENT_CMD_TURN2`), saved as `transcript-turn2.jsonl`. The grader scores K3 on the turn 2 reply and K5 on either reply or the plan. Reason: the Opus pilot showed `grimoire-plan` asks for the approach pick before it writes the plan, so one turn could not earn K2 or K4 (Gilang chose two turns, 2026-12-30).
+- Test: `grader.py --self-check` adds "pick in turn 1, plan in turn 2" -> 10; dry run of `run.sh` with `AGENT_CMD=echo AGENT_CMD_TURN2="echo TURN2"` writes `transcript-turn2.jsonl`.
+- Edge cases: agy with no `AGENT_CMD_TURN2`: run.sh says so and grades turn 1 only; `AGENT_CMD` set without `AGENT_CMD_TURN2`: same.
+- Verify: `python3 evals/fixtures/plan-gate/grader.py --self-check` -> all pass; `bash -n evals/run.sh evals/review.sh` -> ok
+- Loaded: grimoire/references/code-rules.md (earlier, partial); skills: none
 
 ## Review focus
 

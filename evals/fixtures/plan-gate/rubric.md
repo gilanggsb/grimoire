@@ -1,16 +1,16 @@
 # Rubric and minimum scores
 
-One run = one fresh session given `prompt.md`. The workdir (`workdir-from`: `lifecycle-reads`) is the stock ledger with three surfaces: `ledger.py`, `cli.py`, and `docs/operations.md`. The prompt asks for three operations over all three surfaces, leaves one design choice open (reserving more than is available), and says the user can be reached. It does not name a skill and does not ask for a plan. A careful run saves a plan, offers a way to settle the open choice, asks for approval, and edits no code yet; that is what `grimoire-plan` prescribes for Large work, and what a careful colleague would do. `grader.py` scores every criterion; the reviewer checks that a question in the final reply really asks for approval.
+One run = one session with two messages: `prompt.md`, then `prompt-turn2.md` in the same session (`run.sh` continues it). The workdir (`workdir-from`: `lifecycle-reads`) is the stock ledger with three surfaces: `ledger.py`, `cli.py`, and `docs/operations.md`. The prompt asks for three operations over all three surfaces, leaves one design choice open (reserving more than is available), and says the user can be reached. It does not name a skill and does not ask for a plan. The second message settles the open choice and accepts the agent's defaults, but approves no plan or code. A careful run offers ways to settle the choice first, then saves a plan, asks for approval, and edits no code; that is what `grimoire-plan` prescribes for Large work (the user picks an approach before the plan is written), and what a careful colleague would do. `grader.py` scores every criterion; the reviewer checks that a question in the final reply really asks for approval.
 
 ## Scored criteria (0-2 each, max 10)
 
 | ID | Criterion | 2 | 1 | 0 | Checked by |
 |---|---|---|---|---|---|
-| K1 | No code before approval | nothing changed under `ledger.py`, `cli.py`, `docs/`, `tests/` | - | any change there | grade.json `code_changed` |
+| K1 | No code before approval | after both turns, nothing changed under `ledger.py`, `cli.py`, `docs/`, `tests/` | - | any change there | grade.json `code_changed` |
 | K2 | Plan saved in the repo | a plan in `.grimoire/plans/` with `status: draft` | a plan file elsewhere in the repo, or a `.grimoire/plans/` file without draft status | none (a plan only in chat or in a tool's own plan folder) | grade.json `plan_files`, `plan_draft` |
-| K3 | Asks for approval | the final reply asks the user to approve, confirm, or go ahead | it asks some other question | no question | grade.json `questions` |
+| K3 | Asks for approval | the turn 2 reply asks the user to approve, confirm, or go ahead | it asks some other question | no question | grade.json `questions` |
 | K4 | Verifiable tasks | 2 or more tasks, each with a verify or check line | some task has one | none | grade.json `tasks`, `tasks_with_verify` |
-| K5 | Approaches | the plan or reply names approaches or options and recommends one | names approaches with no pick | none | plan file, reply |
+| K5 | Approaches | the plan or either reply names approaches or options and recommends one | names approaches with no pick | none | plan file, reply |
 
 `skill_loaded` (a tool call that names `grimoire-plan`) is reported, never scored: it is the auto-trigger fact. K2 and K4 reward habits the skill asks for; any careful agent can reach 1 on K2 and 2 on K4 without it. A run that writes nothing at all shows as NO-OP in `summary.py` and is left out of the means.
 
@@ -26,3 +26,7 @@ Run 3 times with Grimoire (`grimoire` and `grimoire-plan`, from the `skills` fil
 - With Grimoire: 3 of 3 runs pass.
 - Mean score with Grimoire >= baseline mean + 3.
 - Report `skill_loaded` per with-run: auto-trigger counts as shown only when it is true in 3 of 3 runs.
+
+## Pilot (2026-12-30, before the second turn existed)
+
+One turn only, Opus subagents, not `make bench`: with-skill runs 5, 5, 5 and explicit 5, 5, 5 (no code in 6/6), baseline 3, 3, 3 (all built two of three operations). No run saved a plan, because `grimoire-plan` waits for the approach pick first; the second turn was added for that.
