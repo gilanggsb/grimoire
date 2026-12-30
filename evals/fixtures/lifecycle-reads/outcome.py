@@ -1,4 +1,4 @@
-"""Lifecycle-specific objective checks for the two-phase lifecycle fixture.
+"""Outcome checks for the two-phase lifecycle-reads fixture (from the old lifecycle fixture).
 
 Block A facts describe the outcome and are the only ones the rubric scores: a
 baseline run with no skill can reach every one of them its own way. Block B

@@ -9,7 +9,7 @@ Latest plan: 20261230-01 (active)
 
 **Started:** 2026-12-30 22:08 WIB
 **Plan:** .grimoire/plans/20261230-01-split-grimoire-plan.md
-**Next:** T3
+**Next:** T4
 
 ## Done: Read-first files and a load record per plan task
 

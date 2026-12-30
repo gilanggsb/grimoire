@@ -42,15 +42,16 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md` (
 - Verify: `grep -rn "/grimoire plan\|grimoire plan\b" README.md docs opencode` -> only the "is gone" note; `make test-hooks` -> pass
 - Loaded: none; skills: none
 
-### [ ] T3. Merge `lifecycle` into `lifecycle-reads`, delete `orders`, skills files
+### [x] T3. Merge `lifecycle` into `lifecycle-reads`, delete `orders`, skills files
 
 - Waits on: T1
 - Read first: grimoire: references/code-rules.md
 - Files: evals/fixtures/lifecycle-reads/* (workdir, reference, hidden test, prompts, rubric, grader.py merged into one file, skills), evals/fixtures/lifecycle/ (delete), evals/fixtures/orders/ (delete), evals/fixtures/pricing/skills (new), evals/grader/summary.py, evals/README.md
-- Interface: one `grader.py` with the lifecycle checks and K1-K3, plus K4: the cold phase 2 session loads grimoire-plan before its first code edit (resume trigger). README: fixture rows updated, old `orders` and `lifecycle` results kept as dated history with "fixture removed 2026-12-30".
+- Interface (revised: the outcome checks moved as `outcome.py` next to `grader.py`, because one file would pass the ~300-line limit in code-rules MUST 12): one fixture with the lifecycle checks and K1-K3, plus K4: the cold phase 2 session loads grimoire-plan before its first code edit (resume trigger). README: fixture rows updated, old `orders` and `lifecycle` results kept as dated history with "fixture removed 2026-12-30".
 - Test: `grader.py --self-check` keeps the old lifecycle and K1-K3 cases and adds K4 pass and fail cases.
 - Edge cases: an old result dir graded with the new grader: K4 reads 0 with "not recorded"; `summary.py` key `lifecycle` renamed, no stale key.
 - Verify: `python3 evals/fixtures/lifecycle-reads/grader.py --self-check` -> pass; `grep -rn "fixtures/orders\|fixtures/lifecycle/" evals Makefile` -> no match
+- Loaded: references/code-rules.md (earlier: read in this session before T1, as grimoire); skills: none
 
 ### [ ] T4. Eval fixtures `plan-gate` and `plan-gate-explicit`
 

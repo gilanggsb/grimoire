@@ -115,6 +115,15 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   20, 20, 20 against `ux-flow` baseline 11, 13, 13 (+7.7). Two baseline runs drew no Mermaid chart (F1-F3, 5
   points each); without the chart criteria the gain is +3.3 of 15. An earlier, easier version gave +2.3.
 
+### Removed
+
+- Eval fixture `orders` (plan plus resume; mostly tested a rounding trap, with an unreachable user). Its results stay
+  in `evals/README.md` as history.
+- Eval fixture `lifecycle` as a separate folder: merged into `lifecycle-reads` (workdir, prompts, hidden tests, and
+  outcome checks in `outcome.py`; one rubric). The merged grader adds K4, the resume trigger: the cold phase 2 session
+  loads `grimoire-plan` before its first code edit. `lifecycle-reads` and `pricing` now have `skills` files
+  (`grimoire`, `grimoire-plan`), and `summary.py` keys the 14-point bar to `lifecycle-reads`.
+
 ### Fixed
 
 - `ux-flow` grader: T3 (double submit) now also matches "double send" or "double press", "second press", and "disabled while
