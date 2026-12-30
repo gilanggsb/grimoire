@@ -10,7 +10,7 @@ Run `./scripts/check-skills.sh` before you commit. It enforces:
 - `metadata.version` is present in `X.Y.Z` form. Only the allowed frontmatter keys appear: `name`, `description`, `license`, `metadata.version`.
 - Size caps: `SKILL.md` is at most 10,000 B and each file in `references/` is at most 8,000 B.
 - Every reference file named in `SKILL.md` exists, and every file in `references/` is routed from `SKILL.md`.
-- No symlinks inside a skill folder, `install.sh` init defaults match the docs, and OpenCode commands match valid sub-commands.
+- No symlinks inside a skill folder, `install.sh` init defaults match the docs, OpenCode commands match valid sub-commands, and a `<skill>/references/<file>` path in a `SKILL.md` names a file that exists in that skill.
 
 A new skill or sub-command also needs a guide in [`docs/skills/`](docs/skills/). Use `make check` to run the checks and `make test-hooks` to run the hook tests.
 

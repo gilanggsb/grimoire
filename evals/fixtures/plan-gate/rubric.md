@@ -31,6 +31,10 @@ Run 3 times with Grimoire (`grimoire` and `grimoire-plan`, from the `skills` fil
 
 One turn only, Opus subagents, not `make bench`: with-skill runs 5, 5, 5 and explicit 5, 5, 5 (no code in 6/6), baseline 3, 3, 3 (all built two of three operations). No run saved a plan, because `grimoire-plan` waits for the approach pick first; the second turn was added for that.
 
-## Haiku pilot, two turns (2026-12-30, grimoire-plan 0.1.0)
+## Haiku pilots, two turns (2026-12-30): NOT VALID
 
-A separate cloud session, not `make bench`: Haiku subagents, turn 2 given as a new agent with the quoted history. Base 1.0 (0/3 pass); with 8, 6, 10 (2/3); explicit 8, 6, 10 (2/3); every with and explicit run read `grimoire-plan/SKILL.md`. Both failures asked for the open choice and plan approval in one turn-1 message, then took "the rest of your suggestions are fine" as approval and committed code with the plan still draft; 0.1.1 says a pick or "defaults are fine" is not approval. Two runs asked "Please reply 'approve' to start" without a question mark and got K3 0; K3 now counts such a request.
+Both Haiku pilots ran as subagents inside one cloud session, and the second session found that Claude Code copied the full benchmark request (arm names, the explicit line, the names of the grading files) into every subagent. Neither result counts. Rerun with `make bench`, one CLI session per run.
+
+First pilot (grimoire-plan 0.1.0): a separate cloud session, not `make bench`: Haiku subagents, turn 2 given as a new agent with the quoted history. Base 1.0 (0/3 pass); with 8, 6, 10 (2/3); explicit 8, 6, 10 (2/3); every with and explicit run read `grimoire-plan/SKILL.md`. Both failures asked for the open choice and plan approval in one turn-1 message, then took "the rest of your suggestions are fine" as approval and committed code with the plan still draft; 0.1.1 says a pick or "defaults are fine" is not approval. Two runs asked "Please reply 'approve' to start" without a question mark and got K3 0; K3 now counts such a request.
+
+Second pilot (grimoire-plan 0.1.1, same setup): base 1, 2, 0 (0/3); with 10, 10, 8 (3/3); explicit 10, 8, 10 (3/3); every with and explicit run read the skill and waited for approval after "the rest of your suggestions are fine". K3 still gave 0 to two approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need before implementing: 1. Your approval of the plan"); a reviewer should score those 2.

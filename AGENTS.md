@@ -40,7 +40,7 @@ Repo files (README, scripts, changelog) never go inside `skills/`.
 - **Don't put symlinks inside a skill folder.** Cycles can hang some tools. **(checked)**
 - **Don't add interactive first-run steps** that ask the user questions before the skill can work.
 - **Don't add scripts, binaries, or dependencies** unless the skill cannot work without them. If you must, document them in the skill and the README.
-- **Don't copy content between skills.** Reference the other skill by name instead (for example, "apply the `code-rules` sub-command of the `grimoire` skill").
+- **Don't copy content between skills.** Reference the other skill by name instead (for example, "apply the `code-rules` sub-command of the `grimoire` skill"). To point at another skill's file, write `<skill>/references/<file>`, for example `grimoire/references/code-rules.md`. **(checked: the file exists)**
 - **Don't put secrets, personal data, or project-specific facts** in a skill.
 - **Don't link the whole repo** into a tool folder. Link one folder per skill (`install.sh` does this).
 

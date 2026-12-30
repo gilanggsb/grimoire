@@ -21,8 +21,9 @@ Call it by name: `/grimoire-plan` in Claude Code, OpenCode, and Antigravity, `$g
 flowchart TD
     A[You ask for a change] --> B[Agent sizes the work]
     B --> C[Agent suggests 2 or 3 ways<br/>and recommends one]
-    C --> D[Agent saves the plan as a draft file]
-    D --> E{You approve?}
+    C --> C2[You pick a way and settle<br/>the open choices]
+    C2 --> D[Agent saves the plan as a draft file]
+    D --> E{You approve the plan?}
     E -- Change it --> D
     E -- Yes --> F[Agent makes a branch]
     F --> G[Agent does one task,<br/>test first, then checks it]
@@ -80,6 +81,10 @@ Left out of this chart: an active task that does not match your request (the age
 
 </details>
 
+## When it asks for your approval
+
+The agent asks two different things, in two messages. First it asks only the open choices, such as which way to build it. Once you answer, it saves or updates the plan file, shows it, and asks you to approve that plan. A pick, an answer to a question, or "your defaults are fine" does not count as approval (0.1.1), so no code is written until you approve the saved plan itself.
+
 ## Grill mode
 
 Grill mode is a short interview. Its rules stay in the `grimoire` skill (`grill.md`); `grimoire-plan` offers it once when two or more open decisions could change the plan. Say "grill me" to start it at once.
@@ -108,7 +113,7 @@ When a task ends, the agent writes a `Loaded` line under it: the grimoire files 
 - No plan is saved for trivial work.
 - The plan holds decisions, not code.
 - A task that adds a dependency records the package check and the pinned version. No step pipes a download into a shell.
-- Benchmark status: NOT PROVEN. The tests showed no measured gain for the former `plan` sub-command. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+- Benchmark status: NOT PROVEN. The tests showed no measured gain for the former `plan` sub-command. The `plan-gate` fixture (2026-12-30) has only pilots so far: an Opus pilot of the one-turn version (no code in 6 of 6 runs with the skill, against 0 of 3 without) and two Haiku pilots in a cloud session that do not count, because the benchmark request reached every agent under test. A clean `make bench` run is pending. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 

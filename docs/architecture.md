@@ -49,8 +49,8 @@ These numbers are rounded. A token is about 4 bytes of text.
 | Task | Files loaded | About |
 |---|---|---|
 | Coding task | `SKILL.md` + `code-rules.md` | 2.5K tokens |
-| Large planning run (`grimoire-plan`) | `SKILL.md` + `plan-tasks.md` + `plan-template.md` | 2.8K tokens |
-| Run a saved plan (`grimoire-plan`) | `SKILL.md` + `plan-execute.md`, plus the coding-task files for code | 2.7K tokens |
+| Large planning run (`grimoire-plan`) | `SKILL.md` + `plan-tasks.md` + `plan-template.md` | 2.9K tokens |
+| Run a saved plan (`grimoire-plan`) | `SKILL.md` + `plan-execute.md`, plus the coding-task files for code | 2.8K tokens |
 | UI build (`grimoire-ui`) | `SKILL.md` + `rules.md` | 1.8K tokens |
 | UI build with a user flow (`grimoire-ui`) | `SKILL.md` + `rules.md` + `flow.md` | 3.1K tokens |
 | UI review (`grimoire-ui`) | `SKILL.md` + `review.md` + `rules.md` | 2.3K tokens |

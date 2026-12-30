@@ -187,7 +187,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
 | `task-log` | `handoff` v2 (auto-trigger, 2026-12-11) | OpenCode pilot, n=1: with FAIL 9 on skill 0.11.0, 0.14.0, and 0.14.1; baseline FAIL 6 | NOT PROVEN, closed before the full run |
 | `grimoire-plan` (separate skill; prior runs as `plan` sub-command) | `orders`, `lifecycle` (both removed 2026-12-30; `lifecycle` merged into `lifecycle-reads`) | no gain on `lifecycle` (saturated) | NOT PROVEN |
-| `grimoire-plan` (separate skill) | `plan-gate` (auto-trigger), `plan-gate-explicit`, `lifecycle-reads` K4 | Pilot only (2026-12-30, Haiku subagents in a cloud session, not `make bench`, skill 0.1.0): base 1.0 (0/3), auto-trigger 8.0 (2/3, skill read 3/3), explicit 8.0 (2/3); both fails took "defaults are fine" as plan approval. 0.1.1 fixes that rule; rerun pending. `lifecycle-reads` K4 not run | NOT PROVEN (pilot) |
+| `grimoire-plan` (separate skill) | `plan-gate` (auto-trigger), `plan-gate-explicit`, `lifecycle-reads` K4 | Pilots only (2026-12-30), none a `make bench` run: Opus one-turn pilot, no code in 6/6 with-skill runs vs 0/3 baseline; two Haiku cloud pilots (0.1.0: with 8.0, 2/3; 0.1.1: with 9.3, 3/3; base 1.0, 0/3) are NOT VALID, because the benchmark request reached every agent under test. `lifecycle-reads` K4 not run | NOT PROVEN, clean run pending |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2-explicit` (names `grimoire-ui`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2). After split, Antigravity Hydrogen (`gemini-4-hydrogen-medium`, `grade.py` only, 3 runs each): explicit 18.7 (3/3 pass), auto-trigger 18.7 (3/3 pass), baseline 12.0 (2/3 pass; 17.0 excluding run 1 format-split quirk); skill loaded 6/6, `line_only` 0/6 | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs; Hydrogen auto-trigger 3/3 |
@@ -538,6 +538,21 @@ Three grader false negatives were found and fixed while reading these runs: mark
 10:00 are void.
 
 The `orders` numbers above still stand, because its new lifecycle facts are reported and gated, not scored.
+
+### `plan-gate` pilots (2026-12-30, `grimoire-plan` 0.1.0 and 0.1.1)
+
+None of these is a `make bench` run, and none counts toward the verdict. Details: `evals/fixtures/plan-gate/rubric.md`.
+
+| Pilot | How it ran | Base | With (auto) | Explicit | Valid |
+|---|---|---|---|---|---|
+| One turn, 0.1.0 | Opus subagents; skills listed in the brief; replies graded by hand for K3 and K5 | 3, 3, 3 | 5, 5, 5 | 5, 5, 5 | Pilot only: no run could save a plan in one turn, which led to the second turn |
+| Two turns, 0.1.0 | Haiku subagents in a cloud session; turn 2 was a new agent given the quoted history | 1.0 (0/3) | 8.0 (2/3) | 8.0 (2/3) | No: same setup as the next row; an explicit-arm reply called itself "the explicit run" |
+| Two turns, 0.1.1 | Same as above | 1.0 (0/3) | 9.3 (3/3) | 9.3 (3/3) | No: the session found that Claude Code copied the full benchmark request into all 18 subagents |
+
+- With the skill, every run read `grimoire-plan/SKILL.md` and no run wrote code before a pick; without it, every run built code in turn 1.
+- Under 0.1.0, both Haiku failures asked for the open choice and plan approval in one message, then took "the rest of your suggestions are fine" as approval. 0.1.1 forbids that; the invalid 0.1.1 pilot had no such failure.
+- K3 still misses approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need: 1. Your approval of the plan").
+- A clean run needs one agent CLI session per run (`make bench` / `evals/run.sh`), so no agent sees the benchmark request.
 
 ## Results and interpretation
 
