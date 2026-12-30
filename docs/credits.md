@@ -2,9 +2,9 @@
 
 Grimoire combines patterns from the AI engineering community. This page lists each source and its license. Where it says "no copied text", Grimoire rewrote the ideas in its own words.
 
-## `plan`
+## `grimoire-plan`
 
-`plan` distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at well under half the tokens per phase (planning ~2.8K vs ~6.4K, execution ~1.8K vs ~4.6K).
+`grimoire-plan` (formerly the `plan` sub-command) distills the planning ideas of [obra/superpowers](https://github.com/obra/superpowers) (`brainstorming`, `writing-plans`, `executing-plans`) at well under half the tokens per phase (planning ~2.8K vs ~6.4K, execution ~1.8K vs ~4.6K).
 
 It adds stable task IDs, dependencies, the "considered, not built" test, and test-first learning capture from [EveryInc/compound-engineering-plugin](https://github.com/EveryInc/compound-engineering-plugin). It borrows the plan-on-disk idea from [OthmanAdi/planning-with-files](https://github.com/OthmanAdi/planning-with-files) without hooks.
 
@@ -14,7 +14,7 @@ It adds stable task IDs, dependencies, the "considered, not built" test, and tes
 
 The 0.17.0 additions take ideas, not text, from [obra/superpowers](https://github.com/obra/superpowers) `verification-before-completion` and `test-driven-development` (show the failing run, do not trust a "done" report), [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (never weaken a check to pass, review tests first, keep logic in its owning layer, secret scans that list file names only), and [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (list what a change reaches, reuse before a new dependency). All MIT.
 
-## Grill mode (`plan` and `grimoire-ui`)
+## Grill mode (`grimoire-plan` and `grimoire-ui`)
 
 Grill mode combines and rewrites (no copied text) ideas from five interview skills. Grimoire adds the one-time offer, the plain-language rule for technical questions, and the `Open` line.
 

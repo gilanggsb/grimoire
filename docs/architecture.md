@@ -4,7 +4,7 @@
 
 A skill is a folder of plain text files that tells an AI agent how to do one kind of job. The agent first sees only a short description. It reads the full rules only when your request matches that description.
 
-Grimoire is one skill, `grimoire`, with six sub-commands, plus five separate skills, `grimoire-debug`, `grimoire-refactor`, `grimoire-security`, `grimoire-study`, and `grimoire-ui`. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
+Grimoire is one skill, `grimoire`, with four sub-commands, plus six separate skills, `grimoire-debug`, `grimoire-plan`, `grimoire-refactor`, `grimoire-security`, `grimoire-study`, and `grimoire-ui`. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
 
 ## The two-tier router
 
@@ -15,7 +15,7 @@ skills/grimoire/
 ```
 
 - **Tier 1 (router):** `SKILL.md` holds the front matter, the list of sub-commands, and the routing rules. It is about 1.2K tokens. The agent loads it when Grimoire is called.
-- **Tier 2 (detail):** each reference file loads only when its step starts. An agent that writes code never reads `task-log-maintenance.md`. An agent that reviews a diff never reads `plan-template.md`.
+- **Tier 2 (detail):** each reference file loads only when its step starts. An agent that writes code never reads `task-log-maintenance.md`. An agent that reviews a diff never reads `task-log-template.md`.
 
 ```mermaid
 flowchart TD
@@ -36,11 +36,9 @@ flowchart TD
 | Sub-command | Main file | Extra files, and the step that loads them |
 |---|---|---|
 | `code-rules` | `code-rules.md` | `code-rules-edge-cases.md` when you plan a task; `code-rules-review-checklist.md` when you review a diff |
-| `plan` | `plan.md` | `plan-template.md` when it writes a plan file; `plan-execute.md` when it runs a saved plan; `grill.md` in grill mode |
 | `task-log` | `task-log.md` | `task-log-template.md` when it writes the log; `task-log-maintenance.md` to create, locate, resolve a conflict, or prune |
 | `self-learn` | `self-learn.md` | `self-learn-template.md` to draft or edit an entry; `self-learn-maintenance.md` for stats, list, forget, and review |
 | `init` | `settings.md` | none |
-| `clean` | `plan.md` (shared) | none; runs only on an explicit call |
 
 All reference files are in [`skills/grimoire/references/`](../skills/grimoire/references/).
 
@@ -50,9 +48,9 @@ These numbers are rounded. A token is about 4 bytes of text.
 
 | Task | Files loaded | About |
 |---|---|---|
-| Coding task | `SKILL.md` + `code-rules.md` | 2.8K tokens |
-| Large planning run | `SKILL.md` + `plan.md` + `plan-template.md` | 3.4K tokens |
-| Run a saved plan | `SKILL.md` + `plan-execute.md` | 2.2K tokens |
+| Coding task | `SKILL.md` + `code-rules.md` | 2.5K tokens |
+| Large planning run (`grimoire-plan`) | `SKILL.md` + `plan-tasks.md` + `plan-template.md` | 2.8K tokens |
+| Run a saved plan (`grimoire-plan`) | `SKILL.md` + `plan-execute.md`, plus the coding-task files for code | 2.7K tokens |
 | UI build (`grimoire-ui`) | `SKILL.md` + `rules.md` | 1.8K tokens |
 | UI build with a user flow (`grimoire-ui`) | `SKILL.md` + `rules.md` + `flow.md` | 3.1K tokens |
 | UI review (`grimoire-ui`) | `SKILL.md` + `review.md` + `rules.md` | 2.3K tokens |

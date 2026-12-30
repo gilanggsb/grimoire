@@ -37,7 +37,7 @@ Left out of this chart: the review path (see the detailed flow) and small multi-
 ```mermaid
 flowchart TD
     A[Code task] --> B{Several steps?}
-    B -- "Large or needs approval" --> P[Run plan]
+    B -- "Large or needs approval" --> P[Use grimoire-plan]
     B -- "Small, several steps" --> L["Inline list:<br/>step -> verify"]
     B -- One step --> E
     L --> E[Planner: assumptions,<br/>readings, edge cases]

@@ -6,7 +6,7 @@
 
 Use it to clean up, simplify, untangle, or reduce nesting in code that works: remove duplication or dead code, extract or rename functions, make it easier to read.
 
-Skip it for new features, bug fixes, or speed work. Those stay in `grimoire` (`code-rules`, `debug`, `plan`).
+Skip it for new features, bug fixes, or speed work. Those go to `grimoire` (`code-rules`), `grimoire-debug`, or `grimoire-plan`.
 
 ## Try it
 

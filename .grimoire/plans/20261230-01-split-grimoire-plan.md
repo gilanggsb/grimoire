@@ -31,7 +31,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md` (
 - Verify: `scripts/check-skills.sh` -> all pass; `python3 -c` length check of the grimoire description -> < 700; `grep -rnE '(^|[^/])references/plan' skills/grimoire` -> no match (revised: skill-prefixed paths such as `grimoire-plan/references/plan-execute.md` are allowed); `grep -c "plan mode" skills/grimoire-plan/SKILL.md` -> >= 1
 - Loaded: references/plan-execute.md (earlier, as grimoire), references/plan.md, references/plan-template.md (earlier); skills: none
 
-### [ ] T2. Docs, OpenCode command, and global-rule examples
+### [x] T2. Docs, OpenCode command, and global-rule examples
 
 - Waits on: T1
 - Read first: none: docs only
@@ -40,6 +40,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md` (
 - Test: doc-only, the Verify commands serve as the test.
 - Edge cases: none: text only.
 - Verify: `grep -rn "/grimoire plan\|grimoire plan\b" README.md docs opencode` -> only the "is gone" note; `make test-hooks` -> pass
+- Loaded: none; skills: none
 
 ### [ ] T3. Merge `lifecycle` into `lifecycle-reads`, delete `orders`, skills files
 

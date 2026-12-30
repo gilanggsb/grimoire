@@ -1,10 +1,10 @@
-# plan
+# grimoire-plan
 
-`plan` turns a request into a short list of tasks. Each task has a check you can run. The agent saves the plan as a file, waits for your yes, then does the tasks one by one.
+`grimoire-plan` is a separate skill (formerly the `plan` sub-command of `grimoire`). It turns a request into a short list of tasks. Each task has a check you can run. The agent saves the plan as a file, waits for your yes, then does the tasks one by one.
 
 ## When to use it
 
-Use it for work that spans several sessions or areas, needs a design choice, or needs your approval first. Use it when you want to think a change through before any code is written, or to run a plan you saved earlier.
+Use it for a new feature, or work that touches 3 or more areas (code, CLI, docs, schema, UI, config), spans more than one session, needs a design choice, or needs your approval first. Use it when you want to think a change through before any code is written, or to run or resume a plan you saved earlier. It also runs inside a tool's own plan mode (Claude Code plan mode, Antigravity Planning mode): the plan you see follows its steps, and after your yes the `.grimoire/plans` file is the first thing written.
 
 Skip it for one obvious change. The agent does that with no plan.
 
@@ -13,7 +13,7 @@ Skip it for one obvious change. The agent does that with no plan.
 - "Plan a CSV export for the orders page. Save the plan before you code."
 - "Grill me about my idea for a team calendar."
 
-Call it by name: `/grimoire plan` in Claude Code and OpenCode, `$grimoire plan` in Codex. In Antigravity, type the same slash command or describe the job in plain words.
+Call it by name: `/grimoire-plan` in Claude Code, OpenCode, and Antigravity, `$grimoire-plan` in Codex. `/grimoire plan` no longer exists. With the `grimoire` skill installed, it also applies `code-rules` to every code change; without it, a short fallback keeps a check per task and the saved file.
 
 ## How it works
 
@@ -38,12 +38,12 @@ Left out of this chart: a small change shown inline with no file, and a task tha
 
 ```mermaid
 flowchart TD
-    A[Request] --> R{Active task in<br/>progress.md?}
+    A[Request] --> R{Approved or in-progress plan<br/>in .grimoire/plans?}
     R -- No --> S{Work size?}
     S -- Trivial --> X[Do it, no plan]
     S -- "Small, plan not called" --> Y["Inline list: step -> verify"]
     S -- "Small, plan called" --> W1[Write a short plan]
-    S -- Large or Split --> W2[Pick an approach,<br/>write the full plan]
+    S -- "Large (3+ areas, 2+ sessions,<br/>design choice, approval) or Split" --> W2[Pick an approach,<br/>write the full plan]
     W1 --> F[Save .grimoire/plans/ID-slug.md<br/>status: draft]
     W2 --> F
     F --> G[Show path and summary]
@@ -52,7 +52,7 @@ flowchart TD
     H -- Yes --> I[status: approved<br/>progress.md: Plan + Next]
     I --> B[Create branch<br/>status: in-progress]
 
-    R -- "Yes, with a Plan line" --> P[List task headings,<br/>read the plan header]
+    R -- "Yes, it fits the request" --> P[List task headings,<br/>read the plan header]
     P --> Q{Plan status?}
     Q -- draft --> G
     Q -- approved --> B
@@ -82,7 +82,7 @@ Left out of this chart: an active task that does not match your request (the age
 
 ## Grill mode
 
-Grill mode is a short interview. The agent offers it once when two or more open decisions could change the plan. Say "grill me" to start it at once.
+Grill mode is a short interview. Its rules stay in the `grimoire` skill (`grill.md`); `grimoire-plan` offers it once when two or more open decisions could change the plan. Say "grill me" to start it at once.
 
 - The agent checks the repo first and never asks what it can look up.
 - It sends up to 3 independent questions at a time. Choice questions come with a recommended answer.
@@ -93,7 +93,7 @@ Grill mode is a short interview. The agent offers it once when two or more open 
 
 ## Skills each task reads
 
-Each task in the plan has a `Read first` line. It names the grimoire files that the agent reads before the task's first edit, such as `references/code-rules.md` for a code change. The paths start at the grimoire skill folder, so they work the same in every tool, and in a new session or another tool than the one that wrote the plan.
+Each task in the plan has a `Read first` line. It names the skill files that the agent reads before the task's first edit, such as `grimoire/references/code-rules.md` for a code change. The paths start at the skills folder, so they work the same in every tool, and in a new session or another tool than the one that wrote the plan. Older plans name bare `references/...` paths; those are `grimoire` files.
 
 When a task ends, the agent writes a `Loaded` line under it: the grimoire files it really opened, and any other skill it used. The final report names each task whose `Loaded` line misses a file from `Read first`. So if an agent skipped `code-rules`, you can see it in the plan.
 
@@ -108,11 +108,12 @@ When a task ends, the agent writes a `Loaded` line under it: the grimoire files 
 - No plan is saved for trivial work.
 - The plan holds decisions, not code.
 - A task that adds a dependency records the package check and the pinned version. No step pipes a download into a shell.
-- Benchmark status: NOT PROVEN. The tests showed no measured gain for `plan`. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+- Benchmark status: NOT PROVEN. The tests showed no measured gain for the former `plan` sub-command. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 
-- [`plan.md`](../../skills/grimoire/references/plan.md): sizing, questions, tasks, saving.
-- [`plan-execute.md`](../../skills/grimoire/references/plan-execute.md): branch, task loop, re-plan, finish.
-- [`plan-template.md`](../../skills/grimoire/references/plan-template.md): the plan file format.
+- [`SKILL.md`](../../skills/grimoire-plan/SKILL.md): resume check, sizing, questions, Read first, saving.
+- [`plan-tasks.md`](../../skills/grimoire-plan/references/plan-tasks.md): writing tasks and the self-review.
+- [`plan-execute.md`](../../skills/grimoire-plan/references/plan-execute.md): branch, task loop, re-plan, finish.
+- [`plan-template.md`](../../skills/grimoire-plan/references/plan-template.md): the plan file format.
 - [`grill.md`](../../skills/grimoire/references/grill.md): grill mode.

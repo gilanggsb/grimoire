@@ -62,6 +62,9 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   use `/grimoire-plan`. `scripts/check-skills.sh` now checks that a `<skill>/references/<file>` path in a `SKILL.md`
   exists in that skill. `code-rules.md`, `code-rules-edge-cases.md`, `task-log.md`, `grimoire-refactor`, and
   `opencode/commands/grimoire.md` point to `grimoire-plan`.
+  Added `opencode/commands/grimoire-plan.md`, moved the guide to `docs/skills/grimoire-plan.md`, and updated the
+  README, architecture, installation (with an optional global-rule example for `CLAUDE.md`, `AGENTS.md`, and
+  `GEMINI.md` that names `grimoire-plan` for planning and plan mode), `clean`, credits, and related guides.
 - New separate skill `grimoire-ui` 0.1.0, split out of `grimoire` 0.25.0 (`ui-design` sub-command and `grill.md`'s
   `UI decisions` section). Keeps build mode, P0-P3 review mode, user flows, optional HTML mockups, and `DESIGN.md`
   template as lazy references in `skills/grimoire-ui/`, plus a new `references/ui-grill.md` that reuses `grimoire`'s

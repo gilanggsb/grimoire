@@ -1,6 +1,6 @@
 # clean
 
-`clean` lists your saved plans and deletes the ones you pick. It runs only when you call it by name, and it deletes only after you confirm.
+`clean` is a command of the separate `grimoire-plan` skill. It lists your saved plans and deletes the ones you pick. It runs only when you call it by name, and it deletes only after you confirm.
 
 ## When to use it
 
@@ -10,10 +10,10 @@ Skip it if you want the agent to decide what to delete. It never does that.
 
 ## Try it
 
-- "Run grimoire clean."
-- "Use grimoire clean to show my saved plans. I want to delete the old ones."
+- "Run grimoire-plan clean."
+- "Use grimoire-plan clean to show my saved plans. I want to delete the old ones."
 
-Call it by name: `/grimoire clean` in Claude Code and OpenCode, `$grimoire clean` in Codex. In Antigravity, type `/grimoire clean`. `clean` never auto-triggers.
+Call it by name: `/grimoire-plan clean` in Claude Code, OpenCode, and Antigravity, `$grimoire-plan clean` in Codex. `/grimoire clean` no longer exists. `clean` never auto-triggers.
 
 ## How it works
 
@@ -37,9 +37,9 @@ flowchart TD
 ## Limits
 
 - It never deletes without your clear yes.
-- Separately from `clean`, `plan` keeps at most 5 finished plans and removes the oldest extra ones itself. No plan with another status is removed that way.
+- Separately from `clean`, `grimoire-plan` keeps at most 5 finished plans and removes the oldest extra ones itself. No plan with another status is removed that way.
 - Benchmark status: no gain benchmark. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 
-- [`plan.md`](../../skills/grimoire/references/plan.md): the Clean section, and how plans are saved.
+- [`plan-clean.md`](../../skills/grimoire-plan/references/plan-clean.md): the clean steps; [`SKILL.md`](../../skills/grimoire-plan/SKILL.md): how plans are saved.
