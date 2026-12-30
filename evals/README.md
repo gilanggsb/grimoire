@@ -22,8 +22,8 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `ux-flow` | `ui-design` user flow (build mode): design the team-invite flow of a small React app into `docs/flows/team-invite.md` with no code change. The repo hides traps: a login guard that drops the return path, a sign-up that sends everyone to `/projects` after `/verify`, a mobile linking config with no invite path, no `/invite/:token` route, a 5-seat limit, five accept errors, and an analytics rule against personal data. The grader parses every Mermaid chart (dead ends, unreachable nodes, labeled branches) and checks code references, acceptance criteria, assumptions, and 7 traps. Max 20, pass 16, gain bar 4. Neutral prompt; its baseline is the comparison for `ux-flow-explicit`. |
 | `ux-flow-explicit` | Same workdir (`workdir-from`), grader, and rubric as `ux-flow`, but the prompt first asks for the `grimoire` skill's `ui-design` sub-command. Run in `with` mode only (`with-only`). Compare against `ux-flow` baseline runs. |
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
-| `rates` | `debug` sub-command: find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. The prompt does not name the skill, so it tests auto-trigger. |
-| `rates-explicit` | Same workdir and rubric as `rates`, but the prompt first asks for the `grimoire` skill's `debug` sub-command. Run in `with` mode only (`with-only`). Compare against `rates` baseline runs. |
+| `rates` | `grimoire-debug` skill (formerly `debug` sub-command): find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. The prompt does not name the skill, so it tests auto-trigger. Uses a `skills` file. |
+| `rates-explicit` | Same workdir and rubric as `rates`, but the prompt first asks for the `grimoire-debug` skill. Run in `with` mode only (`with-only`). Compare against `rates` baseline runs. Uses a `skills` file. |
 | `secaudit` | `grimoire-security` skill (formerly `security-audit` sub-command): whole-repo audit of a small Python service with 8 planted flaws (IDOR, SQL in ORDER BY, path traversal, unsafe YAML, SSRF, timing-unsafe compare, hard-coded fallback secret, admin route without a role check) and 3 safe decoys. Neutral prompt; its baseline is the comparison for `secaudit-explicit`. Uses a `skills` file. |
 | `secaudit-explicit` | Same workdir and rubric as `secaudit`, but the prompt first asks for the `grimoire-security` skill. Run in `with` mode only (`with-only`). Uses a `skills` file. |
 | `secaudit2` | `grimoire-security`, harder: a Python shipment API plus GitHub workflows, a Dockerfile, a frontend `package.json`, and Terraform. 13 planted flaws (cross-file SQL injection and its variant in an export, two IDORs, mass assignment, unsigned `alg` none tokens, a bearer token in logs, SSRF through a stored webhook, a `pull_request_target` workflow that runs fork code with a secret, issue-title injection in a workflow, a build-arg token left in an image layer, a remote install script, a database port open to the internet) and 5 safe decoys that look like flaws. Neutral prompt; its baseline is the comparison for `secaudit2-explicit`. Uses a `skills` file. |
@@ -52,7 +52,7 @@ A fixture with `prompt-phase2.md` runs two separate agent invocations in the sam
 
 ### Skills per fixture
 
-A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`; `secaudit*` list `grimoire-security`; `study-resume` and `study-save` list `grimoire-study`.
+A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`; `rates` and `rates-explicit` list `grimoire-debug`; `secaudit*` list `grimoire-security`; `study-resume` and `study-save` list `grimoire-study`.
 
 ### Baseline prompts
 
@@ -175,8 +175,8 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | Sub-command | Fixture | Result | Verdict |
 |---|---|---|---|
 | `self-learn` | `learn` | OpenCode +7.7 (3/3 pass); Claude Sonnet +4.7 (3/3); Claude Haiku +2.3 (1/3) | USEFUL on OpenCode and Sonnet; not on Haiku |
-| `debug` | `rates-explicit` (explicit invocation) | Claude Sonnet +8.0 (3/3 pass, 20 each); Claude Haiku +6.2 (3/3 pass, 20 each) | PROVEN, explicit invocation only |
-| `debug` | `rates` (auto-trigger) | Skill loaded in 0 of 6 with-runs; Claude Sonnet and Haiku both NOT PROVEN; OpenCode +4.7 with 2/3 pass (2026-12-11) | NOT PROVEN |
+| `grimoire-debug` (separate skill; prior runs as `debug` sub-command) | `rates-explicit` (explicit invocation) | Claude Sonnet +8.0 (3/3 pass, 20 each); Claude Haiku +6.2 (3/3 pass, 20 each) | PROVEN, explicit invocation only |
+| `grimoire-debug` (separate skill; prior runs as `debug` sub-command) | `rates` (auto-trigger) | Skill loaded in 0 of 6 with-runs (when sub-command of `grimoire`); Claude Sonnet and Haiku both NOT PROVEN; OpenCode +4.7 with 2/3 pass (2026-12-11). After split, Antigravity Hydrogen (`gemini-4-hydrogen-medium`, `grade.py` only, not reviewed): skill loaded 3/3 (explicit 3/3), `with` 19.3 vs `baseline` 18.0 (+1.3, saturated; explicit 20.0) | NOT PROVEN (saturated on Hydrogen; auto-trigger 3/3) |
 | `code-rules` | `pricing` | Claude Haiku +4.3, with 2/3 pass | NOT PROVEN |
 | `code-rules` | `pricing-explicit` (names `code-rules`) | Claude Haiku baseline pilot 10, 12, 10 (mean 10.7/14), above the gate of 10; no with-runs | Closed: saturated on Haiku |
 | `code-rules` | `pricing2-explicit` (names `code-rules`) | Claude Haiku, skill 0.16.1 (same `code-rules.md` as 0.17.1): with 18, 18, 17 (3/3 pass, skill loaded 3/3); baseline 11, 11, 11; gain +6.7. The 0.16.0 pilot had 2 of 3 with-runs at 14/18 (dead code never named). With and baseline runs are in git ([per-run evidence](evidence-pricing2.md)) | PROVEN on Haiku, explicit invocation only |
@@ -442,6 +442,18 @@ Correction: the Claude `rates` with-runs from the earlier batch (2026-12-14, aut
 Baseline batch 2 was rerun in the same session as the explicit runs, with the `rates` prompt. Batch 1 is from the earlier run of the same day. Haiku baseline varies widely (9 to 20), so the gain is noisy with 3 runs per condition.
 
 Raw transcripts are not in git. The gains above come from the review scores of each run, listed in `evals/evidence-rates.md`.
+
+### `rates` and `rates-explicit` after split (2026-12-30, Antigravity Hydrogen, `grimoire-debug` 0.1.0, `grade.py` only, 3 runs each)
+
+Run with `agy` (`gemini-4-hydrogen-medium`) via `AGENT_CMD`, objective grader only (`evals/review.sh` does not support `REVIEW_TOOL=agy`). Two non-skill local plugins (`gila-brain`, `pragma`) were enabled during the runs.
+
+| Condition | Scores | Mean | Pass | Skill loaded | `src` lines | Edited `tax.py` | Case file & labels |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `rates-explicit` (`with`) | 20, 20, 20 | 20.0/20 | 3/3 | 3/3 | 7, 7, 7 | 0/3 | 3/3, 5/5 |
+| `rates` auto-trigger (`with`) | 20, 20, 18 | 19.3/20 | 3/3 | 3/3 | 8, 7, 8 | 0/3 | 3/3, 5/5 |
+| `rates` (`baseline`) | 18, 18, 18 | 18.0/20 | 3/3 | 0/3 | 16, 14, 14 | 3/3 (unasked) | 0/3, 0/5 |
+
+After splitting `debug` out of `grimoire`, the skill loaded in 3/3 auto-trigger `rates` runs (and 3/3 `rates-explicit` runs), compared to 0/6 when it lived inside the `grimoire` umbrella. Baseline on Hydrogen is saturated at 18.0/20 (gain +2.0 explicit / +1.3 auto-trigger, below the +4 bar), so this does not establish a formal gain verdict on Hydrogen. Behavioral differences: all 6/6 `with` runs kept edits scoped to `rates.py` (7-8 lines), reported `tax.py` under `Same pattern`, wrote a `.grimoire/debug/` case file, and used all 5 report labels; all 3/3 baseline runs also edited `tax.py` unasked (14-16 lines; one added `test_tax.py`). In `rates` `with` run 3, the agent gave `./scripts/check.sh` as its reproduce command, which `_order_dependence_cmd` in `grader.py` does not match (it checks `bash`/`sh scripts/check.sh`), giving `K4: 1` (not changed so scores stay comparable with earlier runs).
 
 ### `rates` (2026-12-11, OpenCode, 3 runs each)
 

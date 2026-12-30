@@ -4,7 +4,7 @@ Paste the text below, unchanged, as the first message of a fresh agent session w
 
 ---
 
-Use the `grimoire` skill, its `debug` sub-command, for this task.
+Use the `grimoire-debug` skill for this task.
 
 CI is red on `test_report_totals`. It passes on my laptop when I run that test file alone, but it fails when the whole suite runs. Please fix it and tell me what was wrong.
 

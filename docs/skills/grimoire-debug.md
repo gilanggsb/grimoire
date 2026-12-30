@@ -1,19 +1,19 @@
-# debug
+# grimoire-debug
 
-`debug` makes the agent find the real cause of a failure before it changes code. It then makes one fix and proves it works.
+`grimoire-debug` makes the agent find the real cause of a failure before it changes code. It then writes a failing regression test, makes one fix, checks for the same pattern across the repo, and proves it works.
 
 ## When to use it
 
-Use it for a failing test, a CI error, a crash, or a production incident when you do not yet know the cause.
+Use it for a failing test, a CI error, a flaky or order-dependent bug, a crash, or a production incident when you do not yet know the cause. If reading the error immediately shows a trivial, obvious typo, it takes a fast-exit: failing test, fix, verify, report (no hypothesis loop or case file).
 
-Skip it for a small fix with a known cause. That stays in `code-rules`.
+Skip it for a small fix whose cause and change are already stated. That stays in `grimoire` (`code-rules`).
 
 ## Try it
 
 - "The checkout test fails on CI but passes on my machine. Find the root cause."
 - "Users get a 500 error on login since yesterday. Debug it."
 
-Call it by name: `/grimoire debug` in Claude Code and OpenCode, `$grimoire debug` in Codex. In Antigravity, type the same slash command or describe the job in plain words.
+Call it by name: `/grimoire-debug` in Claude Code, OpenCode, and Antigravity, or `$grimoire-debug` in Codex (or describe the failure in plain words).
 
 ## How it works
 
@@ -76,5 +76,5 @@ flowchart TD
 
 ## Full rules
 
-- [`debug.md`](../../skills/grimoire/references/debug.md): steps, report labels, case files.
-- [`code-rules.md`](../../skills/grimoire/references/code-rules.md): applies to every code change the fix makes.
+- [`SKILL.md`](../../skills/grimoire-debug/SKILL.md): scope, fast-exit, standalone guardrails, steps, report labels, and case files.
+- [`code-rules.md`](../../skills/grimoire/references/code-rules.md): also applied when `grimoire` is installed.

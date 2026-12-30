@@ -293,6 +293,9 @@ def _transcript_text(path):
             continue
         if ev.get("type") == "result" and isinstance(ev.get("result"), str):
             results.append(ev["result"])
+        res = ev.get("result")
+        if ev.get("event") == "result" and isinstance(res, dict) and isinstance(res.get("response"), str):
+            results.append(res["response"])
         part = ev.get("part")
         if ev.get("type") == "text" and isinstance(part, dict) and isinstance(part.get("text"), str):
             parts.append(part["text"])

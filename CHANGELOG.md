@@ -4,6 +4,15 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.24.0 (was 0.23.0). Skill token delta: 67369 -> 62570 B (-4799 B, ~-1199 est. tokens, -7.1%): moved
+`debug` out into its own standalone skill `grimoire-debug` and tightened the `Not for` boundary in `SKILL.md`.
+
+`grimoire-debug` 0.1.0 (new standalone skill, split from `grimoire`). Skill token delta: 0 -> 6524 B (~1631 est.
+tokens, % n/a, new): self-contained `SKILL.md` (6524 B) with fast-exit for obvious typos, standalone coding guards,
+stricter regression-test and same-pattern-search gates, and hidden-cause hints (shared state, order, env drift,
+async races, boundary inputs). A debug run now loads ~1.6K tokens in one read instead of ~2.4K across
+`grimoire/SKILL.md` + `debug.md`.
+
 `grimoire` 0.23.0 (was 0.22.1). Skill token delta: 75423 -> 67369 B (-8054 B, ~-2013 est. tokens, -10.7%): moved
 `security-audit` out into its own standalone skill `grimoire-security`.
 
@@ -20,6 +29,14 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 
 ### Added
 
+- New separate skill `grimoire-debug` 0.1.0, split out of `grimoire` 0.24.0 (`debug` sub-command). Self-contained
+  `skills/grimoire-debug/SKILL.md` (6524 B, ~1631 est. tokens) with a clear non-overlapping boundary against
+  `grimoire` (`code-rules`), fast-exit for trivial/obvious typos, minimal standalone coding guards when `grimoire`
+  is not installed, stricter Reproduce (check for tests first, regression test required when a test suite exists)
+  and Same pattern (explicit repo-wide search before reporting none found) gates, plus hidden-cause hints and
+  disproved-hypothesis notes. Added `opencode/commands/grimoire-debug.md`, moved the guide to
+  `docs/skills/grimoire-debug.md`, updated `plan.md` Read first to point to `grimoire-debug`, and updated the
+  `rates` and `rates-explicit` eval fixtures (`skills` files and explicit prompt).
 - New separate skill `grimoire-security` 0.1.0, split out of `grimoire` 0.23.0 (`security-audit` sub-command). Keeps
   every scope rule, step, checklist category, severity definition, and report format in a single self-contained
   `skills/grimoire-security/SKILL.md` (8482 B, ~2120 est. tokens), cutting audit load cost from ~3.3K to ~2.1K tokens
