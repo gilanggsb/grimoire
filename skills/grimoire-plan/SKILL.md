@@ -3,7 +3,7 @@ name: grimoire-plan
 description: Plans for features and changes: size the work, compare approaches, write verifiable tasks to a saved plan file in .grimoire/plans, wait for approval, then run one task per commit. Use when the user says plan, rencana, or plan mode, asks for a new feature or work that spans several areas or sessions, wants to think a change through before coding, asks to execute, resume, or continue a saved plan, or a session finds an approved or in-progress plan in .grimoire/plans; also inside a tool's built-in plan or planning mode. Not for a small fix whose cause is known (use grimoire code-rules), unknown-cause debugging (grimoire-debug), refactoring (grimoire-refactor), UI design (grimoire-ui), or security audits (grimoire-security).
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Grimoire Plan
@@ -42,7 +42,7 @@ If the work grows mid-task, stop, say so, and step up a size.
 
 ## 3. Approaches
 
-List 2 or 3 ways to build it, one line of trade-off each, and recommend one with the reason. The user picks before you write the plan (unreachable: the rule above). If only one reasonable way exists, say so and skip this step.
+List 2 or 3 ways to build it, one line of trade-off each, and recommend one with the reason. The user picks before you write the plan (unreachable: the rule above). Ask only the open choices in that message, not for plan approval. If only one reasonable way exists, say so and skip this step.
 
 If 2 or more open decisions could still change the plan, add one line to that message, or send it alone if you skipped this step: "Want me to grill you deeper on this?" On yes, or when the user asks to be grilled, read `grimoire/references/grill.md` (without `grimoire`: up to 3 numbered questions, each with `Recommended:` and its downside, then play back the decisions). No offer when the user is unreachable or told you to decide alone.
 
@@ -56,7 +56,7 @@ Read first (MUST): each task gets one line naming the skill files to read before
 
 - Save first (MUST): write the plan file with `status: draft` and confirm it exists. A plan only in chat or in a tool's own plan file does not count. Then show its path and a short summary. No code edit before this.
 - Built-in plan mode or any read-only mode: follow these steps for the plan you show. After approval, your first write is the `.grimoire/plans` file, before any code edit.
-- Approval covers only what the user saw. Wait for approval before you implement, then set `status: approved`.
+- Approval covers only what the user saw. Ask for it only after every open choice is settled and the file is saved. A pick, an answer to a question, or "your defaults are fine" is not approval: save or update the plan, show it, and ask. Wait for approval before you implement, then set `status: approved`.
 - Large and Split: ask approval and the worktree choice in one question - approve, and work in a separate worktree or on a branch here? Unreachable: use this checkout and say so in `Assumptions`.
 - Approving the plan also approves its `Commits` line: one local commit per task on the plan's branch. Do not ask again or leave tasks uncommitted. Push and merge stay forbidden.
 - Before the first task (MUST): read `references/plan-execute.md`.

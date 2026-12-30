@@ -14,6 +14,11 @@ tokens, % n/a, new): `SKILL.md` (6700 B) holds the core rules, and four lazy ref
 `plan-template.md` 2196 B, `plan-execute.md` 4202 B, `plan-clean.md` 429 B). Writing a plan now loads ~2.3K tokens
 (`SKILL.md` + `plan-tasks.md`) instead of ~2.8K (`grimoire/SKILL.md` + `plan.md`).
 
+`grimoire-plan` 0.1.1 on top of 0.1.0. Skill token delta: 15829 -> 16090 B (+261 B, ~65 est. tokens, +1.6%): `SKILL.md`
+6700 -> 6961 B (+3.9%). Ask only the open choices before the plan is written, and ask for plan approval only after
+every choice is settled and the file is saved; a pick or "your defaults are fine" is not approval. In a Haiku pilot
+of `plan-gate`, 2 of 6 runs with 0.1.0 took "the rest of your suggestions are fine" as approval and wrote code.
+
 `grimoire-refactor` 0.1.2 (was 0.1.1). Skill token delta: 5950 -> 5929 B (-21 B, ~-5 est. tokens, -0.4%): step 4
 points to `grimoire-plan`.
 
@@ -121,8 +126,9 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   `codex exec resume --last`, or `AGENT_CMD_TURN2`), and `review.sh` lists the turn 2 transcript. An Opus pilot of the
   one-turn version: no code in 6/6 with-skill runs, 3/3 baselines built code; no run saved a plan before the pick.
   Scored K1-K5 out of 10 (no code before approval, plan saved, asks for approval, verifiable tasks, approaches),
-  pass 8, gain bar 3; whether `grimoire-plan` loaded is reported for auto-trigger. The two-turn version is not run
-  yet.
+  pass 8, gain bar 3; whether `grimoire-plan` loaded is reported for auto-trigger. K3 also counts an approval request
+  without a question mark ("reply 'approve' to start"). Haiku pilot of the two-turn version (skill 0.1.0, cloud
+  session, not `make bench`): with 8.0 (2/3 pass), base 1.0 (0/3).
 
 ### Removed
 

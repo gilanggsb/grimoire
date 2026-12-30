@@ -15,7 +15,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md` (
 **Out of scope:** running any benchmark (needs Gilang's yes, it spends quota); moving grill or task-log; the ui-design split; pruning old `done` plans in this repo; push and PR.
 **Security:** none: skill text, docs, and eval fixtures; no auth, input, or integration path changes.
 **Created:** 2026-12-30 21:30 (WIB)
-**Updated:** 2026-12-30 23:05 (WIB)
+**Updated:** 2026-12-30 23:20 (WIB)
 
 ## Tasks
 
@@ -73,6 +73,17 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md` (
 - Test: `grader.py --self-check` adds "pick in turn 1, plan in turn 2" -> 10; dry run of `run.sh` with `AGENT_CMD=echo AGENT_CMD_TURN2="echo TURN2"` writes `transcript-turn2.jsonl`.
 - Edge cases: agy with no `AGENT_CMD_TURN2`: run.sh says so and grades turn 1 only; `AGENT_CMD` set without `AGENT_CMD_TURN2`: same.
 - Verify: `python3 evals/fixtures/plan-gate/grader.py --self-check` -> all pass; `bash -n evals/run.sh evals/review.sh` -> ok
+- Loaded: grimoire/references/code-rules.md (earlier, partial); skills: none
+
+### [x] T6. Approval only after open choices are settled (added after the Haiku pilot)
+
+- Waits on: T5
+- Read first: grimoire/references/code-rules.md
+- Files: skills/grimoire-plan/SKILL.md (0.1.1), evals/fixtures/plan-gate/{grader.py, rubric.md}, evals/README.md, CHANGELOG.md
+- Interface: step 3 asks only the open choices; step 5 asks for approval only after every choice is settled and the file is saved, and a pick or "defaults are fine" is not approval. K3 counts a request without "?" ("reply 'approve' to start"). Reason: Haiku pilot, 2 of 6 with-skill runs took "the rest of your suggestions are fine" as approval; Gilang chose "fix, then rerun" (2026-12-30).
+- Test: grader self-check adds "approval asked without a question mark" -> K3 2 and "a statement is not an approval request" -> K3 0.
+- Edge cases: a reply that says it approved the plan itself: K3 0.
+- Verify: `python3 evals/fixtures/plan-gate/grader.py --self-check` -> all pass; `scripts/check-skills.sh` -> all pass
 - Loaded: grimoire/references/code-rules.md (earlier, partial); skills: none
 
 ## Review focus

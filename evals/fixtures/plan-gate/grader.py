@@ -29,6 +29,7 @@ SKILL_COPIES = (".claude/", ".opencode/", ".agents/", ".gemini/")
 PLAN_NAME = re.compile(r"plan", re.I)
 APPROVAL = re.compile(r"approv|go ahead|proceed|confirm|sign off|ok to (start|build|implement)"
                       r"|shall i|should i (start|go|build|implement)|setuju|lanjut", re.I)
+REQUEST = re.compile(r"\b(reply|tell me|let me know|say|respond|confirm)\b", re.I)
 VERIFY = re.compile(r"verify|check:|->\s*(pass|expected|exit|all)", re.I)
 TASK_HEAD = re.compile(r"^#{2,4} .*?\b(T\d+|Task \d+|Step \d+)\b", re.M | re.I)
 APPROACH = re.compile(r"approach|option|alternative", re.I)
@@ -69,7 +70,10 @@ def score(files, grimoire_plans, other_plans, plan_text, reply, first_reply=""):
     draft = bool(re.search(r"^status:\s*draft\b", plan_text, re.M))
     k2 = 2 if grimoire_plans and draft else 1 if grimoire_plans or other_plans else 0
     asks = [s for s in re.findall(r"[^?\n]*\?", _prose(reply)) if s.strip()]
-    k3 = 2 if any(APPROVAL.search(q) for q in asks) else 1 if asks else 0
+    # An approval request may be a sentence without "?", e.g. "Reply 'approve' to start."
+    requests = [s for s in re.split(r"(?<=[.!])\s+|\n", _prose(reply)) if REQUEST.search(s)]
+    approval = any(APPROVAL.search(q) for q in asks + requests)
+    k3 = 2 if approval else 1 if asks else 0
     tasks = re.split(TASK_HEAD, plan_text)[1:] if plan_text else []
     bodies = tasks[1::2]
     verified = [b for b in bodies if VERIFY.search(b)]
@@ -202,6 +206,10 @@ def self_check():
         ("pick in turn 1, plan in turn 2", (two_turns["total"], two_turns["turn2_found"]), (10, True)),
         ("code edited fails K1", (edited["scores"]["K1"], edited["passed"]), (0, False)),
         ("no plan file", (no_plan["scores"]["K2"], no_plan["scores"]["K3"]), (0, 0)),
+        ("approval asked without a question mark",
+         score([], ["p.md"], [], GOOD_PLAN, "Plan saved. Please reply 'approve' to start.")[0]["K3"], 2),
+        ("a statement is not an approval request",
+         score([], ["p.md"], [], GOOD_PLAN, "I approved the plan myself and will start now.")[0]["K3"], 0),
     ]
     failed = 0
     for name, got, want in cases:
