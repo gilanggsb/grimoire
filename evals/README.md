@@ -186,7 +186,8 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
-| `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2-explicit` (names `grimoire-ui`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
+| `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2-explicit` (names `grimoire-ui`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2). After split, Antigravity Hydrogen (`gemini-4-hydrogen-medium`, `grade.py` only, 3 runs each): explicit 18.7 (3/3 pass), auto-trigger 18.7 (3/3 pass), baseline 12.0 (2/3 pass; 17.0 excluding run 1 format-split quirk); skill loaded 6/6, `line_only` 0/6 | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs; Hydrogen auto-trigger 3/3 |
+| `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) user flow | `ux-flow-explicit`, `ux-flow` | Claude Opus 5.5 (separate agents/reviewers, not `make bench`): explicit 20.0 vs baseline 15.0 (+5.0). After split, Antigravity Hydrogen (`gemini-4-hydrogen-medium`, `grade.py` only, 3 runs each): explicit 18.0 (3/3 pass, +7.0), auto-trigger 17.3 (3/3 pass, +6.3), baseline 11.0 (0/3 pass); skill loaded 6/6 | PROVEN on Opus (explicit) and Hydrogen (`grade.py` only, explicit & auto-trigger) |
 | `grimoire-security` (separate skill; prior runs as `security-audit` sub-command) | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
 | `grimoire-security` (separate skill; prior runs as `security-audit` sub-command) | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
 | `grimoire-security` (separate skill; prior runs as `security-audit` sub-command) | `secaudit3-explicit` vs `secaudit3` baseline | Claude Sonnet (grader 94707a1): with 27, 28, 28 (3/3 pass); baseline 23, 25, 26 (2/3 pass); gain +3.0. Claude Haiku (grader c5578bc): with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | PASSES with-only (6/6 with-runs pass); gain below +4, NOT PROVEN |
@@ -358,18 +359,20 @@ The Haiku 5-run baseline includes run 2 at 4 strict, because its REVIEW.md cites
 
 The grader fixes used for these runs are described under Limits. Earlier `ui-audit2` results are not comparable.
 
-### `ui-audit2` and `ux-flow` after split (2026-12-30, Antigravity Hydrogen, `grimoire-ui` 0.1.0, `grade.py` only, 1 run each)
+### `ui-audit2` and `ux-flow` after split (2026-12-30, Antigravity Hydrogen, `grimoire-ui` 0.1.0, `grade.py` only, 3 runs each)
 
-Smoke check with `agy` (`gemini-4-hydrogen-medium`) via `AGENT_CMD`, objective grader only (`evals/review.sh` does not support `REVIEW_TOOL=agy`). Two non-skill local plugins (`gila-brain`, `pragma`) were enabled during the runs.
+Full 3 vs 3 batch with `agy` (`gemini-4-hydrogen-medium`) via `AGENT_CMD`, objective grader only (`evals/review.sh` does not support `REVIEW_TOOL=agy`). Two non-skill local plugins (`gila-brain`, `pragma`) were enabled during the runs.
 
-| Fixture | Mode | Score | Loaded files | Notes |
-|---|---|---:|---|---|
-| `ui-audit2-explicit` | `with` | 18/20 PASS | `SKILL.md`, `references/review.md`, `references/rules.md` | 8/8 planted, `evidence_ratio: 1.0`, `line_only: []` (0 diff-line errors); flagged `D-FOCUS` and `D-MODAL` |
-| `ui-audit2` (auto-trigger) | `with` | 19/20 PASS | `SKILL.md`, `references/review.md`, `references/rules.md` | 8/8 planted, `evidence_ratio: 1.0`, `line_only: []`; flagged `D-MODAL` |
-| `ux-flow-explicit` | `with` | 17/20 PASS | `SKILL.md`, `references/flow.md` | 10/10 code refs, 7/7 traps, 9 acceptance criteria; 3 dead ends / 1 bad branch |
-| `ux-flow` (auto-trigger) | `with` | 19/20 PASS | `SKILL.md`, `references/flow.md` | 10/10 code refs, 7/7 traps, 8 acceptance criteria, 0 bad branches; 1 dead end |
+| Fixture | Condition | Scores | Mean | Pass | Loaded files (lazy) | Key details |
+|---|---|---|---:|---:|---|---|
+| `ux-flow` | `ux-flow-explicit` (`with`) | 17, 20, 17 | 18.0/20 | 3/3 | 3/3: `SKILL.md`, `references/flow.md` | 10/10 code refs, 8-9 AC, `T3` 3/3 (+7.0 vs baseline) |
+| `ux-flow` | `ux-flow` auto-trigger (`with`) | 19, 17, 16 | 17.3/20 | 3/3 | 3/3: `SKILL.md`, `references/flow.md` | 10/10 code refs, 8-9 AC, `T3` 3/3 (+6.3 vs baseline) |
+| `ux-flow` | `ux-flow` (`baseline`) | 11, 10, 12 | 11.0/20 | 0/3 | 0/3 | 2/3 no Mermaid, 0 AC 3/3, `T3` 0/3, 8-9/10 code refs |
+| `ui-audit2` | `ui-audit2-explicit` (`with`) | 18, 19, 19 | 18.7/20 | 3/3 | 3/3: `SKILL.md`, `review.md`, `rules.md` | 8/8 planted 3/3, `line_only: []` 3/3, `D-FOCUS` 1/3, `D-DISABLED` 0/3, `D-MODAL` 3/3* |
+| `ui-audit2` | `ui-audit2` auto-trigger (`with`) | 19, 18, 19 | 18.7/20 | 3/3 | 3/3: `SKILL.md`, `review.md`, `rules.md` | 8/8 planted 3/3, `line_only: []` 3/3, `D-FOCUS` 1/3, `D-DISABLED` 1/3, `D-MODAL` 3/3* |
+| `ui-audit2` | `ui-audit2` (`baseline`) | 2†, 18, 16 | 12.0/20 (†17.0) | 2/3 | 0/3 | †run 1 scored 0/8 due to bullet splitting; run 3 had 1 `line_only` (`P-MOBILE-TYPE`); `D-FOCUS` 2/2, `D-DISABLED` 2/2, `D-MODAL` 2/2 |
 
-All 4/4 runs (including both neutral auto-trigger prompts) loaded `grimoire-ui/SKILL.md` and only the references needed for that mode. Both `D-MODAL` flags in `ui-audit2` reported a genuine keyboard-focus defect on `src/ParcelBoard.tsx:31` (missing initial focus, focus trap, `Escape` close, and focus restoration on a `role="dialog"` `aria-modal="true"` element), which `grader.py` counts as a decoy hit because it matches `modal`/`dialog` on that line. Baseline and 3-run batches were not run on Hydrogen.
+All 12/12 `with` runs (including all 6/6 neutral auto-trigger prompts) loaded `grimoire-ui/SKILL.md` and only the references needed for that mode. On `ux-flow`, `grimoire-ui` clears the +4 gain bar on both explicit (+7.0) and auto-trigger (+6.3) runs. On `ui-audit2`, baseline run 1 wrote `REVIEW.md` (6,921 B) with `### 1. path:line` headings followed by `- **Problem**:` bullets; `grader.py` splits blocks on every `- `, separating the citation from keywords (raw gain +6.7; excluding run 1, +1.7 vs 17.0). `*` All `D-MODAL` flags in `with` runs reported a genuine keyboard-focus defect on `src/ParcelBoard.tsx:31` (missing initial focus, focus trap, `Escape` close, and focus restoration on a `role="dialog"` `aria-modal="true"` element), which `grader.py` counts as a decoy hit because it matches `modal`/`dialog` on that line.
 
 ### `ui-audit` and `ui-audit2` (2026-12-13, OpenCode and Claude Haiku, OpenCode reviewer, 3 runs each)
 
