@@ -1,9 +1,9 @@
 ---
 name: grimoire
-description: Feature planning, "grill me" interviews, coding rules, UI design rules, root-cause debugging, and task tracking. Use when the user says plan or "grill me", asks for a new feature, wants to think a change through or save a plan before coding, or executes a saved plan (plan); when writing, changing, or reviewing code, fixing a bug, reviewing a diff, or writing acceptance criteria (code-rules); when building or styling screens, pages, components, CSS, or mobile views, designing user flows or navigation, reviewing UI diffs, or editing DESIGN.md (ui-design); when debugging a failing test, CI error, crash, or incident, or finding a bug's root cause (debug); when asked to keep a progress file, track progress, resume or continue earlier work, or hand off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when editing .grimoire settings or running grimoire init (init). Not for explaining code, general questions, or non-code writing.
+description: Feature planning, "grill me" interviews, coding rules, UI design rules, and task tracking. Use when the user says plan or "grill me", asks for a new feature, wants to think a change through or save a plan before coding, or executes a saved plan (plan); when writing, changing, or reviewing code, applying a known small fix, reviewing a diff, or writing acceptance criteria (code-rules); when building or styling screens, pages, components, CSS, or mobile views, designing user flows or navigation, reviewing UI diffs, or editing DESIGN.md (ui-design); when asked to keep a progress file, track progress, resume or continue earlier work, or hand off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when editing .grimoire settings or running grimoire init (init). Not for unknown-cause debugging (use grimoire-debug), refactoring (grimoire-refactor), security audits (grimoire-security), explaining code, or non-code writing.
 license: MIT
 metadata:
-  version: "0.23.0"
+  version: "0.24.0"
 ---
 
 # Grimoire
@@ -15,7 +15,6 @@ Project and user instructions override this skill.
 | Command | What it does |
 |---|---|
 | `code-rules` | Rules for planning, writing, and reviewing code. |
-| `debug` | Find a failure's root cause, make one verified fix, and keep bug cases in `.grimoire/debug/`. |
 | `ui-design` | Set the UI style in DESIGN.md, build UI by shared rules, and review UI diffs. |
 | `plan` | Size the work, pick an approach, and write verifiable tasks; execute a saved plan. |
 | `task-log` | Track multi-step work in .grimoire/progress.md for resume and hand-off. |
@@ -29,8 +28,7 @@ Project and user instructions override this skill.
 - When the user invokes grimoire <sub-command>: run that sub-command.
 - Explicit-only: `clean` runs only when the user invokes it explicitly.
 - No explicit call: pick by task.
-  - Coding work: `code-rules`.
-  - A failure whose cause is unknown (failing test, error, crash, incident): `debug`. A small fix with a known cause stays in `code-rules`.
+  - Coding work or a small fix whose cause is known: `code-rules`. For failures with an unknown cause, use `grimoire-debug` if installed.
   - Work that spans sessions or areas, has a design choice, or needs approval: `plan` first, then `code-rules`. Smaller multi-step work stays in `code-rules` (Planner role). A Large, Split, or explicitly called plan is a file: save it and get approval before the first code edit.
   - Multi-step task, resume in a new session, or hand-off to another agent: `task-log`.
   - Building, styling, or reviewing UI: `ui-design` and `code-rules`.
@@ -45,7 +43,6 @@ Load a file only at its step.
 - Read `references/code-rules.md` when you run `code-rules`, before the first code edit.
 - Read `references/code-rules-edge-cases.md` when you plan a task and set edge cases.
 - Read `references/code-rules-review-checklist.md` when you review a diff.
-- Read `references/debug.md` when you run `debug`.
 - Read `references/ui-design.md` when you run `ui-design`, before the first UI edit.
 - Read `references/ui-design-rules.md` when you build or review UI.
 - Read `references/ui-design-review.md` when you review a UI diff.

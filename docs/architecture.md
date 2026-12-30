@@ -4,7 +4,7 @@
 
 A skill is a folder of plain text files that tells an AI agent how to do one kind of job. The agent first sees only a short description. It reads the full rules only when your request matches that description.
 
-Grimoire is one skill, `grimoire`, with eight sub-commands, plus three separate skills, `grimoire-refactor`, `grimoire-security`, and `grimoire-study`. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
+Grimoire is one skill, `grimoire`, with seven sub-commands, plus four separate skills, `grimoire-debug`, `grimoire-refactor`, `grimoire-security`, and `grimoire-study`. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
 
 ## The two-tier router
 
@@ -36,7 +36,6 @@ flowchart TD
 | Sub-command | Main file | Extra files, and the step that loads them |
 |---|---|---|
 | `code-rules` | `code-rules.md` | `code-rules-edge-cases.md` when you plan a task; `code-rules-review-checklist.md` when you review a diff |
-| `debug` | `debug.md` | none |
 | `plan` | `plan.md` | `plan-template.md` when it writes a plan file; `plan-execute.md` when it runs a saved plan; `grill.md` in grill mode |
 | `task-log` | `task-log.md` | `task-log-template.md` when it writes the log; `task-log-maintenance.md` to create, locate, resolve a conflict, or prune |
 | `self-learn` | `self-learn.md` | `self-learn-template.md` to draft or edit an entry; `self-learn-maintenance.md` for stats, list, forget, and review |
@@ -58,6 +57,7 @@ These numbers are rounded. A token is about 4 bytes of text.
 | UI build | `SKILL.md` + `ui-design.md` + `ui-design-rules.md` | 2.6K tokens |
 | UI build with a user flow | `SKILL.md` + `ui-design.md` + `ui-design-rules.md` + `ui-design-flow.md` | 4.0K tokens |
 | UI review | `SKILL.md` + `ui-design-review.md` + `ui-design-rules.md` | 2.6K tokens |
+| Root-cause debug (`grimoire-debug`) | `SKILL.md` | 1.6K tokens |
 | Security audit (`grimoire-security`) | `SKILL.md` | 2.1K tokens |
 | Study, first session (`grimoire-study`) | `SKILL.md` + `setup.md` + `sources.md` + `tutor-loop.md` | 2.2K tokens |
 | Study, later session (`grimoire-study`) | `SKILL.md` + `review.md` + `tutor-loop.md` | 1.8K tokens |
