@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.21.0 -> 0.22.0. Skill token delta: 69958 -> 61904 B (-8054 B, ~-2013 est. tokens, -11.5%): moved
+`grimoire` 0.22.0 (was 0.21.0). Skill token delta: 69958 -> 61904 B (-8054 B, ~-2013 est. tokens, -11.5%): moved
 `security-audit` out into its own standalone skill `grimoire-security`.
 
 `grimoire-security` 0.1.0 (new standalone skill, split from `grimoire`). Skill token delta: 0 -> 8482 B (~2120 est.
@@ -31,8 +31,7 @@ description (~150 tokens) is in every conversation. It does not change `grimoire
 
 ### Added
 
-- New separate skill `grimoire-security` 0.1.0, split out of `grimoire`'s `security-audit` sub-command (`grimoire`
-  0.22.0). Keeps every scope rule, step, checklist category, severity definition, and report format in a single
+- New separate skill `grimoire-security` 0.1.0, split out of `grimoire` 0.22.0 (`security-audit` sub-command). Keeps every scope rule, step, checklist category, severity definition, and report format in a single
   self-contained `skills/grimoire-security/SKILL.md` (8482 B, ~2120 est. tokens), cutting audit load cost from ~3.3K
   to ~2.1K tokens and giving security audits a dedicated skill description and slash command
   (`opencode/commands/grimoire-security.md`). Updated `code-rules-review-checklist.md` to offer `grimoire-security`,
