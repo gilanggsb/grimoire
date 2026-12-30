@@ -42,7 +42,7 @@ Then install it:
 curl -fsSL https://raw.githubusercontent.com/gilanggsb/grimoire/development/install.sh | bash
 ```
 
-This installs the latest release tag (`v0.1.0`). It is older than `development`. To get the newest skills, add `-s -- --ref development` after `bash`.
+This installs the latest release tag (`v0.2.0`). `development` may have newer changes. To get them, add `-s -- --ref development` after `bash`.
 
 For other ways to install, and to uninstall, see [docs/installation.md](docs/installation.md).
 
@@ -85,7 +85,7 @@ Each row links to a short guide with a flow chart.
 | [`plan`](docs/skills/plan.md) | Sizes the work, asks you questions, and writes a plan with checks that you approve. |
 | [`code-rules`](docs/skills/code-rules.md) | Keeps edits small, and makes the agent show proof that it works. |
 | [`debug`](docs/skills/debug.md) | Finds the real cause of a bug before it fixes anything. |
-| [`ui-design`](docs/skills/ui-design.md) | Builds and reviews screens using a `DESIGN.md` file. |
+| [`ui-design`](docs/skills/ui-design.md) | Builds and reviews screens and user flows using a `DESIGN.md` file. |
 | [`task-log`](docs/skills/task-log.md) | Keeps short notes, so a new session can pick up long work. |
 | [`self-learn`](docs/skills/self-learn.md) | Saves your corrections as project lessons, and uses them later. |
 | [`init`](docs/skills/init.md) | Creates the settings file for your project. |
@@ -101,7 +101,7 @@ Each row links to a short guide with a flow chart.
 
 ## Does it work?
 
-So far, five sub-commands have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. `debug` has one on Claude Sonnet and Haiku, but only when you call it by name: in the test, a prompt that did not name it never loaded the skill. The `ui-design` review has one on Claude Sonnet, also only when you call it by name; on Haiku the margin is thin. `task-log` has one on Claude Sonnet when you call it by name: a new session finished the work as asked in 3 of 3 runs, and 0 of 3 without it. `code-rules` has one on Claude Haiku when you call it by name: every run with it passed and named unused code instead of deleting it (+6.7). `plan` has no proven gain yet. The separate `grimoire-security` skill (formerly the `security-audit` sub-command) passes when you call it by name: every run with it passed on a large repo, on Claude Sonnet and Haiku, but its gain over runs without it (about +3) is below our bar. The separate `grimoire-refactor` skill has a gain on Claude Haiku in one test: every run with it passed, and it started on its own. The separate `grimoire-study` skill has only a pilot so far: +3.7 on one of two fixtures, just under the bar of 4, on Claude Opus 5.5 outside `make bench`. "Not proven" means a result did not meet our bar, not that the skill causes harm.
+So far, five sub-commands have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. `debug` has one on Claude Sonnet and Haiku, but only when you call it by name: in the test, a prompt that did not name it never loaded the skill. The `ui-design` review has one on Claude Sonnet, also only when you call it by name; on Haiku the margin is thin. Its user flow step has one on Claude Opus 5.5 when you call it by name (+5.0), from separate agents and reviewers rather than `make bench`. `task-log` has one on Claude Sonnet when you call it by name: a new session finished the work as asked in 3 of 3 runs, and 0 of 3 without it. `code-rules` has one on Claude Haiku when you call it by name: every run with it passed and named unused code instead of deleting it (+6.7). `plan` has no proven gain yet. The separate `grimoire-security` skill (formerly the `security-audit` sub-command) passes when you call it by name: every run with it passed on a large repo, on Claude Sonnet and Haiku, but its gain over runs without it (about +3) is below our bar. The separate `grimoire-refactor` skill has a gain on Claude Haiku in one test: every run with it passed, and it started on its own. The separate `grimoire-study` skill has only a pilot so far: +3.7 on one of two fixtures, just under the bar of 4, on Claude Opus 5.5 outside `make bench`. "Not proven" means a result did not meet our bar, not that the skill causes harm.
 
 Our bar: all three runs with Grimoire pass, and the average score is at least 4 points higher than without it. The full table is in [evals/README.md](evals/README.md#current-status).
 

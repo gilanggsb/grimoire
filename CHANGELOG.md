@@ -4,12 +4,80 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire` 0.22.0 (was 0.21.0). Skill token delta: 69958 -> 61904 B (-8054 B, ~-2013 est. tokens, -11.5%): moved
+`grimoire` 0.23.0 (was 0.22.1). Skill token delta: 75423 -> 67369 B (-8054 B, ~-2013 est. tokens, -10.7%): moved
 `security-audit` out into its own standalone skill `grimoire-security`.
 
 `grimoire-security` 0.1.0 (new standalone skill, split from `grimoire`). Skill token delta: 0 -> 8482 B (~2120 est.
 tokens, % n/a, new): self-contained `SKILL.md` (8482 B) with the same scope, steps, checklist, severity, and report
 rules. An audit now loads ~2.1K tokens in one read instead of ~3.3K across `grimoire/SKILL.md` + `security-audit.md`.
+
+`grimoire` 0.22.1 (was 0.21.0 on `development`). Skill token delta: 69958 -> 75423 B (+5465 B, ~1366 est. tokens,
++7.8%). Existing files grow by 397 B (+0.6%): `SKILL.md` 5170 -> 5313 B (+143 B, +2.8%), `ui-design.md` 2152 -> 2299 B
+(+147 B, +6.8%), `plan.md` 7149 -> 7209 B (+60 B, +0.8%), `grill.md` 3076 -> 3123 B (+47 B, +1.5%). The new
+`ui-design-flow.md` is 5068 B and loads only for UI work that spans 2 or more screens or steps, or a flow request:
+a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on top of 0.22.0: `ui-design-flow.md`
+4983 -> 5068 B (+85 B, ~21 est. tokens, +0.1%).
+
+### Added
+
+- New separate skill `grimoire-security` 0.1.0, split out of `grimoire` 0.23.0 (`security-audit` sub-command). Keeps
+  every scope rule, step, checklist category, severity definition, and report format in a single self-contained
+  `skills/grimoire-security/SKILL.md` (8482 B, ~2120 est. tokens), cutting audit load cost from ~3.3K to ~2.1K tokens
+  and giving security audits a dedicated skill description and slash command (`opencode/commands/grimoire-security.md`).
+  Updated `code-rules-review-checklist.md` to offer `grimoire-security`, moved the guide to
+  `docs/skills/grimoire-security.md`, and updated the `secaudit*` eval fixtures (`skills` files and explicit prompts).
+- `grimoire` 0.22.0: `ui-design` user flows. New `references/ui-design-flow.md`, used in build mode when the work
+  adds or changes 2 or more screens, steps, or routes, or the user asks for a user flow, screen flow, journey,
+  sitemap, or navigation, and in review mode when a diff adds or removes one. It reads the current routes, guards,
+  and links first, tags claims by source, and writes the flow in the plan (or the reply, or the file the user names):
+  a Mermaid chart with labeled edges, a screen table, variations that change the path, and open questions. Checks
+  before the first UI edit: no dead end or unreachable node, labeled decision exits, back or cancel on every
+  non-root screen, a failure path that recovers in place for every async step, and at most 7 happy-path steps.
+  Coverage: navigation and IA with a URL per step, roles and sign-in mid-flow, flow accessibility (focus, step
+  announcements, time limits, no repeated entry, accessible sign-in), interruptions and slow or offline networks,
+  words at decision points and no dark patterns, analytics without personal data, state machines, and links that
+  open from email or push. Important edges become acceptance criteria; a mockup links its screens along the flow.
+  Ideas adapted, in new words, from Owl-Listener/designer-skills (MIT), ghaida/intent `journey` (CC0), and
+  rafael-fu2025/ux-journey (MIT). `plan` Read first names the file for tasks with 2 or more screens or steps, and
+  the grill asks about entry points, roles, and where the flow ends. The skill description now names user flows and
+  navigation; it drops "UI changes" and "production" to stay at 1020 of 1024 characters.
+- `grimoire` 0.22.1: the 80-line limit in `ui-design-flow.md` now covers only the chart, screen table, and
+  variations; coverage and acceptance criteria add one line per item. In the first pilot all 3 runs with the skill
+  went past 80 lines because the whole document counted.
+- `ux-flow` and `ux-flow-explicit` eval fixtures: design a team-invite flow for a small React app with hidden traps
+  (login guard that drops the return path, sign-up that sends everyone to `/projects` after `/verify`, a mobile
+  linking config with no invite path, no invite route, a 5-seat limit, five accept errors, an analytics rule
+  against personal data). The grader parses every Mermaid chart (dead ends, unreachable nodes, labeled branches)
+  and checks code references, acceptance criteria, assumptions, and 7 traps. Max 20, pass 16, gain bar 4. Pilot
+  on Claude Opus 5.5 through separate agents, not `make bench` and not reviewed (2026-12-26): `ux-flow-explicit`
+  20, 20, 20 against `ux-flow` baseline 11, 13, 13 (+7.7). Two baseline runs drew no Mermaid chart (F1-F3, 5
+  points each); without the chart criteria the gain is +3.3 of 15. An earlier, easier version gave +2.3.
+
+### Fixed
+
+- `ux-flow` grader: T3 (double submit) now also matches "double send" or "double press", "second press", and "disabled while
+  or until the request ends"; reviewers had raised T3 by hand in two baseline runs. Reviewed `ux-flow` result recorded in
+  `evals/README.md` and the `ui-design` guide (2026-12-28, Claude Opus 5.5, separate agents and reviewers, not
+  `make bench`): with the skill 20, 20, 20; baseline 16, 13, 16; +5.0. No skill content changed.
+- `scripts/test-hooks.sh`: the "delta over limit" test added a fixed 7500 B to one reference, which no longer
+  passed the 10% limit once `grimoire` grew past 75000 B. It now sizes the growth from the skill total and splits it
+  over the two smallest references, so each stays under the 8000 B cap.
+- `evals/run.sh`: replaced Bash 4+ `mapfile` with a Bash 3.2-compatible `while IFS= read -r` loop so fixtures with
+  a `skills` file run on macOS `/bin/bash`.
+
+## [0.2.0] - 2026-12-24
+
+Second release. `grimoire` 0.12.1 -> 0.21.0, now nine sub-commands (new: `ui-design`, `security-audit`; new grill
+mode for `plan` and `ui-design`), plus two new separate skills: `grimoire-refactor` 0.1.1 and `grimoire-study` 0.1.4.
+Benchmark status (see `evals/README.md`). Proven: `debug` when called by name (Claude Sonnet +8.0, Haiku +6.2),
+`code-rules` when called by name (Haiku +6.7), `task-log` when called by name (Sonnet +11.7), the `ui-design` review
+when called by name (Sonnet +6.0; Haiku a thin margin on 5 runs), `grimoire-refactor` (Haiku +4.7, one batch, not
+reviewed), and `self-learn` as in 0.1.0. Not proven: `security-audit` and its AI checks (with-runs pass, gain below
++4), the supply-chain and agent guards (0.20.0, no benchmark), `plan` Read first and `Loaded` (0.21.0,
+`lifecycle-reads` not run), `grimoire-study` (pilot only: `study-save` +3.7, `study-resume` -0.3), the `ui-design`
+mockup and grill mode (smoke checks only), `plan` itself, and auto-trigger (`debug` loaded in 0 of 6 `rates` runs).
+Size vs the previous `main`: `grimoire` 40576 -> 69958 B (+29382 B, ~7345 est. tokens, +72.4%); new
+`grimoire-refactor` 5950 B and `grimoire-study` 12564 B. The entries below are the full history since 0.1.0.
 
 `grimoire` 0.14.2 -> 0.21.0. Skill token delta: 54702 -> 69958 B (+15256 B, ~3814 est. tokens, +27.9%). The
 `code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, the
@@ -31,12 +99,6 @@ description (~150 tokens) is in every conversation. It does not change `grimoire
 
 ### Added
 
-- New separate skill `grimoire-security` 0.1.0, split out of `grimoire` 0.22.0 (`security-audit` sub-command). Keeps every scope rule, step, checklist category, severity definition, and report format in a single
-  self-contained `skills/grimoire-security/SKILL.md` (8482 B, ~2120 est. tokens), cutting audit load cost from ~3.3K
-  to ~2.1K tokens and giving security audits a dedicated skill description and slash command
-  (`opencode/commands/grimoire-security.md`). Updated `code-rules-review-checklist.md` to offer `grimoire-security`,
-  moved the guide to `docs/skills/grimoire-security.md`, and updated the `secaudit*` eval fixtures (`skills` files and
-  explicit prompts).
 - `grimoire` 0.21.0: plan tasks name the grimoire files to read and record what was loaded, so an agent that runs
   a plan (same session, another session, or another tool) no longer skips parts such as `code-rules` unseen. `plan`
   step 4: each task gets a `Read first` line with paths from the grimoire skill root, picked by what the task does
