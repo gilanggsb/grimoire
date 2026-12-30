@@ -3,7 +3,7 @@ name: grimoire-refactor
 description: Behavior-preserving refactoring and simplification of existing code. It maps current behavior, locks it with tests, changes one step at a time with every existing test unchanged, and proves nothing moved. Use when the user asks to refactor, simplify, clean up, tidy, untangle, or reduce nesting or complexity in working code, remove duplication or dead code, extract or rename functions, or make code easier to read without changing what it does. Not for new features, bug fixes, performance tuning, or reformatting a whole repo; use the grimoire skill (code-rules, debug, plan) for those.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Grimoire Refactor
@@ -15,7 +15,7 @@ Project and user instructions override this skill.
 1. Target: the code the user named. If none is named, the code changed on the current branch or diff. Ask only if neither exists.
 2. Code outside the target stays as is, even when it is messy. List it under "Not touched".
 3. Refactor only. No feature, fix, or behavior change in the same diff. A bug you find keeps its behavior; report it. Fix it only if the user asks, as a separate step with its own test.
-4. More than 3 files, an exported name, a public API, or a data format: write a plan first (phases, a check per phase, rollback; the `plan` sub-command of `grimoire` if installed) and wait for approval.
+4. More than 3 files, an exported name, a public API, or a data format: write a plan first (phases, a check per phase, rollback; `grimoire-plan` if installed) and wait for approval.
 
 ## Steps
 

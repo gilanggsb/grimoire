@@ -181,9 +181,16 @@ EOF
   fi
 
   # The reverse: every reference SKILL.md names must exist, or the route is dead.
-  for ref_name in $(grep -oE 'references/[A-Za-z0-9._-]+\.md' "$skill_file" | sort -u); do
+  # A path with a skill folder in front (grimoire/references/x.md) names another
+  # skill's file and must exist there.
+  for ref_name in $(grep -oE '(^|[^A-Za-z0-9._/-])references/[A-Za-z0-9._-]+\.md' "$skill_file" | grep -oE 'references/.*' | sort -u); do
     if [ ! -f "$skill_path/$ref_name" ]; then
       fail "$skill" "SKILL.md names $ref_name, but the file does not exist"
+    fi
+  done
+  for ref_name in $(grep -oE '[a-z0-9-]+/references/[A-Za-z0-9._-]+\.md' "$skill_file" | sort -u); do
+    if [ ! -f "$skills_dir/$ref_name" ]; then
+      fail "$skill" "SKILL.md names $ref_name, but no skill has that file"
     fi
   done
 done
@@ -272,7 +279,6 @@ if [ -f "$gr_dir/SKILL.md" ]; then
   for sub in $subcmds; do
     ref="references/$sub.md"
     [ "$sub" = "init" ] && ref="references/settings.md"
-    [ "$sub" = "clean" ] && ref="references/plan.md"
     if [ ! -f "$gr_dir/$ref" ]; then
       fail "grimoire" "sub-command $sub has no $ref"
     fi

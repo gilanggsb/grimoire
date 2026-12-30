@@ -4,6 +4,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.26.0 (was 0.25.0). Skill token delta: 46508 -> 32587 B (-13921 B, ~-3480 est. tokens, -29.9%): moved
+`plan` and `clean` out into the standalone skill `grimoire-plan`; description 891 -> 698 chars. Existing files that
+stay grow by 106 B: `code-rules.md` 6587 -> 6669 B (+82 B, +1.2%), `task-log.md` 3687 -> 3701 B (+14 B, +0.4%),
+`code-rules-edge-cases.md` 920 -> 930 B (+10 B, +1.1%); `SKILL.md` 4165 -> 3452 B.
+
+`grimoire-plan` 0.1.0 (new standalone skill, split from `grimoire`). Skill token delta: 0 -> 15829 B (~3957 est.
+tokens, % n/a, new): `SKILL.md` (6700 B) holds the core rules, and four lazy references (`plan-tasks.md` 2302 B,
+`plan-template.md` 2196 B, `plan-execute.md` 4202 B, `plan-clean.md` 429 B). Writing a plan now loads ~2.3K tokens
+(`SKILL.md` + `plan-tasks.md`) instead of ~2.8K (`grimoire/SKILL.md` + `plan.md`).
+
+`grimoire-refactor` 0.1.2 (was 0.1.1). Skill token delta: 5950 -> 5929 B (-21 B, ~-5 est. tokens, -0.4%): step 4
+points to `grimoire-plan`.
+
 `grimoire` 0.25.0 (was 0.24.0). Skill token delta: 62570 -> 46508 B (-16062 B, ~-4015 est. tokens, -25.7%): moved
 `ui-design` (six reference files) and `grill.md`'s `UI decisions` section out into the standalone skill `grimoire-ui`.
 
@@ -37,6 +50,18 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 
 ### Added
 
+- New separate skill `grimoire-plan` 0.1.0, split out of `grimoire` 0.26.0 (`plan` and `clean` sub-commands; grill
+  stays in `grimoire`). Its description triggers on plan, rencana, or plan mode, a new feature, work over several
+  areas or sessions, and executing or resuming a saved plan, also inside a tool's built-in plan mode. New in the
+  split: the size, save-first, approval, and Read first rules sit in `SKILL.md`; a resume check runs first and picks
+  up an `approved`, `in-progress`, or `blocked` plan in `.grimoire/plans`; Large is concrete (3 or more areas, more
+  than one session, a design choice, or approval-gated work) and gets a plan file whether asked or not; in a built-in
+  plan mode the `.grimoire/plans` file is the first write after approval; a short fallback covers runs without
+  `grimoire`. `Read first` paths now name their skill (`grimoire/references/code-rules.md`); `plan-execute.md` reads
+  bare paths in older plans as `grimoire` files. `/grimoire plan` and `/grimoire clean` are gone, with no redirect;
+  use `/grimoire-plan`. `scripts/check-skills.sh` now checks that a `<skill>/references/<file>` path in a `SKILL.md`
+  exists in that skill. `code-rules.md`, `code-rules-edge-cases.md`, `task-log.md`, `grimoire-refactor`, and
+  `opencode/commands/grimoire.md` point to `grimoire-plan`.
 - New separate skill `grimoire-ui` 0.1.0, split out of `grimoire` 0.25.0 (`ui-design` sub-command and `grill.md`'s
   `UI decisions` section). Keeps build mode, P0-P3 review mode, user flows, optional HTML mockups, and `DESIGN.md`
   template as lazy references in `skills/grimoire-ui/`, plus a new `references/ui-grill.md` that reuses `grimoire`'s

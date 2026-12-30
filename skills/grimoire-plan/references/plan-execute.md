@@ -1,6 +1,6 @@
 # Plan: Execute
 
-Apply `code-rules` to every task. Unreachable user: follow `references/plan.md`.
+Apply `code-rules` from `grimoire` to every task. Unreachable user: follow step 2 of `SKILL.md`.
 
 ## Start or resume
 
@@ -11,8 +11,8 @@ Apply `code-rules` to every task. Unreachable user: follow `references/plan.md`.
 
 ## Task loop
 
-1. Take the next task whose `Waits on` tasks are done and that no `Open` item blocks (ask the user to settle it first). Implement only what it names. One task at a time unless the three conditions in `references/plan.md` hold. If `[ ]` tasks remain and none is runnable, stop, set `status: blocked`, and name the tasks waiting on each other.
-2. Read first (MUST): before the first edit, read each `Read first` file not yet read this session. No line: pick per `references/plan.md` step 4.
+1. Take the next task whose `Waits on` tasks are done and that no `Open` item blocks (ask the user to settle it first). Implement only what it names. One task at a time unless the three conditions in `references/plan-tasks.md` hold. If `[ ]` tasks remain and none is runnable, stop, set `status: blocked`, and name the tasks waiting on each other.
+2. Read first (MUST): before the first edit, read each `Read first` file not yet read this session. No line: pick per the Read first rule in `SKILL.md`. Older plans name bare `references/...` paths: those are `grimoire` files.
 3. Test first: write the test, run it, and see it fail. Then implement, run it, and see it pass. Record the failing and passing runs as evidence. For a doc-only task with no fitting unit test, the Verify check command serves as the test.
 4. A task is done only when its Verify check passes, with evidence per `code-rules`. Then mark its heading `[x]`, add `- Loaded: <grimoire files you opened for it, (earlier) if before it>; skills: <others used, or none>` under it (never copy `Read first`), and make one commit with only that task's files plus the plan and progress files (unless git-ignored), subject `T<n>: <summary>`. A task you stopped gets `[!]` and `Loaded`. Do not tick it anywhere else.
 5. Go on. Do not check in between tasks unless a rule below says so.
@@ -37,7 +37,7 @@ Stop and revise the plan when any of these happens:
 
 - A task fails verification 3 times (the cap in `code-rules` item 11).
 - A discovered fact breaks an assumption in the plan.
-- The work grows a size (see `references/plan.md`).
+- The work grows a size (see `SKILL.md` step 1).
 
 Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new task takes the next unused ID. Show the user the change. Large changes: wait for approval again. Set Updated to the current time on every plan change.
 
@@ -45,6 +45,6 @@ Edit only the affected tasks and mark them `(revised)`. Keep task IDs; a new tas
 
 1. Run the project's full checks and the review in `code-rules`.
 2. Learn: if the work taught something non-obvious, durable, and costly to forget, add a test that fails on that mistake. If no test can hold it, propose one line for the project's agent instructions file and wait for approval. Otherwise write nothing.
-3. Set `status: done`; auto-prune per `references/plan.md`.
+3. Set `status: done`; auto-prune per Plan files in `SKILL.md`.
 4. Move the `task-log` entry to Done. If the plan names a `Previous phase`, write `**Next phase:** <this plan path>` into that plan.
 5. Final report has the `code-rules` evidence and the decisions made alone with reasons (the Rulings), and each task whose `Loaded` misses a `Read first` file.

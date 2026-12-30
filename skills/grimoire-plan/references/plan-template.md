@@ -1,6 +1,6 @@
 # Plan Template
 
-Copy into `.grimoire/plans/YYYYMMDD-NN-<slug>.md` per `references/plan.md`. Replace every `<placeholder>`. Drop optional lines that do not apply.
+Copy into `.grimoire/plans/YYYYMMDD-NN-<slug>.md` per `SKILL.md`. Replace every `<placeholder>`. Drop optional lines that do not apply.
 
 ```markdown
 <!-- plan
@@ -9,7 +9,7 @@ phase: <n of m, or 1 of 1>
 -->
 # Plan: <title>
 
-_Run or resume: load the grimoire skill, read its `references/plan-execute.md`. `Read first` paths are in that skill._
+_Run or resume: load the grimoire-plan skill, read its `references/plan-execute.md`. Each `Read first` path names its skill._
 
 **Goal:** <one sentence: outcome and why it matters>
 **Branch:** <type>/<slug>
@@ -29,7 +29,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md`. 
 ### [ ] T1. <deliverable>
 
 - Waits on: <task IDs, or none>
-- Read first: <grimoire paths, e.g. references/code-rules.md> (or `none: <reason>`)
+- Read first: <paths from the skills folder, e.g. grimoire/references/code-rules.md> (or `none: <reason>`)
 - Files: <path> (new | edit)
 - Interface: <signature, endpoint, or contract>
 - Test: <test name>: <assertion>

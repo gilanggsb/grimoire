@@ -3,7 +3,13 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261224-02 (done)
+Latest plan: 20261230-01 (active)
+
+## Active: Split plan out of grimoire into grimoire-plan
+
+**Started:** 2026-12-30 22:08 WIB
+**Plan:** .grimoire/plans/20261230-01-split-grimoire-plan.md
+**Next:** T2
 
 ## Done: Read-first files and a load record per plan task
 
