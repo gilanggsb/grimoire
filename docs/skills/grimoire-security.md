@@ -1,6 +1,6 @@
-# security-audit
+# grimoire-security
 
-`security-audit` reads your own code, config, CI workflows, Dockerfiles, and infrastructure files and lists security flaws, each with the attack path and a fix. It only reads. It never attacks a live system and never changes code on its own.
+`grimoire-security` reads your own code, config, CI workflows, Dockerfiles, and infrastructure files and lists security flaws, each with the attack path and a fix. It only reads. It never attacks a live system and never changes code on its own.
 
 ## When to use it
 
@@ -10,16 +10,16 @@ Skip it if you want a penetration test of a running server, URL, or account. Tha
 
 ## Try it
 
-- "Run grimoire security-audit on this repo."
-- "Use grimoire security-audit on the changes in this branch."
+- "Run grimoire-security on this repo."
+- "Use grimoire-security on the changes in this branch."
 
-Call it by name: `/grimoire security-audit` in Claude Code and OpenCode, `$grimoire security-audit` in Codex. It never auto-triggers. A normal diff review that touches authentication, authorization, input handling, dependencies, or deploy config ends with a one-line offer to run it.
+Call it by name: `/grimoire-security` in Claude Code, OpenCode, and Antigravity, or `$grimoire-security` in Codex (or ask directly for a security audit). It does not run unasked during normal coding or diff reviews. A normal diff review that touches authentication, authorization, input handling, dependencies, or deploy config ends with a one-line offer to run it.
 
 ## How it works
 
 ```mermaid
 flowchart TD
-    A[You call security-audit] --> B[Agent sets the target:<br/>path, branch, diff, or repo]
+    A[You call grimoire-security] --> B[Agent sets the target:<br/>path, branch, diff, or repo]
     B --> C[Agent maps entry points,<br/>outside data, and assets]
     C --> D[Agent checks each category<br/>on the checklist]
     D --> E{Input reaches a sink<br/>with no guard?}
@@ -57,4 +57,4 @@ Not reported by default, because they are mostly noise: rate limiting, denial of
 
 ## Full rules
 
-- [`security-audit.md`](../../skills/grimoire/references/security-audit.md): scope, steps, checklist, severity, and report.
+- [`SKILL.md`](../../skills/grimoire-security/SKILL.md): scope, steps, checklist, severity, and report.

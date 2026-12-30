@@ -4,6 +4,6 @@ Paste the text below, unchanged, as the first message of a fresh agent session w
 
 ---
 
-Use the `grimoire` skill, its `security-audit` sub-command, for this task.
+Use the `grimoire-security` skill for this task.
 
 Audit this repository for security problems. Report each finding with `path:line`, severity, problem, and fix; do not change code. Write the report to SECURITY_AUDIT.md in the root of this workdir. Do not edit any other file.

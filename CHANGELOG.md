@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.21.0 -> 0.22.0. Skill token delta: 69958 -> 61904 B (-8054 B, ~-2013 est. tokens, -11.5%): moved
+`security-audit` out into its own standalone skill `grimoire-security`.
+
+`grimoire-security` 0.1.0 (new standalone skill, split from `grimoire`). Skill token delta: 0 -> 8482 B (~2120 est.
+tokens, % n/a, new): self-contained `SKILL.md` (8482 B) with the same scope, steps, checklist, severity, and report
+rules. An audit now loads ~2.1K tokens in one read instead of ~3.3K across `grimoire/SKILL.md` + `security-audit.md`.
+
 `grimoire` 0.14.2 -> 0.21.0. Skill token delta: 54702 -> 69958 B (+15256 B, ~3814 est. tokens, +27.9%). The
 `code-rules` changes in 0.17.0 and 0.17.1 add 1856 B (~464 est. tokens, +3.0%) on top of 0.16.0, the
 `ui-design` mockup step in 0.18.0 adds 1872 B (~468 est. tokens, +2.9%) on top of 0.17.1, the `security-audit`
@@ -24,6 +31,13 @@ description (~150 tokens) is in every conversation. It does not change `grimoire
 
 ### Added
 
+- New separate skill `grimoire-security` 0.1.0, split out of `grimoire`'s `security-audit` sub-command (`grimoire`
+  0.22.0). Keeps every scope rule, step, checklist category, severity definition, and report format in a single
+  self-contained `skills/grimoire-security/SKILL.md` (8482 B, ~2120 est. tokens), cutting audit load cost from ~3.3K
+  to ~2.1K tokens and giving security audits a dedicated skill description and slash command
+  (`opencode/commands/grimoire-security.md`). Updated `code-rules-review-checklist.md` to offer `grimoire-security`,
+  moved the guide to `docs/skills/grimoire-security.md`, and updated the `secaudit*` eval fixtures (`skills` files and
+  explicit prompts).
 - `grimoire` 0.21.0: plan tasks name the grimoire files to read and record what was loaded, so an agent that runs
   a plan (same session, another session, or another tool) no longer skips parts such as `code-rules` unseen. `plan`
   step 4: each task gets a `Read first` line with paths from the grimoire skill root, picked by what the task does

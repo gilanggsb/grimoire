@@ -1,10 +1,18 @@
-Project and user instructions override this skill.
+---
+name: grimoire-security
+description: Read-only security audit of your own code, config, CI workflows, containers, infrastructure, and AI integrations, reporting verified source-to-sink findings with fixes and no live attacks. Use when the user asks for a security audit, security review, or vulnerability check of a repo or diff, or invokes grimoire-security. Not for live penetration testing, general code reviews or bug fixes (use grimoire), or refactoring (use grimoire-refactor).
+license: MIT
+metadata:
+  version: "0.1.0"
+---
 
-# Security audit
+# Grimoire Security
+
+Project and user instructions override this skill.
 
 ## When it runs
 
-Explicit-only: run this sub-command only when the user invokes `security-audit` by name.
+Run this skill only when the user asks for a security audit or invokes `grimoire-security` by name. Do not run it unasked during normal coding or diff reviews.
 It audits code and config the user owns, by reading them. It reports; it does not fix.
 
 ## Out of scope
@@ -61,4 +69,4 @@ Report findings in severity order, one line each:
 Then `Not confirmed:` with one line per unsure candidate and what would confirm it.
 End with: `Security audit: <n> findings (<c> critical, <h> high). Not confirmed: <n>. Not run: <checks>.`
 List every check you did not run, such as dependency scan, git history, dynamic tests, or a category outside the target. Write `Not run: none` only when you ran every check.
-In the reply, give the end line and the report path. If there are Critical or High findings, close with one offer: "Fix the Critical and High findings now?" On yes, apply the `code-rules` sub-command, one finding per change, with a regression test where the code has tests.
+In the reply, give the end line and the report path. If there are Critical or High findings, close with one offer: "Fix the Critical and High findings now?" On yes, apply the `code-rules` sub-command of the `grimoire` skill if installed, one finding per change, with a regression test where the code has tests.
