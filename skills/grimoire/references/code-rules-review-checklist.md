@@ -24,7 +24,7 @@ The first five items check MUST 12 on added or changed code: a fail is a MUST fa
 
 ## UI
 
-If the diff changes UI files, also run the `ui-design` review and add its findings.
+If the diff changes UI files, also run the `grimoire-ui` review if installed and add its findings.
 
 ## Security
 

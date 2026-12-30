@@ -1,6 +1,6 @@
-# ui-design
+# grimoire-ui
 
-`ui-design` keeps your UI consistent. It sets the style in a `DESIGN.md` file, builds screens by shared rules, and reviews UI changes with a severity-ranked list of findings.
+`grimoire-ui` keeps your UI consistent. It sets the style in a `DESIGN.md` file, maps user flows, builds screens by shared rules, offers HTML mockups and UI/UX grill interviews, and reviews UI changes with a severity-ranked list of findings.
 
 ## When to use it
 
@@ -14,7 +14,7 @@ Skip it for code with no UI.
 - "Review this diff for UI problems."
 - "Design the user flow for team invites before we build it."
 
-Call it by name: `/grimoire ui-design` in Claude Code and OpenCode, `$grimoire ui-design` in Codex. In Antigravity, type the same slash command or describe the job in plain words.
+Call it by name: `/grimoire-ui` in Claude Code, OpenCode, and Antigravity, or `$grimoire-ui` in Codex (or describe the UI task in plain words).
 
 ## How it works
 
@@ -95,10 +95,11 @@ flowchart TD
 
 ## Full rules
 
-- [`ui-design.md`](../../skills/grimoire/references/ui-design.md): build mode and routing.
-- [`ui-design-rules.md`](../../skills/grimoire/references/ui-design-rules.md): visual, accessibility, mobile, and anti-generic rules.
-- [`ui-design-review.md`](../../skills/grimoire/references/ui-design-review.md): severity, check order, report.
-- [`ui-design-template.md`](../../skills/grimoire/references/ui-design-template.md): the `DESIGN.md` format.
-- [`ui-design-flow.md`](../../skills/grimoire/references/ui-design-flow.md): user flows, navigation, and flow checks.
-- [`ui-design-mockup.md`](../../skills/grimoire/references/ui-design-mockup.md): the optional HTML mockup in build mode.
-- [`code-rules.md`](../../skills/grimoire/references/code-rules.md): also applies to the code the UI work changes.
+- [`SKILL.md`](../../skills/grimoire-ui/SKILL.md): scope, guardrails, build mode, and routing.
+- [`rules.md`](../../skills/grimoire-ui/references/rules.md): visual, accessibility, mobile, theme/i18n/RTL, keyboard/focus, and anti-generic rules.
+- [`review.md`](../../skills/grimoire-ui/references/review.md): severity, check order, persona walk, generic test, file-line citation rule, and report.
+- [`template.md`](../../skills/grimoire-ui/references/template.md): the `DESIGN.md` format.
+- [`flow.md`](../../skills/grimoire-ui/references/flow.md): user flows, navigation, and flow checks.
+- [`mockup.md`](../../skills/grimoire-ui/references/mockup.md): the optional HTML mockup in build mode.
+- [`ui-grill.md`](../../skills/grimoire-ui/references/ui-grill.md): UI/UX-specific grill decisions (reuses `grimoire`'s `grill` mode mechanics when installed).
+- [`code-rules.md`](../../skills/grimoire/references/code-rules.md): also applies to the code the UI work changes when `grimoire` is installed.

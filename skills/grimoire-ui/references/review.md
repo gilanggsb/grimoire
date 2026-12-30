@@ -29,6 +29,10 @@ Ask whether the UI could fit any similar product without a change.
 If so, identify the specific pattern that loses the product's identity and suggest a focused fix.
 Do not apply this test against a project design system or DESIGN.md.
 
+## Line citations
+
+Always cite the actual line number in the target file on the branch being reviewed (for example from the file itself or `@@` hunk headers), never the line offset within a diff. Verify the line number against the file before writing the finding.
+
 ## Report
 
 Report actionable findings only, in severity order. Do not assign scores.

@@ -14,7 +14,7 @@ It adds stable task IDs, dependencies, the "considered, not built" test, and tes
 
 The 0.17.0 additions take ideas, not text, from [obra/superpowers](https://github.com/obra/superpowers) `verification-before-completion` and `test-driven-development` (show the failing run, do not trust a "done" report), [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) (never weaken a check to pass, review tests first, keep logic in its owning layer, secret scans that list file names only), and [DietrichGebert/ponytail](https://github.com/DietrichGebert/ponytail) (list what a change reaches, reuse before a new dependency). All MIT.
 
-## Grill mode (`plan` and `ui-design`)
+## Grill mode (`plan` and `grimoire-ui`)
 
 Grill mode combines and rewrites (no copied text) ideas from five interview skills. Grimoire adds the one-time offer, the plain-language rule for technical questions, and the `Open` line.
 
@@ -24,9 +24,9 @@ Grill mode combines and rewrites (no copied text) ideas from five interview skil
 - [pbakaus/impeccable `shape`](https://github.com/pbakaus/impeccable/blob/main/.claude/skills/impeccable/reference/shape.md) (Apache-2.0): the UI decision list, small rounds, no questions about CSS values.
 - [jasonku09/grill-with-ui](https://github.com/jasonku09/grill-with-ui) (MIT): up to 3 lettered questions per round, routine decisions apart from risky ones.
 
-## `ui-design`
+## `grimoire-ui`
 
-`ui-design` combines and rewrites (no copied text) ideas from four UI skills. Grimoire adds the `DESIGN.md` flow, the ask-first style gate with trend search, the stop rule when the agent cannot ask, generic mobile rules, and one review format. It drops scores, detector scripts, style databases, and remote rule fetches.
+`grimoire-ui` (formerly the `ui-design` sub-command) combines and rewrites (no copied text) ideas from four UI skills. Grimoire adds the `DESIGN.md` flow, the ask-first style gate with trend search, the stop rule when the agent cannot ask, generic mobile rules, and one review format. It drops scores, detector scripts, style databases, and remote rule fetches.
 
 - [anthropics/skills `frontend-design`](https://github.com/anthropics/skills/tree/main/skills/frontend-design) (Apache-2.0): subject and audience first, a token set before code, a check against generic defaults, empty and error states.
 - [pbakaus/impeccable](https://github.com/pbakaus/impeccable) (Apache-2.0): mode by surface, keep identity on refinement, P0-P3 severity, persona walk, the "could fit any product" test, most anti-generic patterns.

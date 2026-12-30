@@ -7,7 +7,7 @@ How users move between screens: build mode designs it, review mode checks it.
 - Build mode: the work adds or changes 2 or more screens, steps, or routes, or the user asks for a user flow, screen flow, journey, sitemap, or navigation. Design the flow before the first UI edit and before the mockup.
 - It needs no DESIGN.md or style choice; a flow-only task writes no UI code.
 - One-screen change: write one line, `entry -> screen -> exit`, in the plan or reply. No file.
-- Review mode: the diff adds or removes a route, screen, step, or navigation item. Run the checks below and report with ui-design-review.md.
+- Review mode: the diff adds or removes a route, screen, step, or navigation item. Run the checks below and report with `references/review.md`.
 
 ## Read the current flow first
 

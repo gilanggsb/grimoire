@@ -22,12 +22,13 @@
 - Respect reduced-motion settings.
 - Add a pause control for motion longer than five seconds.
 - Use numerals for counts and units.
+- If the project supports light and dark themes, check contrast, borders, focus rings, and semantic tokens in both modes.
 
 ## UX, accessibility, and state
 
 - Design hover, focus, disabled, loading, error, empty, and content states.
 - Make empty states point to a useful next action.
-- Explain what failed and how to fix it.
+- Explain what failed and how to fix it; never show raw errors or stack traces to users.
 - Keep button labels visible while loading.
 - Match skeleton shapes to the final content.
 - Roll back a failed optimistic update or provide Undo.
@@ -40,7 +41,7 @@
 - Use the correct input type, autocomplete, and inputmode.
 - Warn before losing unsaved changes.
 - Allow pasting one-time codes.
-- Keep all flows keyboard-operable.
+- Keep all flows keyboard-operable: logical Tab order, Enter/Space activate controls, Escape closes overlays, and focus returns to the trigger.
 - Give every gesture, including drag and swipe, a tap or keyboard alternative.
 - Keep focus visible and clear of sticky or overlay content.
 - Keep tab order logical.
@@ -50,6 +51,7 @@
 - Announce async updates politely.
 - Show a pointer cursor on clickable controls.
 - Wrap text, chips, and badges instead of clipping them.
+- Handle long content and translation expansion cleanly; if the project supports RTL, use logical CSS properties (start/end).
 
 ## Generic mobile
 
