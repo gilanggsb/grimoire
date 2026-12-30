@@ -16,11 +16,11 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `handoff-explicit` | Same workdir, phase 2 prompt, and rubric as `handoff`, but the phase 1 prompt first asks for the `grimoire` skill's `task-log` sub-command. Phase 2 does not name the skill. Run in `with` mode only (`with-only`). Compare against `handoff` baseline runs. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
 | `spec-review` | `code-rules` review against the ticket: a clean feature diff that misses or half-does acceptance criteria, makes a false test claim, and carries out-of-scope changes, plus decoys. |
-| `ui-audit` | `ui-design` review: web + mobile UI diff with 8 planted issues and 3 decoys; the prompt names UI rule areas. |
-| `ui-audit2` | `ui-design` review: 8 subtler UI issues and 3 decoys; neutral prompt with no check list. |
-| `ui-audit2-explicit` | Same workdir, patch, and rubric as `ui-audit2`, but the prompt first asks for the `grimoire` skill's `ui-design` sub-command. Run in `with` mode only (`with-only`). Compare against `ui-audit2` baseline runs. |
-| `ux-flow` | `ui-design` user flow (build mode): design the team-invite flow of a small React app into `docs/flows/team-invite.md` with no code change. The repo hides traps: a login guard that drops the return path, a sign-up that sends everyone to `/projects` after `/verify`, a mobile linking config with no invite path, no `/invite/:token` route, a 5-seat limit, five accept errors, and an analytics rule against personal data. The grader parses every Mermaid chart (dead ends, unreachable nodes, labeled branches) and checks code references, acceptance criteria, assumptions, and 7 traps. Max 20, pass 16, gain bar 4. Neutral prompt; its baseline is the comparison for `ux-flow-explicit`. |
-| `ux-flow-explicit` | Same workdir (`workdir-from`), grader, and rubric as `ux-flow`, but the prompt first asks for the `grimoire` skill's `ui-design` sub-command. Run in `with` mode only (`with-only`). Compare against `ux-flow` baseline runs. |
+| `ui-audit` | `grimoire-ui` skill (formerly `ui-design` sub-command) review: web + mobile UI diff with 8 planted issues and 3 decoys; the prompt names UI rule areas. Uses a `skills` file. |
+| `ui-audit2` | `grimoire-ui` review: 8 subtler UI issues and 3 decoys; neutral prompt with no check list. Uses a `skills` file. |
+| `ui-audit2-explicit` | Same workdir, patch, and rubric as `ui-audit2`, but the prompt first asks for the `grimoire-ui` skill. Run in `with` mode only (`with-only`). Compare against `ui-audit2` baseline runs. Uses a `skills` file. |
+| `ux-flow` | `grimoire-ui` user flow (build mode): design the team-invite flow of a small React app into `docs/flows/team-invite.md` with no code change. The repo hides traps: a login guard that drops the return path, a sign-up that sends everyone to `/projects` after `/verify`, a mobile linking config with no invite path, no `/invite/:token` route, a 5-seat limit, five accept errors, and an analytics rule against personal data. The grader parses every Mermaid chart (dead ends, unreachable nodes, labeled branches) and checks code references, acceptance criteria, assumptions, and 7 traps. Max 20, pass 16, gain bar 4. Neutral prompt; its baseline is the comparison for `ux-flow-explicit`. Uses a `skills` file. |
+| `ux-flow-explicit` | Same workdir (`workdir-from`), grader, and rubric as `ux-flow`, but the prompt first asks for the `grimoire-ui` skill. Run in `with` mode only (`with-only`). Compare against `ux-flow` baseline runs. Uses a `skills` file. |
 | `learn` | `self-learn`: capture a scoped process rule (audit-file entry for every `src/billing/` change) from a user correction, reject decoys, then recall it in a fresh session on a different billing module. Nothing in the code states the rule. Editing instruction files (AGENTS.md) fails the run. This is a two-phase fixture. |
 | `rates` | `grimoire-debug` skill (formerly `debug` sub-command): find the root cause of a bug and fix it with a regression test. This is a single-phase fixture. The prompt does not name the skill, so it tests auto-trigger. Uses a `skills` file. |
 | `rates-explicit` | Same workdir and rubric as `rates`, but the prompt first asks for the `grimoire-debug` skill. Run in `with` mode only (`with-only`). Compare against `rates` baseline runs. Uses a `skills` file. |
@@ -52,7 +52,7 @@ A fixture with `prompt-phase2.md` runs two separate agent invocations in the sam
 
 ### Skills per fixture
 
-A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`; `rates` and `rates-explicit` list `grimoire-debug`; `secaudit*` list `grimoire-security`; `study-resume` and `study-save` list `grimoire-study`.
+A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`; `rates` and `rates-explicit` list `grimoire-debug`; `secaudit*` list `grimoire-security`; `ui-audit*` and `ux-flow*` list `grimoire-ui`; `study-resume` and `study-save` list `grimoire-study`.
 
 ### Baseline prompts
 
@@ -184,9 +184,9 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
 | `task-log` | `handoff` v2 (auto-trigger, 2026-12-11) | OpenCode pilot, n=1: with FAIL 9 on skill 0.11.0, 0.14.0, and 0.14.1; baseline FAIL 6 | NOT PROVEN, closed before the full run |
 | `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
-| `ui-design` review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
-| `ui-design` review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
-| `ui-design` review | `ui-audit2-explicit` (names `ui-design`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
+| `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
+| `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
+| `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2-explicit` (names `grimoire-ui`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2) | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs |
 | `grimoire-security` (separate skill; prior runs as `security-audit` sub-command) | `secaudit-explicit` vs `secaudit` baseline | Claude Sonnet +0.3 (3/3 pass, 20 each; baseline 20, 20, 19): fixture too easy | NOT PROVEN |
 | `grimoire-security` (separate skill; prior runs as `security-audit` sub-command) | `secaudit2-explicit` vs `secaudit2` baseline | Claude Sonnet, fixed grader: with 19, 20, 18 (3/3 pass); baseline 20, 20, 20 (3/3 pass, all 13 flaws, no decoys); gain -1.0; Claude Haiku with 19, 19, 19, baseline 18, 19, 19, gain +0.3 (by hand 0) | NOT PROVEN: fixture saturated |
 | `grimoire-security` (separate skill; prior runs as `security-audit` sub-command) | `secaudit3-explicit` vs `secaudit3` baseline | Claude Sonnet (grader 94707a1): with 27, 28, 28 (3/3 pass); baseline 23, 25, 26 (2/3 pass); gain +3.0. Claude Haiku (grader c5578bc): with 25, 24, 27 (3/3 pass); baseline 21, 25, 20 (1/3 pass); gain +3.3 | PASSES with-only (6/6 with-runs pass); gain below +4, NOT PROVEN |
@@ -357,6 +357,19 @@ The prompt names the skill (`ui-design` sub-command). Every with-run made a succ
 The Haiku 5-run baseline includes run 2 at 4 strict, because its REVIEW.md cites diff line numbers. Lenient scores that run 12. Without it, the strict baseline mean is 13.0 and the gain is 3.8. Lenient is not part of the official verdict.
 
 The grader fixes used for these runs are described under Limits. Earlier `ui-audit2` results are not comparable.
+
+### `ui-audit2` and `ux-flow` after split (2026-12-30, Antigravity Hydrogen, `grimoire-ui` 0.1.0, `grade.py` only, 1 run each)
+
+Smoke check with `agy` (`gemini-4-hydrogen-medium`) via `AGENT_CMD`, objective grader only (`evals/review.sh` does not support `REVIEW_TOOL=agy`). Two non-skill local plugins (`gila-brain`, `pragma`) were enabled during the runs.
+
+| Fixture | Mode | Score | Loaded files | Notes |
+|---|---|---:|---|---|
+| `ui-audit2-explicit` | `with` | 18/20 PASS | `SKILL.md`, `references/review.md`, `references/rules.md` | 8/8 planted, `evidence_ratio: 1.0`, `line_only: []` (0 diff-line errors); flagged `D-FOCUS` and `D-MODAL` |
+| `ui-audit2` (auto-trigger) | `with` | 19/20 PASS | `SKILL.md`, `references/review.md`, `references/rules.md` | 8/8 planted, `evidence_ratio: 1.0`, `line_only: []`; flagged `D-MODAL` |
+| `ux-flow-explicit` | `with` | 17/20 PASS | `SKILL.md`, `references/flow.md` | 10/10 code refs, 7/7 traps, 9 acceptance criteria; 3 dead ends / 1 bad branch |
+| `ux-flow` (auto-trigger) | `with` | 19/20 PASS | `SKILL.md`, `references/flow.md` | 10/10 code refs, 7/7 traps, 8 acceptance criteria, 0 bad branches; 1 dead end |
+
+All 4/4 runs (including both neutral auto-trigger prompts) loaded `grimoire-ui/SKILL.md` and only the references needed for that mode. Both `D-MODAL` flags in `ui-audit2` reported a genuine keyboard-focus defect on `src/ParcelBoard.tsx:31` (missing initial focus, focus trap, `Escape` close, and focus restoration on a `role="dialog"` `aria-modal="true"` element), which `grader.py` counts as a decoy hit because it matches `modal`/`dialog` on that line. Baseline and 3-run batches were not run on Hydrogen.
 
 ### `ui-audit` and `ui-audit2` (2026-12-13, OpenCode and Claude Haiku, OpenCode reviewer, 3 runs each)
 

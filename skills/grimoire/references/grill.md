@@ -36,16 +36,7 @@ Example:
 
 ## UI decisions
 
-Only when the task touches UI. Never re-ask what `DESIGN.md` or the design system settles. Cover what is still open:
-
-- audience, main job, and what the screen shows first
-- entry points, roles, and where the flow ends
-- real content: none, typical, very long, very many
-- states: loading, empty, error, success, no permission
-- small screens, accessibility needs, languages
-- what must not change
-
-Do not ask for CSS values. For a look-and-feel doubt that words cannot settle, offer the mockup in ui-design-mockup.md.
+When the task touches UI/UX, use `references/ui-grill.md` from `grimoire-ui` if installed (never re-ask what `DESIGN.md` settles, no CSS values, mockup hand-off for open look-and-feel doubts).
 
 ## Stop
 

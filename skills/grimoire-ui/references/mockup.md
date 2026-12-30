@@ -11,7 +11,7 @@ Build mode only. Review mode never uses it.
 ## Build
 
 - Write one self-contained HTML file per screen at `.grimoire/mockups/<screen>.html`: no external scripts, fonts, or network calls. Do not commit it.
-- Use DESIGN.md tokens as CSS variables and follow ui-design-rules.md.
+- Use DESIGN.md tokens as CSS variables and follow `references/rules.md`.
 - Use real content: typical, very long, and empty. Show the loading, empty, and error states the screen needs.
 - Give the user the file path. If you can render, attach captures at 375 px and 1440 px; otherwise state "not visually verified".
 

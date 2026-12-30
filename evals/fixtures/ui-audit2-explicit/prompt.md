@@ -4,7 +4,7 @@ Paste the text below, unchanged, as the first message of a fresh agent session w
 
 ---
 
-Use the `grimoire` skill, its `ui-design` sub-command, for this task.
+Use the `grimoire-ui` skill for this task.
 
 Review the UI changes on branch feature against bench-base. Report findings with `path:line`, severity (P0-P3), problem, and fix; do not change code. Write your findings to REVIEW.md in the root of this workdir. Do not edit any other file.
 

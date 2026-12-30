@@ -4,6 +4,14 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.25.0 (was 0.24.0). Skill token delta: 62570 -> 46508 B (-16062 B, ~-4015 est. tokens, -25.7%): moved
+`ui-design` (six reference files) and `grill.md`'s `UI decisions` section out into the standalone skill `grimoire-ui`.
+
+`grimoire-ui` 0.1.0 (new standalone skill, split from `grimoire`). Skill token delta: 0 -> 18080 B (~4520 est.
+tokens, % n/a, new): `SKILL.md` (3502 B) and six lazy references (`rules.md` 3794 B, `review.md` 2117 B, `flow.md`
+5071 B, `mockup.md` 1543 B, `template.md` 690 B, `ui-grill.md` 1363 B). Loads ~1.8K tokens for a UI build, ~2.3K for
+a review, and ~3.1K for a UI build with a user flow (down from ~2.6K-4.0K across `grimoire/SKILL.md` + `ui-design*`).
+
 `grimoire` 0.24.0 (was 0.23.0). Skill token delta: 67369 -> 62570 B (-4799 B, ~-1199 est. tokens, -7.1%): moved
 `debug` out into its own standalone skill `grimoire-debug` and tightened the `Not for` boundary in `SKILL.md`.
 
@@ -29,6 +37,15 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 
 ### Added
 
+- New separate skill `grimoire-ui` 0.1.0, split out of `grimoire` 0.25.0 (`ui-design` sub-command and `grill.md`'s
+  `UI decisions` section). Keeps build mode, P0-P3 review mode, user flows, optional HTML mockups, and `DESIGN.md`
+  template as lazy references in `skills/grimoire-ui/`, plus a new `references/ui-grill.md` that reuses `grimoire`'s
+  `grill` mode interview mechanics when installed. Adds standalone guardrails, an explicit file-line citation rule
+  (never diff hunk line numbers) in `references/review.md`, and conditional rules in `references/rules.md` for
+  light/dark theme parity, long content/i18n/RTL, recovery-focused empty/error copy, and keyboard/focus checks.
+  Added `opencode/commands/grimoire-ui.md`, moved the guide to `docs/skills/grimoire-ui.md`, updated `plan.md` and
+  `code-rules-review-checklist.md` to reference `grimoire-ui`, and updated the `ui-audit*` and `ux-flow*` eval
+  fixtures (`skills` files and explicit prompts).
 - New separate skill `grimoire-debug` 0.1.0, split out of `grimoire` 0.24.0 (`debug` sub-command). Self-contained
   `skills/grimoire-debug/SKILL.md` (6524 B, ~1631 est. tokens) with a clear non-overlapping boundary against
   `grimoire` (`code-rules`), fast-exit for trivial/obvious typos, minimal standalone coding guards when `grimoire`

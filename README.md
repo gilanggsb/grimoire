@@ -5,7 +5,7 @@ Grimoire gives your AI coding agent good working habits: plan first, change only
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex%20%7C%20Antigravity-success.svg)](docs/installation.md#tested-compatibility)
 
-A skill is a folder of written rules that your agent reads when a task needs them. You install it once. Grimoire is one skill with seven sub-commands, plus four separate skills: `grimoire-debug`, `grimoire-refactor`, `grimoire-security`, and `grimoire-study`. All five work in Claude Code, OpenCode, Codex, and Antigravity.
+A skill is a folder of written rules that your agent reads when a task needs them. You install it once. Grimoire is one skill with six sub-commands, plus five separate skills: `grimoire-debug`, `grimoire-refactor`, `grimoire-security`, `grimoire-study`, and `grimoire-ui`. All six work in Claude Code, OpenCode, Codex, and Antigravity.
 
 ## What problems does it fix?
 
@@ -76,7 +76,7 @@ flowchart LR
 
 Grimoire reads only the rules that your task needs. Details are in [docs/architecture.md](docs/architecture.md).
 
-## The seven sub-commands
+## The six sub-commands
 
 Each row links to a short guide with a flow chart.
 
@@ -84,7 +84,6 @@ Each row links to a short guide with a flow chart.
 |---|---|
 | [`plan`](docs/skills/plan.md) | Sizes the work, asks you questions, and writes a plan with checks that you approve. |
 | [`code-rules`](docs/skills/code-rules.md) | Keeps edits small, and makes the agent show proof that it works. |
-| [`ui-design`](docs/skills/ui-design.md) | Builds and reviews screens and user flows using a `DESIGN.md` file. |
 | [`task-log`](docs/skills/task-log.md) | Keeps short notes, so a new session can pick up long work. |
 | [`self-learn`](docs/skills/self-learn.md) | Saves your corrections as project lessons, and uses them later. |
 | [`init`](docs/skills/init.md) | Creates the settings file for your project. |
@@ -98,10 +97,11 @@ Each row links to a short guide with a flow chart.
 | [`grimoire-refactor`](docs/skills/grimoire-refactor.md) | Refactors or simplifies working code, locks its behavior with tests first, and proves nothing changed. Proven on Claude Haiku in one test (+4.7). |
 | [`grimoire-security`](docs/skills/grimoire-security.md) | Reads your code, config, CI, containers, and infrastructure for security flaws and lists them with source-to-sink traces and fixes. Read-only. |
 | [`grimoire-study`](docs/skills/grimoire-study.md) | Coaches you through a topic or your own repo: finds your level, picks recommended sources, teaches by asking, and schedules reviews. Pilot only, not proven yet. |
+| [`grimoire-ui`](docs/skills/grimoire-ui.md) | Builds and reviews screens and user flows using `DESIGN.md`, offers HTML mockups and UI/UX grill interviews, and ranks UI review findings P0-P3. |
 
 ## Does it work?
 
-So far, four sub-commands and two separate skills have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. The separate `grimoire-debug` skill (formerly the `debug` sub-command) has one on Claude Sonnet and Haiku when you call it by name (+8.0 / +6.2): in the earlier sub-command test, a prompt that did not name it never loaded the skill. The `ui-design` review has one on Claude Sonnet, also only when you call it by name; on Haiku the margin is thin. Its user flow step has one on Claude Opus 5.5 when you call it by name (+5.0), from separate agents and reviewers rather than `make bench`. `task-log` has one on Claude Sonnet when you call it by name: a new session finished the work as asked in 3 of 3 runs, and 0 of 3 without it. `code-rules` has one on Claude Haiku when you call it by name: every run with it passed and named unused code instead of deleting it (+6.7). `plan` has no proven gain yet. The separate `grimoire-security` skill (formerly the `security-audit` sub-command) passes when you call it by name: every run with it passed on a large repo, on Claude Sonnet and Haiku, but its gain over runs without it (about +3) is below our bar. The separate `grimoire-refactor` skill has a gain on Claude Haiku in one test: every run with it passed, and it started on its own. The separate `grimoire-study` skill has only a pilot so far: +3.7 on one of two fixtures, just under the bar of 4, on Claude Opus 5.5 outside `make bench`. "Not proven" means a result did not meet our bar, not that the skill causes harm.
+So far, three sub-commands and three separate skills have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. The separate `grimoire-debug` skill (formerly the `debug` sub-command) has one on Claude Sonnet and Haiku when you call it by name (+8.0 / +6.2): in the earlier sub-command test, a prompt that did not name it never loaded the skill. The separate `grimoire-ui` skill (formerly the `ui-design` sub-command) review has one on Claude Sonnet when you call it by name; on Haiku the margin is thin. Its user flow step has one on Claude Opus 5.5 when you call it by name (+5.0), from separate agents and reviewers rather than `make bench`. `task-log` has one on Claude Sonnet when you call it by name: a new session finished the work as asked in 3 of 3 runs, and 0 of 3 without it. `code-rules` has one on Claude Haiku when you call it by name: every run with it passed and named unused code instead of deleting it (+6.7). `plan` has no proven gain yet. The separate `grimoire-security` skill (formerly the `security-audit` sub-command) passes when you call it by name: every run with it passed on a large repo, on Claude Sonnet and Haiku, but its gain over runs without it (about +3) is below our bar. The separate `grimoire-refactor` skill has a gain on Claude Haiku in one test: every run with it passed, and it started on its own. The separate `grimoire-study` skill has only a pilot so far: +3.7 on one of two fixtures, just under the bar of 4, on Claude Opus 5.5 outside `make bench`. "Not proven" means a result did not meet our bar, not that the skill causes harm.
 
 Our bar: all three runs with Grimoire pass, and the average score is at least 4 points higher than without it. The full table is in [evals/README.md](evals/README.md#current-status).
 

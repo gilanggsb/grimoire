@@ -48,7 +48,7 @@ flowchart TD
     C --> D{Pass?}
     D -- No --> I
     D -- Yes --> R{Diff changes UI files?}
-    R -- Yes --> U[Also run the<br/>ui-design review]
+    R -- Yes --> U[Also run the<br/>grimoire-ui review]
     R -- No --> V[Reviewer: MUST rules<br/>and review checklist]
     U --> V
     V --> W{A MUST rule fails?}
