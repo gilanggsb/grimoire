@@ -46,7 +46,14 @@ fi
 skill_dirs=("$HOME/.claude/skills" "$HOME/.agents/skills" "$HOME/.gemini/config/skills")
 bench_skills=(grimoire)
 if [ -f "$fixture_dir/skills" ]; then
-  mapfile -t bench_skills < <(grep -v '^[[:space:]]*\(#\|$\)' "$fixture_dir/skills" | tr -d '[:space:]')
+  bench_skills=()
+  while IFS= read -r line || [ -n "$line" ]; do
+    line="$(printf '%s' "$line" | tr -d '[:space:]')"
+    case "$line" in
+      ''|'#'*) continue ;;
+    esac
+    bench_skills+=("$line")
+  done < "$fixture_dir/skills"
 fi
 repo_skills=()
 for dir in "$repo"/skills/*/; do repo_skills+=("$(basename "$dir")"); done
