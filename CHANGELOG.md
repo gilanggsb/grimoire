@@ -115,6 +115,11 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   20, 20, 20 against `ux-flow` baseline 11, 13, 13 (+7.7). Two baseline runs drew no Mermaid chart (F1-F3, 5
   points each); without the chart criteria the gain is +3.3 of 15. An earlier, easier version gave +2.3.
 
+- Eval fixtures `plan-gate` and `plan-gate-explicit` (`grimoire-plan`): a three-surface request with an open design
+  choice and a user who can be reached. Scored K1-K5 out of 10 (no code before approval, plan saved, asks for
+  approval, verifiable tasks, approaches), pass 8, gain bar 3; whether `grimoire-plan` loaded is reported for
+  auto-trigger. Not run yet.
+
 ### Removed
 
 - Eval fixture `orders` (plan plus resume; mostly tested a rounding trap, with an unreachable user). Its results stay

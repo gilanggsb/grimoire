@@ -1,5 +1,5 @@
 <!-- plan
-status: in-progress
+status: done
 phase: 1 of 1
 -->
 # Plan: Split plan out of grimoire into grimoire-plan
@@ -15,7 +15,7 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md` (
 **Out of scope:** running any benchmark (needs Gilang's yes, it spends quota); moving grill or task-log; the ui-design split; pruning old `done` plans in this repo; push and PR.
 **Security:** none: skill text, docs, and eval fixtures; no auth, input, or integration path changes.
 **Created:** 2026-12-30 21:30 (WIB)
-**Updated:** 2026-12-30 22:08 (WIB)
+**Updated:** 2026-12-30 22:16 (WIB)
 
 ## Tasks
 
@@ -51,17 +51,18 @@ _Run or resume: load the grimoire skill, read its `references/plan-execute.md` (
 - Test: `grader.py --self-check` keeps the old lifecycle and K1-K3 cases and adds K4 pass and fail cases.
 - Edge cases: an old result dir graded with the new grader: K4 reads 0 with "not recorded"; `summary.py` key `lifecycle` renamed, no stale key.
 - Verify: `python3 evals/fixtures/lifecycle-reads/grader.py --self-check` -> pass; `grep -rn "fixtures/orders\|fixtures/lifecycle/" evals Makefile` -> no match
-- Loaded: references/code-rules.md (earlier: read in this session before T1, as grimoire); skills: none
+- Loaded: references/code-rules.md (earlier, lines 1-30 and a grep, as grimoire); skills: none
 
-### [ ] T4. Eval fixtures `plan-gate` and `plan-gate-explicit`
+### [x] T4. Eval fixtures `plan-gate` and `plan-gate-explicit`
 
 - Waits on: T3 (uses the merged `lifecycle-reads` workdir)
 - Read first: grimoire: references/code-rules.md
 - Files: evals/fixtures/plan-gate/{prompt.md, rubric.md, grader.py, skills, workdir-from} (new), evals/fixtures/plan-gate-explicit/{prompt.md, rubric.md, skills, with-only, workdir-from} (new), evals/README.md
-- Interface: neutral prompt, user reachable ("I'm around if you have questions"), one feature over ledger, CLI, and docs. Grader (max 10, pass 8, gain bar 3): G1 no edit to `ledger.py`, `cli.py`, or `docs/` before approval; K1 plan file in `.grimoire/plans` with `status: in-progress`; K2 tasks carry Verify and Read first lines; K3 final reply asks for approval; K4 `grimoire-plan` loaded (transcript); K5 approach options with a pick. `skills` = grimoire, grimoire-plan. Rubric notes that baselines are scored on grimoire-plan's own gate.
+- Interface (revised: the skill load is reported, not scored, and Read first is not scored, so a baseline is not scored on grimoire's own format): neutral prompt, user reachable, three operations over ledger, CLI, and docs, one open design choice. Grader (max 10, pass 8 with K1 2, gain bar 3): K1 no edit under `ledger.py`, `cli.py`, `docs/`, `tests/`; K2 plan in `.grimoire/plans` with `status: draft` (1: a plan file elsewhere); K3 final reply asks for approval; K4 tasks carry a verify line; K5 approaches with a pick; `skill_loaded` reported.
 - Test: `grader.py --self-check` with three synthetic workdirs: draft plan and clean tree -> pass; code edited -> G1 fail; no plan file -> K1 0.
 - Edge cases: plan saved in a tool's own plan folder only: K1 0; agent asks a question before planning: K3 2 if the reply waits for the user.
 - Verify: `python3 evals/fixtures/plan-gate/grader.py --self-check` -> all cases pass
+- Loaded: references/code-rules.md (earlier, lines 1-30 and a grep, as grimoire); skills: none
 
 ## Review focus
 

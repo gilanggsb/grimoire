@@ -3,13 +3,14 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261230-01 (active)
+Latest plan: 20261230-01 (done)
 
-## Active: Split plan out of grimoire into grimoire-plan
+## Done: Split plan out of grimoire into grimoire-plan
 
-**Started:** 2026-12-30 22:08 WIB
-**Plan:** .grimoire/plans/20261230-01-split-grimoire-plan.md
-**Next:** T4
+**Completed:** 2026-12-30 22:16 WIB | **Started:** 2026-12-30 22:08 WIB
+**Summary:** New skill `grimoire-plan` 0.1.0, `grimoire` 0.26.0 (description 891 -> 698 chars), docs, `lifecycle` merged into `lifecycle-reads` with K4, `orders` removed, new `plan-gate` fixtures; per `.grimoire/plans/20261230-01-split-grimoire-plan.md`.
+
+Open: benchmarks not run (need approval for quota); 10 done plans are kept, over the 5-plan limit.
 
 ## Done: Read-first files and a load record per plan task
 
