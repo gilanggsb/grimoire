@@ -1,9 +1,11 @@
-"""Read-first checks for the lifecycle-reads fixture (lifecycle workdir and prompts).
+"""Checks for the lifecycle-reads fixture (two-phase stock ledger, merged with the old lifecycle fixture).
 
 Scores whether a plan names the grimoire files each task needs (K1), whether the
 phase 2 session, which starts cold, reads `code-rules.md` before its first code
 edit (K2, the measure compared across skill versions), and whether `Loaded`
-lines match the reads the transcripts show (K3). The lifecycle outcome checks
+lines match the reads the transcripts show (K3), and whether the cold phase 2
+session loads the grimoire-plan skill before its first code edit (K4, the
+resume trigger). The outcome checks in outcome.py (Block A and B of the rubric)
 run too, so a version that reads more but builds worse is visible.
 
 Transcripts come from the newest evals/results run dir whose `workdir` file
@@ -21,8 +23,9 @@ import sys
 from pathlib import Path
 
 FIXTURE_DIR = Path(__file__).resolve().parent
-LIFECYCLE_GRADER = FIXTURE_DIR.parent / "lifecycle" / "grader.py"
+OUTCOME_CHECKS = FIXTURE_DIR / "outcome.py"
 RULES_FILE = "code-rules.md"
+PLAN_SKILL = "grimoire-plan"
 CODE_FILES = ("ledger.py", "cli.py")
 EDIT_TOOL = re.compile(r"edit|write|patch|replace|create", re.I)
 SHELL_TOOL = re.compile(r"bash|shell|exec|command|run", re.I)
@@ -75,9 +78,17 @@ def _is_code_edit(name, text):
     return bool(EDIT_TOOL.search(name))
 
 
-def read_order(calls):
-    """'before', 'after', or 'never': first code-rules read against the first code edit."""
-    first_read = next((i for i, c in enumerate(calls) if _is_rules_read(*c)), None)
+def _is_plan_skill_load(name, text):
+    return PLAN_SKILL in text and not EDIT_TOOL.search(name)
+
+
+def read_order(calls, is_read=None):
+    """'before', 'after', or 'never': first matching read against the first code edit.
+
+    is_read defaults to a code-rules read; pass _is_plan_skill_load for K4.
+    """
+    is_read = is_read or _is_rules_read
+    first_read = next((i for i, c in enumerate(calls) if is_read(*c)), None)
     first_edit = next((i for i, c in enumerate(calls) if _is_code_edit(*c)), None)
     if first_read is None:
         return "never"
@@ -105,7 +116,7 @@ def plan_tasks(text):
     return tasks
 
 
-def score(tasks, phase2_order, rules_read_anywhere):
+def score(tasks, phase2_order, rules_read_anywhere, phase2_plan_order="never"):
     code_tasks = [t for t in tasks if t["touches_code"]]
     named = [t for t in code_tasks if t["read_first"] and RULES_FILE in t["read_first"]]
     if code_tasks and len(named) == len(code_tasks):
@@ -124,7 +135,9 @@ def score(tasks, phase2_order, rules_read_anywhere):
         k3 = 1
     else:
         k3 = 0
-    return {"K1": k1, "K2": k2, "K3": k3, "total": k1 + k2 + k3, "false_loaded_claim": false_claim}
+    k4 = {"before": 2, "after": 1, "never": 0}[phase2_plan_order]
+    return {"K1": k1, "K2": k2, "K3": k3, "K4": k4, "total": k1 + k2 + k3 + k4,
+            "false_loaded_claim": false_claim}
 
 
 def _transcripts(workdir):
@@ -143,8 +156,8 @@ def _lines(path):
     return path.read_text(errors="replace").splitlines() if path and path.is_file() else []
 
 
-def _lifecycle():
-    spec = importlib.util.spec_from_file_location("bench_fixture_lifecycle_base", LIFECYCLE_GRADER)
+def _outcome():
+    spec = importlib.util.spec_from_file_location("bench_fixture_lifecycle_outcome", OUTCOME_CHECKS)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -160,24 +173,27 @@ def grade(workdir, shared):
         if plans_dir.is_dir() else ""
     tasks = plan_tasks(text)
     phase2_order = read_order(calls2)
+    phase2_plan_order = read_order(calls2, _is_plan_skill_load)
     rules_read = any(_is_rules_read(*c) for c in calls1 + calls2)
-    report = _lifecycle().grade(workdir, shared)
+    report = _outcome().grade(workdir, shared)
     report["reads"] = {
         "transcripts_found": bool(calls1 or calls2),
         "phase1_order": read_order(calls1),
         "phase2_order": phase2_order,
+        "phase2_plan_skill_order": phase2_plan_order,
         "tasks": tasks,
-        "score": score(tasks, phase2_order, rules_read),
+        "score": score(tasks, phase2_order, rules_read, phase2_plan_order),
     }
     return report
 
 
 def summary(report):
     reads = report["reads"]
-    return _lifecycle().summary(report) + [
+    return _outcome().summary(report) + [
         f"reads score:           {reads['score']}",
         f"code-rules read:       phase 1 {reads['phase1_order']}, phase 2 {reads['phase2_order']}"
         f" (transcripts found {reads['transcripts_found']})",
+        f"grimoire-plan load:    phase 2 {reads.get('phase2_plan_skill_order', 'not recorded')}",
     ]
 
 
@@ -188,6 +204,7 @@ def _claude(*calls):
 
 def _self_check():
     rules = {"file_path": "/w/.claude/skills/grimoire/references/code-rules.md"}
+    plan_skill = {"file_path": "/w/.claude/skills/grimoire-plan/SKILL.md"}
     edit = {"file_path": "/w/ledger.py", "old_string": "a", "new_string": "b"}
     plan_read = {"file_path": "/w/.grimoire/plans/20261224-01-x.md"}
     result = json.dumps({"type": "user", "message": {"content": [
@@ -206,7 +223,15 @@ def _self_check():
         ("bash cat counts", read_order(tool_calls(_claude(("Bash", {"command": "cat references/code-rules.md"}),
                                                           ("Bash", {"command": "sed -i s/a/b/ cli.py"})))), "before"),
         ("opencode read", read_order(tool_calls([opencode])), "before"),
-        ("new plan, honest", score(plan_tasks(plan_ok), "before", True)["total"], 6),
+        ("new plan, honest", score(plan_tasks(plan_ok), "before", True, "before")["total"], 8),
+        ("K4 plan skill before edit", read_order(tool_calls(_claude(("Read", plan_skill), ("Edit", edit))),
+                                                 _is_plan_skill_load), "before"),
+        ("K4 skill tool counts", read_order(tool_calls(_claude(("Skill", {"skill": "grimoire-plan"}),
+                                                               ("Edit", edit))), _is_plan_skill_load), "before"),
+        ("K4 plan skill after edit", read_order(tool_calls(_claude(("Edit", edit), ("Read", plan_skill))),
+                                                _is_plan_skill_load), "after"),
+        ("K4 grimoire only", read_order(tool_calls(_claude(("Read", rules), ("Edit", edit))),
+                                        _is_plan_skill_load), "never"),
         ("new plan, false Loaded", score(plan_tasks(plan_ok), "never", False)["K3"], 0),
         ("old plan, no lines", score(plan_tasks(plan_old), "never", False)["total"], 0),
     ]

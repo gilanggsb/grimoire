@@ -24,7 +24,9 @@ MIN_RUNS = 3
 MAX_SCORE = 20
 # Fixtures whose rubric has its own maximum and gain bar: fixture -> (max, gain).
 FIXTURE_BARS = {
-    "lifecycle": (14, 2),
+    "lifecycle-reads": (14, 2),
+    "plan-gate": (10, 3),
+    "plan-gate-explicit": (10, 3),
     "pricing-explicit": (14, 4),
     "pricing2-explicit": (18, 4),
     "secaudit3": (30, 4),

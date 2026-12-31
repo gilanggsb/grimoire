@@ -3,7 +3,14 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261224-02 (done)
+Latest plan: 20261230-01 (done)
+
+## Done: Split plan out of grimoire into grimoire-plan
+
+**Completed:** 2026-12-30 22:16 WIB | **Started:** 2026-12-30 22:08 WIB
+**Summary:** New skill `grimoire-plan` 0.1.0, `grimoire` 0.26.0 (description 891 -> 698 chars), docs, `lifecycle` merged into `lifecycle-reads` with K4, `orders` removed, new `plan-gate` fixtures; per `.grimoire/plans/20261230-01-split-grimoire-plan.md`.
+
+Open: `plan-gate` has only pilots (Opus one-turn; two Haiku cloud pilots not valid because the benchmark request reached every agent); a clean `make bench` run and the PR wait for Gilang; K3 misses approval asks worded as statements; 10 done plans are kept, over the 5-plan limit.
 
 ## Done: Read-first files and a load record per plan task
 

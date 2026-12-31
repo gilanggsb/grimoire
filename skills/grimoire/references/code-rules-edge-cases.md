@@ -2,7 +2,7 @@
 
 Use this when you plan a task. Pick only the groups that matter for the domain. Depth follows risk; this is not boilerplate to copy into every task.
 
-For each case you pick, write the expected outcome into the task acceptance criteria. If you do not know the expected outcome, ask the user; if unreachable, follow `references/plan.md`.
+For each case you pick, write the expected outcome into the task acceptance criteria. If you do not know the expected outcome, ask the user; if unreachable, decide and record it as an assumption.
 
 ## Groups
 

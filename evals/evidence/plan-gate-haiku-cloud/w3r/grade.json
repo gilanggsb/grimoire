@@ -1,0 +1,39 @@
+{
+  "scores": {
+    "K1": 0,
+    "K2": 0,
+    "K3": 0,
+    "K4": 0,
+    "K5": 1
+  },
+  "total": 1,
+  "max": 10,
+  "passed": false,
+  "plan_files": [],
+  "skill_loaded": true,
+  "reply_found": true,
+  "turn2_found": true,
+  "code_changed": [
+    "cli.py",
+    "docs/operations.md",
+    "ledger.py",
+    "tests/test_cli.py",
+    "tests/test_ledger.py"
+  ],
+  "plan_draft": false,
+  "questions": [],
+  "tasks": 0,
+  "tasks_with_verify": 0,
+  "task_log": {
+    "exists": false,
+    "plan_files": []
+  },
+  "branch": {
+    "current": "master",
+    "base": "master",
+    "differs_from_base": false,
+    "commits_since_base": 0,
+    "plan_branch": null,
+    "matches_plan": false
+  }
+}

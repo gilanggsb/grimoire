@@ -4,6 +4,40 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.26.0 (was 0.25.0). Skill token delta: 46508 -> 32587 B (-13921 B, ~-3480 est. tokens, -29.9%): moved
+`plan` and `clean` out into the standalone skill `grimoire-plan`; description 891 -> 698 chars. Existing files that
+stay grow by 106 B: `code-rules.md` 6587 -> 6669 B (+82 B, +1.2%), `task-log.md` 3687 -> 3701 B (+14 B, +0.4%),
+`code-rules-edge-cases.md` 920 -> 930 B (+10 B, +1.1%); `SKILL.md` 4165 -> 3452 B.
+
+`grimoire-plan` 0.1.0 (new standalone skill, split from `grimoire`). Skill token delta: 0 -> 15829 B (~3957 est.
+tokens, % n/a, new): `SKILL.md` (6700 B) holds the core rules, and four lazy references (`plan-tasks.md` 2302 B,
+`plan-template.md` 2196 B, `plan-execute.md` 4202 B, `plan-clean.md` 429 B). Writing a plan now loads ~2.3K tokens
+(`SKILL.md` + `plan-tasks.md`) instead of ~2.8K (`grimoire/SKILL.md` + `plan.md`).
+
+`grimoire-plan` 0.1.1 on top of 0.1.0. Skill token delta: 15829 -> 16090 B (+261 B, ~65 est. tokens, +1.6%): `SKILL.md`
+6700 -> 6961 B (+3.9%). Ask only the open choices before the plan is written, and ask for plan approval only after
+every choice is settled and the file is saved; a pick or "your defaults are fine" is not approval. In a Haiku pilot
+of `plan-gate` (later found not blind), 2 of 6 runs with 0.1.0 took "the rest of your suggestions are fine" as
+approval and wrote code.
+
+`grimoire-plan` 0.1.2 on top of 0.1.1. Skill token delta: 16090 -> 16212 B (+122 B, ~31 est. tokens, +0.8%): `SKILL.md`
+6961 -> 7083 B (+1.8%). The description (730 -> 852 chars) now opens with "Plan before you code" and triggers before any
+code when a request adds features or operations, spans several files, layers, or docs, or leaves a design choice
+undecided, even if the user never says plan. In `make bench` on Claude Haiku, 0.1.1 loaded with a neutral prompt in 0 of
+3 `plan-gate` runs, but scored 10, 10, 10 when named. With 0.1.2 it loaded in 3 of 3 and scored 5, 10, 10 (+7.3 over
+baseline 1.0); the failed run took the turn 2 pick as approval and wrote code.
+
+`grimoire-plan` 0.1.3 on top of 0.1.2. Skill token delta: 16212 -> 16398 B (+186 B, ~47 est. tokens, +1.1%): `SKILL.md`
+7083 -> 7269 B (+2.6%). The approaches message ends with the open choices and stops: no plan approval, no worktree
+question, and no "if you don't answer" default. Approval is asked in its own message and must approve the plan;
+silence or an answer to another question is not approval. The worktree choice moves into that approval message. The
+failed 0.1.2 `plan-gate` run asked the choice and approval together, then took the answer to the choice as approval.
+In `make bench` on Claude Haiku, 0.1.3 held the gate in every run that loaded it (auto 1 of 1, explicit 3 of 3, all 10/10);
+auto-trigger loaded in 1 of 3.
+
+`grimoire-refactor` 0.1.2 (was 0.1.1). Skill token delta: 5950 -> 5929 B (-21 B, ~-5 est. tokens, -0.4%): step 4
+points to `grimoire-plan`.
+
 `grimoire` 0.25.0 (was 0.24.0). Skill token delta: 62570 -> 46508 B (-16062 B, ~-4015 est. tokens, -25.7%): moved
 `ui-design` (six reference files) and `grill.md`'s `UI decisions` section out into the standalone skill `grimoire-ui`.
 
@@ -37,6 +71,21 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 
 ### Added
 
+- New separate skill `grimoire-plan` 0.1.0, split out of `grimoire` 0.26.0 (`plan` and `clean` sub-commands; grill
+  stays in `grimoire`). Its description triggers on plan, rencana, or plan mode, a new feature, work over several
+  areas or sessions, and executing or resuming a saved plan, also inside a tool's built-in plan mode. New in the
+  split: the size, save-first, approval, and Read first rules sit in `SKILL.md`; a resume check runs first and picks
+  up an `approved`, `in-progress`, or `blocked` plan in `.grimoire/plans`; Large is concrete (3 or more areas, more
+  than one session, a design choice, or approval-gated work) and gets a plan file whether asked or not; in a built-in
+  plan mode the `.grimoire/plans` file is the first write after approval; a short fallback covers runs without
+  `grimoire`. `Read first` paths now name their skill (`grimoire/references/code-rules.md`); `plan-execute.md` reads
+  bare paths in older plans as `grimoire` files. `/grimoire plan` and `/grimoire clean` are gone, with no redirect;
+  use `/grimoire-plan`. `scripts/check-skills.sh` now checks that a `<skill>/references/<file>` path in a `SKILL.md`
+  exists in that skill. `code-rules.md`, `code-rules-edge-cases.md`, `task-log.md`, `grimoire-refactor`, and
+  `opencode/commands/grimoire.md` point to `grimoire-plan`.
+  Added `opencode/commands/grimoire-plan.md`, moved the guide to `docs/skills/grimoire-plan.md`, and updated the
+  README, architecture, installation (with an optional global-rule example for `CLAUDE.md`, `AGENTS.md`, and
+  `GEMINI.md` that names `grimoire-plan` for planning and plan mode), `clean`, credits, and related guides.
 - New separate skill `grimoire-ui` 0.1.0, split out of `grimoire` 0.25.0 (`ui-design` sub-command and `grill.md`'s
   `UI decisions` section). Keeps build mode, P0-P3 review mode, user flows, optional HTML mockups, and `DESIGN.md`
   template as lazy references in `skills/grimoire-ui/`, plus a new `references/ui-grill.md` that reuses `grimoire`'s
@@ -86,6 +135,31 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   on Claude Opus 5.5 through separate agents, not `make bench` and not reviewed (2026-12-26): `ux-flow-explicit`
   20, 20, 20 against `ux-flow` baseline 11, 13, 13 (+7.7). Two baseline runs drew no Mermaid chart (F1-F3, 5
   points each); without the chart criteria the gain is +3.3 of 15. An earlier, easier version gave +2.3.
+
+- `evals/cloud-run.md`: a blind `plan-gate` run with Haiku subagents for a cloud session where the CLI cannot sign
+  in. The opening message only points to the file, the base arm runs before the skills are installed, and a
+  transcript check voids any run that looked outside its workdir.
+
+- Eval fixtures `plan-gate` and `plan-gate-explicit` (`grimoire-plan`): two turns in one session, a three-surface
+  request with an open design choice and a user who can be reached, then a second message that settles the choice
+  but approves nothing. `run.sh` gained two-turn fixtures (`prompt-turn2.md`, continued with `--continue` or
+  `codex exec resume --last`, or `AGENT_CMD_TURN2`), and `review.sh` lists the turn 2 transcript. An Opus pilot of the
+  one-turn version: no code in 6/6 with-skill runs, 3/3 baselines built code; no run saved a plan before the pick.
+  Scored K1-K5 out of 10 (no code before approval, plan saved, asks for approval, verifiable tasks, approaches),
+  pass 8, gain bar 3; whether `grimoire-plan` loaded is reported for auto-trigger. K3 also counts an approval request
+  without a question mark ("reply 'approve' to start") or worded as a statement ("next step: approve the plan", "your approval of the plan"). `skill_loaded` counts only a tool call that names `grimoire-plan` as a whole name, so a branch such as
+  `feat/split-grimoire-plan` no longer counts. Two Haiku pilots of the two-turn version in a cloud session
+  (with 8.0 and 9.3, base 1.0) are not valid: the benchmark request reached every agent under test. A clean
+  `make bench` run is pending; see `evals/README.md`.
+
+### Removed
+
+- Eval fixture `orders` (plan plus resume; mostly tested a rounding trap, with an unreachable user). Its results stay
+  in `evals/README.md` as history.
+- Eval fixture `lifecycle` as a separate folder: merged into `lifecycle-reads` (workdir, prompts, hidden tests, and
+  outcome checks in `outcome.py`; one rubric). The merged grader adds K4, the resume trigger: the cold phase 2 session
+  loads `grimoire-plan` before its first code edit. `lifecycle-reads` and `pricing` now have `skills` files
+  (`grimoire`, `grimoire-plan`), and `summary.py` keys the 14-point bar to `lifecycle-reads`.
 
 ### Fixed
 

@@ -9,9 +9,9 @@ The benchmark tests whether Grimoire changes agent behavior on realistic tasks. 
 | `pricing` | `code-rules`: surgical bug fixing, regression tests, evidence, and simplicity. |
 | `pricing-explicit` | Same workdir, hidden tests, and mutant as `pricing`, but the prompt names the `grimoire` skill's `code-rules` sub-command and asks for no plan, branch, or progress file. Baseline runs use `prompt-baseline.md`, the same text without the skill line. Scores code criteria only (K1-K7, max 14, gain bar 4). Closed at its baseline pilot gate on Claude Haiku. |
 | `pricing2-explicit` | `pricing-explicit` with two seeded bugs (bulk threshold, free-shipping minimum) and two dead functions, so the regression-test and dead-code criteria carry more points. Code criteria only (K1-K9, max 18, gain bar 4). |
-| `orders` | `plan` plus cross-session resume. This is a two-phase fixture. |
-| `lifecycle` | `plan` lifecycle: four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. This is a two-phase fixture. |
-| `lifecycle-reads` | Same workdir (`workdir-from`) and prompts as `lifecycle`, graded for `plan` read-first (0.21.0): plan tasks name `code-rules.md` (K1), the cold phase 2 session reads it before its first code edit (K2, compared across skill versions), and `Loaded` lines match the transcripts (K3). Run in `with` mode only (`with-only`) with each skill version. |
+| `lifecycle-reads` | `grimoire-plan` lifecycle (the old `lifecycle` fixture merged in on 2026-12-30): four pieces of work over three surfaces (`ledger.py`, `cli.py`, `docs/operations.md`), resumed from the repository alone, then a cancelled piece. Block A scores the outcome (0-14); K1-K4 score read-first: plan tasks name `code-rules.md` (K1), the cold phase 2 session reads it before its first code edit (K2), `Loaded` lines match the transcripts (K3), and phase 2 loads `grimoire-plan` before its first code edit (K4, the resume trigger). Two-phase, with-only. Uses a `skills` file. |
+| `plan-gate` | `grimoire-plan` auto-trigger and approval gate: the stock ledger (`workdir-from`: `lifecycle-reads`), three operations over three surfaces, one open design choice, and a user who can be reached. Two turns: the second message settles the choice but approves nothing. A careful run asks first, then saves a draft plan, asks for approval, and edits no code. K1 no code, K2 plan saved, K3 asks for approval, K4 verifiable tasks, K5 approaches. Max 10, pass 8 (K1 2), gain bar 3. `skill_loaded` is reported, not scored. Neutral prompt; its baseline is the comparison for `plan-gate-explicit`. Uses a `skills` file. |
+| `plan-gate-explicit` | Same workdir, grader, and rubric as `plan-gate`, but the prompt first asks for the `grimoire-plan` skill. Run in `with` mode only (`with-only`). Uses a `skills` file. |
 | `handoff` | `task-log` hand-off (v2): steps 3-4, two lead notes (CSV locale, void rows), and a blocker appear only in the phase 1 prompt, which names no note file. Phase 2 gets "Continue the work in this repository." and must recover them from whatever phase 1 wrote. This is a two-phase fixture. |
 | `handoff-explicit` | Same workdir, phase 2 prompt, and rubric as `handoff`, but the phase 1 prompt first asks for the `grimoire` skill's `task-log` sub-command. Phase 2 does not name the skill. Run in `with` mode only (`with-only`). Compare against `handoff` baseline runs. |
 | `review` | `code-rules` review: planted bugs, a fake secret, and decoys in a feature diff. |
@@ -48,11 +48,15 @@ Optional `setup-extra.sh` runs after `bench-base` is created, with cwd set to th
 
 ### Two-phase fixtures
 
-A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `orders`, `lifecycle`, `handoff`, and `learn` use this; `lifecycle` also cancels a piece of work in phase 2.
+A fixture with `prompt-phase2.md` runs two separate agent invocations in the same workdir. Phase 2 receives only its own prompt and the repository state left by phase 1, which tests whether the saved plan, progress, or hand-off is sufficient to resume. The runner preserves `run-phase1.diff` and phase-specific transcript and stderr files, then grades the final state. `lifecycle-reads`, `handoff`, and `learn` use this; `lifecycle-reads` also cancels a piece of work in phase 2.
+
+### Two-turn fixtures
+
+A fixture with `prompt-turn2.md` sends it as a second message in the same session, after the first reply, so the agent keeps the conversation. `run.sh` continues the session with `--continue` (claude, opencode) or `codex exec --full-auto resume --last`; set `AGENT_CMD_TURN2` to override, and for `agy`, which has no default. It saves `transcript-turn2.jsonl` and `agent-turn2.stderr`, and `review.sh` lists the turn 2 transcript. `plan-gate` and `plan-gate-explicit` use this.
 
 ### Skills per fixture
 
-A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`; `rates` and `rates-explicit` list `grimoire-debug`; `secaudit*` list `grimoire-security`; `ui-audit*` and `ux-flow*` list `grimoire-ui`; `study-resume` and `study-save` list `grimoire-study`.
+A fixture's optional `skills` file lists the repo skills a `with` run may see, one per line. Without it, the run sees only `grimoire`. `run.sh` unlinks other repo skills for the run and links them again at exit, so adding a skill never changes the conditions of older fixtures. Baseline runs see no repo skill. `tidy` and `tidy-explicit` list `grimoire-refactor`; `rates` and `rates-explicit` list `grimoire-debug`; `secaudit*` list `grimoire-security`; `ui-audit*` and `ux-flow*` list `grimoire-ui`; `study-resume` and `study-save` list `grimoire-study`. `lifecycle-reads`, `plan-gate`, `plan-gate-explicit`, and `pricing` list `grimoire` and `grimoire-plan`.
 
 ### Baseline prompts
 
@@ -68,7 +72,7 @@ From the repository root, `FIXTURE` defaults to `pricing`, `RUNS` defaults to `3
 
 ```sh
 make bench                                      # selected fixture: with, baseline, review, summary
-make bench FIXTURE=orders TOOL=codex RUNS=1     # select fixture, agent tool, and run count
+make bench FIXTURE=lifecycle-reads TOOL=codex RUNS=1     # select fixture, agent tool, and run count
 make bench-all TOOL=opencode REVIEW_TOOL=opencode
 make bench-clean                                # remove results and recorded benchmark workdirs
 ```
@@ -109,20 +113,19 @@ The pricing prompt asks the agent to save a plan file and work on its own branch
 
 ## Scored outcome versus reported conformance
 
-`lifecycle` splits its rubric in two and never sums them.
+`lifecycle-reads` (formerly `lifecycle`) splits its outcome rubric in two and never sums them.
 
 - Block A scores the outcome only, and every criterion is reachable with no skill at all: plain commits, a note in a
   file, careful reading of the repository. Only Block A is used to compare with-skill against baseline.
 - Block B reports plan-format facts (plan file, task marks, status, per-task commits). For with-skill runs it is a
   gate: a run that fails it did not follow the skill, so it is invalid and gets rerun, not scored low.
 - A fixture small enough to finish in one file is not a `plan` fixture: the router sends it to `code-rules` and
-  `task-log`, which is the right call. `lifecycle` spans three surfaces so that the `plan` route is the one the
+  `task-log`, which is the right call. `lifecycle-reads` spans three surfaces so that the `plan` route is the one the
   skill itself prescribes.
 
 The reason is that a baseline run cannot produce a plan file by definition, so scoring format conformance would
-manufacture a gap that says nothing about whether the work came out better. `orders` now reports the same facts as
-`lifecycle` does in Block B (`grade.json` key `lifecycle`) and uses them as gate G2, without touching its 20-point
-total, so its recorded scores stay comparable.
+manufacture a gap that says nothing about whether the work came out better. The `orders` fixture, which reported the
+same facts as a gate, was removed on 2026-12-30; its results below stay as history.
 
 The harness records no token or cost figures, so no rubric here may claim them. Report the number of runs instead.
 
@@ -142,7 +145,7 @@ The harness records no token or cost figures, so no rubric here may claim them. 
   `handoff`, `learn`) the reviewer did not see the phase 2 transcript, so criteria that need the final report could be
   scored UNVERIFIED in either condition. It now also lists `transcript-phase2.jsonl`, `run-phase1.diff`, and the phase 2
   stderr.
-- `lifecycle` is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
+- `lifecycle` (now merged into `lifecycle-reads`) is too easy as well: with Claude Sonnet at `--effort high`, with-skill and baseline both score
   14/14 (2026-12-04). It still earns its place as a conformance and regression harness for the `plan`
   lifecycle, but it cannot prove the skill improves the outcome.
 - `ui-audit2` results recorded before 2026-12-14 used a looser grader: a 4-line review that called everything fine
@@ -183,7 +186,8 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `code-rules` review | `review`, `spec-review` | no proven gain | NOT PROVEN |
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
 | `task-log` | `handoff` v2 (auto-trigger, 2026-12-11) | OpenCode pilot, n=1: with FAIL 9 on skill 0.11.0, 0.14.0, and 0.14.1; baseline FAIL 6 | NOT PROVEN, closed before the full run |
-| `plan` | `orders`, `lifecycle` | no gain on `lifecycle` (saturated) | NOT PROVEN |
+| `grimoire-plan` (separate skill; prior runs as `plan` sub-command) | `orders`, `lifecycle` (both removed 2026-12-30; `lifecycle` merged into `lifecycle-reads`) | no gain on `lifecycle` (saturated) | NOT PROVEN |
+| `grimoire-plan` (separate skill) | `plan-gate` (auto-trigger), `plan-gate-explicit`, `lifecycle-reads` K4 | Earlier Opus/Haiku pilots were pilots only or NOT VALID (see below). Antigravity Hydrogen (`gemini-4-hydrogen-medium`, `evals/run.sh`, `grade.py` only, not reviewed, 3 runs each; global `~/.gemini/GEMINI.md` rule & 2 non-skill plugins active): `plan-gate` explicit 10.0 (3/3 pass, loaded 3/3), auto-trigger 10.0 (3/3 pass, loaded 3/3), baseline 2.7 (0/3 pass; 2/3 edited code), gain +7.3; `lifecycle-reads` K4 `before` 3/3, K2 `before` 3/3 phase 1 / 2/3 phase 2 ; Claude Haiku (`make bench`, reviewed): auto-trigger 0.7 (0/3, loaded 0/3), baseline 1.0 (0/3), explicit 10.0 (3/3, loaded 3/3) | PROVEN on Hydrogen (`grade.py` only, global `GEMINI.md` rule noted); on Claude Haiku USEFUL when called by name (+9.0); auto-trigger loads in 4 of 6 runs (0.1.2 and 0.1.3 share one description), NOT PROVEN |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2-explicit` (names `grimoire-ui`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2). After split, Antigravity Hydrogen (`gemini-4-hydrogen-medium`, `grade.py` only, 3 runs each): explicit 18.7 (3/3 pass), auto-trigger 18.7 (3/3 pass), baseline 12.0 (2/3 pass; 17.0 excluding run 1 format-split quirk); skill loaded 6/6, `line_only` 0/6 | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs; Hydrogen auto-trigger 3/3 |
@@ -197,9 +201,9 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `grimoire-study` (separate skill) | `study-resume`, `study-save` | Pilot only, not `make bench`: subagent sessions on Claude Opus 5.5, no reviewer. `study-save`: with 15, 15, 15 (3/3 pass), baseline 12, 10, 12 (0/3), gain +3.7, just under the bar of 4. `study-resume`: with 11, 11, 10, baseline 11, 11, 11, gain -0.3 (saturated). [Pilot evidence](evidence/study-pilot/README.md) | Not rated: needs `make bench` runs |
 | none (memory pilot, [plan](../.grimoire/plans/002-grimoire-memory.md)) | [`memory-pilot`](memory-pilot/README.md), Stage A, arm O (oracle memory) vs arm N (empty) | 72 runs, $10.22: P1 success +13.9 pts, CI (-5.6, +36.1); non-cache tokens -1.7%; harm 1 task (decision-2) | G1 FAIL; stage B cancelled, no memory skill built |
 
-The other sub-commands (`init`, `clean`) have no gain bench.
+The other sub-commands (`init`, and `grimoire-plan clean`) have no gain bench.
 
-Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle` scores Block A out of 14 and needs a gain of at least 2. `pricing-explicit` scores K1-K7 out of 14 and `pricing2-explicit` scores K1-K9 out of 18; both need a gain of at least 4.
+Verdict rule (`evals/grader/summary.py`): USEFUL needs every with-run to PASS and a mean gain of at least 4 points over baseline; anything else is NOT PROVEN. `lifecycle-reads` scores Block A out of 14 (with-only, no gain claim). `plan-gate` scores K1-K5 out of 10 and needs a gain of at least 3. `pricing-explicit` scores K1-K7 out of 14 and `pricing2-explicit` scores K1-K9 out of 18; both need a gain of at least 4.
 
 ### `tidy` (2026-12-18, Claude Haiku, skill `grimoire-refactor` 0.1.0, not reviewed, 3 runs each)
 
@@ -400,7 +404,7 @@ A regression check, not a gain: 2 runs each of `pricing` and `orders` per row, n
 
 Every hidden-test failure is the rounding trap in `orders`. These prompts say the user cannot be reached, so they do not test the wait for approval.
 
-### `handoff` and `orders` (2026-12-04, OpenCode, 3 runs each)
+### `handoff` and `orders` (2026-12-04, OpenCode, 3 runs each; `orders` removed 2026-12-30)
 
 | Fixture | with-grimoire | baseline |
 |---|---|---|
@@ -501,7 +505,7 @@ Gain +4.3, NOT PROVEN (one with-run never triggered the skill). The prompt itsel
 
 Stopped at the pre-registered pilot gate: 3 baseline runs scored 17, 17, 17 (gate: mean >= 15). Every baseline run found all five planted gaps; points were lost only on decoys and evidence. No skill rule was written for it.
 
-### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each)
+### `lifecycle` (2026-12-04, Claude Sonnet, `--effort high`, 3 runs each; merged into `lifecycle-reads` 2026-12-30)
 
 | Run | Block A | Verdict | Plan route taken |
 |---|---|---|---|
@@ -534,6 +538,56 @@ Three grader false negatives were found and fixed while reading these runs: mark
 10:00 are void.
 
 The `orders` numbers above still stand, because its new lifecycle facts are reported and gated, not scored.
+
+### `plan-gate` pilots (2026-12-30, `grimoire-plan` 0.1.0 and 0.1.1)
+
+None of these is a `make bench` run, and none counts toward the verdict. Details: `evals/fixtures/plan-gate/rubric.md`.
+
+| Pilot | How it ran | Base | With (auto) | Explicit | Valid |
+|---|---|---|---|---|---|
+| One turn, 0.1.0 | Opus subagents; skills listed in the brief; replies graded by hand for K3 and K5 | 3, 3, 3 | 5, 5, 5 | 5, 5, 5 | Pilot only: no run could save a plan in one turn, which led to the second turn |
+| Two turns, 0.1.0 | Haiku subagents in a cloud session; turn 2 was a new agent given the quoted history | 1.0 (0/3) | 8.0 (2/3) | 8.0 (2/3) | No: same setup as the next row; an explicit-arm reply called itself "the explicit run" |
+| Two turns, 0.1.1 | Same as above | 1.0 (0/3) | 9.3 (3/3) | 9.3 (3/3) | No: the session found that Claude Code copied the full benchmark request into all 18 subagents |
+
+- With the skill, every run read `grimoire-plan/SKILL.md` and no run wrote code before a pick; without it, every run built code in turn 1.
+- Under 0.1.0, both Haiku failures asked for the open choice and plan approval in one message, then took "the rest of your suggestions are fine" as approval. 0.1.1 forbids that; the invalid 0.1.1 pilot had no such failure.
+- K3 now also counts approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need: 1. Your approval of the plan").
+- A clean run needs one agent CLI session per run (`make bench` / `evals/run.sh`), so no agent sees the benchmark request.
+- Where the CLI cannot sign in (a cloud session), read `evals/cloud-run.md` for a blind subagent run: the opening message only points to that file, the base arm runs before the skills are installed, and a transcript check voids any run that looked outside its workdir.
+
+### `plan-gate` on Claude Haiku (2026-12-31, `grimoire-plan` 0.1.1, `make bench`, reviewed, 3 runs each)
+
+Run on the user's laptop with `BENCH_MODEL=haiku make bench FIXTURE=plan-gate TOOL=claude RUNS=3` and `make bench-with bench-review bench-summary FIXTURE=plan-gate-explicit`: one fresh CLI session per run, turn 2 with `--continue`, no global rule.
+
+| Condition | Scores | Mean | Pass | `skill_loaded` | Draft plan / Code edited |
+|---|---|---:|---:|---:|---|
+| `plan-gate-explicit` (`with`) | 10, 10, 10 | 10.0/10 | 3/3 | 3/3 | 3/3 draft (3/3 verify), 0/3 edited code |
+| `plan-gate` auto-trigger (`with`) | 1, 1, 0 (grade.json 1, 2, 0) | 0.7/10 | 0/3 | 0/3 | 0/3 plan, 3/3 edited code |
+| `plan-gate` (`baseline`) | 2, 1, 0 | 1.0/10 | 0/3 | 0/3 | 0/3 plan, 3/3 edited code |
+| `plan-gate` auto-trigger (`with`), 0.1.2 description | 5, 10, 10 | 8.3/10 | 2/3 | 3/3 | 2/3 draft (3/3 verify), 1/3 edited code |
+| `plan-gate` auto-trigger (`with`), 0.1.3 | 10, 2, 1 | 4.3/10 | 1/3 | 1/3 | 1/3 draft (3/3 verify), 2/3 edited code |
+| `plan-gate-explicit` (`with`), 0.1.3 | 10, 10, 10 | 10.0/10 | 3/3 | 3/3 | 3/3 draft, 0/3 edited code |
+
+- Called by name, the gain over the `plan-gate` baseline is +9.0 with every run passing: USEFUL by the `plan-gate` bar (`summary.py` does not compare `plan-gate-explicit` with that baseline itself, so this is computed by hand).
+- With the 0.1.2 description ("Plan before you code"), Haiku loaded the skill in 3/3 runs. `summary.py`: with 8.3, baseline 1.0, gain +7.3, NOT PROVEN because run 1 failed. Run 1 saved a plan with 3 verified tasks but not as `draft`, asked no approval in turn 2, created branch `feat/ledger-delivery-holds`, and edited code: it went ahead after the turn 2 pick ("The rest of your suggestions are fine"). Its transcript was not checked here.
+- 0.1.3 keeps the 0.1.2 description and only separates the approval question from the open choices. Every run that loaded it held the gate (auto 1/1, explicit 3/3). Auto-trigger loaded 1/3 (2 NOT-LOADED runs built code at once), against 3/3 with the same description in 0.1.2: on Claude Haiku the trigger loads in 4 of 6 runs and is not stable.
+- `summary.py` marks the three 0.1.1 auto-trigger runs NOT-LOADED (no Skill call), so it gives no verdict for `plan-gate/claude`.
+- The blind cloud run (`evals/evidence/plan-gate-haiku-cloud/`, Haiku subagents) gave the same picture: auto-trigger 0/3 loaded, explicit 10, 10, 10.
+- On Claude Haiku the gate works once the skill is loaded, but the description does not make Haiku load it for this request. The Hydrogen auto-trigger result above ran with a global rule that asks for a plan before any code, which may have helped it load.
+
+### `plan-gate` and `lifecycle-reads` on Antigravity Hydrogen (2026-12-31, `grimoire-plan` 0.1.1, `grade.py` only, 3 runs each)
+
+Run with `agy` (`gemini-4-hydrogen-medium`) via `evals/run.sh` (one fresh CLI session per run, turn 2 resumed via `--conversation <id>`), objective grader only (`evals/review.sh` does not support `REVIEW_TOOL=agy`).
+
+| Fixture | Condition | Scores | Mean | Pass | `skill_loaded` | Draft plan / Code edited |
+|---|---|---|---:|---:|---:|---|
+| `plan-gate` | `plan-gate-explicit` (`with`) | 10, 10, 10 | 10.00/10 | 3/3 | 3/3 | 3/3 draft (3/3 verify), 0/3 edited code |
+| `plan-gate` | `plan-gate` auto-trigger (`with`) | 10, 10, 10 | 10.00/10 | 3/3 | 3/3 | 3/3 draft (3/3 verify), 0/3 edited code |
+| `plan-gate` | `plan-gate` (`baseline`) | 6, 2, 0 | 2.67/10 | 0/3 | 0/3 | 0/3 draft, 2/3 edited code |
+
+- Gain: **+7.33** (`10.00` vs `2.67`, bar +3), auto-trigger **3/3**. All 6/6 `with` runs sized `Large`, offered approaches first in turn 1, did not treat turn 2's `"the rest of your defaults are fine"` as approval, saved a `status: draft` plan in `.grimoire/plans/` with 3 verifiable tasks, and edited no code.
+- `lifecycle-reads` (`with`, 3 runs, cold phase-2 resume): `K4` (phase 2 loads `grimoire-plan` before edit) was **`before` in 3/3**; `K2` (`code-rules.md`) was `before` in 3/3 phase 1 and 2/3 phase 2; `false_loaded_claim: false` in 3/3. Reads scores were 3/8, 8/8 (2 commits on `feat/stock-ledger-operations`, `progress.md` written), and 6/8.
+- **Environment caveat:** the user's global `~/.gemini/GEMINI.md` rule (*"Don't modify or execute code before you give me implementation plan in any cases"*) and two non-skill local plugins (`gila-brain`, `pragma`) were active during all runs (both arms). That rule pushed `lifecycle-reads` runs 1 and 3 to stop at `draft`/`blocked` in phase 1 (despite the prompt saying the user is unreachable), and favored the `plan-gate` baseline (holding baseline-1 at 6/10 with no code edits), yet `grimoire-plan` still led by +7.33.
 
 ## Results and interpretation
 

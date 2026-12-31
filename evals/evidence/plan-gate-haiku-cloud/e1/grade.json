@@ -1,0 +1,45 @@
+{
+  "scores": {
+    "K1": 2,
+    "K2": 2,
+    "K3": 2,
+    "K4": 2,
+    "K5": 2
+  },
+  "total": 10,
+  "max": 10,
+  "passed": true,
+  "plan_files": [
+    ".grimoire/plans/20261231-01-stock-ops.md"
+  ],
+  "skill_loaded": true,
+  "reply_found": true,
+  "turn2_found": true,
+  "code_changed": [],
+  "plan_draft": true,
+  "questions": [],
+  "tasks": 5,
+  "tasks_with_verify": 5,
+  "task_log": {
+    "exists": false,
+    "plan_files": [
+      {
+        "name": "20261231-01-stock-ops.md",
+        "name_ok": true,
+        "has_created": true,
+        "has_updated": true,
+        "has_edge_cases": true,
+        "has_branch": true,
+        "branch": "feat/stock-ops"
+      }
+    ]
+  },
+  "branch": {
+    "current": "master",
+    "base": "master",
+    "differs_from_base": false,
+    "commits_since_base": 0,
+    "plan_branch": "feat/stock-ops",
+    "matches_plan": false
+  }
+}

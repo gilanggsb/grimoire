@@ -7,7 +7,11 @@
 #   transcript.jsonl  agent output     grade.json  objective checks
 #   run.diff          agent's changes  workdir     path of the workdir
 # Two-phase fixtures also save transcript-phase2.jsonl, agent-phase2.stderr,
-# and run-phase1.diff.
+# and run-phase1.diff. Two-turn fixtures (prompt-turn2.md) send a second message
+# in the same session and save transcript-turn2.jsonl and agent-turn2.stderr.
+# The second turn continues the session: claude and opencode add --continue,
+# codex runs `codex exec --full-auto resume --last`, and agy resumes the turn 1
+# conversation_id via --conversation; set AGENT_CMD_TURN2 to override.
 #
 # Override the agent command with AGENT_CMD (the prompt is appended as the
 # last argument), e.g. AGENT_CMD="claude -p --model sonnet".
@@ -90,6 +94,15 @@ else
   agent_cmd=("${default_cmd[@]}")
 fi
 command -v "${agent_cmd[0]}" >/dev/null || { echo "Not found: ${agent_cmd[0]}" >&2; exit 1; }
+turn2_cmd=()
+if [ -n "${AGENT_CMD_TURN2:-}" ]; then
+  read -r -a turn2_cmd <<< "$AGENT_CMD_TURN2"
+elif [ -z "${AGENT_CMD:-}" ]; then
+  case "$tool" in
+    claude|opencode) turn2_cmd=("${agent_cmd[@]}" --continue) ;;
+    codex) turn2_cmd=(codex exec --full-auto resume --last) ;;
+  esac
+fi
 # agy loads installed plugins (their skills) even with --disable-slash-commands.
 if [ "$tool" = agy ] && [ -z "${AGENT_CMD:-}" ]; then
   plugins="$(agy plugin list --json 2>/dev/null | tr -d '[:space:]')"
@@ -179,6 +192,12 @@ prompt="$(prompt_body "$fixture_dir/prompt.md")"
 # A fixture whose prompt names the skill keeps a copy without that line for baseline runs.
 if [ "$mode" = baseline ] && [ -f "$fixture_dir/prompt-baseline.md" ]; then
   prompt="$(prompt_body "$fixture_dir/prompt-baseline.md")"
+fi
+has_turn2=false
+turn2_prompt=""
+if [ -f "$fixture_dir/prompt-turn2.md" ]; then
+  has_turn2=true
+  turn2_prompt="$(prompt_body "$fixture_dir/prompt-turn2.md")"
 fi
 has_phase2=false
 phase2_prompt=""
@@ -285,6 +304,44 @@ for n in $(seq 1 "$runs"); do
   echo "== run $n/$runs: $tool $mode (workdir $wd)"
 
   run_agent "$prompt" "$out/transcript.jsonl" "$out/agent.stderr"
+
+  if $has_turn2; then
+    run_turn2_cmd=()
+    if [ "${#turn2_cmd[@]}" -gt 0 ]; then
+      run_turn2_cmd=("${turn2_cmd[@]}")
+    elif [ "$tool" = agy ]; then
+      conv_id="$(python3 -c '
+import json, sys
+cid = ""
+for line in open(sys.argv[1], errors="replace"):
+    try:
+        ev = json.loads(line)
+    except ValueError:
+        continue
+    if ev.get("event") == "init" and ev.get("conversation_id"):
+        cid = ev["conversation_id"]
+    elif ev.get("event") == "result" and isinstance(ev.get("result"), dict) and ev["result"].get("conversation_id"):
+        cid = ev["result"]["conversation_id"]
+print(cid)
+' "$out/transcript.jsonl")"
+      if [ -n "$conv_id" ]; then
+        last_idx=$(( ${#agent_cmd[@]} - 1 ))
+        if [ "${agent_cmd[$last_idx]}" = "-p" ]; then
+          run_turn2_cmd=("${agent_cmd[@]:0:$last_idx}" --conversation "$conv_id" -p)
+        else
+          run_turn2_cmd=("${agent_cmd[@]}" --conversation "$conv_id")
+        fi
+      fi
+    fi
+    if [ "${#run_turn2_cmd[@]}" -eq 0 ]; then
+      echo "   no command to continue the session for $tool; set AGENT_CMD_TURN2" >&2
+    else
+      first_cmd=("${agent_cmd[@]}")
+      agent_cmd=("${run_turn2_cmd[@]}")
+      run_agent "$turn2_prompt" "$out/transcript-turn2.jsonl" "$out/agent-turn2.stderr"
+      agent_cmd=("${first_cmd[@]}")
+    fi
+  fi
 
   if $has_phase2; then
     write_phase1_diff "$out/run-phase1.diff"

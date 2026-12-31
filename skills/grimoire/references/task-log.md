@@ -8,7 +8,7 @@ SHOULD track multi-step work, investigated bug fixes, refactors, and any task th
 
 ## Rules
 
-1. Resume protocol (MUST): If .grimoire/progress.md has an active task, read it before any work and apply its Spec to the open steps. If it has a `Plan` line, open that plan per `references/plan-execute.md`; its headings hold the task status. Do not redo completed steps. If it does not match the current request, follow rule 9.
+1. Resume protocol (MUST): If .grimoire/progress.md has an active task, read it before any work and apply its Spec to the open steps. If it has a `Plan` line, open that plan per `grimoire-plan/references/plan-execute.md`; its headings hold the task status. Do not redo completed steps. If it does not match the current request, follow rule 9.
 2. One active task (MUST): at most one. A second task goes through rule 9 first.
 3. Recording (MUST): use the template in `references/task-log-template.md`.
 4. Files changed: do not list them. The diff shows them.
