@@ -3,7 +3,24 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261230-01 (done)
+Latest plan: 20261231-01 (in-progress)
+
+## Active: grimoire-perf skill, routing, docs, and skill map
+
+**Started:** 2026-12-31 19:15 WIB
+**Goal:** a grimoire-perf skill that other skills route to, plus docs, README, and a Mermaid skill map.
+**Plan:** .grimoire/plans/20261231-01-grimoire-perf.md
+**Next:** T2
+
+### Decisions
+
+- Plan approved by Gilang (2026-12-31)
+- Ruling: area files carry the framework-version note so routing skips SKILL.md (2026-12-31)
+
+### Log
+
+- 2026-12-31 19:15: branch feat/grimoire-perf from development 9127483
+- 2026-12-31 19:35: T1 grimoire-perf 0.1.0, 23333 B; check-skills pass
 
 ## Done: Split plan out of grimoire into grimoire-plan
 

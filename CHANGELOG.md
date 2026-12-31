@@ -4,6 +4,13 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire-perf` 0.1.0 (new standalone skill). Skill token delta: 0 -> 23333 B (~5833 est. tokens, % n/a, new):
+`SKILL.md` (4314 B) holds the rules and three modes (check, investigate, audit), with lazy references `general.md`
+(2635 B, bounds, resources, default budgets), `backend.md` (2734 B), `frontend.md` (3198 B), `mobile.md` (2993 B),
+`data.md` (2148 B), `investigate.md` (2658 B), and `audit.md` (2653 B). A check while coding loads `general.md` plus one
+area file (~1.3-1.5K tokens). Default budgets (Core Web Vitals, 16 ms per frame, Android ANR 5 s) apply only when the
+user and project set none. Hangs and infinite loops stay in `grimoire-debug`.
+
 `grimoire` 0.26.0 (was 0.25.0). Skill token delta: 46508 -> 32587 B (-13921 B, ~-3480 est. tokens, -29.9%): moved
 `plan` and `clean` out into the standalone skill `grimoire-plan`; description 891 -> 698 chars. Existing files that
 stay grow by 106 B: `code-rules.md` 6587 -> 6669 B (+82 B, +1.2%), `task-log.md` 3687 -> 3701 B (+14 B, +0.4%),
