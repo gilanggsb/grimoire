@@ -14,7 +14,7 @@ skills/grimoire/
 └── references/     Tier 2: detail, read one file at a time
 ```
 
-- **Tier 1 (router):** `SKILL.md` holds the front matter, the list of sub-commands, and the routing rules. It is about 1.2K tokens. The agent loads it when Grimoire is called.
+- **Tier 1 (router):** `SKILL.md` holds the front matter, the list of sub-commands, and the routing rules. It is about 0.9K tokens. The agent loads it when Grimoire is called.
 - **Tier 2 (detail):** each reference file loads only when its step starts. An agent that writes code never reads `task-log-maintenance.md`. An agent that reviews a diff never reads `task-log-template.md`.
 
 ```mermaid
@@ -50,10 +50,10 @@ These numbers are rounded. A token is about 4 bytes of text.
 |---|---|---|
 | Coding task | `SKILL.md` + `code-rules.md` | 2.5K tokens |
 | Large planning run (`grimoire-plan`) | `SKILL.md` + `plan-tasks.md` + `plan-template.md` | 2.9K tokens |
-| Run a saved plan (`grimoire-plan`) | `SKILL.md` + `plan-execute.md`, plus the coding-task files for code | 2.8K tokens |
+| Run a saved plan (`grimoire-plan`) | `SKILL.md` + `plan-execute.md`, plus the coding-task files for code | 2.9K tokens |
 | UI build (`grimoire-ui`) | `SKILL.md` + `rules.md` | 1.8K tokens |
 | UI build with a user flow (`grimoire-ui`) | `SKILL.md` + `rules.md` + `flow.md` | 3.1K tokens |
-| UI review (`grimoire-ui`) | `SKILL.md` + `review.md` + `rules.md` | 2.3K tokens |
+| UI review (`grimoire-ui`) | `SKILL.md` + `review.md` + `rules.md` | 2.4K tokens |
 | Root-cause debug (`grimoire-debug`) | `SKILL.md` | 1.6K tokens |
 | Security audit (`grimoire-security`) | `SKILL.md` | 2.1K tokens |
 | Study, first session (`grimoire-study`) | `SKILL.md` + `setup.md` + `sources.md` + `tutor-loop.md` | 2.2K tokens |
