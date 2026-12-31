@@ -56,7 +56,7 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 - Verify: `scripts/check-skills.sh` -> all pass (it checks cross-skill paths exist)
 - Loaded: none (earlier files only); skills: none
 
-### [ ] T4. Guide page, OpenCode command, and related docs
+### [x] T4. Guide page, OpenCode command, and related docs
 
 - Waits on: T2, T3
 - Read first: none: docs only
@@ -65,6 +65,7 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 - Test: doc-only, the Verify commands serve as the test.
 - Edge cases: none: text only.
 - Verify: `grep -c "grimoire-perf" docs/installation.md` -> >= 3; `make test-hooks` -> pass
+- Loaded: none; skills: none
 
 ### [ ] T5. Root README and architecture, with the skill map
 

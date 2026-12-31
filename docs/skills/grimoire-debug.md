@@ -6,7 +6,7 @@
 
 Use it for a failing test, a CI error, a flaky or order-dependent bug, a crash, or a production incident when you do not yet know the cause. If reading the error immediately shows a trivial, obvious typo, it takes a fast-exit: failing test, fix, verify, report (no hypothesis loop or case file).
 
-Skip it for a small fix whose cause and change are already stated. That stays in `grimoire` (`code-rules`).
+Skip it for a small fix whose cause and change are already stated. That stays in `grimoire` (`code-rules`). A hang or a loop that never ends stays here, but slow code or growing memory with no failure goes to [grimoire-perf](grimoire-perf.md).
 
 ## Try it
 

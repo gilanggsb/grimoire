@@ -80,6 +80,7 @@ flowchart TD
 
 - Build: a `DESIGN.md` at the project root, about 4 KB at most, with product, audience, style, tokens, component rules, and don'ts. It is updated in place, with no history log.
 - Review: one line per finding, `path:line | P0-P3 | problem | fix`, in severity order, with no scores. P0 means the main task cannot be done. P1 means a major barrier or a WCAG AA failure.
+- When the review meets long lists, images, or re-renders, it applies the front-end or mobile checklist of [grimoire-perf](grimoire-perf.md) if installed.
 - The review ends with `UI review: <count> findings. Not run: <checks>.` A review of code alone did not run render, keyboard, touch, or screen reader checks, and it says so.
 - In build mode, when 2 or more UI decisions are open, the agent offers a short interview once (see grill mode in [grimoire-plan](grimoire-plan.md)).
 - Each of the 3 style options names an example: linked when a search found it, marked "not checked" when it comes from memory.
