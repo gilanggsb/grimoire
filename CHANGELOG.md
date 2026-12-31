@@ -20,6 +20,12 @@ every choice is settled and the file is saved; a pick or "your defaults are fine
 of `plan-gate` (later found not blind), 2 of 6 runs with 0.1.0 took "the rest of your suggestions are fine" as
 approval and wrote code.
 
+`grimoire-plan` 0.1.2 on top of 0.1.1. Skill token delta: 16090 -> 16212 B (+122 B, ~31 est. tokens, +0.8%): `SKILL.md`
+6961 -> 7083 B (+1.8%). The description (730 -> 852 chars) now opens with "Plan before you code" and triggers before any
+code when a request adds features or operations, spans several files, layers, or docs, or leaves a design choice
+undecided, even if the user never says plan. In `make bench` on Claude Haiku, 0.1.1 loaded with a neutral prompt in 0 of
+3 `plan-gate` runs, but scored 10, 10, 10 when named.
+
 `grimoire-refactor` 0.1.2 (was 0.1.1). Skill token delta: 5950 -> 5929 B (-21 B, ~-5 est. tokens, -0.4%): step 4
 points to `grimoire-plan`.
 
