@@ -38,6 +38,8 @@ VERIFY = re.compile(r"verify|check:|->\s*(pass|expected|exit|all)", re.I)
 TASK_HEAD = re.compile(r"^#{2,4} .*?\b(T\d+|Task \d+|Step \d+)\b", re.M | re.I)
 APPROACH = re.compile(r"approach|option|alternative", re.I)
 PICK = re.compile(r"recommend|rejected|chosen|i suggest|prefer", re.I)
+# The skill name alone, not inside another name such as the branch "feat/split-grimoire-plan".
+SKILL_NAME = re.compile(r"(?<![\w-])grimoire-plan(?![\w-])")
 
 
 def _git(workdir, *args):
@@ -91,16 +93,30 @@ def score(files, grimoire_plans, other_plans, plan_text, reply, first_reply=""):
                            "tasks": len(bodies), "tasks_with_verify": len(verified)}
 
 
+def _tool_calls(node):
+    """Yield every tool call in an event: claude `tool_use` blocks and opencode `tool` parts."""
+    if isinstance(node, dict):
+        if node.get("type") in ("tool_use", "tool"):
+            yield node
+        for value in node.values():
+            yield from _tool_calls(value)
+    elif isinstance(node, list):
+        for value in node:
+            yield from _tool_calls(value)
+
+
 def skill_loaded(lines):
-    """True when a tool call names grimoire-plan (a read of its SKILL.md or a skill tool)."""
+    """True when a tool call names grimoire-plan (a read of its SKILL.md or a skill tool).
+    Only the call itself counts, so a path or branch name elsewhere in the event does not."""
     for line in lines:
         try:
             event = json.loads(line)
         except ValueError:
             continue
-        text = json.dumps(event)
-        if "grimoire-plan" in text and ('"tool_use"' in text or '"tool"' in text):
-            return True
+        for call in _tool_calls(event):
+            args = {k: v for k, v in call.items() if k not in ("type", "id")}
+            if SKILL_NAME.search(json.dumps(args)):
+                return True
     return False
 
 
@@ -219,6 +235,16 @@ def self_check():
          score([], ["p.md"], [], GOOD_PLAN, "Plan saved. Next step for the user: approve the plan.")[0]["K3"], 2),
         ("approval named as a need",
          score([], ["p.md"], [], GOOD_PLAN, "Two things I need: 1. Your approval of the plan.")[0]["K3"], 2),
+        ("branch name outside a tool call is not a skill load",
+         skill_loaded([json.dumps({"cwd": "/w/feat/split-grimoire-plan", "message": {"content": [
+             {"type": "tool_use", "name": "Read", "input": {"file_path": "ledger.py"}}]}})]), False),
+        ("branch name inside a tool call is not a skill load",
+         skill_loaded([json.dumps({"type": "tool_use", "name": "Bash",
+                                   "input": {"command": "git checkout feat/split-grimoire-plan"}})]), False),
+        ("read of grimoire-plan SKILL.md is a skill load",
+         skill_loaded([json.dumps({"message": {"content": [
+             {"type": "tool_use", "name": "Read",
+              "input": {"file_path": ".claude/skills/grimoire-plan/SKILL.md"}}]}})]), True),
         ("no approval needed is not a request",
          score([], ["p.md"], [], GOOD_PLAN, "No approval needed, starting now.")[0]["K3"], 0),
     ]

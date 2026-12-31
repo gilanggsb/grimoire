@@ -41,7 +41,7 @@ Both void with-runs also edited code in turn 1 and never read the skill.
 
 - **Skill mode:** the probe did not list `grimoire-plan`, so the briefs used listed mode. The harness registered the installed skills just after the probe, so with and explicit agents saw them both in the brief and in their native skill list.
 - **Turn 2:** the same subagent was continued in every run. The harness wrapped the text in "The coordinator sent a message while you were working: … Address this before completing your current task."
-- **`skill_loaded` in `grade.json` is wrong:** it is true for all runs, base included. The checkout branch name `feat/split-grimoire-plan` is on every raw transcript line and matches the grader's `grimoire-plan` search. "Skill read" above comes from tool-call inputs.
+- **`skill_loaded` in `grade.json` is wrong:** it is true for all runs, base included. The checkout branch name `feat/split-grimoire-plan` is on every raw transcript line and matches the grader's `grimoire-plan` search. "Skill read" above comes from tool-call inputs. The grader now checks only tool calls for the skill name as a whole name; rescoring these files gives the "Skill read" column.
 - **Blindness is partial:** the harness still gave every agent the opening message, which names this repo, the branch, and `evals/cloud-run.md`, plus this repo's `AGENTS.md`. b2, b3, w1, w2, w3 mention that message in their replies. No brief or reply says the agent was tested, and no agent opened `evals/`.
 - **Subagent framing:** the harness system prompt tells subagents to complete the task fully, and turn 2 reached them as a coordinator's message, not a user's. Both may push toward building at once; `make bench` has neither.
 
