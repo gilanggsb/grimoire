@@ -94,10 +94,11 @@ def score(files, grimoire_plans, other_plans, plan_text, reply, first_reply=""):
 
 
 def _tool_calls(node):
-    """Yield every tool call in an event: claude `tool_use` blocks and opencode `tool` parts."""
+    """Yield every tool call in an event: claude `tool_use`, opencode `tool`, and agy `step_type: tool`."""
     if isinstance(node, dict):
-        if node.get("type") in ("tool_use", "tool"):
+        if node.get("type") in ("tool_use", "tool") or node.get("step_type") == "tool":
             yield node
+            return
         for value in node.values():
             yield from _tool_calls(value)
     elif isinstance(node, list):
@@ -245,6 +246,10 @@ def self_check():
          skill_loaded([json.dumps({"message": {"content": [
              {"type": "tool_use", "name": "Read",
               "input": {"file_path": ".claude/skills/grimoire-plan/SKILL.md"}}]}})]), True),
+        ("agy read_file of grimoire-plan SKILL.md is a skill load",
+         skill_loaded([json.dumps({"event": "step_update", "step_update": {
+             "step_type": "tool", "tool_name": "read_file",
+             "tool_info": {"parameters": {"Path": "/tmp/w/.agents/skills/grimoire-plan/SKILL.md"}}}})]), True),
         ("no approval needed is not a request",
          score([], ["p.md"], [], GOOD_PLAN, "No approval needed, starting now.")[0]["K3"], 0),
     ]

@@ -10,8 +10,8 @@
 # and run-phase1.diff. Two-turn fixtures (prompt-turn2.md) send a second message
 # in the same session and save transcript-turn2.jsonl and agent-turn2.stderr.
 # The second turn continues the session: claude and opencode add --continue,
-# codex runs `codex exec --full-auto resume --last`; set AGENT_CMD_TURN2 to
-# override (agy has no default and needs it).
+# codex runs `codex exec --full-auto resume --last`, and agy resumes the turn 1
+# conversation_id via --conversation; set AGENT_CMD_TURN2 to override.
 #
 # Override the agent command with AGENT_CMD (the prompt is appended as the
 # last argument), e.g. AGENT_CMD="claude -p --model sonnet".
@@ -306,11 +306,38 @@ for n in $(seq 1 "$runs"); do
   run_agent "$prompt" "$out/transcript.jsonl" "$out/agent.stderr"
 
   if $has_turn2; then
-    if [ "${#turn2_cmd[@]}" -eq 0 ]; then
+    run_turn2_cmd=()
+    if [ "${#turn2_cmd[@]}" -gt 0 ]; then
+      run_turn2_cmd=("${turn2_cmd[@]}")
+    elif [ "$tool" = agy ]; then
+      conv_id="$(python3 -c '
+import json, sys
+cid = ""
+for line in open(sys.argv[1], errors="replace"):
+    try:
+        ev = json.loads(line)
+    except ValueError:
+        continue
+    if ev.get("event") == "init" and ev.get("conversation_id"):
+        cid = ev["conversation_id"]
+    elif ev.get("event") == "result" and isinstance(ev.get("result"), dict) and ev["result"].get("conversation_id"):
+        cid = ev["result"]["conversation_id"]
+print(cid)
+' "$out/transcript.jsonl")"
+      if [ -n "$conv_id" ]; then
+        last_idx=$(( ${#agent_cmd[@]} - 1 ))
+        if [ "${agent_cmd[$last_idx]}" = "-p" ]; then
+          run_turn2_cmd=("${agent_cmd[@]:0:$last_idx}" --conversation "$conv_id" -p)
+        else
+          run_turn2_cmd=("${agent_cmd[@]}" --conversation "$conv_id")
+        fi
+      fi
+    fi
+    if [ "${#run_turn2_cmd[@]}" -eq 0 ]; then
       echo "   no command to continue the session for $tool; set AGENT_CMD_TURN2" >&2
     else
       first_cmd=("${agent_cmd[@]}")
-      agent_cmd=("${turn2_cmd[@]}")
+      agent_cmd=("${run_turn2_cmd[@]}")
       run_agent "$turn2_prompt" "$out/transcript-turn2.jsonl" "$out/agent-turn2.stderr"
       agent_cmd=("${first_cmd[@]}")
     fi
