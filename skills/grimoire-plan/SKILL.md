@@ -3,7 +3,7 @@ name: grimoire-plan
 description: Plan before you code: sizes the work, compares approaches, saves verifiable tasks to a plan file in .grimoire/plans, asks the open choices, and waits for approval before any edit, then runs one task per commit. Use when, before writing code, a request adds features or operations, spans several files, layers, or docs, or leaves a design choice undecided, even if the user never says plan; when the user says plan, rencana, or plan mode, or wants to think a change through; when they ask to execute, resume, or continue a saved plan, or a session finds an approved or in-progress plan in .grimoire/plans; and inside a tool's built-in plan mode. Not for a small fix whose cause is known (use grimoire code-rules), unknown-cause debugging (grimoire-debug), refactoring (grimoire-refactor), UI design (grimoire-ui), or security audits (grimoire-security).
 license: MIT
 metadata:
-  version: "0.1.3"
+  version: "0.1.4"
 ---
 
 # Grimoire Plan
@@ -50,7 +50,7 @@ If 2 or more open decisions could still change the plan, add one line to that me
 
 Read `references/plan-tasks.md` before you write the first task, and run its self-review before you show the plan.
 
-Read first (MUST): each task gets one line naming the skill files to read before its first edit, as paths from the skills folder. Changes code: `grimoire/references/code-rules.md`, plus `grimoire/references/self-learn.md` if `.grimoire/learnings.md` exists. Builds UI or user flows: also `grimoire-ui` if installed. Unknown-cause failure: `grimoire-debug` if installed. Reviews a diff: `grimoire/references/code-rules-review-checklist.md` (UI: `grimoire-ui` review). No code or UI change: `none: <reason>`.
+Read first (MUST): each task gets one line naming the skill files to read before its first edit, as paths from the skills folder. Changes code: `grimoire/references/code-rules.md`, plus `grimoire/references/self-learn.md` if `.grimoire/learnings.md` exists. Builds UI or user flows: also `grimoire-ui` if installed. Unknown-cause failure: `grimoire-debug` if installed. Touches a loop, query, list, listener, timer, cache, or job: also `grimoire-perf/references/general.md` and its area file if installed. Reviews a diff: `grimoire/references/code-rules-review-checklist.md` (UI: `grimoire-ui` review). No code or UI change: `none: <reason>`.
 
 ## 5. Save, approve, hand off
 

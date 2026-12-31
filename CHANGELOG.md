@@ -4,6 +4,10 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire-plan` 0.1.4 on top of 0.1.3. Skill token delta: 16398 -> 16534 B (+136 B, ~34 est. tokens, +0.8%): `SKILL.md`
+7269 -> 7405 B (+1.9%). A task that touches a loop, query, list, listener, timer, cache, or job lists the
+`grimoire-perf` general and area files under Read first, if that skill is installed.
+
 `grimoire` 0.26.1 on top of 0.26.0. Skill token delta: 32587 -> 33044 B (+457 B, ~114 est. tokens, +1.4%): code-rules
 MUST 9 reads the `grimoire-perf` general and area files when a change touches a loop, query, list, listener, timer,
 cache, or job (`code-rules.md` 6669 -> 6861 B, +2.9%); the review checklist gets a Performance item

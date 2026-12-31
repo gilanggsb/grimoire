@@ -44,7 +44,7 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 - Verify: `scripts/check-skills.sh` -> all pass; `make test-hooks` -> pass; `grep -rln "grimoire-perf" skills/grimoire skills/grimoire-debug skills/grimoire-ui` -> 5 files (revised: the plan counted the two code-rules files as one)
 - Loaded: references/code-rules.md (earlier), references/code-rules-review-checklist.md; skills: none
 
-### [ ] T3. Routing from grimoire-plan
+### [x] T3. Routing from grimoire-plan
 
 - Waits on: T1
 - Read first: none: skill text only
@@ -54,6 +54,7 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 - Edge cases: PR #31 merged first: rebase this task onto it and keep its wording.
 - Size budget: `grimoire-plan/SKILL.md` <= +726 B.
 - Verify: `scripts/check-skills.sh` -> all pass (it checks cross-skill paths exist)
+- Loaded: none (earlier files only); skills: none
 
 ### [ ] T4. Guide page, OpenCode command, and related docs
 
