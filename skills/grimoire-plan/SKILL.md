@@ -3,7 +3,7 @@ name: grimoire-plan
 description: Plan before you code: sizes the work, compares approaches, saves verifiable tasks to a plan file in .grimoire/plans, asks the open choices, and waits for approval before any edit, then runs one task per commit. Use when, before writing code, a request adds features or operations, spans several files, layers, or docs, or leaves a design choice undecided, even if the user never says plan; when the user says plan, rencana, or plan mode, or wants to think a change through; when they ask to execute, resume, or continue a saved plan, or a session finds an approved or in-progress plan in .grimoire/plans; and inside a tool's built-in plan mode. Not for a small fix whose cause is known (use grimoire code-rules), unknown-cause debugging (grimoire-debug), refactoring (grimoire-refactor), UI design (grimoire-ui), or security audits (grimoire-security).
 license: MIT
 metadata:
-  version: "0.1.2"
+  version: "0.1.3"
 ---
 
 # Grimoire Plan
@@ -42,7 +42,7 @@ If the work grows mid-task, stop, say so, and step up a size.
 
 ## 3. Approaches
 
-List 2 or 3 ways to build it, one line of trade-off each, and recommend one with the reason. The user picks before you write the plan (unreachable: the rule above). Ask only the open choices in that message, not for plan approval. If only one reasonable way exists, say so and skip this step.
+List 2 or 3 ways to build it, one line of trade-off each, and recommend one with the reason. The user picks before you write or save the plan (unreachable: the rule above). End that message with the open choices and stop: no plan approval, no worktree question, and no "if you don't answer, I'll ..." default. If only one reasonable way exists, say so and skip this step.
 
 If 2 or more open decisions could still change the plan, add one line to that message, or send it alone if you skipped this step: "Want me to grill you deeper on this?" On yes, or when the user asks to be grilled, read `grimoire/references/grill.md` (without `grimoire`: up to 3 numbered questions, each with `Recommended:` and its downside, then play back the decisions). No offer when the user is unreachable or told you to decide alone.
 
@@ -56,8 +56,8 @@ Read first (MUST): each task gets one line naming the skill files to read before
 
 - Save first (MUST): write the plan file with `status: draft` and confirm it exists. A plan only in chat or in a tool's own plan file does not count. Then show its path and a short summary. No code edit before this.
 - Built-in plan mode or any read-only mode: follow these steps for the plan you show. After approval, your first write is the `.grimoire/plans` file, before any code edit.
-- Approval covers only what the user saw. Ask for it only after every open choice is settled and the file is saved. A pick, an answer to a question, or "your defaults are fine" is not approval: save or update the plan, show it, and ask. Wait for approval before you implement, then set `status: approved`.
-- Large and Split: ask approval and the worktree choice in one question - approve, and work in a separate worktree or on a branch here? Unreachable: use this checkout and say so in `Assumptions`.
+- Approval covers only what the user saw. Ask for it in its own message, only after every open choice is settled and the file is saved. Approval is a reply that approves this plan; silence, a pick, an answer to another question, or "your defaults are fine" is not: save or update the plan, show it, and ask. Wait for approval before you implement, then set `status: approved`.
+- Large and Split: put the worktree choice in that approval message - approve, and work in a separate worktree or on a branch here? Never assume an answer to it. Unreachable user only: use this checkout and say so in `Assumptions`.
 - Approving the plan also approves its `Commits` line: one local commit per task on the plan's branch. Do not ask again or leave tasks uncommitted. Push and merge stay forbidden.
 - Before the first task (MUST): read `references/plan-execute.md`.
 - Start a `task-log` entry with `**Plan:**` and `**Next:**` lines and no Steps: task status lives only in the plan. Do not copy plan text into `.grimoire/progress.md`.

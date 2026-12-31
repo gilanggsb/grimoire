@@ -83,7 +83,7 @@ Left out of this chart: an active task that does not match your request (the age
 
 ## When it asks for your approval
 
-The agent asks two different things, in two messages. First it asks only the open choices, such as which way to build it. Once you answer, it saves or updates the plan file, shows it, and asks you to approve that plan. A pick, an answer to a question, or "your defaults are fine" does not count as approval (0.1.1), so no code is written until you approve the saved plan itself.
+The agent asks two different things, in two messages. First it asks only the open choices, such as which way to build it. Once you answer, it saves or updates the plan file, shows it, and asks you to approve that plan. The first message never asks for approval or offers a default such as "if you don't answer, I'll use this checkout"; the worktree question comes with the approval question (0.1.3). Silence, a pick, an answer to another question, or "your defaults are fine" does not count as approval, so no code is written until you approve the saved plan itself.
 
 ## Grill mode
 

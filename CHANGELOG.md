@@ -27,6 +27,12 @@ undecided, even if the user never says plan. In `make bench` on Claude Haiku, 0.
 3 `plan-gate` runs, but scored 10, 10, 10 when named. With 0.1.2 it loaded in 3 of 3 and scored 5, 10, 10 (+7.3 over
 baseline 1.0); the failed run took the turn 2 pick as approval and wrote code.
 
+`grimoire-plan` 0.1.3 on top of 0.1.2. Skill token delta: 16212 -> 16398 B (+186 B, ~47 est. tokens, +1.1%): `SKILL.md`
+7083 -> 7269 B (+2.6%). The approaches message ends with the open choices and stops: no plan approval, no worktree
+question, and no "if you don't answer" default. Approval is asked in its own message and must approve the plan;
+silence or an answer to another question is not approval. The worktree choice moves into that approval message. The
+failed 0.1.2 `plan-gate` run asked the choice and approval together, then took the answer to the choice as approval.
+
 `grimoire-refactor` 0.1.2 (was 0.1.1). Skill token delta: 5950 -> 5929 B (-21 B, ~-5 est. tokens, -0.4%): step 4
 points to `grimoire-plan`.
 
