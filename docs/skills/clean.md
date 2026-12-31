@@ -32,7 +32,7 @@ flowchart TD
 ## What you get
 
 - A list of plans in `.grimoire/plans/`, each with path, status, and title.
-- Only the files you confirmed are deleted. Each deletion is logged by name in `.grimoire/progress.md`.
+- Only the files you confirmed are deleted, each with its mockup folder (`.grimoire/plans/<plan-id>/`) if it has one. Each deletion is logged by name in `.grimoire/progress.md`.
 
 ## Limits
 
