@@ -10,7 +10,7 @@ Latest plan: 20261231-01 (in-progress)
 **Started:** 2026-12-31 19:15 WIB
 **Goal:** a grimoire-perf skill that other skills route to, plus docs, README, and a Mermaid skill map.
 **Plan:** .grimoire/plans/20261231-01-grimoire-perf.md
-**Next:** T2
+**Next:** T3
 
 ### Decisions
 
@@ -21,6 +21,7 @@ Latest plan: 20261231-01 (in-progress)
 
 - 2026-12-31 19:15: branch feat/grimoire-perf from development 9127483
 - 2026-12-31 19:35: T1 grimoire-perf 0.1.0, 23333 B; check-skills pass
+- 2026-12-31 19:45: T2 routing in grimoire 0.26.1, debug 0.1.1, ui 0.1.1; check-skills and test-hooks pass
 
 ## Done: Split plan out of grimoire into grimoire-plan
 

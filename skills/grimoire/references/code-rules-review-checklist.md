@@ -26,6 +26,10 @@ The first five items check MUST 12 on added or changed code: a fail is a MUST fa
 
 If the diff changes UI files, also run the `grimoire-ui` review if installed and add its findings.
 
+## Performance
+
+If the diff touches a loop, query, list, listener, timer, cache, or job, apply `grimoire-perf` check mode if installed.
+
 ## Security
 
 If the diff touches authentication, authorization, input handling, dependencies, or deploy config, end the review with one line offering the `grimoire-security` skill. Do not run it unasked.

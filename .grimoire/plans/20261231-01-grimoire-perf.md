@@ -32,7 +32,7 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 - Verify: `scripts/check-skills.sh` -> all pass; `python3 -c` description length -> < 1,024; `grep -c "grimoire-debug" skills/grimoire-perf/SKILL.md` -> >= 1
 - Loaded: references/plan-execute.md (grimoire-plan), references/task-log-template.md, references/code-rules.md (earlier); skills: none
 
-### [ ] T2. Routing from grimoire, grimoire-debug, and grimoire-ui
+### [x] T2. Routing from grimoire, grimoire-debug, and grimoire-ui
 
 - Waits on: T1
 - Read first: none: skill text only
@@ -41,7 +41,8 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 - Test: doc-only, the Verify commands serve as the test.
 - Edge cases: grimoire without grimoire-perf: MUST 9 still applies and nothing else loads; a diff with no loop, query, list, listener, timer, cache, or job: no perf file loads.
 - Size budget: existing files grow at most 10%: `code-rules.md` <= +666 B, `code-rules-review-checklist.md` <= +223 B, `grimoire/SKILL.md` <= +345 B, `grimoire-debug/SKILL.md` <= +652 B, `grimoire-ui/references/review.md` <= +211 B.
-- Verify: `scripts/check-skills.sh` -> all pass; `make test-hooks` -> pass; `grep -rln "grimoire-perf" skills/grimoire skills/grimoire-debug skills/grimoire-ui` -> 4 files
+- Verify: `scripts/check-skills.sh` -> all pass; `make test-hooks` -> pass; `grep -rln "grimoire-perf" skills/grimoire skills/grimoire-debug skills/grimoire-ui` -> 5 files (revised: the plan counted the two code-rules files as one)
+- Loaded: references/code-rules.md (earlier), references/code-rules-review-checklist.md; skills: none
 
 ### [ ] T3. Routing from grimoire-plan
 

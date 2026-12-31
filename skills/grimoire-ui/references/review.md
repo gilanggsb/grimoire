@@ -16,6 +16,7 @@
 4. Check loading, empty, error, disabled, and content states.
 5. Check small and large layouts, scalable text, safe areas, and touch targets.
 6. Check visual consistency and motion, including reduced motion.
+   Long lists, images, and re-renders: apply the `grimoire-perf` front-end or mobile file if installed.
 7. If the project has no design system of its own, apply the generic test below.
 
 ## Persona walk

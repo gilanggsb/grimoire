@@ -4,6 +4,19 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.26.1 on top of 0.26.0. Skill token delta: 32587 -> 33044 B (+457 B, ~114 est. tokens, +1.4%): code-rules
+MUST 9 reads the `grimoire-perf` general and area files when a change touches a loop, query, list, listener, timer,
+cache, or job (`code-rules.md` 6669 -> 6861 B, +2.9%); the review checklist gets a Performance item
+(`code-rules-review-checklist.md` 2235 -> 2372 B, +6.1%); the router sends slowness, memory growth, and performance
+audits to `grimoire-perf`, and the description names it under Not for (`SKILL.md` 3452 -> 3580 B, +3.7%).
+
+`grimoire-debug` 0.1.1 on top of 0.1.0. Skill token delta: 6524 -> 6703 B (+179 B, ~45 est. tokens, +2.7%): a hang or
+infinite loop stays in debug; slowness or memory growth with no failure goes to `grimoire-perf`, also in Not for.
+
+`grimoire-ui` 0.1.1 on top of 0.1.0. Skill token delta: 18080 -> 18184 B (+104 B, ~26 est. tokens, +0.6%): the review
+applies the `grimoire-perf` front-end or mobile file to long lists, images, and re-renders (`review.md` 2117 -> 2221 B,
++4.9%).
+
 `grimoire-perf` 0.1.0 (new standalone skill). Skill token delta: 0 -> 23333 B (~5833 est. tokens, % n/a, new):
 `SKILL.md` (4314 B) holds the rules and three modes (check, investigate, audit), with lazy references `general.md`
 (2635 B, bounds, resources, default budgets), `backend.md` (2734 B), `frontend.md` (3198 B), `mobile.md` (2993 B),

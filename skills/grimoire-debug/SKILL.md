@@ -1,16 +1,16 @@
 ---
 name: grimoire-debug
-description: Root-cause debugging for failures whose cause is not yet known: gather evidence, reproduce with a failing regression test, test hypotheses one at a time, make one verified fix, check for the same pattern, and record non-trivial cases in .grimoire/debug/. Use when a test fails, CI is red, code crashes, behavior is flaky or order-dependent, a production incident occurs, or the user asks to debug or find why something fails, or invokes grimoire-debug. Not for small fixes whose cause and change are already stated (use grimoire code-rules), new features, refactoring (use grimoire-refactor), or security audits (use grimoire-security).
+description: Root-cause debugging for failures whose cause is not yet known: gather evidence, reproduce with a failing regression test, test hypotheses one at a time, make one verified fix, check for the same pattern, and record non-trivial cases in .grimoire/debug/. Use when a test fails, CI is red, code crashes, behavior is flaky or order-dependent, a production incident occurs, or the user asks to debug or find why something fails, or invokes grimoire-debug. Not for small fixes whose cause and change are already stated (use grimoire code-rules), new features, refactoring (use grimoire-refactor), security audits (use grimoire-security), or slowness or memory growth with no failure (use grimoire-perf).
 license: MIT
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 ---
 
 # Grimoire Debug
 
 Project and user instructions override this skill.
 
-Use for a failure whose cause is not yet known. A small fix whose cause and change are already stated stays in `grimoire` (`code-rules`).
+Use for a failure whose cause is not yet known. A small fix whose cause and change are already stated stays in `grimoire` (`code-rules`). A hang or infinite loop stays here; slowness or memory growth with no failure goes to `grimoire-perf` if installed.
 
 - **Fast-exit:** if reading the error immediately proves a trivial, obvious cause (such as a clear typo) with no mystery, skip step 3 (hypotheses) and the case file: write the failing regression test, fix it, verify, and report.
 - **Coding rules:** if the `grimoire` skill is installed, load it and apply `code-rules` to every code change (and `task-log` for multi-step investigations). Even without `grimoire`, change only what fixes the root cause (no adjacent refactors, cleanups, or unasked dependencies), preserve existing behavior, and back every pass claim with real command output run after the last edit.
