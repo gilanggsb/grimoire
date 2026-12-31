@@ -3,27 +3,14 @@ git: true
 max-completed: 5
 prune-to: summary
 -->
-Latest plan: 20261231-01 (in-progress)
+Latest plan: 20261231-01 (done)
 
-## Active: grimoire-perf skill, routing, docs, and skill map
+## Done: grimoire-perf skill, routing, docs, and skill map
 
-**Started:** 2026-12-31 19:15 WIB
-**Goal:** a grimoire-perf skill that other skills route to, plus docs, README, and a Mermaid skill map.
-**Plan:** .grimoire/plans/20261231-01-grimoire-perf.md
-**Next:** T5
+**Completed:** 2026-12-31 20:20 WIB | **Started:** 2026-12-31 19:15 WIB
+**Summary:** New skill `grimoire-perf` 0.1.0 (23333 B); routing in `grimoire` 0.26.1, `grimoire-debug` 0.1.1, `grimoire-ui` 0.1.1, `grimoire-plan` 0.1.4; guide, OpenCode command, docs, and Mermaid skill maps in README and architecture; per `.grimoire/plans/20261231-01-grimoire-perf.md`.
 
-### Decisions
-
-- Plan approved by Gilang (2026-12-31)
-- Ruling: area files carry the framework-version note so routing skips SKILL.md (2026-12-31)
-
-### Log
-
-- 2026-12-31 19:15: branch feat/grimoire-perf from development 9127483
-- 2026-12-31 19:35: T1 grimoire-perf 0.1.0, 23333 B; check-skills pass
-- 2026-12-31 19:45: T2 routing in grimoire 0.26.1, debug 0.1.1, ui 0.1.1; check-skills and test-hooks pass
-- 2026-12-31 19:50: T3 grimoire-plan 0.1.4 Read first names grimoire-perf; check-skills pass
-- 2026-12-31 20:05: T4 guide, OpenCode command, installation, credits, related guides; test-hooks pass
+Open: no benchmark or eval fixture yet (phase 2, needs Gilang's yes); per-tool smoke test not run; PR #31 touches `grimoire-plan/SKILL.md`, so whichever merges second rebases; push and PR wait for Gilang.
 
 ## Done: Split plan out of grimoire into grimoire-plan
 

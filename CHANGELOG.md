@@ -25,10 +25,12 @@ applies the `grimoire-perf` front-end or mobile file to long lists, images, and 
 `SKILL.md` (4314 B) holds the rules and three modes (check, investigate, audit), with lazy references `general.md`
 (2635 B, bounds, resources, default budgets), `backend.md` (2734 B), `frontend.md` (3198 B), `mobile.md` (2993 B),
 `data.md` (2148 B), `investigate.md` (2658 B), and `audit.md` (2653 B). A check while coding loads `general.md` plus one
-area file (~1.3-1.5K tokens). Default budgets (Core Web Vitals, 16 ms per frame, Android ANR 5 s) apply only when the
+area file (~1.2-1.5K tokens). Default budgets (Core Web Vitals, 16 ms per frame, Android ANR 5 s) apply only when the
 user and project set none. Hangs and infinite loops stay in `grimoire-debug`. Added `opencode/commands/grimoire-perf.md`
 and the guide `docs/skills/grimoire-perf.md`, and updated installation, credits (budget sources), and the `code-rules`,
-`grimoire-debug`, `grimoire-plan`, and `grimoire-ui` guides.
+`grimoire-debug`, `grimoire-plan`, and `grimoire-ui` guides. The README gets a "How the skills fit together" section
+with a Mermaid map of how the skills route to each other, and `docs/architecture.md` a fuller map of what each skill
+loads, plus token rows for `grimoire-perf` (coding-task and planning rows refreshed to 2.6K and 3.0K tokens).
 
 `grimoire` 0.26.0 (was 0.25.0). Skill token delta: 46508 -> 32587 B (-13921 B, ~-3480 est. tokens, -29.9%): moved
 `plan` and `clean` out into the standalone skill `grimoire-plan`; description 891 -> 698 chars. Existing files that

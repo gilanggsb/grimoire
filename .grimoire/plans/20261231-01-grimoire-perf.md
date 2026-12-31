@@ -1,5 +1,5 @@
 <!-- plan
-status: in-progress
+status: done
 phase: 1 of 1
 -->
 # Plan: New grimoire-perf skill, routing from other skills, docs, and a skill map
@@ -16,7 +16,7 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 **Out of scope:** running benchmarks (needs Gilang's yes, it spends quota); a new eval fixture; changes to grimoire-refactor or grimoire-security; push, PR, and release.
 **Security:** web search for framework docs could leak project details: T1 rule keeps project names, paths, and hosts out of queries, as plan-tasks does.
 **Created:** 2026-12-31 18:20 (WIB)
-**Updated:** 2026-12-31 19:15 (WIB)
+**Updated:** 2026-12-31 20:20 (WIB)
 
 ## Tasks
 
@@ -67,7 +67,7 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 - Verify: `grep -c "grimoire-perf" docs/installation.md` -> >= 3; `make test-hooks` -> pass
 - Loaded: none; skills: none
 
-### [ ] T5. Root README and architecture, with the skill map
+### [x] T5. Root README and architecture, with the skill map
 
 - Waits on: T4
 - Read first: none: docs only
@@ -75,7 +75,8 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 - Interface: README: counts become seven separate skills and eight in all, a `grimoire-perf` row in Separate skills ("Not proven yet"), and a new "How the skills fit together" section with a small Mermaid flowchart: grimoire (code-rules, task-log, self-learn, init, grill) at the center; grimoire-plan, grimoire-ui, grimoire-debug, grimoire-refactor, grimoire-security, and grimoire-perf load or route to it; code-rules routes to plan, debug, ui, perf, and offers security; debug and perf hand off to each other; grimoire-study stands alone. Architecture: same counts, a fuller version of the map with edge labels (loads, routes, offers, hands off), and token-cost rows for perf check, investigate, and audit from `scripts/check-skills.sh`.
 - Test: doc-only, the Verify commands serve as the test.
 - Edge cases: a Mermaid syntax error shows raw text on GitHub: check both diagrams render in the branch preview.
-- Verify: `grep -c "mermaid" README.md` -> 2; every edge in the map matches a routing line found by `grep -rn "grimoire-" skills`; Mermaid preview renders (manual, by Gilang or on the PR page)
+- Verify: `grep -c "mermaid" README.md` -> 2; every edge in the map matches a routing line found by `grep -rn "grimoire-" skills`; Mermaid preview renders (manual, by Gilang or on the PR page) (revised: all five Mermaid blocks in README, architecture, and the guide also pass `mermaid.parse` from mermaid 11 in a scratch folder)
+- Loaded: none; skills: none
 
 ## Review focus
 
