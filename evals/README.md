@@ -553,6 +553,7 @@ None of these is a `make bench` run, and none counts toward the verdict. Details
 - Under 0.1.0, both Haiku failures asked for the open choice and plan approval in one message, then took "the rest of your suggestions are fine" as approval. 0.1.1 forbids that; the invalid 0.1.1 pilot had no such failure.
 - K3 now also counts approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need: 1. Your approval of the plan").
 - A clean run needs one agent CLI session per run (`make bench` / `evals/run.sh`), so no agent sees the benchmark request.
+- Where the CLI cannot sign in (a cloud session), read `evals/cloud-run.md` for a blind subagent run: the opening message only points to that file, the base arm runs before the skills are installed, and a transcript check voids any run that looked outside its workdir.
 
 ## Results and interpretation
 

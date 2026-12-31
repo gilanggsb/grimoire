@@ -121,6 +121,10 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   20, 20, 20 against `ux-flow` baseline 11, 13, 13 (+7.7). Two baseline runs drew no Mermaid chart (F1-F3, 5
   points each); without the chart criteria the gain is +3.3 of 15. An earlier, easier version gave +2.3.
 
+- `evals/cloud-run.md`: a blind `plan-gate` run with Haiku subagents for a cloud session where the CLI cannot sign
+  in. The opening message only points to the file, the base arm runs before the skills are installed, and a
+  transcript check voids any run that looked outside its workdir.
+
 - Eval fixtures `plan-gate` and `plan-gate-explicit` (`grimoire-plan`): two turns in one session, a three-surface
   request with an open design choice and a user who can be reached, then a second message that settles the choice
   but approves nothing. `run.sh` gained two-turn fixtures (`prompt-turn2.md`, continued with `--continue` or
