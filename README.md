@@ -92,7 +92,7 @@ flowchart TD
     G -- slow code or growing memory --> F[grimoire-perf]
     G -. review touches auth or input .-> S
     R -- large change --> P
-    P -- Read first --> U
+    P -- UI flow and mockups --> U
     P -- Read first --> D
     P -- Read first --> F
     U -- long lists, images, re-renders --> F

@@ -24,7 +24,8 @@ flowchart TD
     R -- No --> B[Agent sizes the work]
     B --> C[Agent suggests 2 or 3 ways,<br/>recommends one, and stops]
     C --> C2[You pick a way and settle<br/>the open choices]
-    C2 --> D[Agent saves the plan as a draft file]
+    C2 --> U[If it touches UI: agent writes the flow<br/>and offers a mockup]
+    U --> D[Agent saves the plan as a draft file]
     D --> E{You approve the plan,<br/>and pick worktree or branch?}
     E -- Change it --> D
     E -- Yes --> F[Agent makes a branch]
@@ -97,6 +98,18 @@ Left out of this chart: an active task that does not match your request (the age
 
 The agent asks two different things, in two messages. First it asks only the open choices, such as which way to build it. Once you answer, it saves or updates the plan file, shows it, and asks you to approve that plan. The first message never asks for approval or offers a default such as "if you don't answer, I'll use this checkout"; the worktree question comes with the approval question (0.1.3). Silence, a pick, an answer to another question, or "your defaults are fine" does not count as approval, so no code is written until you approve the saved plan itself.
 
+## UI work
+
+When the work adds or changes a screen, page, component, route, or user flow, the agent does the UI design before it writes the tasks, right after you pick the way to build it (0.2.0). With `grimoire-ui` installed:
+
+- It writes the user flow into the plan under `## Flow` without asking, when 2 or more screens, steps, or routes change.
+- It offers an HTML mockup once for a new screen or style whose look is still open, and allows up to 2 revisions. Ask for one and it starts at once.
+- Each mockup is saved at `.grimoire/plans/<plan-id>/<screen>.html`, committed with the plan, and deleted with it.
+- The plan's `UI` line lists the flow, the mockups, and the look decisions they settled. Each UI task has a `Mockup` line, and the agent opens that file before the task's first edit.
+- One approval covers the plan, the flow, and the mockups.
+
+Without `grimoire-ui`, the plan gets a one-line flow and a screen list, no mockup, and a note suggesting you install it.
+
 ## Grill mode
 
 Grill mode is a short interview. Its rules stay in the `grimoire` skill (`grill.md`); `grimoire-plan` offers it once when two or more open decisions could change the plan. Say "grill me" to start it at once.
@@ -132,5 +145,6 @@ When a task ends, the agent writes a `Loaded` line under it: the grimoire files 
 - [`SKILL.md`](../../skills/grimoire-plan/SKILL.md): resume check, sizing, questions, Read first, saving.
 - [`plan-tasks.md`](../../skills/grimoire-plan/references/plan-tasks.md): writing tasks and the self-review.
 - [`plan-execute.md`](../../skills/grimoire-plan/references/plan-execute.md): branch, task loop, re-plan, finish.
+- [`plan-ui.md`](../../skills/grimoire-plan/references/plan-ui.md): flow and mockups for UI work.
 - [`plan-template.md`](../../skills/grimoire-plan/references/plan-template.md): the plan file format.
 - [`grill.md`](../../skills/grimoire/references/grill.md): grill mode.

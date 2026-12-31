@@ -4,8 +4,8 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
-`grimoire-plan` 0.1.4 on top of 0.1.3. Skill token delta: 16398 -> 16534 B (+136 B, ~34 est. tokens, +0.8%): `SKILL.md`
-7269 -> 7405 B (+1.9%). A task that touches a loop, query, list, listener, timer, cache, or job lists the
+`grimoire-plan` 0.2.1 on top of 0.2.0. Skill token delta: 18859 -> 18995 B (+136 B, ~34 est. tokens, +0.7%): `SKILL.md`
+7553 -> 7689 B (+1.8%). A task that touches a loop, query, list, listener, timer, cache, or job lists the
 `grimoire-perf` general and area files under Read first, if that skill is installed.
 
 `grimoire` 0.26.1 on top of 0.26.0. Skill token delta: 32587 -> 33044 B (+457 B, ~114 est. tokens, +1.4%): code-rules
@@ -17,7 +17,7 @@ audits to `grimoire-perf`, and the description names it under Not for (`SKILL.md
 `grimoire-debug` 0.1.1 on top of 0.1.0. Skill token delta: 6524 -> 6703 B (+179 B, ~45 est. tokens, +2.7%): a hang or
 infinite loop stays in debug; slowness or memory growth with no failure goes to `grimoire-perf`, also in Not for.
 
-`grimoire-ui` 0.1.1 on top of 0.1.0. Skill token delta: 18080 -> 18184 B (+104 B, ~26 est. tokens, +0.6%): the review
+`grimoire-ui` 0.1.2 on top of 0.1.1. Skill token delta: 18215 -> 18319 B (+104 B, ~26 est. tokens, +0.6%): the review
 applies the `grimoire-perf` front-end or mobile file to long lists, images, and re-renders (`review.md` 2117 -> 2221 B,
 +4.9%).
 
@@ -30,7 +30,24 @@ user and project set none. Hangs and infinite loops stay in `grimoire-debug`. Ad
 and the guide `docs/skills/grimoire-perf.md`, and updated installation, credits (budget sources), and the `code-rules`,
 `grimoire-debug`, `grimoire-plan`, and `grimoire-ui` guides. The README gets a "How the skills fit together" section
 with a Mermaid map of how the skills route to each other, and `docs/architecture.md` a fuller map of what each skill
-loads, plus token rows for `grimoire-perf` (coding-task and planning rows refreshed to 2.6K and 3.0K tokens).
+loads, plus token rows for `grimoire-perf` (coding-task, planning, UI planning, and saved-plan rows refreshed to 2.6K, 3.1K,
+5.3K, and 3.0K tokens).
+
+`grimoire-plan` 0.2.0 (was 0.1.3). Skill token delta: 16398 -> 18859 B (+2461 B, ~615 est. tokens, +15.0%): new
+lazy reference `plan-ui.md` (1837 B); existing files grow by 624 B (+3.8%): `SKILL.md` 7269 -> 7553 B (+284 B,
++3.9%), `plan-template.md` 2196 -> 2384 B (+188 B, +8.6%), `plan-tasks.md` 2302 -> 2388 B (+86 B, +3.7%),
+`plan-execute.md` 4202 -> 4232 B (+30 B, +0.7%), `plan-clean.md` 429 -> 465 B (+36 B, +8.4%). UI work is designed
+before the tasks are written: after the approach pick, a plan that touches a screen, page, component, route, or user
+flow writes the `grimoire-ui` flow under `## Flow` without asking (2 or more screens), offers an HTML mockup once
+(new screen or style with an open look), saves mockups at `.grimoire/plans/<plan-id>/<screen>.html` and commits
+them with the plan, and lists flow, mockups, and look decisions on a `**UI:**` header line, with a `Mockup:` line on
+each UI task. One approval covers flow and mockups. Without `grimoire-ui`: a one-line flow and screen list, no mockup,
+noted in `Assumptions`. Plan clean and the 5-plan prune delete the plan's mockup folder; the implementer opens the
+task's mockup before its first edit. Only UI plans load `plan-ui.md`. New fixture `plan-ui` (no run yet).
+
+`grimoire-ui` 0.1.1 (was 0.1.0). Skill token delta: 18080 -> 18215 B (+135 B, ~34 est. tokens, +0.7%): `mockup.md`
+1543 -> 1678 B (+8.7%). A mockup that a plan asks for is saved where the plan says, committed with it, and deleted
+with the plan.
 
 `grimoire` 0.26.0 (was 0.25.0). Skill token delta: 46508 -> 32587 B (-13921 B, ~-3480 est. tokens, -29.9%): moved
 `plan` and `clean` out into the standalone skill `grimoire-plan`; description 891 -> 698 chars. Existing files that

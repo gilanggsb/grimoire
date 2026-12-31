@@ -10,7 +10,7 @@ Latest plan: 20261231-01 (done)
 **Completed:** 2026-12-31 20:20 WIB | **Started:** 2026-12-31 19:15 WIB
 **Summary:** New skill `grimoire-perf` 0.1.0 (23333 B); routing in `grimoire` 0.26.1, `grimoire-debug` 0.1.1, `grimoire-ui` 0.1.1, `grimoire-plan` 0.1.4; guide, OpenCode command, docs, and Mermaid skill maps in README and architecture; per `.grimoire/plans/20261231-01-grimoire-perf.md`.
 
-Open: no benchmark or eval fixture yet (phase 2, needs Gilang's yes); per-tool smoke test not run; PR #31 touches `grimoire-plan/SKILL.md`, so whichever merges second rebases; push and PR wait for Gilang.
+Open: no benchmark or eval fixture yet (phase 2, needs Gilang's yes); per-tool smoke test not run; PR #31 touches `grimoire-plan/SKILL.md`, so whichever merges second rebases; push and PR wait for Gilang. Update 21:15: PR #31 merged; development merged into this branch, versions now grimoire-plan 0.2.1 and grimoire-ui 0.1.2.
 
 ## Done: Split plan out of grimoire into grimoire-plan
 
