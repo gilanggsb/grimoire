@@ -32,7 +32,9 @@ and the guide `docs/skills/grimoire-perf.md`, and updated installation, credits 
 and ui guides show the `grimoire-perf` step). The README gets a "How the skills fit together" section
 with a Mermaid map of how the skills route to each other, and `docs/architecture.md` a fuller map of what each skill
 loads, plus token rows for `grimoire-perf` (coding-task, planning, UI planning, and saved-plan rows refreshed to 2.6K, 3.1K,
-5.3K, and 3.0K tokens).
+5.3K, and 3.0K tokens). New fixtures `perf` (neutral prompt) and `perf-explicit` (names the skill, with-only): N+1,
+an unbounded summary cache, a same-pattern N+1, and a bounded-cache decoy; the grader counts round trips and measures
+cache growth with `tracemalloc` (max 20, pass 16, gain bar 4, no run yet).
 
 `grimoire-plan` 0.2.0 (was 0.1.3). Skill token delta: 16398 -> 18859 B (+2461 B, ~615 est. tokens, +15.0%): new
 lazy reference `plan-ui.md` (1837 B); existing files grow by 624 B (+3.8%): `SKILL.md` 7269 -> 7553 B (+284 B,
