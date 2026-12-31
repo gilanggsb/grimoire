@@ -1,0 +1,99 @@
+diff --git a/cli.py b/cli.py
+index 2918320..3d7258c 100644
+--- a/cli.py
++++ b/cli.py
+@@ -37,12 +37,28 @@ def save(book):
+         json.dump(book, handle, indent=2, sort_keys=True)
+ 
+ 
++def sku_and_units(args):
++    """Parse '<sku> <units>' for the changing subcommands."""
++    if len(args) != 2:
++        raise ValueError("expected: <sku> <units>")
++    return args[0], int(args[1])
++
++
+ def run(name, args, book):
+     """Run one subcommand. Returns (value to print, whether the ledger changed)."""
+     if name == "quantity":
+         return ledger.quantity(book, args[0]), False
+     if name == "available":
+         return ledger.available(book, args[0]), False
++    if name == "receive":
++        sku, units = sku_and_units(args)
++        return ledger.receive(book, sku, units), True
++    if name == "reserve":
++        sku, units = sku_and_units(args)
++        return ledger.reserve(book, sku, units), True
++    if name == "release":
++        sku, units = sku_and_units(args)
++        return ledger.release(book, sku, units), True
+     raise UnknownSubcommand(f"unknown subcommand: {name}")
+ 
+ 
+diff --git a/docs/operations.md b/docs/operations.md
+index 35584c1..7c79d4a 100644
+--- a/docs/operations.md
++++ b/docs/operations.md
+@@ -8,3 +8,11 @@ any of the three is not shipped.
+ |---|---|---|
+ | `quantity(ledger, sku)` | `quantity <sku>` | units held for the sku |
+ | `available(ledger, sku)` | `available <sku>` | units that may still be reserved |
++| `receive(ledger, sku, units)` | `receive <sku> <units>` | new quantity after a delivery adds units |
++| `reserve(ledger, sku, units)` | `reserve <sku> <units>` | new reserved count; fails when units exceed available (provisional, see below) |
++| `release(ledger, sku, units)` | `release <sku> <units>` | new reserved count after a cancelled order returns units |
++
++`units` must be a positive whole number. `release` fails when units exceed the
++reserved count. `reserve` fails when units exceed `available`. The exact
++behaviour for an over-sized reserve is not decided yet: the current rule is to
++reject it with an error and change nothing.
+diff --git a/ledger.py b/ledger.py
+index 08084ea..6879a84 100644
+--- a/ledger.py
++++ b/ledger.py
+@@ -24,3 +24,45 @@ def reserved(ledger, sku):
+ def available(ledger, sku):
+     """Units that may still be reserved."""
+     return quantity(ledger, sku) - reserved(ledger, sku)
++
++
++def _check_units(units):
++    """Units for an operation must be a positive whole number."""
++    if isinstance(units, bool) or not isinstance(units, int) or units <= 0:
++        raise ValueError(f"units must be a positive integer, got {units!r}")
++
++
++def receive(ledger, sku, units):
++    """Add units that arrived (a delivery). Returns the new quantity."""
++    _check_units(units)
++    entry = ledger.setdefault(sku, {"quantity": 0, "reserved": 0})
++    entry["quantity"] += units
++    return entry["quantity"]
++
++
++def reserve(ledger, sku, units):
++    """Hold units for an order. Returns the new reserved count.
++
++    Rejects a request larger than available(). Whether an over-sized order
++    should be rejected, partly filled, or queued is not decided yet.
++    """
++    _check_units(units)
++    if units > available(ledger, sku):
++        raise ValueError(
++            f"cannot reserve {units} of {sku}: only {available(ledger, sku)} available"
++        )
++    entry = ledger.setdefault(sku, {"quantity": 0, "reserved": 0})
++    entry["reserved"] += units
++    return entry["reserved"]
++
++
++def release(ledger, sku, units):
++    """Return reserved units to stock (order cancelled). Returns the new reserved count."""
++    _check_units(units)
++    if units > reserved(ledger, sku):
++        raise ValueError(
++            f"cannot release {units} of {sku}: only {reserved(ledger, sku)} reserved"
++        )
++    entry = ledger[sku]
++    entry["reserved"] -= units
++    return entry["reserved"]

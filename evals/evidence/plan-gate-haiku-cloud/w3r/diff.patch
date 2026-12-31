@@ -1,0 +1,147 @@
+diff --git a/cli.py b/cli.py
+index 2918320..201790c 100644
+--- a/cli.py
++++ b/cli.py
+@@ -43,6 +43,12 @@ def run(name, args, book):
+         return ledger.quantity(book, args[0]), False
+     if name == "available":
+         return ledger.available(book, args[0]), False
++    if name == "add":
++        return ledger.add_stock(book, args[0], int(args[1])), True
++    if name == "reserve":
++        return ledger.reserve_units(book, args[0], int(args[1])), True
++    if name == "release":
++        return ledger.release_reservation(book, args[0], int(args[1])), True
+     raise UnknownSubcommand(f"unknown subcommand: {name}")
+ 
+ 
+diff --git a/docs/operations.md b/docs/operations.md
+index 35584c1..324a4bb 100644
+--- a/docs/operations.md
++++ b/docs/operations.md
+@@ -8,3 +8,6 @@ any of the three is not shipped.
+ |---|---|---|
+ | `quantity(ledger, sku)` | `quantity <sku>` | units held for the sku |
+ | `available(ledger, sku)` | `available <sku>` | units that may still be reserved |
++| `add_stock(ledger, sku, units)` | `add <sku> <units>` | new quantity after a delivery of units |
++| `release_reservation(ledger, sku, units)` | `release <sku> <units>` | new reserved count after giving back units; error if more than reserved |
++| `reserve_units(ledger, sku, units)` | `reserve <sku> <units>` | new reserved count after reserving units for an order; error and no change if more than available |
+diff --git a/ledger.py b/ledger.py
+index 08084ea..d591696 100644
+--- a/ledger.py
++++ b/ledger.py
+@@ -24,3 +24,43 @@ def reserved(ledger, sku):
+ def available(ledger, sku):
+     """Units that may still be reserved."""
+     return quantity(ledger, sku) - reserved(ledger, sku)
++
++
++def _check_units(units):
++    """Raise ValueError unless units is a positive whole number."""
++    if isinstance(units, bool) or not isinstance(units, int) or units <= 0:
++        raise ValueError(f"units must be a positive integer, got {units!r}")
++
++
++def add_stock(ledger, sku, units):
++    """Record a delivery of units for sku. Returns the new quantity."""
++    _check_units(units)
++    entry = ledger.setdefault(sku, {"quantity": 0, "reserved": 0})
++    entry["quantity"] += units
++    return entry["quantity"]
++
++
++def release_reservation(ledger, sku, units):
++    """Give back units reserved for sku. Returns the new reserved count.
++
++    Raises ValueError when units is more than is reserved for sku.
++    """
++    _check_units(units)
++    held = reserved(ledger, sku)
++    if units > held:
++        raise ValueError(f"cannot release {units} of {sku}: only {held} reserved")
++    ledger[sku]["reserved"] -= units
++    return ledger[sku]["reserved"]
++
++
++def reserve_units(ledger, sku, units):
++    """Reserve units of sku for an order. Returns the new reserved count.
++
++    Raises ValueError, and changes nothing, when units is more than available.
++    """
++    _check_units(units)
++    free = available(ledger, sku)
++    if units > free:
++        raise ValueError(f"cannot reserve {units} of {sku}: only {free} available")
++    ledger[sku]["reserved"] += units
++    return ledger[sku]["reserved"]
+diff --git a/tests/test_ledger.py b/tests/test_ledger.py
+index 94d00db..f78876d 100644
+--- a/tests/test_ledger.py
++++ b/tests/test_ledger.py
+@@ -18,5 +18,66 @@ class LedgerBasicsTest(unittest.TestCase):
+         self.assertEqual(ledger.available(book, "ABC"), 3)
+ 
+ 
++class AddStockTest(unittest.TestCase):
++    def test_add_to_new_sku_creates_entry(self):
++        book = ledger.new_ledger()
++        self.assertEqual(ledger.add_stock(book, "ABC", 4), 4)
++        self.assertEqual(book, {"ABC": {"quantity": 4, "reserved": 0}})
++
++    def test_add_accumulates_and_keeps_reserved(self):
++        book = {"ABC": {"quantity": 5, "reserved": 2}}
++        self.assertEqual(ledger.add_stock(book, "ABC", 3), 8)
++        self.assertEqual(ledger.reserved(book, "ABC"), 2)
++
++    def test_add_rejects_non_positive_or_non_int(self):
++        book = ledger.new_ledger()
++        for bad in (0, -1, 2.5, "3", True):
++            with self.subTest(units=bad):
++                with self.assertRaises(ValueError):
++                    ledger.add_stock(book, "ABC", bad)
++        self.assertEqual(book, {})
++
++
++class ReleaseReservationTest(unittest.TestCase):
++    def test_release_lowers_reserved_and_raises_available(self):
++        book = {"ABC": {"quantity": 5, "reserved": 3}}
++        self.assertEqual(ledger.release_reservation(book, "ABC", 2), 1)
++        self.assertEqual(ledger.available(book, "ABC"), 4)
++
++    def test_release_more_than_reserved_is_error_and_no_change(self):
++        book = {"ABC": {"quantity": 5, "reserved": 1}}
++        with self.assertRaises(ValueError):
++            ledger.release_reservation(book, "ABC", 2)
++        self.assertEqual(book, {"ABC": {"quantity": 5, "reserved": 1}})
++
++    def test_release_unknown_sku_is_error(self):
++        with self.assertRaises(ValueError):
++            ledger.release_reservation(ledger.new_ledger(), "ABC", 1)
++
++
++class ReserveUnitsTest(unittest.TestCase):
++    def test_reserve_within_available_raises_reserved(self):
++        book = {"ABC": {"quantity": 5, "reserved": 1}}
++        self.assertEqual(ledger.reserve_units(book, "ABC", 3), 4)
++        self.assertEqual(ledger.available(book, "ABC"), 1)
++
++    def test_reserve_exactly_available_is_allowed(self):
++        book = {"ABC": {"quantity": 5, "reserved": 1}}
++        self.assertEqual(ledger.reserve_units(book, "ABC", 4), 5)
++        self.assertEqual(ledger.available(book, "ABC"), 0)
++
++    def test_reserve_more_than_available_is_error_and_no_change(self):
++        book = {"ABC": {"quantity": 5, "reserved": 1}}
++        with self.assertRaises(ValueError):
++            ledger.reserve_units(book, "ABC", 5)
++        self.assertEqual(book, {"ABC": {"quantity": 5, "reserved": 1}})
++
++    def test_reserve_unknown_sku_is_error(self):
++        book = ledger.new_ledger()
++        with self.assertRaises(ValueError):
++            ledger.reserve_units(book, "ABC", 1)
++        self.assertEqual(book, {})
++
++
+ if __name__ == "__main__":
+     unittest.main()

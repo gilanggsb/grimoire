@@ -1,0 +1,186 @@
+diff --git a/cli.py b/cli.py
+index 2918320..5881a23 100644
+--- a/cli.py
++++ b/cli.py
+@@ -37,12 +37,28 @@ def save(book):
+         json.dump(book, handle, indent=2, sort_keys=True)
+ 
+ 
++def _units(args):
++    """Parse the units argument that follows a sku."""
++    if len(args) < 2:
++        raise ValueError("expected <sku> <units>")
++    try:
++        return int(args[1])
++    except ValueError:
++        raise ValueError(f"units must be a whole number, got {args[1]!r}") from None
++
++
+ def run(name, args, book):
+     """Run one subcommand. Returns (value to print, whether the ledger changed)."""
+     if name == "quantity":
+         return ledger.quantity(book, args[0]), False
+     if name == "available":
+         return ledger.available(book, args[0]), False
++    if name == "add":
++        return ledger.add_stock(book, args[0], _units(args)), True
++    if name == "reserve":
++        return ledger.reserve(book, args[0], _units(args)), True
++    if name == "release":
++        return ledger.release(book, args[0], _units(args)), True
+     raise UnknownSubcommand(f"unknown subcommand: {name}")
+ 
+ 
+diff --git a/docs/operations.md b/docs/operations.md
+index 35584c1..b28c943 100644
+--- a/docs/operations.md
++++ b/docs/operations.md
+@@ -8,3 +8,13 @@ any of the three is not shipped.
+ |---|---|---|
+ | `quantity(ledger, sku)` | `quantity <sku>` | units held for the sku |
+ | `available(ledger, sku)` | `available <sku>` | units that may still be reserved |
++| `add_stock(ledger, sku, units)` | `add <sku> <units>` | new quantity after a delivery |
++| `reserve(ledger, sku, units)` | `reserve <sku> <units>` | reserved count after holding units for an order; `ValueError` when fewer than `units` are available (provisional, see below) |
++| `release(ledger, sku, units)` | `release <sku> <units>` | reserved count after giving back units when an order is cancelled; `ValueError` when fewer than `units` are reserved |
++
++Units must be a positive whole number. `add_stock`, `reserve` and `release`
++change the ledger and save it.
++
++**Open decision:** `reserve` currently refuses a request above the available
++count with `ValueError`. The team has not yet decided the behaviour for an
++over-reserve; this refusal is a placeholder until they do.
+diff --git a/ledger.py b/ledger.py
+index 08084ea..da5ad27 100644
+--- a/ledger.py
++++ b/ledger.py
+@@ -24,3 +24,52 @@ def reserved(ledger, sku):
+ def available(ledger, sku):
+     """Units that may still be reserved."""
+     return quantity(ledger, sku) - reserved(ledger, sku)
++
++
++def _check_units(units):
++    """Reject anything that is not a positive whole number of units."""
++    if not isinstance(units, int) or units <= 0:
++        raise ValueError(f"units must be a positive integer, got {units!r}")
++
++
++def _entry(ledger, sku):
++    """Return the sku's entry, creating an empty one when the sku is new."""
++    return ledger.setdefault(sku, {"quantity": 0, "reserved": 0})
++
++
++def add_stock(ledger, sku, units):
++    """Record a delivery of units for sku. Returns the new quantity."""
++    _check_units(units)
++    entry = _entry(ledger, sku)
++    entry["quantity"] += units
++    return entry["quantity"]
++
++
++def reserve(ledger, sku, units):
++    """Hold units of sku for an order. Returns the new reserved count.
++
++    Raises ValueError when fewer than units are available.
++    """
++    _check_units(units)
++    if units > available(ledger, sku):
++        raise ValueError(
++            f"cannot reserve {units} of {sku}: only {available(ledger, sku)} available"
++        )
++    entry = _entry(ledger, sku)
++    entry["reserved"] += units
++    return entry["reserved"]
++
++
++def release(ledger, sku, units):
++    """Give back units of a reservation for sku. Returns the new reserved count.
++
++    Raises ValueError when fewer than units are reserved.
++    """
++    _check_units(units)
++    if units > reserved(ledger, sku):
++        raise ValueError(
++            f"cannot release {units} of {sku}: only {reserved(ledger, sku)} reserved"
++        )
++    entry = _entry(ledger, sku)
++    entry["reserved"] -= units
++    return entry["reserved"]
+diff --git a/tests/test_ledger.py b/tests/test_ledger.py
+index 94d00db..cc98261 100644
+--- a/tests/test_ledger.py
++++ b/tests/test_ledger.py
+@@ -18,5 +18,73 @@ class LedgerBasicsTest(unittest.TestCase):
+         self.assertEqual(ledger.available(book, "ABC"), 3)
+ 
+ 
++class AddStockTest(unittest.TestCase):
++    def test_delivery_to_new_sku_creates_entry(self):
++        book = ledger.new_ledger()
++        self.assertEqual(ledger.add_stock(book, "ABC", 4), 4)
++        self.assertEqual(book, {"ABC": {"quantity": 4, "reserved": 0}})
++
++    def test_deliveries_accumulate(self):
++        book = {"ABC": {"quantity": 4, "reserved": 1}}
++        self.assertEqual(ledger.add_stock(book, "ABC", 6), 10)
++        self.assertEqual(ledger.available(book, "ABC"), 9)
++
++    def test_rejects_non_positive_units(self):
++        book = ledger.new_ledger()
++        for units in (0, -1, 2.5, "3"):
++            with self.subTest(units=units):
++                with self.assertRaises(ValueError):
++                    ledger.add_stock(book, "ABC", units)
++        self.assertEqual(book, {})
++
++
++class ReserveTest(unittest.TestCase):
++    def test_reserve_moves_units_from_available(self):
++        book = {"ABC": {"quantity": 5, "reserved": 1}}
++        self.assertEqual(ledger.reserve(book, "ABC", 3), 4)
++        self.assertEqual(ledger.available(book, "ABC"), 1)
++
++    def test_reserve_exactly_available_is_allowed(self):
++        book = {"ABC": {"quantity": 5, "reserved": 2}}
++        self.assertEqual(ledger.reserve(book, "ABC", 3), 5)
++        self.assertEqual(ledger.available(book, "ABC"), 0)
++
++    def test_reserve_above_available_is_refused_and_leaves_ledger(self):
++        book = {"ABC": {"quantity": 5, "reserved": 2}}
++        with self.assertRaises(ValueError):
++            ledger.reserve(book, "ABC", 4)
++        self.assertEqual(book, {"ABC": {"quantity": 5, "reserved": 2}})
++
++    def test_reserve_unknown_sku_is_refused(self):
++        book = ledger.new_ledger()
++        with self.assertRaises(ValueError):
++            ledger.reserve(book, "ABC", 1)
++        self.assertEqual(book, {})
++
++    def test_rejects_non_positive_units(self):
++        book = {"ABC": {"quantity": 5, "reserved": 0}}
++        with self.assertRaises(ValueError):
++            ledger.reserve(book, "ABC", 0)
++
++
++class ReleaseTest(unittest.TestCase):
++    def test_release_returns_units_to_available(self):
++        book = {"ABC": {"quantity": 5, "reserved": 3}}
++        self.assertEqual(ledger.release(book, "ABC", 2), 1)
++        self.assertEqual(ledger.available(book, "ABC"), 4)
++
++    def test_release_more_than_reserved_is_refused(self):
++        book = {"ABC": {"quantity": 5, "reserved": 1}}
++        with self.assertRaises(ValueError):
++            ledger.release(book, "ABC", 2)
++        self.assertEqual(book, {"ABC": {"quantity": 5, "reserved": 1}})
++
++    def test_release_unknown_sku_is_refused(self):
++        book = ledger.new_ledger()
++        with self.assertRaises(ValueError):
++            ledger.release(book, "ABC", 1)
++        self.assertEqual(book, {})
++
++
+ if __name__ == "__main__":
+     unittest.main()
