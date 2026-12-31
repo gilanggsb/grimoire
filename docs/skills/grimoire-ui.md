@@ -67,7 +67,8 @@ flowchart TD
     B -- Review --> P[Read DESIGN.md,<br/>follow it]
     P --> Q[Trace the main task:<br/>keyboard, pointer, touch]
     Q --> R[Check labels, focus, contrast,<br/>states, layouts, motion]
-    R --> S{Project has own<br/>design system?}
+    R --> PF[Long lists, images, re-renders:<br/>grimoire-perf check if installed]
+    PF --> S{Project has own<br/>design system?}
     S -- No --> T[Apply the generic test]
     S -- Yes --> U
     T --> U[Report path:line, P0-P3,<br/>problem, fix]

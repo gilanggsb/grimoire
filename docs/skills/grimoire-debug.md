@@ -36,7 +36,9 @@ Left out of this chart: production incidents (the agent proposes a rollback firs
 
 ```mermaid
 flowchart TD
-    A[Failure with unknown cause] --> M{Production and users<br/>harmed now?}
+    A[Failure with unknown cause] --> K{Slow or memory grows,<br/>with no failure or hang?}
+    K -- Yes --> KP[Hand off to grimoire-perf]
+    K -- No --> M{Production and users<br/>harmed now?}
     M -- Yes --> N[Propose a rollback or flag,<br/>ask first, call it a mitigation]
     M -- No --> B
     N --> B[Gather evidence:<br/>grep past cases by Signature,<br/>read error, trace, logs, changes]

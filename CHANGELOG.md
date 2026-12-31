@@ -28,7 +28,8 @@ applies the `grimoire-perf` front-end or mobile file to long lists, images, and 
 area file (~1.2-1.5K tokens). Default budgets (Core Web Vitals, 16 ms per frame, Android ANR 5 s) apply only when the
 user and project set none. Hangs and infinite loops stay in `grimoire-debug`. Added `opencode/commands/grimoire-perf.md`
 and the guide `docs/skills/grimoire-perf.md`, and updated installation, credits (budget sources), and the `code-rules`,
-`grimoire-debug`, `grimoire-plan`, and `grimoire-ui` guides. The README gets a "How the skills fit together" section
+`grimoire-debug`, `grimoire-plan`, and `grimoire-ui` guides (the detailed flowcharts of the code-rules, debug,
+and ui guides show the `grimoire-perf` step). The README gets a "How the skills fit together" section
 with a Mermaid map of how the skills route to each other, and `docs/architecture.md` a fuller map of what each skill
 loads, plus token rows for `grimoire-perf` (coding-task, planning, UI planning, and saved-plan rows refreshed to 2.6K, 3.1K,
 5.3K, and 3.0K tokens).

@@ -42,14 +42,17 @@ flowchart TD
     B -- One step --> E
     L --> E[Planner: assumptions,<br/>readings, edge cases]
     P --> E
-    E --> I[Implementer: change only<br/>what the criteria name]
+    E --> PF{Touches a loop, query, list,<br/>listener, timer, cache, or job?}
+    PF -- "Yes, grimoire-perf installed" --> PR[Read grimoire-perf<br/>general and area file]
+    PF -- No --> I
+    PR --> I[Implementer: change only<br/>what the criteria name]
     I --> T[Test for changed behavior<br/>bug fix: test fails first]
     T --> C[Coordinator: formatter,<br/>linter, type check]
     C --> D{Pass?}
     D -- No --> I
     D -- Yes --> R{Diff changes UI files?}
     R -- Yes --> U[Also run the<br/>grimoire-ui review]
-    R -- No --> V[Reviewer: MUST rules<br/>and review checklist]
+    R -- No --> V[Reviewer: MUST rules, review<br/>checklist, grimoire-perf check<br/>if the diff touches those parts]
     U --> V
     V --> W{A MUST rule fails?}
     W -- Yes --> I
