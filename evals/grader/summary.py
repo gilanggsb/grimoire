@@ -27,6 +27,7 @@ FIXTURE_BARS = {
     "lifecycle-reads": (14, 2),
     "plan-gate": (10, 3),
     "plan-gate-explicit": (10, 3),
+    "plan-ui": (12, 3),
     "pricing-explicit": (14, 4),
     "pricing2-explicit": (18, 4),
     "secaudit3": (30, 4),

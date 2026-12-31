@@ -3,7 +3,7 @@ name: grimoire-plan
 description: Plan before you code: sizes the work, compares approaches, saves verifiable tasks to a plan file in .grimoire/plans, asks the open choices, and waits for approval before any edit, then runs one task per commit. Use when, before writing code, a request adds features or operations, spans several files, layers, or docs, or leaves a design choice undecided, even if the user never says plan; when the user says plan, rencana, or plan mode, or wants to think a change through; when they ask to execute, resume, or continue a saved plan, or a session finds an approved or in-progress plan in .grimoire/plans; and inside a tool's built-in plan mode. Not for a small fix whose cause is known (use grimoire code-rules), unknown-cause debugging (grimoire-debug), refactoring (grimoire-refactor), UI design (grimoire-ui), or security audits (grimoire-security).
 license: MIT
 metadata:
-  version: "0.1.3"
+  version: "0.2.0"
 ---
 
 # Grimoire Plan
@@ -46,6 +46,8 @@ List 2 or 3 ways to build it, one line of trade-off each, and recommend one with
 
 If 2 or more open decisions could still change the plan, add one line to that message, or send it alone if you skipped this step: "Want me to grill you deeper on this?" On yes, or when the user asks to be grilled, read `grimoire/references/grill.md` (without `grimoire`: up to 3 numbered questions, each with `Recommended:` and its downside, then play back the decisions). No offer when the user is unreachable or told you to decide alone.
 
+UI: when the work adds or changes a screen, page, component, route, or user flow, read `references/plan-ui.md` after the approach pick and before step 4.
+
 ## 4. Write tasks
 
 Read `references/plan-tasks.md` before you write the first task, and run its self-review before you show the plan.
@@ -68,12 +70,13 @@ Read first (MUST): each task gets one line naming the skill files to read before
 - Keep a plan under about 150 lines. Larger means split into phases.
 - A plan file gets committed: no tokens, keys, credentials, or internal hosts.
 - Status values: `references/plan-template.md`.
-- Keep at most 5 `done` plans. When over, delete the oldest first and log each by name in `.grimoire/progress.md`.
+- Keep at most 5 `done` plans. When over, delete the oldest first, with its `.grimoire/plans/<plan-id>/` folder, and log each by name in `.grimoire/progress.md`.
 
 ## Reference files
 
 Load a file only at its step.
 
+- Read `references/plan-ui.md` at step 3 when the work touches UI or a user flow.
 - Read `references/plan-tasks.md` when you write tasks (step 4).
 - Read `references/plan-template.md` when you write a plan file.
 - Read `references/plan-execute.md` when you implement or resume a plan file.
