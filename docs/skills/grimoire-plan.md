@@ -113,7 +113,7 @@ When a task ends, the agent writes a `Loaded` line under it: the grimoire files 
 - No plan is saved for trivial work.
 - The plan holds decisions, not code.
 - A task that adds a dependency records the package check and the pinned version. No step pipes a download into a shell.
-- Benchmark status: NOT PROVEN. The tests showed no measured gain for the former `plan` sub-command. The `plan-gate` fixture (2026-12-30) has only pilots so far: an Opus pilot of the one-turn version (no code in 6 of 6 runs with the skill, against 0 of 3 without) and two Haiku pilots in a cloud session that do not count, because the benchmark request reached every agent under test. A clean `make bench` run is pending. That means no proven gain, not a proven harm. See [the benchmark results](../../evals/README.md).
+- Benchmark status: proven on Claude Haiku when you call it by name, not when it must start on its own. In `make bench` (2026-12-31, 3 runs each), `plan-gate-explicit` scored 10, 10, 10 against a `plan-gate` baseline of 2, 1, 0 (+9.0, every run passed). With a neutral prompt, Haiku never loaded the skill (1, 1, 0). On Antigravity Hydrogen it started on its own in 3 of 3 runs (+7.3), with a global rule active that asks for a plan before code. So on Claude, say "plan" or call `/grimoire-plan`. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 
