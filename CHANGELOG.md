@@ -24,7 +24,8 @@ approval and wrote code.
 6961 -> 7083 B (+1.8%). The description (730 -> 852 chars) now opens with "Plan before you code" and triggers before any
 code when a request adds features or operations, spans several files, layers, or docs, or leaves a design choice
 undecided, even if the user never says plan. In `make bench` on Claude Haiku, 0.1.1 loaded with a neutral prompt in 0 of
-3 `plan-gate` runs, but scored 10, 10, 10 when named.
+3 `plan-gate` runs, but scored 10, 10, 10 when named. With 0.1.2 it loaded in 3 of 3 and scored 5, 10, 10 (+7.3 over
+baseline 1.0); the failed run took the turn 2 pick as approval and wrote code.
 
 `grimoire-refactor` 0.1.2 (was 0.1.1). Skill token delta: 5950 -> 5929 B (-21 B, ~-5 est. tokens, -0.4%): step 4
 points to `grimoire-plan`.
