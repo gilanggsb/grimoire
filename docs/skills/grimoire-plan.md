@@ -51,8 +51,11 @@ flowchart TD
     W0 --> UR{User reachable?}
     UR -- Yes --> W3[User picks and settles<br/>the open choices]
     UR -- No --> W4[Agent decides, records<br/>the reason in Assumptions]
-    W3 --> W2[Write the full plan]
-    W4 --> W2
+    W3 --> U1{Touches UI?}
+    W4 --> U1
+    U1 -- Yes --> U2[Write the flow, make a mockup if offered<br/>and accepted, saved with the plan]
+    U1 -- No --> W2[Write the full plan]
+    U2 --> W2
     W1 --> F[Save .grimoire/plans/ID-slug.md<br/>status: draft]
     W2 --> F
     F --> G[Show path and summary]
