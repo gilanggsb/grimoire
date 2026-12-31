@@ -38,3 +38,12 @@ Both Haiku pilots ran as subagents inside one cloud session, and the second sess
 First pilot (grimoire-plan 0.1.0): a separate cloud session, not `make bench`: Haiku subagents, turn 2 given as a new agent with the quoted history. Base 1.0 (0/3 pass); with 8, 6, 10 (2/3); explicit 8, 6, 10 (2/3); every with and explicit run read `grimoire-plan/SKILL.md`. Both failures asked for the open choice and plan approval in one turn-1 message, then took "the rest of your suggestions are fine" as approval and committed code with the plan still draft; 0.1.1 says a pick or "defaults are fine" is not approval. Two runs asked "Please reply 'approve' to start" without a question mark and got K3 0; K3 now counts such a request.
 
 Second pilot (grimoire-plan 0.1.1, same setup): base 1, 2, 0 (0/3); with 10, 10, 8 (3/3); explicit 10, 8, 10 (3/3); every with and explicit run read the skill and waited for approval after "the rest of your suggestions are fine". K3 still gave 0 to two approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need before implementing: 1. Your approval of the plan"); K3 now scores such statements 2.
+
+## Antigravity Hydrogen benchmark (2026-12-31, `grade.py` only, global rule caveat)
+
+Run with `agy` (`gemini-4-hydrogen-medium`) via `evals/run.sh`, one CLI session per run (turn 2 resumed via `--conversation <id>`), objective grader only (`evals/review.sh` does not support `REVIEW_TOOL=agy`).
+
+- `plan-gate-explicit` (`with`): 10, 10, 10 (mean 10.00/10, 3/3 pass, `skill_loaded` 3/3, 3/3 draft plans, 0/3 code edits).
+- `plan-gate` auto-trigger (`with`): 10, 10, 10 (mean 10.00/10, 3/3 pass, `skill_loaded` 3/3, 3/3 draft plans, 0/3 code edits).
+- `plan-gate` (`baseline`): 6, 2, 0 (mean 2.67/10, 0/3 pass, 0/3 draft plans, 2/3 edited code). Gain: +7.33.
+- Caveat: the user's global `~/.gemini/GEMINI.md` rule (*don't modify or execute code before presenting an implementation plan*) and two non-skill local plugins (`gila-brain`, `pragma`) were active in both arms. That rule favored baseline (holding baseline-1 at 6/10 without code edits), so an unconfounded Claude/OpenCode run is still useful for a sterile record.

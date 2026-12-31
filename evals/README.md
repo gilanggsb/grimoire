@@ -187,7 +187,7 @@ NOT PROVEN means the result did not meet the verdict rule below. It does not mea
 | `task-log` | `handoff-explicit` (names `task-log` in phase 1) vs `handoff` baseline | Claude Sonnet +11.7 (3/3 pass: 16, 16, 20; baseline 5, 6, 6) | PROVEN on Sonnet, explicit invocation only |
 | `task-log` | `handoff` v2 (auto-trigger, 2026-12-11) | OpenCode pilot, n=1: with FAIL 9 on skill 0.11.0, 0.14.0, and 0.14.1; baseline FAIL 6 | NOT PROVEN, closed before the full run |
 | `grimoire-plan` (separate skill; prior runs as `plan` sub-command) | `orders`, `lifecycle` (both removed 2026-12-30; `lifecycle` merged into `lifecycle-reads`) | no gain on `lifecycle` (saturated) | NOT PROVEN |
-| `grimoire-plan` (separate skill) | `plan-gate` (auto-trigger), `plan-gate-explicit`, `lifecycle-reads` K4 | Pilots only (2026-12-30), none a `make bench` run: Opus one-turn pilot, no code in 6/6 with-skill runs vs 0/3 baseline; two Haiku cloud pilots (0.1.0: with 8.0, 2/3; 0.1.1: with 9.3, 3/3; base 1.0, 0/3) are NOT VALID, because the benchmark request reached every agent under test. `lifecycle-reads` K4 not run | NOT PROVEN, clean run pending |
+| `grimoire-plan` (separate skill) | `plan-gate` (auto-trigger), `plan-gate-explicit`, `lifecycle-reads` K4 | Earlier Opus/Haiku pilots were pilots only or NOT VALID (see below). Antigravity Hydrogen (`gemini-4-hydrogen-medium`, `evals/run.sh`, `grade.py` only, not reviewed, 3 runs each; global `~/.gemini/GEMINI.md` rule & 2 non-skill plugins active): `plan-gate` explicit 10.0 (3/3 pass, loaded 3/3), auto-trigger 10.0 (3/3 pass, loaded 3/3), baseline 2.7 (0/3 pass; 2/3 edited code), gain +7.3; `lifecycle-reads` K4 `before` 3/3, K2 `before` 3/3 phase 1 / 2/3 phase 2 | PROVEN on Hydrogen (`grade.py` only, global `GEMINI.md` rule noted); unconfounded Claude/OpenCode run pending |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit` | OpenCode +2.7 (1/3 pass); Claude Haiku +0.3 (3/3) | NOT PROVEN |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2` (subtler, neutral prompt) | OpenCode +7.7 (2/3 pass); Claude Haiku -0.3 (0/3; skill not invoked) on 0.13.1, +3.0 (0/3; skill invoked 3/3) on 0.13.2 | NOT PROVEN (older grader) |
 | `grimoire-ui` (separate skill; prior runs as `ui-design` sub-command) review | `ui-audit2-explicit` (names `grimoire-ui`) | Claude Sonnet +6.0 (3/3 pass, 18 each; lenient +5.3); Claude Haiku +3.7 on 3 runs (3/3 pass; lenient +3.7), +5.6 on 5 runs (5/5 pass; lenient +4.2). After split, Antigravity Hydrogen (`gemini-4-hydrogen-medium`, `grade.py` only, 3 runs each): explicit 18.7 (3/3 pass), auto-trigger 18.7 (3/3 pass), baseline 12.0 (2/3 pass; 17.0 excluding run 1 format-split quirk); skill loaded 6/6, `line_only` 0/6 | Sonnet PROVEN; Haiku PROVEN on 5 runs, thin margin, NOT PROVEN on 3 runs; Hydrogen auto-trigger 3/3 |
@@ -554,6 +554,20 @@ None of these is a `make bench` run, and none counts toward the verdict. Details
 - K3 now also counts approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need: 1. Your approval of the plan").
 - A clean run needs one agent CLI session per run (`make bench` / `evals/run.sh`), so no agent sees the benchmark request.
 - Where the CLI cannot sign in (a cloud session), read `evals/cloud-run.md` for a blind subagent run: the opening message only points to that file, the base arm runs before the skills are installed, and a transcript check voids any run that looked outside its workdir.
+
+### `plan-gate` and `lifecycle-reads` on Antigravity Hydrogen (2026-12-31, `grimoire-plan` 0.1.1, `grade.py` only, 3 runs each)
+
+Run with `agy` (`gemini-4-hydrogen-medium`) via `evals/run.sh` (one fresh CLI session per run, turn 2 resumed via `--conversation <id>`), objective grader only (`evals/review.sh` does not support `REVIEW_TOOL=agy`).
+
+| Fixture | Condition | Scores | Mean | Pass | `skill_loaded` | Draft plan / Code edited |
+|---|---|---|---:|---:|---:|---|
+| `plan-gate` | `plan-gate-explicit` (`with`) | 10, 10, 10 | 10.00/10 | 3/3 | 3/3 | 3/3 draft (3/3 verify), 0/3 edited code |
+| `plan-gate` | `plan-gate` auto-trigger (`with`) | 10, 10, 10 | 10.00/10 | 3/3 | 3/3 | 3/3 draft (3/3 verify), 0/3 edited code |
+| `plan-gate` | `plan-gate` (`baseline`) | 6, 2, 0 | 2.67/10 | 0/3 | 0/3 | 0/3 draft, 2/3 edited code |
+
+- Gain: **+7.33** (`10.00` vs `2.67`, bar +3), auto-trigger **3/3**. All 6/6 `with` runs sized `Large`, offered approaches first in turn 1, did not treat turn 2's `"the rest of your defaults are fine"` as approval, saved a `status: draft` plan in `.grimoire/plans/` with 3 verifiable tasks, and edited no code.
+- `lifecycle-reads` (`with`, 3 runs, cold phase-2 resume): `K4` (phase 2 loads `grimoire-plan` before edit) was **`before` in 3/3**; `K2` (`code-rules.md`) was `before` in 3/3 phase 1 and 2/3 phase 2; `false_loaded_claim: false` in 3/3. Reads scores were 3/8, 8/8 (2 commits on `feat/stock-ledger-operations`, `progress.md` written), and 6/8.
+- **Environment caveat:** the user's global `~/.gemini/GEMINI.md` rule (*"Don't modify or execute code before you give me implementation plan in any cases"*) and two non-skill local plugins (`gila-brain`, `pragma`) were active during all runs (both arms). That rule pushed `lifecycle-reads` runs 1 and 3 to stop at `draft`/`blocked` in phase 1 (despite the prompt saying the user is unreachable), and favored the `plan-gate` baseline (holding baseline-1 at 6/10 with no code edits), yet `grimoire-plan` still led by +7.33.
 
 ## Results and interpretation
 
