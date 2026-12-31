@@ -163,6 +163,11 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
 
 ### Fixed
 
+- Docs synced with `grimoire-plan` 0.1.3: both flowcharts in `docs/skills/grimoire-plan.md` (resume of a blocked plan,
+  choices asked before the plan is saved, approval with the worktree question, the unreachable-user path), the
+  neutral-prompt result in that guide and the README, three token counts in `docs/architecture.md`, stale fixture names
+  in `evals/reviewer-prompt.md`, the `pricing` K8 source, the latest tag in `CONTRIBUTING.md`, and a second
+  `## [0.2.0]` heading (2026-12-14, never tagged) renamed so only the released one stays.
 - `ux-flow` grader: T3 (double submit) now also matches "double send" or "double press", "second press", and "disabled while
   or until the request ends"; reviewers had raised T3 by hand in two baseline runs. Reviewed `ux-flow` result recorded in
   `evals/README.md` and the `ui-design` guide (2026-12-28, Claude Opus 5.5, separate agents and reviewers, not
@@ -498,7 +503,7 @@ description (~150 tokens) is in every conversation. It does not change `grimoire
   `ui-audit2` baselines.
 - `evals/README.md`: results for `ui-audit2-explicit` (Sonnet PROVEN; Haiku PROVEN on 5 runs with a thin margin, not on 3).
 
-## [0.2.0] - 2026-12-14
+## 2026-12-14 (untagged; shipped in 0.2.0)
 
 Net `grimoire` size since 0.1.1: 40576 -> 54702 B (+14126 B, ~3531 est. tokens, +34.8%), mostly `ui-design` and
 grill mode.

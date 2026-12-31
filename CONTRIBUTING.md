@@ -47,6 +47,6 @@ To release:
 2. Merge to `main`.
 3. When CI passes, the workflow creates the tag `vX.Y.Z` and a GitHub Release. That section of `CHANGELOG.md` is the release notes.
 
-The latest tag is `v0.1.0`. While the version is 0.x, rules may change between minor versions. The per-skill `metadata.version` is separate from the repo version. Never create tags by hand.
+The latest tag is `v0.2.0`. While the version is 0.x, rules may change between minor versions. The per-skill `metadata.version` is separate from the repo version. Never create tags by hand.
 
 Set branch protection on `main` and require the CI `check` job.

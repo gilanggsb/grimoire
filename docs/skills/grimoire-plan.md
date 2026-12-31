@@ -19,11 +19,13 @@ Call it by name: `/grimoire-plan` in Claude Code, OpenCode, and Antigravity, `$g
 
 ```mermaid
 flowchart TD
-    A[You ask for a change] --> B[Agent sizes the work]
-    B --> C[Agent suggests 2 or 3 ways<br/>and recommends one]
+    A[You ask for a change] --> R{Saved plan already<br/>active for this?}
+    R -- Yes --> F
+    R -- No --> B[Agent sizes the work]
+    B --> C[Agent suggests 2 or 3 ways,<br/>recommends one, and stops]
     C --> C2[You pick a way and settle<br/>the open choices]
     C2 --> D[Agent saves the plan as a draft file]
-    D --> E{You approve the plan?}
+    D --> E{You approve the plan,<br/>and pick worktree or branch?}
     E -- Change it --> D
     E -- Yes --> F[Agent makes a branch]
     F --> G[Agent does one task,<br/>test first, then checks it]
@@ -39,16 +41,25 @@ Left out of this chart: a small change shown inline with no file, and a task tha
 
 ```mermaid
 flowchart TD
-    A[Request] --> R{Approved or in-progress plan<br/>in .grimoire/plans?}
+    A[Request] --> R{Approved, in-progress, or blocked<br/>plan in .grimoire/plans?}
     R -- No --> S{Work size?}
     S -- Trivial --> X[Do it, no plan]
     S -- "Small, plan not called" --> Y["Inline list: step -> verify"]
     S -- "Small, plan called" --> W1[Write a short plan]
-    S -- "Large (3+ areas, 2+ sessions,<br/>design choice, approval) or Split" --> W2[Pick an approach,<br/>write the full plan]
+    S -- "Large (3+ areas, 2+ sessions,<br/>design choice, approval) or Split" --> W0[List 2 or 3 approaches,<br/>ask only the open choices, stop]
+    W0 --> UR{User reachable?}
+    UR -- Yes --> W3[User picks and settles<br/>the open choices]
+    UR -- No --> W4[Agent decides, records<br/>the reason in Assumptions]
+    W3 --> W2[Write the full plan]
+    W4 --> W2
     W1 --> F[Save .grimoire/plans/ID-slug.md<br/>status: draft]
     W2 --> F
     F --> G[Show path and summary]
-    G --> H{User approves?}
+    G --> UR2{User reachable?}
+    UR2 -- Yes --> H{"Approve the plan, and work in<br/>a worktree or a branch here?"}
+    UR2 -- No --> CR{Critical, hard to reverse,<br/>or dirty tree?}
+    CR -- Yes --> K2[status: blocked,<br/>implement nothing, report]
+    CR -- No --> I
     H -- Change it --> F
     H -- Yes --> I[status: approved<br/>progress.md: Plan + Next]
     I --> B[Create branch<br/>status: in-progress]
@@ -58,6 +69,7 @@ flowchart TD
     Q -- draft --> G
     Q -- approved --> B
     Q -- in-progress --> L
+    Q -- blocked --> L
 
     B --> L{Runnable open task?}
     L -- Yes --> T[Read that task only]
@@ -113,7 +125,7 @@ When a task ends, the agent writes a `Loaded` line under it: the grimoire files 
 - No plan is saved for trivial work.
 - The plan holds decisions, not code.
 - A task that adds a dependency records the package check and the pinned version. No step pipes a download into a shell.
-- Benchmark status: proven on Claude Haiku when you call it by name, not when it must start on its own. In `make bench` (2026-12-31, 3 runs each), `plan-gate-explicit` scored 10, 10, 10 against a `plan-gate` baseline of 2, 1, 0 (+9.0, every run passed). With a neutral prompt, Haiku never loaded the skill (1, 1, 0). On Antigravity Hydrogen it started on its own in 3 of 3 runs (+7.3), with a global rule active that asks for a plan before code. So on Claude, say "plan" or call `/grimoire-plan`. See [the benchmark results](../../evals/README.md).
+- Benchmark status: proven on Claude Haiku when you call it by name, not when it must start on its own. In `make bench` (2026-12-31, 3 runs each), `plan-gate-explicit` scored 10, 10, 10 against a `plan-gate` baseline of 2, 1, 0 (+9.0, every run passed). With a neutral prompt, Haiku loaded the skill on its own in 4 of 6 runs with the 0.1.2 and 0.1.3 description (0 of 3 with 0.1.1), so starting on its own is not proven; every 0.1.3 run that loaded it waited for approval. On Antigravity Hydrogen it started on its own in 3 of 3 runs (+7.3), with a global rule active that asks for a plan before code. So on Claude, say "plan" or call `/grimoire-plan`. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 
