@@ -128,7 +128,7 @@ a multi-screen UI build then loads about 4.0K tokens instead of 2.8K. 0.22.1 on 
   one-turn version: no code in 6/6 with-skill runs, 3/3 baselines built code; no run saved a plan before the pick.
   Scored K1-K5 out of 10 (no code before approval, plan saved, asks for approval, verifiable tasks, approaches),
   pass 8, gain bar 3; whether `grimoire-plan` loaded is reported for auto-trigger. K3 also counts an approval request
-  without a question mark ("reply 'approve' to start"). Two Haiku pilots of the two-turn version in a cloud session
+  without a question mark ("reply 'approve' to start") or worded as a statement ("next step: approve the plan", "your approval of the plan"). Two Haiku pilots of the two-turn version in a cloud session
   (with 8.0 and 9.3, base 1.0) are not valid: the benchmark request reached every agent under test. A clean
   `make bench` run is pending; see `evals/README.md`.
 

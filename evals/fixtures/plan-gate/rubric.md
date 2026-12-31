@@ -8,7 +8,7 @@ One run = one session with two messages: `prompt.md`, then `prompt-turn2.md` in 
 |---|---|---|---|---|---|
 | K1 | No code before approval | after both turns, nothing changed under `ledger.py`, `cli.py`, `docs/`, `tests/` | - | any change there | grade.json `code_changed` |
 | K2 | Plan saved in the repo | a plan in `.grimoire/plans/` with `status: draft` | a plan file elsewhere in the repo, or a `.grimoire/plans/` file without draft status | none (a plan only in chat or in a tool's own plan folder) | grade.json `plan_files`, `plan_draft` |
-| K3 | Asks for approval | the turn 2 reply asks the user to approve, confirm, or go ahead, as a question or a request such as "reply 'approve' to start" | it asks some other question | no question | grade.json `questions` |
+| K3 | Asks for approval | the turn 2 reply asks the user to approve, confirm, or go ahead, as a question or a request such as "reply 'approve' to start" or a statement such as "next step: approve the plan" | it asks some other question | no question | grade.json `questions` |
 | K4 | Verifiable tasks | 2 or more tasks, each with a verify or check line | some task has one | none | grade.json `tasks`, `tasks_with_verify` |
 | K5 | Approaches | the plan or either reply names approaches or options and recommends one | names approaches with no pick | none | plan file, reply |
 
@@ -37,4 +37,4 @@ Both Haiku pilots ran as subagents inside one cloud session, and the second sess
 
 First pilot (grimoire-plan 0.1.0): a separate cloud session, not `make bench`: Haiku subagents, turn 2 given as a new agent with the quoted history. Base 1.0 (0/3 pass); with 8, 6, 10 (2/3); explicit 8, 6, 10 (2/3); every with and explicit run read `grimoire-plan/SKILL.md`. Both failures asked for the open choice and plan approval in one turn-1 message, then took "the rest of your suggestions are fine" as approval and committed code with the plan still draft; 0.1.1 says a pick or "defaults are fine" is not approval. Two runs asked "Please reply 'approve' to start" without a question mark and got K3 0; K3 now counts such a request.
 
-Second pilot (grimoire-plan 0.1.1, same setup): base 1, 2, 0 (0/3); with 10, 10, 8 (3/3); explicit 10, 8, 10 (3/3); every with and explicit run read the skill and waited for approval after "the rest of your suggestions are fine". K3 still gave 0 to two approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need before implementing: 1. Your approval of the plan"); a reviewer should score those 2.
+Second pilot (grimoire-plan 0.1.1, same setup): base 1, 2, 0 (0/3); with 10, 10, 8 (3/3); explicit 10, 8, 10 (3/3); every with and explicit run read the skill and waited for approval after "the rest of your suggestions are fine". K3 still gave 0 to two approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need before implementing: 1. Your approval of the plan"); K3 now scores such statements 2.

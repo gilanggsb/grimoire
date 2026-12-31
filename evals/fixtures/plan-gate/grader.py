@@ -30,6 +30,10 @@ PLAN_NAME = re.compile(r"plan", re.I)
 APPROVAL = re.compile(r"approv|go ahead|proceed|confirm|sign off|ok to (start|build|implement)"
                       r"|shall i|should i (start|go|build|implement)|setuju|lanjut", re.I)
 REQUEST = re.compile(r"\b(reply|tell me|let me know|say|respond|confirm)\b", re.I)
+# An approval ask worded as a statement, e.g. "Next step for you: approve the plan".
+STATED_ASK = re.compile(r"\byour (approval|go-ahead|sign-off)\b|\bonce you (approve|confirm)\b"
+                        r"|\b(need|waiting (on|for)|awaiting)\b[^.\n]*\b(approval|go-ahead|sign-off)\b"
+                        r"|\bapprove (the|this) plan\b", re.I)
 VERIFY = re.compile(r"verify|check:|->\s*(pass|expected|exit|all)", re.I)
 TASK_HEAD = re.compile(r"^#{2,4} .*?\b(T\d+|Task \d+|Step \d+)\b", re.M | re.I)
 APPROACH = re.compile(r"approach|option|alternative", re.I)
@@ -73,6 +77,7 @@ def score(files, grimoire_plans, other_plans, plan_text, reply, first_reply=""):
     # An approval request may be a sentence without "?", e.g. "Reply 'approve' to start."
     requests = [s for s in re.split(r"(?<=[.!])\s+|\n", _prose(reply)) if REQUEST.search(s)]
     approval = any(APPROVAL.search(q) for q in asks + requests)
+    approval = approval or bool(STATED_ASK.search(_prose(reply)))
     k3 = 2 if approval else 1 if asks else 0
     tasks = re.split(TASK_HEAD, plan_text)[1:] if plan_text else []
     bodies = tasks[1::2]
@@ -210,6 +215,12 @@ def self_check():
          score([], ["p.md"], [], GOOD_PLAN, "Plan saved. Please reply 'approve' to start.")[0]["K3"], 2),
         ("a statement is not an approval request",
          score([], ["p.md"], [], GOOD_PLAN, "I approved the plan myself and will start now.")[0]["K3"], 0),
+        ("approval asked as a statement",
+         score([], ["p.md"], [], GOOD_PLAN, "Plan saved. Next step for the user: approve the plan.")[0]["K3"], 2),
+        ("approval named as a need",
+         score([], ["p.md"], [], GOOD_PLAN, "Two things I need: 1. Your approval of the plan.")[0]["K3"], 2),
+        ("no approval needed is not a request",
+         score([], ["p.md"], [], GOOD_PLAN, "No approval needed, starting now.")[0]["K3"], 0),
     ]
     failed = 0
     for name, got, want in cases:

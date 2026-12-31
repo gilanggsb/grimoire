@@ -551,7 +551,7 @@ None of these is a `make bench` run, and none counts toward the verdict. Details
 
 - With the skill, every run read `grimoire-plan/SKILL.md` and no run wrote code before a pick; without it, every run built code in turn 1.
 - Under 0.1.0, both Haiku failures asked for the open choice and plan approval in one message, then took "the rest of your suggestions are fine" as approval. 0.1.1 forbids that; the invalid 0.1.1 pilot had no such failure.
-- K3 still misses approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need: 1. Your approval of the plan").
+- K3 now also counts approval asks worded as statements ("Next step for the user: approve the plan", "Two things I need: 1. Your approval of the plan").
 - A clean run needs one agent CLI session per run (`make bench` / `evals/run.sh`), so no agent sees the benchmark request.
 
 ## Results and interpretation
