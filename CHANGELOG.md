@@ -4,6 +4,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire-plan` 0.2.0 (was 0.1.3). Skill token delta: 16398 -> 18859 B (+2461 B, ~615 est. tokens, +15.0%): new
+lazy reference `plan-ui.md` (1837 B); existing files grow by 624 B (+3.8%): `SKILL.md` 7269 -> 7553 B (+284 B,
++3.9%), `plan-template.md` 2196 -> 2384 B (+188 B, +8.6%), `plan-tasks.md` 2302 -> 2388 B (+86 B, +3.7%),
+`plan-execute.md` 4202 -> 4232 B (+30 B, +0.7%), `plan-clean.md` 429 -> 465 B (+36 B, +8.4%). UI work is designed
+before the tasks are written: after the approach pick, a plan that touches a screen, page, component, route, or user
+flow writes the `grimoire-ui` flow under `## Flow` without asking (2 or more screens), offers an HTML mockup once
+(new screen or style with an open look), saves mockups at `.grimoire/plans/<plan-id>/<screen>.html` and commits
+them with the plan, and lists flow, mockups, and look decisions on a `**UI:**` header line, with a `Mockup:` line on
+each UI task. One approval covers flow and mockups. Without `grimoire-ui`: a one-line flow and screen list, no mockup,
+noted in `Assumptions`. Plan clean and the 5-plan prune delete the plan's mockup folder; the implementer opens the
+task's mockup before its first edit. Only UI plans load `plan-ui.md`. New fixture `plan-ui` (no run yet).
+
+`grimoire-ui` 0.1.1 (was 0.1.0). Skill token delta: 18080 -> 18215 B (+135 B, ~34 est. tokens, +0.7%): `mockup.md`
+1543 -> 1678 B (+8.7%). A mockup that a plan asks for is saved where the plan says, committed with it, and deleted
+with the plan.
+
 `grimoire` 0.26.0 (was 0.25.0). Skill token delta: 46508 -> 32587 B (-13921 B, ~-3480 est. tokens, -29.9%): moved
 `plan` and `clean` out into the standalone skill `grimoire-plan`; description 891 -> 698 chars. Existing files that
 stay grow by 106 B: `code-rules.md` 6587 -> 6669 B (+82 B, +1.2%), `task-log.md` 3687 -> 3701 B (+14 B, +0.4%),

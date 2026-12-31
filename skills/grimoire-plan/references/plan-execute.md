@@ -12,7 +12,7 @@ Apply `code-rules` from `grimoire` to every task. Unreachable user: follow step 
 ## Task loop
 
 1. Take the next task whose `Waits on` tasks are done and that no `Open` item blocks (ask the user to settle it first). Implement only what it names. One task at a time unless the three conditions in `references/plan-tasks.md` hold. If `[ ]` tasks remain and none is runnable, stop, set `status: blocked`, and name the tasks waiting on each other.
-2. Read first (MUST): before the first edit, read each `Read first` file not yet read this session. No line: pick per the Read first rule in `SKILL.md`. Older plans name bare `references/...` paths: those are `grimoire` files.
+2. Read first (MUST): before the first edit, read each `Read first` file not yet read this session, and the task's `Mockup` file. No line: pick per the Read first rule in `SKILL.md`. Older plans name bare `references/...` paths: those are `grimoire` files.
 3. Test first: write the test, run it, and see it fail. Then implement, run it, and see it pass. Record the failing and passing runs as evidence. For a doc-only task with no fitting unit test, the Verify check command serves as the test.
 4. A task is done only when its Verify check passes, with evidence per `code-rules`. Then mark its heading `[x]`, add `- Loaded: <grimoire files you opened for it, (earlier) if before it>; skills: <others used, or none>` under it (never copy `Read first`), and make one commit with only that task's files plus the plan and progress files (unless git-ignored), subject `T<n>: <summary>`. A task you stopped gets `[!]` and `Loaded`. Do not tick it anywhere else.
 5. Go on. Do not check in between tasks unless a rule below says so.

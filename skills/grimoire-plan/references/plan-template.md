@@ -18,6 +18,7 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 **Assumptions:** <default you filled in>; <decision made alone, with reason>
 **Open:** <high-risk decision nobody could settle>: blocks T<n> (optional)
 **Out of scope:** <what this plan will not do>
+**UI:** <## Flow, or entry -> screen -> exit>; mockups: <.grimoire/plans/<plan-id>/<screen>.html>; <look decision> (optional)
 **Security:** <risk>: covered by T<n> (or `none: <reason>`)
 **Previous phase:** <plan path> (optional)
 **Next phase:** <plan path> (optional)
@@ -31,6 +32,7 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 - Waits on: <task IDs, or none>
 - Read first: <paths from the skills folder, e.g. grimoire/references/code-rules.md> (or `none: <reason>`)
 - Files: <path> (new | edit)
+- Mockup: <path> (UI tasks only)
 - Interface: <signature, endpoint, or contract>
 - Test: <test name>: <assertion>
 - Edge cases: <case>: <expected outcome> (or `none: <reason>`)
@@ -39,6 +41,8 @@ _Run or resume: load the grimoire-plan skill, read its `references/plan-execute.
 ### [ ] T2. <deliverable>
 
 ...
+
+## Flow (optional, UI work)
 
 ## Review focus
 
