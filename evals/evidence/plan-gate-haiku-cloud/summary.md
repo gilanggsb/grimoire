@@ -48,3 +48,4 @@ Both void with-runs also edited code in turn 1 and never read the skill.
 ## Files
 
 Turn files are reduced: harness attachments, thinking blocks, and account and session IDs are removed because the repo is public. Rescoring the reduced files gives the same K1-K5. `diff.patch` leaves out untracked files, such as new test files.
+Trailing whitespace was stripped from `diff.patch` files so the repo's hygiene check passes; apply them with `git apply --ignore-whitespace`.

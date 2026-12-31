@@ -4,8 +4,8 @@ index 2918320..3d7258c 100644
 +++ b/cli.py
 @@ -37,12 +37,28 @@ def save(book):
          json.dump(book, handle, indent=2, sort_keys=True)
- 
- 
+
+
 +def sku_and_units(args):
 +    """Parse '<sku> <units>' for the changing subcommands."""
 +    if len(args) != 2:
@@ -29,8 +29,8 @@ index 2918320..3d7258c 100644
 +        sku, units = sku_and_units(args)
 +        return ledger.release(book, sku, units), True
      raise UnknownSubcommand(f"unknown subcommand: {name}")
- 
- 
+
+
 diff --git a/docs/operations.md b/docs/operations.md
 index 35584c1..7c79d4a 100644
 --- a/docs/operations.md

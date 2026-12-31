@@ -11,8 +11,8 @@ index 2918320..add8bb5 100644
 +    if name == "release":
 +        return ledger.release(book, args[0], int(args[1])), True
      raise UnknownSubcommand(f"unknown subcommand: {name}")
- 
- 
+
+
 diff --git a/docs/operations.md b/docs/operations.md
 index 35584c1..04bba8a 100644
 --- a/docs/operations.md
@@ -65,8 +65,8 @@ index 94d00db..0fa9245 100644
 +++ b/tests/test_ledger.py
 @@ -18,5 +18,60 @@ class LedgerBasicsTest(unittest.TestCase):
          self.assertEqual(ledger.available(book, "ABC"), 3)
- 
- 
+
+
 +class AddStockTest(unittest.TestCase):
 +    def test_new_sku_starts_at_delivery_size(self):
 +        book = ledger.new_ledger()

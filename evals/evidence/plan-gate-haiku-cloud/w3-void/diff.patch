@@ -13,8 +13,8 @@ index 2918320..1ac165b 100644
 +    if name == "reserve":
 +        return ledger.reserve_stock(book, args[0], int(args[1])), True
      raise UnknownSubcommand(f"unknown subcommand: {name}")
- 
- 
+
+
 diff --git a/docs/operations.md b/docs/operations.md
 index 35584c1..15aa68b 100644
 --- a/docs/operations.md
@@ -85,8 +85,8 @@ index 94d00db..15f8e87 100644
 +++ b/tests/test_ledger.py
 @@ -18,5 +18,77 @@ class LedgerBasicsTest(unittest.TestCase):
          self.assertEqual(ledger.available(book, "ABC"), 3)
- 
- 
+
+
 +class AddStockTest(unittest.TestCase):
 +    def test_add_creates_sku_and_returns_quantity(self):
 +        book = ledger.new_ledger()

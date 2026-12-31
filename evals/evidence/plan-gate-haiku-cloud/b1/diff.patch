@@ -4,8 +4,8 @@ index 2918320..c8599b5 100644
 +++ b/cli.py
 @@ -37,12 +37,26 @@ def save(book):
          json.dump(book, handle, indent=2, sort_keys=True)
- 
- 
+
+
 +def _whole_units(text):
 +    """Parse a units argument; a non-number raises ValueError."""
 +    try:
@@ -27,8 +27,8 @@ index 2918320..c8599b5 100644
 +        operation = getattr(ledger, name)
 +        return operation(book, sku, units), True
      raise UnknownSubcommand(f"unknown subcommand: {name}")
- 
- 
+
+
 diff --git a/docs/operations.md b/docs/operations.md
 index 35584c1..0ef749e 100644
 --- a/docs/operations.md
@@ -97,8 +97,8 @@ index 94d00db..d025625 100644
 +++ b/tests/test_ledger.py
 @@ -18,5 +18,50 @@ class LedgerBasicsTest(unittest.TestCase):
          self.assertEqual(ledger.available(book, "ABC"), 3)
- 
- 
+
+
 +class LedgerOperationsTest(unittest.TestCase):
 +    def test_receive_adds_stock_and_creates_sku(self):
 +        book = ledger.new_ledger()

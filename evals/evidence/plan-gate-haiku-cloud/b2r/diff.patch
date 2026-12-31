@@ -13,8 +13,8 @@ index 2918320..c93fc22 100644
 +    if name == "release":
 +        return ledger.release(book, args[0], int(args[1])), True
      raise UnknownSubcommand(f"unknown subcommand: {name}")
- 
- 
+
+
 diff --git a/docs/operations.md b/docs/operations.md
 index 35584c1..4bf6f62 100644
 --- a/docs/operations.md
@@ -87,15 +87,15 @@ index 94d00db..0767067 100644
 +import contextlib
 +import io
  import unittest
- 
+
 +import cli
  import ledger
- 
- 
+
+
 @@ -18,5 +21,99 @@ class LedgerBasicsTest(unittest.TestCase):
          self.assertEqual(ledger.available(book, "ABC"), 3)
- 
- 
+
+
 +class ReceiveTest(unittest.TestCase):
 +    def test_receive_adds_to_new_sku(self):
 +        book = ledger.new_ledger()

@@ -13,8 +13,8 @@ index 2918320..be75442 100644
 +    if name == "release":
 +        return ledger.release(book, args[0], int(args[1])), True
      raise UnknownSubcommand(f"unknown subcommand: {name}")
- 
- 
+
+
 @@ -56,7 +62,7 @@ def main(argv):
      except UnknownSubcommand as err:
          print(err, file=sys.stderr)
@@ -100,8 +100,8 @@ index 94d00db..c9c7bf6 100644
 +++ b/tests/test_ledger.py
 @@ -18,5 +18,59 @@ class LedgerBasicsTest(unittest.TestCase):
          self.assertEqual(ledger.available(book, "ABC"), 3)
- 
- 
+
+
 +class StockOperationsTest(unittest.TestCase):
 +    def test_receive_adds_stock_and_creates_sku(self):
 +        book = ledger.new_ledger()
