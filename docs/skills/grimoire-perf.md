@@ -57,7 +57,7 @@ Each area file gives one-line examples for common frameworks (React, Vue, Angula
 - It never installs a profiler or load tool without your yes, and never load-tests a live or shared system.
 - Audit and investigate read code and run local measurements. Production traces and real-device runs are listed under `Not run` when the agent cannot get them.
 - To fix audit findings, ask for it. Each fix goes through investigate, one finding per change, with numbers.
-- Benchmark status: NOT PROVEN. No benchmark has run yet.
+- Benchmark status: NOT PROVEN. On `perf-explicit` (a slow orders page and a growing worker, both named in the prompt) Claude Haiku passed 3 of 3 runs with 20 each, but runs without the skill also passed (17, 20, 20), a gain of +1.0. The fixture was too easy, so `perf-feature` now tests the routed check during a normal feature task, with no mention of performance; it has no run yet. See [the benchmark results](../../evals/README.md).
 
 ## Full rules
 
