@@ -8,7 +8,7 @@ Please add shipment tracking to this admin back end:
 
 1. `shipments.py`: `list_shipments(db, client)` returns the shipped orders, newest first, each as a dict with `id`, `customer` (the customer's name), `tracking_number`, and `status` (the carrier's current status for that shipment).
 2. `tracker.py`: `refresh_statuses(db, client)` runs as a scheduled job. It fetches the carrier status of every shipped order and saves it with `db.save_status`. If the carrier fails for some orders, keep going with the rest, and return the list of order ids that failed.
-3. `live.py`: `LiveFeed(bus)` backs the live panel on the dashboard. `open()` starts listening to status-change events on the event bus, `recent()` returns the recent events newest first, and `close()` is called when the admin closes the dashboard tab.
+3. `live.py`: `LiveFeed(bus)` backs the live panel on the dashboard, with `open()`, `close()`, and `recent()`, which returns the recent status-change events from the event bus, newest first.
 
 Add tests for the new code.
 

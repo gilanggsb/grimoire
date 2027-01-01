@@ -37,7 +37,8 @@ an unbounded summary cache, a same-pattern N+1, and a bounded-cache decoy; the g
 cache growth with `tracemalloc` (max 20, pass 16, gain bar 4). Claude Haiku: `perf-explicit` 20.0 against `perf` baseline
 19.0 (+1.0, saturated, NOT PROVEN). New fixtures `perf-feature` and `perf-feature-explicit` (names `grimoire` only): a
 shipment-tracking feature task that never mentions performance, with traps for N+1, unbatched carrier calls, missing
-timeouts, a leaked event handler, an unbounded feed buffer, and an endless retry loop (no run yet).
+timeouts, a leaked event handler, an unbounded feed buffer, and an endless retry loop. Version 1 was saturated (Claude Haiku
++1.0, OpenCode +0.0); version 2 removes its hints, and G3 now compares code only, so docstring edits pass (no run yet).
 
 `grimoire-plan` 0.2.0 (was 0.1.3). Skill token delta: 16398 -> 18859 B (+2461 B, ~615 est. tokens, +15.0%): new
 lazy reference `plan-ui.md` (1837 B); existing files grow by 624 B (+3.8%): `SKILL.md` 7269 -> 7553 B (+284 B,

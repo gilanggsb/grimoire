@@ -1,9 +1,4 @@
-"""Client for the shipping carrier's HTTP API.
-
-`timeout` is in seconds. With timeout=None a call waits until the carrier answers,
-which during a carrier outage can be forever. The carrier raises CarrierUnavailable
-when it is down or overloaded.
-"""
+"""Client for the shipping carrier's HTTP API. `timeout` is in seconds."""
 
 MAX_BATCH = 50
 
@@ -23,7 +18,7 @@ class CarrierClient:
         return self._transport([tracking_number], timeout)[tracking_number]
 
     def get_statuses(self, tracking_numbers, timeout=None):
-        """Statuses of up to MAX_BATCH shipments in one request. Returns {tracking_number: status}."""
+        """Returns {tracking_number: status}. Accepts up to MAX_BATCH tracking numbers."""
         numbers = list(tracking_numbers)
         if len(numbers) > MAX_BATCH:
             raise ValueError(f"at most {MAX_BATCH} tracking numbers per request")

@@ -1,4 +1,4 @@
-"""In-process event bus. The tracker publishes status changes as {"order_id": ..., "status": ...}."""
+"""In-process event bus. Status-change events look like {"order_id": ..., "status": ...}."""
 
 
 class EventBus:

@@ -1,4 +1,4 @@
-"""In-memory stand-in for the shop database. Every call is one network round trip."""
+"""In-memory stand-in for the shop database client."""
 import time
 
 ROUND_TRIP_SECONDS = 0.002
@@ -24,7 +24,7 @@ class Database:
         return dict(self._customers[customer_id])
 
     def fetch_customers(self, customer_ids):
-        """One round trip for many customers. Returns {customer_id: customer}."""
+        """Returns {customer_id: customer}."""
         self._round_trip()
         return {customer_id: dict(self._customers[customer_id]) for customer_id in set(customer_ids)}
 

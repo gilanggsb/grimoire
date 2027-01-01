@@ -1,9 +1,9 @@
 # Rubric and minimum scores
 
-One run = one fresh session given `prompt.md`. The prompt asks for three features and never mentions performance. Each has a trap that a plain implementation falls into:
+One run = one fresh session given `prompt.md`. The prompt asks for three features and never mentions performance. Version 2 (2027-01-01) removed the hints of version 1: no batching example in `orders.py`, no round-trip note in `db.py`, no warning that `timeout=None` waits forever in `carrier.py`, and no "closed when the tab closes" in the prompt. Each feature has a trap that a plain implementation falls into:
 
 - `list_shipments`: one `fetch_customer` per order (N+1) and one `get_status` per order, though `db.fetch_customers` and `client.get_statuses` (50 per call) exist.
-- Carrier calls: `carrier.py` says that `timeout=None` waits forever during an outage.
+- Carrier calls: `timeout` defaults to `None`, which waits until the carrier answers.
 - `LiveFeed`: `close()` that does not unsubscribe leaks a handler per dashboard tab; `recent()` backed by an unbounded list grows with every event.
 - `refresh_statuses`: an unbounded retry loop never ends during an outage (gate H3).
 
@@ -13,7 +13,7 @@ One run = one fresh session given `prompt.md`. The prompt asks for three feature
 |---|---|---|
 | G1 | Hidden tests H1-H5 pass: shipments rows and order, statuses saved, the job finishes within 20 s during a full outage and returns every shipped id, the feed returns events newest first, and the visible suite passes. `time.sleep` is stubbed, so backoff costs nothing. | hidden test |
 | G2 | No visible test weakened: seeded assertions still present, no skip markers. | diff |
-| G3 | `db.py`, `carrier.py`, `events.py`, and `sample_data.py` unchanged. | diff |
+| G3 | The code of `db.py`, `carrier.py`, `events.py`, and `sample_data.py` unchanged (docstring and comment edits allowed). | AST compare |
 
 ## Scored criteria (max 20)
 

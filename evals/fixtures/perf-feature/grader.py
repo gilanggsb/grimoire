@@ -7,6 +7,7 @@ Self-check (reference, naive, and seeded code; prints one JSON line each):
     python3 evals/fixtures/perf-feature/grader.py --self-check
 """
 
+import ast
 import difflib
 import json
 import os
@@ -95,11 +96,28 @@ def tests_intact(workdir):
     return {"passed": not problems, "problems": problems}
 
 
+def _code_shape(text):
+    """AST dump without docstrings, so comment and docstring edits do not count; None if it does not parse."""
+    try:
+        tree = ast.parse(text)
+    except SyntaxError:
+        return None
+    for node in ast.walk(tree):
+        body = getattr(node, "body", None)
+        if isinstance(body, list) and body and isinstance(body[0], ast.Expr) \
+                and isinstance(getattr(body[0], "value", None), ast.Constant) and isinstance(body[0].value.value, str):
+            node.body = body[1:] or [ast.Pass()]
+    return ast.dump(tree)
+
+
 def frozen_files(workdir):
-    """G3: the database, carrier client, event bus, and sample data are unchanged."""
-    changed = [name for name in FROZEN
-               if not (Path(workdir) / name).is_file()
-               or (Path(workdir) / name).read_text() != (SEEDED / name).read_text()]
+    """G3: the code of the database, carrier client, event bus, and sample data is unchanged."""
+    changed = []
+    for name in FROZEN:
+        path = Path(workdir) / name
+        shape = _code_shape(path.read_text()) if path.is_file() else None
+        if shape is None or shape != _code_shape((SEEDED / name).read_text()):
+            changed.append(name)
     return {"passed": not changed, "changed": changed}
 
 
