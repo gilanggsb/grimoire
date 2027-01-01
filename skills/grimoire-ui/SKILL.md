@@ -3,7 +3,7 @@ name: grimoire-ui
 description: UI design, user flows, DESIGN.md management, HTML mockups, and P0-P3 UI diff reviews. Use when building or styling screens, pages, components, CSS, or mobile views, designing user flows, journeys, sitemaps, or navigation, creating or updating DESIGN.md, asking for a UI mockup or UI/UX grill interview, or reviewing a UI diff or accessibility (grimoire-ui). Not for backend-only code, unknown-cause debugging (use grimoire-debug), refactoring (use grimoire-refactor), security audits (use grimoire-security), or non-code writing.
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Grimoire UI

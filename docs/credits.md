@@ -49,6 +49,13 @@ Grill mode combines and rewrites (no copied text) ideas from five interview skil
 - Trail of Bits skills.
 - Anthropic's security review action.
 
+## `grimoire-perf`
+
+`grimoire-perf` is written in Grimoire's own words from common performance practice. Its default budgets come from public platform guidance, used only when your project sets none:
+
+- [web.dev Web Vitals](https://web.dev/articles/vitals): LCP, INP, and CLS "good" thresholds at the 75th percentile.
+- [Android Developers, slow rendering](https://developer.android.com/topic/performance/vitals/render.html): 16 ms frames at 60 Hz, frozen frames over 700 ms, and the 5 s input ANR limit.
+
 ## `grimoire-study`
 
 `grimoire-study` combines and rewrites (no copied text) ideas from five study and tutor projects. Grimoire adds the single skippable setup question, first practice questions as the level check, the two-place rule for community sources, the comeback mode after a gap, the repo change check, and the 60-line progress limit.

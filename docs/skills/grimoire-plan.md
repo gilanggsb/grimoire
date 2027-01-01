@@ -126,7 +126,7 @@ Grill mode is a short interview. Its rules stay in the `grimoire` skill (`grill.
 
 ## Skills each task reads
 
-Each task in the plan has a `Read first` line. It names the skill files that the agent reads before the task's first edit, such as `grimoire/references/code-rules.md` for a code change. The paths start at the skills folder, so they work the same in every tool, and in a new session or another tool than the one that wrote the plan. Older plans name bare `references/...` paths; those are `grimoire` files.
+Each task in the plan has a `Read first` line. It names the skill files that the agent reads before the task's first edit, such as `grimoire/references/code-rules.md` for a code change. The paths start at the skills folder, so they work the same in every tool, and in a new session or another tool than the one that wrote the plan. Older plans name bare `references/...` paths; those are `grimoire` files. A task that touches a network or file call, query, loop over data, list, listener, timer, cache, queue, or job also names the [grimoire-perf](grimoire-perf.md) general and area files, if that skill is installed.
 
 When a task ends, the agent writes a `Loaded` line under it: the grimoire files it really opened, and any other skill it used. The final report names each task whose `Loaded` line misses a file from `Read first`. So if an agent skipped `code-rules`, you can see it in the plan.
 

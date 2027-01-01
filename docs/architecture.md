@@ -4,7 +4,7 @@
 
 A skill is a folder of plain text files that tells an AI agent how to do one kind of job. The agent first sees only a short description. It reads the full rules only when your request matches that description.
 
-Grimoire is one skill, `grimoire`, with four sub-commands, plus six separate skills, `grimoire-debug`, `grimoire-plan`, `grimoire-refactor`, `grimoire-security`, `grimoire-study`, and `grimoire-ui`. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
+Grimoire is one skill, `grimoire`, with four sub-commands, plus seven separate skills, `grimoire-debug`, `grimoire-perf`, `grimoire-plan`, `grimoire-refactor`, `grimoire-security`, `grimoire-study`, and `grimoire-ui`. Many prompt libraries put thousands of tokens of rules into every conversation. Grimoire loads rules only when a step needs them.
 
 ## The two-tier router
 
@@ -31,6 +31,58 @@ flowchart TD
     I --> J
 ```
 
+## How the skills relate
+
+Each separate skill is its own folder and works alone. When another skill is installed, it names that skill and says when to use it ("if installed"). It never copies its rules. Solid arrows load or apply another skill's files; dotted arrows only hand off or offer.
+
+```mermaid
+flowchart LR
+    subgraph core[grimoire]
+        CR[code-rules]
+        TL[task-log]
+        SL[self-learn]
+        GR[grill]
+        IN[init]
+    end
+    P[grimoire-plan]
+    U[grimoire-ui]
+    D[grimoire-debug]
+    F[grimoire-perf]
+    R[grimoire-refactor]
+    S[grimoire-security]
+    T[grimoire-study]
+
+    P -- applies --> CR
+    P -- interviews with --> GR
+    P -- tracks with --> TL
+    U -- applies --> CR
+    U -- interviews with --> GR
+    D -- applies --> CR
+    D -- tracks with --> TL
+    D -- lessons to --> SL
+    F -- applies --> CR
+    F -- tracks with --> TL
+    F -- lessons to --> SL
+    R -- applies --> CR
+    S -- fixes with --> CR
+
+    CR -. large work .-> P
+    CR -. unknown-cause failure .-> D
+    CR -. UI diff review .-> U
+    CR -- MUST 14: network call, query,<br/>loop, listener, timer, cache, job --> F
+    CR -. review offers .-> S
+    GR -- UI questions --> U
+    P -- UI flow, mockups,<br/>Read first --> U
+    P -- Read first --> D
+    P -- Read first --> F
+    U -- lists, images, re-renders --> F
+    R -. large change .-> P
+    D -. slow, no failure .-> F
+    F -. hang or endless loop .-> D
+```
+
+`grimoire-study` stands alone: it names other skills only to say what it is not for. The arrow from `code-rules` to `grimoire-perf` is the only one that loads another skill's files during normal coding, and only for a change that touches one of the listed parts (code-rules MUST 14) (about 1.2K-1.5K tokens).
+
 ## Which file loads when
 
 | Sub-command | Main file | Extra files, and the step that loads them |
@@ -48,14 +100,17 @@ These numbers are rounded. A token is about 4 bytes of text.
 
 | Task | Files loaded | About |
 |---|---|---|
-| Coding task | `SKILL.md` + `code-rules.md` | 2.5K tokens |
+| Coding task | `SKILL.md` + `code-rules.md` | 2.6K tokens |
 | Large planning run (`grimoire-plan`) | `SKILL.md` + `plan-tasks.md` + `plan-template.md` | 3.1K tokens |
-| Large planning run with UI (`grimoire-plan` + `grimoire-ui`) | the row above + `plan-ui.md` + `flow.md` + `mockup.md` | 5.2K tokens |
-| Run a saved plan (`grimoire-plan`) | `SKILL.md` + `plan-execute.md`, plus the coding-task files for code | 2.9K tokens |
+| Large planning run with UI (`grimoire-plan` + `grimoire-ui`) | the row above + `plan-ui.md` + `flow.md` + `mockup.md` | 5.3K tokens |
+| Run a saved plan (`grimoire-plan`) | `SKILL.md` + `plan-execute.md`, plus the coding-task files for code | 3.0K tokens |
 | UI build (`grimoire-ui`) | `SKILL.md` + `rules.md` | 1.8K tokens |
 | UI build with a user flow (`grimoire-ui`) | `SKILL.md` + `rules.md` + `flow.md` | 3.1K tokens |
 | UI review (`grimoire-ui`) | `SKILL.md` + `review.md` + `rules.md` | 2.4K tokens |
-| Root-cause debug (`grimoire-debug`) | `SKILL.md` | 1.6K tokens |
+| Root-cause debug (`grimoire-debug`) | `SKILL.md` | 1.7K tokens |
+| Performance check while coding (`grimoire-perf`, via `code-rules`) | `general.md` + one area file, on top of the coding-task files | 1.2K-1.5K tokens |
+| Performance investigation (`grimoire-perf`) | `SKILL.md` + `general.md` + `investigate.md` + one area file | 3.1K-3.2K tokens |
+| Performance audit (`grimoire-perf`) | `SKILL.md` + `general.md` + `audit.md` + the area files the repo needs | 3.2K-5.2K tokens |
 | Security audit (`grimoire-security`) | `SKILL.md` | 2.1K tokens |
 | Study, first session (`grimoire-study`) | `SKILL.md` + `setup.md` + `sources.md` + `tutor-loop.md` | 2.2K tokens |
 | Study, later session (`grimoire-study`) | `SKILL.md` + `review.md` + `tutor-loop.md` | 1.8K tokens |

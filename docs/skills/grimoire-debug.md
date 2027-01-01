@@ -6,7 +6,7 @@
 
 Use it for a failing test, a CI error, a flaky or order-dependent bug, a crash, or a production incident when you do not yet know the cause. If reading the error immediately shows a trivial, obvious typo, it takes a fast-exit: failing test, fix, verify, report (no hypothesis loop or case file).
 
-Skip it for a small fix whose cause and change are already stated. That stays in `grimoire` (`code-rules`).
+Skip it for a small fix whose cause and change are already stated. That stays in `grimoire` (`code-rules`). A hang or a loop that never ends stays here, but slow code or growing memory with no failure goes to [grimoire-perf](grimoire-perf.md).
 
 ## Try it
 
@@ -36,7 +36,9 @@ Left out of this chart: production incidents (the agent proposes a rollback firs
 
 ```mermaid
 flowchart TD
-    A[Failure with unknown cause] --> M{Production and users<br/>harmed now?}
+    A[Failure with unknown cause] --> K{Slow or memory grows,<br/>with no failure or hang?}
+    K -- Yes --> KP[Hand off to grimoire-perf]
+    K -- No --> M{Production and users<br/>harmed now?}
     M -- Yes --> N[Propose a rollback or flag,<br/>ask first, call it a mitigation]
     M -- No --> B
     N --> B[Gather evidence:<br/>grep past cases by Signature,<br/>read error, trace, logs, changes]

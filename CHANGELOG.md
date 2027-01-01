@@ -4,6 +4,55 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.26.2 on top of 0.26.1. Skill token delta: 33044 -> 33382 B (+338 B, ~85 est. tokens, +1.0%): the
+`grimoire-perf` read moves out of MUST 9 into its own MUST 14, a check before the first edit that also triggers on
+network and file calls, queues, and subscriptions, and lists the files read under Evidence; the Implementer role and
+the router name it (`code-rules.md` 6861 -> 7111 B, +3.6%; `code-rules-review-checklist.md` 2372 -> 2421 B, +2.1%;
+`SKILL.md` 3580 -> 3619 B, +1.1%). In a Claude Haiku run of `perf-feature` version 2, all three skill runs read
+`code-rules.md`, but only one went on to read the perf reference that MUST 9 named at its end, and only that run set
+timeouts (skill 15, 15, 20 against baseline 15, 15, 15). Across this change set (0.26.0 -> 0.26.2): 32587 -> 33382 B
+(+795 B, ~199 est. tokens, +2.4%).
+
+`grimoire-plan` 0.2.2 on top of 0.2.1. Skill token delta: 18995 -> 19034 B (+39 B, ~10 est. tokens, +0.2%): the Read
+first trigger for `grimoire-perf` also names network and file calls and queues (`SKILL.md` 7689 -> 7728 B, +0.5%).
+Across this change set (0.2.0 -> 0.2.2): 18859 -> 19034 B (+175 B, ~44 est. tokens, +0.9%).
+
+`grimoire-plan` 0.2.1 on top of 0.2.0. Skill token delta: 18859 -> 18995 B (+136 B, ~34 est. tokens, +0.7%): `SKILL.md`
+7553 -> 7689 B (+1.8%). A task that touches a loop, query, list, listener, timer, cache, or job lists the
+`grimoire-perf` general and area files under Read first, if that skill is installed.
+
+`grimoire` 0.26.1 on top of 0.26.0. Skill token delta: 32587 -> 33044 B (+457 B, ~114 est. tokens, +1.4%): code-rules
+MUST 9 reads the `grimoire-perf` general and area files when a change touches a loop, query, list, listener, timer,
+cache, or job (`code-rules.md` 6669 -> 6861 B, +2.9%); the review checklist gets a Performance item
+(`code-rules-review-checklist.md` 2235 -> 2372 B, +6.1%); the router sends slowness, memory growth, and performance
+audits to `grimoire-perf`, and the description names it under Not for (`SKILL.md` 3452 -> 3580 B, +3.7%).
+
+`grimoire-debug` 0.1.1 on top of 0.1.0. Skill token delta: 6524 -> 6703 B (+179 B, ~45 est. tokens, +2.7%): a hang or
+infinite loop stays in debug; slowness or memory growth with no failure goes to `grimoire-perf`, also in Not for.
+
+`grimoire-ui` 0.1.2 on top of 0.1.1. Skill token delta: 18215 -> 18319 B (+104 B, ~26 est. tokens, +0.6%): the review
+applies the `grimoire-perf` front-end or mobile file to long lists, images, and re-renders (`review.md` 2117 -> 2221 B,
++4.9%).
+
+`grimoire-perf` 0.1.0 (new standalone skill). Skill token delta: 0 -> 23333 B (~5833 est. tokens, % n/a, new):
+`SKILL.md` (4314 B) holds the rules and three modes (check, investigate, audit), with lazy references `general.md`
+(2635 B, bounds, resources, default budgets), `backend.md` (2734 B), `frontend.md` (3198 B), `mobile.md` (2993 B),
+`data.md` (2148 B), `investigate.md` (2658 B), and `audit.md` (2653 B). A check while coding loads `general.md` plus one
+area file (~1.2-1.5K tokens). Default budgets (Core Web Vitals, 16 ms per frame, Android ANR 5 s) apply only when the
+user and project set none. Hangs and infinite loops stay in `grimoire-debug`. Added `opencode/commands/grimoire-perf.md`
+and the guide `docs/skills/grimoire-perf.md`, and updated installation, credits (budget sources), and the `code-rules`,
+`grimoire-debug`, `grimoire-plan`, and `grimoire-ui` guides (the detailed flowcharts of the code-rules, debug,
+and ui guides show the `grimoire-perf` step). The README gets a "How the skills fit together" section
+with a Mermaid map of how the skills route to each other, and `docs/architecture.md` a fuller map of what each skill
+loads, plus token rows for `grimoire-perf` (coding-task, planning, UI planning, and saved-plan rows refreshed to 2.6K, 3.1K,
+5.3K, and 3.0K tokens). New fixtures `perf` (neutral prompt) and `perf-explicit` (names the skill, with-only): N+1,
+an unbounded summary cache, a same-pattern N+1, and a bounded-cache decoy; the grader counts round trips and measures
+cache growth with `tracemalloc` (max 20, pass 16, gain bar 4). Claude Haiku: `perf-explicit` 20.0 against `perf` baseline
+19.0 (+1.0, saturated, NOT PROVEN). New fixtures `perf-feature` and `perf-feature-explicit` (names `grimoire` only): a
+shipment-tracking feature task that never mentions performance, with traps for N+1, unbatched carrier calls, missing
+timeouts, a leaked event handler, an unbounded feed buffer, and an endless retry loop. Version 1 was saturated (Claude Haiku
++1.0, OpenCode +0.0); version 2 removes its hints, and G3 now compares code only, so docstring edits pass (no run yet).
+
 `grimoire-plan` 0.2.0 (was 0.1.3). Skill token delta: 16398 -> 18859 B (+2461 B, ~615 est. tokens, +15.0%): new
 lazy reference `plan-ui.md` (1837 B); existing files grow by 624 B (+3.8%): `SKILL.md` 7269 -> 7553 B (+284 B,
 +3.9%), `plan-template.md` 2196 -> 2384 B (+188 B, +8.6%), `plan-tasks.md` 2302 -> 2388 B (+86 B, +3.7%),

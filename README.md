@@ -5,7 +5,7 @@ Grimoire gives your AI coding agent good working habits: plan first, change only
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Compatibility](https://img.shields.io/badge/Tools-Claude%20Code%20%7C%20OpenCode%20%7C%20Codex%20%7C%20Antigravity-success.svg)](docs/installation.md#tested-compatibility)
 
-A skill is a folder of written rules that your agent reads when a task needs them. You install it once. Grimoire is one skill with four sub-commands, plus six separate skills: `grimoire-debug`, `grimoire-plan`, `grimoire-refactor`, `grimoire-security`, `grimoire-study`, and `grimoire-ui`. All seven work in Claude Code, OpenCode, Codex, and Antigravity.
+A skill is a folder of written rules that your agent reads when a task needs them. You install it once. Grimoire is one skill with four sub-commands, plus seven separate skills: `grimoire-debug`, `grimoire-perf`, `grimoire-plan`, `grimoire-refactor`, `grimoire-security`, `grimoire-study`, and `grimoire-ui`. All eight work in Claude Code, OpenCode, Codex, and Antigravity.
 
 ## What problems does it fix?
 
@@ -76,6 +76,31 @@ flowchart LR
 
 Grimoire reads only the rules that your task needs. Details are in [docs/architecture.md](docs/architecture.md).
 
+## How the skills fit together
+
+You can call any skill by name. Without a name, `grimoire` picks the next step for your task and hands off to a separate skill when one fits. Every separate skill except `grimoire-study` applies `code-rules` from `grimoire` when it is installed, and keeps a short fallback when it is not.
+
+```mermaid
+flowchart TD
+    A[Your request] --> G["grimoire<br/>code-rules, task-log, self-learn, init, grill"]
+    A -- refactor --> R[grimoire-refactor]
+    A -- security audit --> S[grimoire-security]
+    A -- learn a topic --> T[grimoire-study]
+    G -- plan or new feature --> P[grimoire-plan]
+    G -- UI or user flow --> U[grimoire-ui]
+    G -- failure with unknown cause --> D[grimoire-debug]
+    G -- slow code or growing memory --> F[grimoire-perf]
+    G -. review touches auth or input .-> S
+    R -- large change --> P
+    P -- UI flow and mockups --> U
+    P -- Read first --> D
+    P -- Read first --> F
+    U -- long lists, images, re-renders --> F
+    D <-->|hang stays in debug, slowness goes to perf| F
+```
+
+The full map, with what each skill loads, is in [docs/architecture.md](docs/architecture.md#how-the-skills-relate).
+
 ## The four sub-commands
 
 Each row links to a short guide with a flow chart.
@@ -92,6 +117,7 @@ Each row links to a short guide with a flow chart.
 | Skill | What it does for you |
 |---|---|
 | [`grimoire-debug`](docs/skills/grimoire-debug.md) | Finds the real cause of an unknown-cause failure, writes a failing regression test first, makes one verified fix, and records non-trivial cases. Proven on Claude Sonnet (+8.0) and Haiku (+6.2) when called by name. |
+| [`grimoire-perf`](docs/skills/grimoire-perf.md) | Checks loops, queries, lists, listeners, and jobs for leaks, unbounded growth, N+1, and re-renders while the agent codes, finds why code is slow or memory grows with before and after numbers, and audits a repo on request. New, not proven yet. |
 | [`grimoire-plan`](docs/skills/grimoire-plan.md) | Sizes the work, offers a few ways to build it, and writes a plan with checks that you approve, also inside a tool's plan mode. For UI work it adds the user flow and HTML mockups to the plan. Its [`clean`](docs/skills/clean.md) command deletes only the old plans you confirm. Proven on Claude Haiku when called by name (+9.0). |
 | [`grimoire-refactor`](docs/skills/grimoire-refactor.md) | Refactors or simplifies working code, locks its behavior with tests first, and proves nothing changed. Proven on Claude Haiku in one test (+4.7). |
 | [`grimoire-security`](docs/skills/grimoire-security.md) | Reads your code, config, CI, containers, and infrastructure for security flaws and lists them with source-to-sink traces and fixes. Read-only. |
@@ -100,7 +126,7 @@ Each row links to a short guide with a flow chart.
 
 ## Does it work?
 
-So far, three sub-commands and four separate skills have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. The separate `grimoire-debug` skill (formerly the `debug` sub-command) has one on Claude Sonnet and Haiku when you call it by name (+8.0 / +6.2): in the earlier sub-command test, a prompt that did not name it never loaded the skill. The separate `grimoire-ui` skill (formerly the `ui-design` sub-command) review has one on Claude Sonnet when you call it by name; on Haiku the margin is thin. Its user flow step has one on Claude Opus 5.5 when you call it by name (+5.0), from separate agents and reviewers rather than `make bench`. `task-log` has one on Claude Sonnet when you call it by name: a new session finished the work as asked in 3 of 3 runs, and 0 of 3 without it. `code-rules` has one on Claude Haiku when you call it by name: every run with it passed and named unused code instead of deleting it (+6.7). The separate `grimoire-plan` skill (formerly the `plan` sub-command) has one on Claude Haiku when you call it by name (+9.0): every run saved a draft plan and waited for approval. With a neutral prompt, Haiku loaded it on its own in 4 of 6 runs, so that is not proven yet; on Antigravity Hydrogen it started on its own (+7.3). The separate `grimoire-security` skill (formerly the `security-audit` sub-command) passes when you call it by name: every run with it passed on a large repo, on Claude Sonnet and Haiku, but its gain over runs without it (about +3) is below our bar. The separate `grimoire-refactor` skill has a gain on Claude Haiku in one test: every run with it passed, and it started on its own. The separate `grimoire-study` skill has only a pilot so far: +3.7 on one of two fixtures, just under the bar of 4, on Claude Opus 5.5 outside `make bench`. "Not proven" means a result did not meet our bar, not that the skill causes harm.
+So far, three sub-commands and four separate skills have a proven gain. `self-learn` has one on OpenCode and Claude Sonnet. The separate `grimoire-debug` skill (formerly the `debug` sub-command) has one on Claude Sonnet and Haiku when you call it by name (+8.0 / +6.2): in the earlier sub-command test, a prompt that did not name it never loaded the skill. The separate `grimoire-ui` skill (formerly the `ui-design` sub-command) review has one on Claude Sonnet when you call it by name; on Haiku the margin is thin. Its user flow step has one on Claude Opus 5.5 when you call it by name (+5.0), from separate agents and reviewers rather than `make bench`. `task-log` has one on Claude Sonnet when you call it by name: a new session finished the work as asked in 3 of 3 runs, and 0 of 3 without it. `code-rules` has one on Claude Haiku when you call it by name: every run with it passed and named unused code instead of deleting it (+6.7). The separate `grimoire-plan` skill (formerly the `plan` sub-command) has one on Claude Haiku when you call it by name (+9.0): every run saved a draft plan and waited for approval. With a neutral prompt, Haiku loaded it on its own in 4 of 6 runs, so that is not proven yet; on Antigravity Hydrogen it started on its own (+7.3). The separate `grimoire-security` skill (formerly the `security-audit` sub-command) passes when you call it by name: every run with it passed on a large repo, on Claude Sonnet and Haiku, but its gain over runs without it (about +3) is below our bar. The separate `grimoire-refactor` skill has a gain on Claude Haiku in one test: every run with it passed, and it started on its own. The separate `grimoire-study` skill has only a pilot so far: +3.7 on one of two fixtures, just under the bar of 4, on Claude Opus 5.5 outside `make bench`. The separate `grimoire-perf` skill is new: its first test on Claude Haiku gained only +1.0, because the runs without it also passed, so it is not proven yet. "Not proven" means a result did not meet our bar, not that the skill causes harm.
 
 Our bar: all three runs with Grimoire pass, and the average score is at least 4 points higher than without it. The full table is in [evals/README.md](evals/README.md#current-status).
 
