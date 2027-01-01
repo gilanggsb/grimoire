@@ -4,6 +4,17 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire` 0.26.2 on top of 0.26.1. Skill token delta: 33044 -> 33382 B (+338 B, ~85 est. tokens, +1.0%): the
+`grimoire-perf` read moves out of MUST 9 into its own MUST 14, a check before the first edit that also triggers on
+network and file calls, queues, and subscriptions, and lists the files read under Evidence; the Implementer role and
+the router name it (`code-rules.md` 6861 -> 7111 B, +3.6%; `code-rules-review-checklist.md` 2372 -> 2421 B, +2.1%;
+`SKILL.md` 3580 -> 3619 B, +1.1%). In a Claude Haiku run of `perf-feature` version 2, all three skill runs read
+`code-rules.md`, but only one went on to read the perf reference that MUST 9 named at its end, and only that run set
+timeouts (skill 15, 15, 20 against baseline 15, 15, 15).
+
+`grimoire-plan` 0.2.2 on top of 0.2.1. Skill token delta: 18995 -> 19034 B (+39 B, ~10 est. tokens, +0.2%): the Read
+first trigger for `grimoire-perf` also names network and file calls and queues (`SKILL.md` 7689 -> 7728 B, +0.5%).
+
 `grimoire-plan` 0.2.1 on top of 0.2.0. Skill token delta: 18859 -> 18995 B (+136 B, ~34 est. tokens, +0.7%): `SKILL.md`
 7553 -> 7689 B (+1.8%). A task that touches a loop, query, list, listener, timer, cache, or job lists the
 `grimoire-perf` general and area files under Read first, if that skill is installed.

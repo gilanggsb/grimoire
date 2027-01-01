@@ -69,7 +69,7 @@ flowchart LR
     CR -. large work .-> P
     CR -. unknown-cause failure .-> D
     CR -. UI diff review .-> U
-    CR -- loop, query, list,<br/>listener, timer, cache, job --> F
+    CR -- MUST 14: network call, query,<br/>loop, listener, timer, cache, job --> F
     CR -. review offers .-> S
     GR -- UI questions --> U
     P -- UI flow, mockups,<br/>Read first --> U
@@ -81,7 +81,7 @@ flowchart LR
     F -. hang or endless loop .-> D
 ```
 
-`grimoire-study` stands alone: it names other skills only to say what it is not for. The arrow from `code-rules` to `grimoire-perf` is the only one that loads another skill's files during normal coding, and only for a change that touches one of the listed parts (about 1.2K-1.5K tokens).
+`grimoire-study` stands alone: it names other skills only to say what it is not for. The arrow from `code-rules` to `grimoire-perf` is the only one that loads another skill's files during normal coding, and only for a change that touches one of the listed parts (code-rules MUST 14) (about 1.2K-1.5K tokens).
 
 ## Which file loads when
 

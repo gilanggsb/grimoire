@@ -42,7 +42,7 @@ flowchart TD
     B -- One step --> E
     L --> E[Planner: assumptions,<br/>readings, edge cases]
     P --> E
-    E --> PF{Touches a loop, query, list,<br/>listener, timer, cache, or job?}
+    E --> PF{MUST 14: network or file call, query,<br/>loop, listener, timer, cache, or job?}
     PF -- "Yes, grimoire-perf installed" --> PR[Read grimoire-perf<br/>general and area file]
     PF -- No --> I
     PR --> I[Implementer: change only<br/>what the criteria name]
@@ -73,7 +73,7 @@ Also left out: after 3 failed attempts at one goal, the agent stops, shows the o
 - No check made to pass by weakening it: no skipped tests, lowered thresholds, new suppressions, or `--no-verify` without your approval.
 - The agent stays out of `.env` and credential files unless the task needs them, and never shows a secret value.
 - UI components only render and handle events; data fetching and business rules stay in your service, hook, or store layer.
-- No obvious waste: no N+1 queries, no nested loops over large data, no repeated I/O in hot paths. When [grimoire-perf](grimoire-perf.md) is installed and a change touches a loop, query, list, listener, timer, cache, or job, the agent reads its matching checklist first, and a review applies the same checklist.
+- No obvious waste: no N+1 queries, no nested loops over large data, no repeated I/O in hot paths. When [grimoire-perf](grimoire-perf.md) is installed and a change adds or touches a network or file call, query, loop over data, list, listener, timer, cache, queue, or job, the agent must read its matching checklist before the first edit and list it under Evidence (MUST 14), and a review applies the same checklist.
 - No added debug code, dead code, or commented-out code. Unused names the agent finds in touched files stay in place and are listed.
 - A closing report with `Commands run`, `Results`, `Not run` with a reason, and `Dead code`. The agent never claims a check passed without its output.
 - In a review: changes requested for any broken MUST rule, and notes only for SHOULD issues.

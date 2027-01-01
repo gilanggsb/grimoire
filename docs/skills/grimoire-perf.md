@@ -14,7 +14,7 @@ Skip it for a hang, a crash, or a loop that never ends: that is a bug for [grimo
 - "Memory grows every time I open the chat screen. Use grimoire-perf."
 - "Run a grimoire-perf audit on this repo."
 
-Call it by name: `/grimoire-perf` in Claude Code, OpenCode, and Antigravity, or `$grimoire-perf` in Codex. You rarely need to call check mode yourself: when `grimoire` is installed, `code-rules` reads the matching checklist on its own when a change touches a loop, query, list, listener, timer, cache, or job. `grimoire-plan` lists it under a task's `Read first`, and the `grimoire-ui` review uses it for long lists, images, and re-renders.
+Call it by name: `/grimoire-perf` in Claude Code, OpenCode, and Antigravity, or `$grimoire-perf` in Codex. You rarely need to call check mode yourself: when `grimoire` is installed, `code-rules` MUST 14 has the agent read the matching checklist before the first edit when a change adds or touches a network or file call, query, loop over data, list, listener, timer, cache, queue, or job, and list it under Evidence. `grimoire-plan` lists it under a task's `Read first`, and the `grimoire-ui` review uses it for long lists, images, and re-renders.
 
 ## How it works
 

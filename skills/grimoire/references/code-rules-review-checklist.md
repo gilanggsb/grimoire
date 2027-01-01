@@ -28,7 +28,7 @@ If the diff changes UI files, also run the `grimoire-ui` review if installed and
 
 ## Performance
 
-If the diff touches a loop, query, list, listener, timer, cache, or job, apply `grimoire-perf` check mode if installed.
+If the diff touches a network or file call, query, loop over data, list, listener, timer, cache, queue, or job, apply `grimoire-perf` check mode if installed (MUST 14).
 
 ## Security
 

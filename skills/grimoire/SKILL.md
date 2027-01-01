@@ -3,7 +3,7 @@ name: grimoire
 description: Coding rules, "grill me" interviews, task tracking, and project lessons. Use when writing, changing, or reviewing code, applying a known small fix, reviewing a diff, or writing acceptance criteria (code-rules); when the user says "grill me" (grill); when asked to keep a progress file, track progress, or hand off to another agent (task-log); when the user corrects the agent, says remember this, or manages .grimoire/learnings.md (self-learn); or when running grimoire init (init). Not for plans, new features, or saved plans (use grimoire-plan), UI (grimoire-ui), unknown-cause debugging (grimoire-debug), refactoring (grimoire-refactor), security audits (grimoire-security), performance (grimoire-perf), or non-code writing.
 license: MIT
 metadata:
-  version: "0.26.1"
+  version: "0.26.2"
 ---
 
 # Grimoire
@@ -31,7 +31,7 @@ Project and user instructions override this skill.
   - Slow code, growing memory, or a performance review or audit: use `grimoire-perf` if installed.
   - User correction, "remember this", or a lesson command (add, list, forget, review): `self-learn`.
   - Several can apply. Then apply each.
-- Any task that changes code: also run `code-rules`, whatever command was called. Read `references/code-rules.md` before the first edit. If .grimoire/learnings.md exists, also run `self-learn` (recall at start, proposals at end).
+- Any task that changes code: also run `code-rules`, whatever command was called. Read `references/code-rules.md` before the first edit, and run its MUST 14 performance check. If .grimoire/learnings.md exists, also run `self-learn` (recall at start, proposals at end).
 
 ## Reference files
 
