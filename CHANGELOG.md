@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each skill has
 
 ## [Unreleased]
 
+`grimoire-debug` 0.1.2 on top of 0.1.1. Skill token delta: 6703 -> 6705 B (+2 B, ~0 est. tokens, +0.0%): the
+`description` is now a double-quoted YAML string. Its text is unchanged, but the unquoted ": " in it made strict YAML
+parsers reject the frontmatter.
+
+`grimoire-plan` 0.2.3 on top of 0.2.2. Skill token delta: 19034 -> 19036 B (+2 B, ~0 est. tokens, +0.0%): the
+`description` is now a double-quoted YAML string, for the same reason (`SKILL.md` 7728 -> 7730 B).
+
+Checks: `scripts/check-frontmatter.py` parses each `SKILL.md` frontmatter as real YAML and checks value types (strings
+for `name`, `description`, `license`; `metadata` a mapping of strings; `compatibility` at most 500 characters).
+`scripts/check-skills.sh` and the staged-skill pre-commit hook run it when python3 has PyYAML; CI sets
+`GRIMOIRE_REQUIRE_YAML=1`, so a missing parser fails there instead of skipping. The line checks now strip the outer
+quotes of a quoted value. New hook tests cover an unquoted colon, a quoted one, a non-mapping `metadata`, staged
+invalid YAML, and a double hyphen in a name.
+
 `grimoire` 0.26.2 on top of 0.26.1. Skill token delta: 33044 -> 33382 B (+338 B, ~85 est. tokens, +1.0%): the
 `grimoire-perf` read moves out of MUST 9 into its own MUST 14, a check before the first edit that also triggers on
 network and file calls, queues, and subscriptions, and lists the files read under Evidence; the Implementer role and

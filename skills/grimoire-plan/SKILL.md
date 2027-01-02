@@ -1,9 +1,9 @@
 ---
 name: grimoire-plan
-description: Plan before you code: sizes the work, compares approaches, saves verifiable tasks to a plan file in .grimoire/plans, asks the open choices, and waits for approval before any edit, then runs one task per commit. Use when, before writing code, a request adds features or operations, spans several files, layers, or docs, or leaves a design choice undecided, even if the user never says plan; when the user says plan, rencana, or plan mode, or wants to think a change through; when they ask to execute, resume, or continue a saved plan, or a session finds an approved or in-progress plan in .grimoire/plans; and inside a tool's built-in plan mode. Not for a small fix whose cause is known (use grimoire code-rules), unknown-cause debugging (grimoire-debug), refactoring (grimoire-refactor), UI design (grimoire-ui), or security audits (grimoire-security).
+description: "Plan before you code: sizes the work, compares approaches, saves verifiable tasks to a plan file in .grimoire/plans, asks the open choices, and waits for approval before any edit, then runs one task per commit. Use when, before writing code, a request adds features or operations, spans several files, layers, or docs, or leaves a design choice undecided, even if the user never says plan; when the user says plan, rencana, or plan mode, or wants to think a change through; when they ask to execute, resume, or continue a saved plan, or a session finds an approved or in-progress plan in .grimoire/plans; and inside a tool's built-in plan mode. Not for a small fix whose cause is known (use grimoire code-rules), unknown-cause debugging (grimoire-debug), refactoring (grimoire-refactor), UI design (grimoire-ui), or security audits (grimoire-security)."
 license: MIT
 metadata:
-  version: "0.2.2"
+  version: "0.2.3"
 ---
 
 # Grimoire Plan

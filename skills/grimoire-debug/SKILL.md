@@ -1,9 +1,9 @@
 ---
 name: grimoire-debug
-description: Root-cause debugging for failures whose cause is not yet known: gather evidence, reproduce with a failing regression test, test hypotheses one at a time, make one verified fix, check for the same pattern, and record non-trivial cases in .grimoire/debug/. Use when a test fails, CI is red, code crashes, behavior is flaky or order-dependent, a production incident occurs, or the user asks to debug or find why something fails, or invokes grimoire-debug. Not for small fixes whose cause and change are already stated (use grimoire code-rules), new features, refactoring (use grimoire-refactor), security audits (use grimoire-security), or slowness or memory growth with no failure (use grimoire-perf).
+description: "Root-cause debugging for failures whose cause is not yet known: gather evidence, reproduce with a failing regression test, test hypotheses one at a time, make one verified fix, check for the same pattern, and record non-trivial cases in .grimoire/debug/. Use when a test fails, CI is red, code crashes, behavior is flaky or order-dependent, a production incident occurs, or the user asks to debug or find why something fails, or invokes grimoire-debug. Not for small fixes whose cause and change are already stated (use grimoire code-rules), new features, refactoring (use grimoire-refactor), security audits (use grimoire-security), or slowness or memory growth with no failure (use grimoire-perf)."
 license: MIT
 metadata:
-  version: "0.1.1"
+  version: "0.1.2"
 ---
 
 # Grimoire Debug
