@@ -13,6 +13,9 @@ permissions:
 jobs:
   check:
     runs-on: ubuntu-latest
+    env:
+      # Fail, don't skip, when python3 has no PyYAML to parse frontmatter.
+      GRIMOIRE_REQUIRE_YAML: "1"
     steps:
       - uses: actions/checkout@v4
         with:

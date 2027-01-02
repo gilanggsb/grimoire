@@ -6,6 +6,7 @@ Read [`AGENTS.md`](AGENTS.md) first. It holds the full rules for adding or chang
 
 Run `./scripts/check-skills.sh` before you commit. It enforces:
 
+- `SKILL.md` frontmatter parses as YAML (`scripts/check-frontmatter.py`, needs python3 with PyYAML; without it the check warns and skips, and CI fails). Quote a value that contains `: `.
 - `SKILL.md` frontmatter `name` matches the folder name (1-64 chars of `a-z`, `0-9`, single hyphens). `description` is one line, at most 1024 characters, and contains "Use when" and "Not for".
 - `metadata.version` is present in `X.Y.Z` form. Only the allowed frontmatter keys appear: `name`, `description`, `license`, `metadata.version`.
 - Size caps: `SKILL.md` is at most 10,000 B and each file in `references/` is at most 8,000 B.
