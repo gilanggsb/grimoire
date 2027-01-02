@@ -17,6 +17,13 @@ if ! "$repo_root/scripts/check-skills.sh"; then
   failures=1
 fi
 
+# Parse the staged frontmatter as YAML too: the index can differ from the
+# working tree. check-skills.sh above already warned or failed if PyYAML is missing.
+yaml_parse=0
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' 2>/dev/null; then
+  yaml_parse=1
+fi
+
 changelog_staged=0
 if git diff --cached --name-only --diff-filter=ACMR -- CHANGELOG.md | grep -q .; then
   changelog_staged=1
@@ -113,6 +120,12 @@ for skill in $skills; do
       exit failed
     }
   ' || failures=1
+
+  if [ "$yaml_parse" -eq 1 ]; then
+    while IFS= read -r yaml_problem; do
+      [ -n "$yaml_problem" ] && fail "$skill" "staged ${yaml_problem#"-: "}"
+    done < <(git show ":$skill_file" | python3 "$repo_root/scripts/check-frontmatter.py" - || true)
+  fi
 done
 
 exit "$failures"

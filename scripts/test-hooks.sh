@@ -257,6 +257,30 @@ make_repo || exit 1
 prepare_valid_skill_change "91.0.1" "Small valid hook test change."
 expect_pass "T1 proper bump and changelog passes" commit_case "T1: valid skill change"
 
+# YAML checks need PyYAML. CI sets GRIMOIRE_REQUIRE_YAML=1, so they never skip there.
+yaml_tests=1
+if ! python3 -c 'import yaml' 2>/dev/null; then
+  if [ "${GRIMOIRE_REQUIRE_YAML:-0}" = "1" ]; then
+    printf 'FAIL PyYAML is required for the YAML tests\n'
+    FAILS=$((FAILS + 1))
+  else
+    printf 'SKIP YAML tests: python3 with PyYAML not found\n'
+  fi
+  yaml_tests=0
+fi
+
+if [ "$yaml_tests" -eq 1 ]; then
+  # Stage invalid YAML, then fix only the working tree: the staged check must still fail.
+  make_repo || exit 1
+  prepare_valid_skill_change "91.0.2" "Staged YAML hook test change."
+  cp "$SKILL/SKILL.md" "$TMP_ROOT/valid-SKILL.md"
+  awk '/^description:/ && !done { print "description: Broken: an unquoted colon. Use when testing. Not for production."; done = 1; next } { print }' "$SKILL/SKILL.md" > "$SKILL/SKILL.md.tmp"
+  mv "$SKILL/SKILL.md.tmp" "$SKILL/SKILL.md"
+  git -C "$REPO" add "skills/$SKILL_NAME/SKILL.md"
+  cp "$TMP_ROOT/valid-SKILL.md" "$SKILL/SKILL.md"
+  expect_fail_with "T1 staged invalid YAML fails" "staged frontmatter is not valid YAML" commit_case "T1: staged yaml"
+fi
+
 printf 'T2 token delta\n'
 make_repo || exit 1
 set_version "92.0.0"
@@ -430,6 +454,29 @@ description="$(awk 'BEGIN { for (i = 0; i < 1025; i++) printf "é" }')"
 awk -v description="$description" '/^description:/ { print "description: " description; next } { print }' "$CHECK_ROOT/skills/test-skill/SKILL.md" > "$CHECK_ROOT/skill.tmp"
 mv "$CHECK_ROOT/skill.tmp" "$CHECK_ROOT/skills/test-skill/SKILL.md"
 expect_fail_with "T7 UTF-8 description counts characters" "description is 1025 chars" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
+
+make_check_fixture
+mv "$CHECK_ROOT/skills/test-skill" "$CHECK_ROOT/skills/test--skill"
+sed 's/^name: test-skill/name: test--skill/' "$CHECK_ROOT/skills/test--skill/SKILL.md" > "$CHECK_ROOT/skill.tmp"
+mv "$CHECK_ROOT/skill.tmp" "$CHECK_ROOT/skills/test--skill/SKILL.md"
+expect_fail_with "T7 double hyphen in name fails" "single hyphens" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
+
+if [ "$yaml_tests" -eq 1 ]; then
+  make_check_fixture
+  sed 's/^description: A test skill\./description: A test skill: it has a colon./' "$CHECK_ROOT/skills/test-skill/SKILL.md" > "$CHECK_ROOT/skill.tmp"
+  mv "$CHECK_ROOT/skill.tmp" "$CHECK_ROOT/skills/test-skill/SKILL.md"
+  expect_fail_with "T7 unquoted colon in description fails" "not valid YAML" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
+
+  make_check_fixture
+  sed 's/^description: \(.*\)$/description: "A test skill: quoted. Use when testing. Not for production."/' "$CHECK_ROOT/skills/test-skill/SKILL.md" > "$CHECK_ROOT/skill.tmp"
+  mv "$CHECK_ROOT/skill.tmp" "$CHECK_ROOT/skills/test-skill/SKILL.md"
+  expect_pass "T7 quoted description with colon passes" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
+
+  make_check_fixture
+  awk '/^metadata:/ { print "metadata: text"; skip = 1; next } skip && /^[[:space:]]/ { next } { skip = 0; print }' "$CHECK_ROOT/skills/test-skill/SKILL.md" > "$CHECK_ROOT/skill.tmp"
+  mv "$CHECK_ROOT/skill.tmp" "$CHECK_ROOT/skills/test-skill/SKILL.md"
+  expect_fail_with "T7 metadata that is not a mapping fails" "metadata must be a mapping" "$SRC/scripts/check-skills.sh" "$CHECK_ROOT"
+fi
 
 printf '%d passed, %d failed\n' "$PASSES" "$FAILS"
 if [ "$FAILS" -gt 0 ]; then

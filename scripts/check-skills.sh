@@ -4,7 +4,8 @@
 # at least one rule failed; each failure is printed with the skill name.
 set -euo pipefail
 
-repo_root="${1:-$(cd "$(dirname "$0")/.." && pwd)}"
+script_dir="$(cd "$(dirname "$0")" && pwd)"
+repo_root="${1:-$(cd "$script_dir/.." && pwd)}"
 skills_dir="$repo_root/skills"
 
 # Count characters under an available UTF-8 locale rather than relying on the
@@ -35,6 +36,19 @@ fail() {
   failures=$((failures + 1))
 }
 
+# The line checks below cannot tell valid YAML from invalid YAML, so a real
+# parser checks each frontmatter block too. It needs python3 with PyYAML; CI
+# sets GRIMOIRE_REQUIRE_YAML=1 so a missing parser fails instead of skipping.
+yaml_checker="$script_dir/check-frontmatter.py"
+yaml_parse=0
+if command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' 2>/dev/null; then
+  yaml_parse=1
+elif [ "${GRIMOIRE_REQUIRE_YAML:-0}" = "1" ]; then
+  fail "check-skills" "python3 with PyYAML is required to parse frontmatter"
+else
+  echo 'WARN [check-skills] python3 with PyYAML not found; frontmatter is not parsed as YAML'
+fi
+
 # Prints one frontmatter field (single-line value) from a SKILL.md file.
 # Frontmatter is the block between the first two "---" lines.
 frontmatter_field() {
@@ -44,6 +58,8 @@ frontmatter_field() {
     NR > 1 && $0 == "---" { exit }
     NR > 1 && index($0, field ":") == 1 {
       sub("^" field ":[ ]*", "")
+      # Drop one pair of matching outer quotes from a quoted scalar.
+      if ($0 ~ /^".*"$/ || $0 ~ /^'\''.*'\''$/) $0 = substr($0, 2, length($0) - 2)
       print
       exit
     }
@@ -78,6 +94,12 @@ for skill_path in "$skills_dir"/*/; do
 
   if [ "$(head -n 1 "$skill_file")" != "---" ]; then
     fail "$skill" "SKILL.md must start with a --- frontmatter line"
+  fi
+
+  if [ "$yaml_parse" -eq 1 ]; then
+    while IFS= read -r yaml_problem; do
+      [ -n "$yaml_problem" ] && fail "$skill" "${yaml_problem#"$skill_file: "}"
+    done < <(python3 "$yaml_checker" "$skill_file" || true)
   fi
 
   invalid_keys="$(awk '
